@@ -53,10 +53,10 @@ function sn_csp_scan( $file ) {
 		}
 	}
 	return array(
-		'calls'    => preg_match_all( '/\b(wp_add_inline_script|wp_print_inline_script_tag|wp_get_inline_script_tag|wp_localize_script)\s*\(/', $src ),
+		'calls'    => preg_match_all( '/\b(wp_add_inline_script|wp_print_inline_script_tag|wp_get_inline_script_tag|wp_localize_script|wp_script_add_data|wp_set_script_translations|add_inline_script)\s*\(/', $src ),
 		'json'     => preg_match_all( '/wp_get_inline_script_tag\s*\([^;]*[\'"]type[\'"]\s*=>\s*[\'"]application\/json[\'"]/s', $src ),
 		'tags'     => $tags,
-		'handlers' => preg_match_all( '/<[a-z][^<>]*\son[a-z]+\s*=\s*["\']/i', $src ),
+		'handlers' => preg_match_all( '/<[a-z][^<>]*\son[a-z]+\s*=/i', $src ),
 	);
 }
 
