@@ -113,6 +113,28 @@ if [ -z "$(printf '%s' "$UNRELEASED_BODY" | tr -d '[:space:]')" ]; then
   die "## [Unreleased] is empty - nothing to cut. Add a bullet, or you are tagging a no-op."
 fi
 
+# ── a pinned CSP hash that changed since the last tag ────────────────────
+# The strict policy is a Cloudflare rule, not a file here (docs/CSP.md). A
+# release that changes an inline script the theme answers for changes a hash
+# the rule must list BEFORE the release is installed, or the browser refuses
+# the script on every page. So the release notes must carry the new hash.
+CSP_PINS="inc/dark-mode.php inc/sn-copy.php"
+CSP_NOTE=""
+LAST_TAG="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+if [ -n "$LAST_TAG" ]; then
+  for pin in $CSP_PINS; do
+    [ -f "$pin" ] || continue
+    was="$(git show "${LAST_TAG}:${pin}" 2>/dev/null | grep -oE "sha256-[A-Za-z0-9+/=]+" | sort -u || true)"
+    for h in $(grep -oE "sha256-[A-Za-z0-9+/=]+" "$pin" | sort -u || true); do
+      if ! printf '%s\n' "$was" | grep -qxF -- "$h"; then
+        printf '%s' "$UNRELEASED_BODY" | grep -qF -- "$h" \
+          || die "${pin} pins a CSP hash that ${LAST_TAG} did not: ${h}. Name it in a bullet under ## [Unreleased], and add it to the Cloudflare rule's script-src before installing this release (docs/CSP.md)."
+        CSP_NOTE="${CSP_NOTE}  ${h}  (${pin})\n"
+      fi
+    done
+  done
+fi
+
 # ── the section currently sitting in the root file, which moves to archive ──
 PREVIOUS_CUT="$(awk '
   /^## \[Unreleased\]/ { seen_unreleased = 1; next }
@@ -126,6 +148,12 @@ echo "  next    : ${NEXT}  (${LEVEL})"
 echo "  headline: ${HEADLINE}"
 echo "  date    : ${TODAY}"
 echo
+if [ -n "$CSP_NOTE" ]; then
+  echo "  CSP: this release pins a new inline-script hash. Add it to the Cloudflare"
+  echo "  rule's script-src BEFORE installing the release (docs/CSP.md):"
+  printf "$CSP_NOTE"
+  echo
+fi
 
 if [ "$DRY_RUN" -eq 1 ]; then
   echo "  --dry-run: nothing written. Would edit:"

@@ -107,6 +107,22 @@ is. Turnstile loads from `challenges.cloudflare.com`, Web Analytics from
 `static.cloudflareinsights.com`; the theme scripts, `web-vitals.iife.js`, the
 navigation view module and `/webmcp/bridge.js` are `'self'`.
 
+## When a hash changes
+
+Two guards, since 2026-12-02:
+
+- `tests/csp-inline-inventory.php` fails when the theme gains an inline
+  script, or an inline event handler, that is not on its list. Move the script
+  to a file or a JSON island; one that must stay inline gets its hash pinned,
+  a row in the table above and a line on that list.
+  It reads source, so it cannot see an inline script a core dependency
+  prints (the wp-i18n line above): those are pinned one by one.
+- `tools/cut-release.sh` compares the pinned hashes with the last tag. A new
+  one must be named in a bullet under `## [Unreleased]`, and the cut prints it.
+  Add it to the live rule's `script-src` before installing the release, and
+  take the old one out after. The plugin's `csp_hashes` watch is the check
+  that the rule and the pages agree.
+
 ## Where it does not apply
 
 - **`/contact/`** has an inline `<script id="allterrain-forms-config-js-before">`
