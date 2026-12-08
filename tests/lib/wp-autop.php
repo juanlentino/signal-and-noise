@@ -14,7 +14,8 @@
  * (WordPress/WordPress at tag 7.1, commit b998fef9238a): wpautop() lines
  * 446-605, wp_html_split() 615-617, get_html_split_regex() 626-673,
  * wp_replace_in_html_tags() 757-797, _autop_newline_preservation_helper()
- * 808-810. Every function is guarded so a suite that already stubs one keeps
+ * 808-810. 7.2.0 runs the same code: its only change to these five is a
+ * @var line inside get_html_split_regex(). Every function is guarded so a suite that already stubs one keeps
  * its stub. Re-copy, never edit: a local change here would make the pin
  * measure this file instead of core.
  */

@@ -20,8 +20,8 @@ require_once __DIR__ . '/lib/components-source.php'; // the component layer, joi
  *      running the file under a register_block_style stub). Each partial is
  *      compiled the way core compiles it (structured keys through
  *      WP_Theme_JSON::PROPERTIES_METADATA, the `css` key through
- *      process_blocks_custom_css, both read from class-wp-theme-json.php on
- *      the 7.1 branch), both sides expand their shorthands to longhands, and
+ *      process_blocks_custom_css, both read from class-wp-theme-json.php at
+ *      7.2.0), both sides expand their shorthands to longhands, and
  *      the declaration maps must be EQUAL per selector. Two named exceptions,
  *      each asserted on its own: the Hairline's border-top-color drops its
  *      !important (the base rule it fought lost its own, see 3), and the
@@ -77,8 +77,8 @@ $label_of  = array( 'hairline' => 'Hairline', 'signal' => 'Signal', 'epigraph' =
 $block_sel = array( 'core/separator' => '.wp-block-separator', 'core/quote' => '.wp-block-quote', 'core/list' => '.wp-block-list' );
 
 // ── Core, read not recalled ────────────────────────────────────────────────
-// WP_Theme_JSON::PROPERTIES_METADATA, class-wp-theme-json.php on the 7.1
-// branch, the entries a block style variation can carry (root padding,
+// WP_Theme_JSON::PROPERTIES_METADATA, class-wp-theme-json.php at 7.2.0
+// (which added background-clip, omitted here with the other background keys), the entries a block style variation can carry (root padding,
 // background image, duotone and aspect ratio omitted: none of the partials
 // touches them). Order is core's order, which is the emit order.
 $properties_metadata = array(
@@ -134,11 +134,12 @@ $properties_metadata = array(
 	'writing-mode'        => array( 'typography', 'writingMode' ),
 );
 
-// The keys a variation may carry, from schemas.wp.org/wp/7.1/theme.json
-// definitions.stylesVariationProperties (stylesProperties + elements + blocks),
-// and the elements stylesElementsPropertiesComplete names.
+// The keys a variation may carry, from schemas.wp.org/wp/7.2/theme.json
+// definitions.stylesVariationProperties (stylesProperties + elements + blocks;
+// the @mobile and @tablet keys are left out on purpose), and the elements
+// stylesElementsPropertiesComplete names (7.2 adds label, as WP_Theme_JSON::ELEMENTS does).
 $variation_keys = array( 'background', 'border', 'color', 'css', 'dimensions', 'filter', 'outline', 'shadow', 'spacing', 'typography', 'elements', 'blocks' );
-$element_names  = array( 'button', 'link', 'heading', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'caption', 'cite', 'select', 'textInput' );
+$element_names  = array( 'button', 'link', 'heading', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'caption', 'cite', 'select', 'textInput', 'label' );
 
 /**
  * WP_Theme_JSON::compute_style_properties, the part a partial exercises:
@@ -166,13 +167,13 @@ function sn_bs_compute( $node, $map ) {
 }
 
 /**
- * WP_Theme_JSON::process_blocks_custom_css (7.1), verbatim apart from the two
+ * WP_Theme_JSON::process_blocks_custom_css (7.2.0), verbatim apart from the two
  * selector helpers, which the single-selector case reduces to concatenation.
  * Returns the emitted CSS string.
  */
 function sn_bs_process_custom_css( $css, $selector ) {
 	$processed_css = '';
-	if ( empty( $css ) ) { return $processed_css; }
+	if ( empty( $css ) || ! is_string( $css ) ) { return $processed_css; }
 	$parts = explode( '&', $css );
 	foreach ( $parts as $part ) {
 		if ( empty( $part ) ) { continue; }
@@ -293,7 +294,7 @@ foreach ( $old as $slug => $css ) {
 	ok( ( $v['blockTypes'] ?? array() ) === array( $block_of[ $slug ] ), "$slug: blockTypes names {$block_of[ $slug ]} and nothing else" );
 	ok( 3 === ( $v['version'] ?? 0 ), "$slug: version 3" );
 	ok( array() === array_diff( array_keys( $v['styles'] ?? array() ), $variation_keys ),
-		"$slug: every styles key is one the 7.1 schema names for a variation (" . implode( ', ', array_keys( $v['styles'] ?? array() ) ) . ')' );
+		"$slug: every styles key is one the 7.2 schema names for a variation (" . implode( ', ', array_keys( $v['styles'] ?? array() ) ) . ')' );
 	foreach ( array_keys( $v['styles']['elements'] ?? array() ) as $el ) {
 		ok( in_array( $el, $element_names, true ), "$slug: element '$el' is a theme.json element" );
 	}
@@ -303,7 +304,7 @@ foreach ( $old as $slug => $css ) {
 // Every partial (the three typography ones too) pins its schema to the same
 // version as theme.json, not to trunk.
 $want_schema = $theme['$schema'] ?? '';
-ok( 'https://schemas.wp.org/wp/7.1/theme.json' === $want_schema, 'theme.json pins the 7.1 schema (guard: the comparison below has a fixed target)' );
+ok( 'https://schemas.wp.org/wp/7.2/theme.json' === $want_schema, 'theme.json pins the 7.2 schema (guard: the comparison below has a fixed target)' );
 foreach ( (array) glob( "$root/styles/blocks/*.json" ) as $f ) {
 	$j = json_decode( (string) file_get_contents( $f ), true );
 	ok( ( $j['$schema'] ?? '' ) === $want_schema, basename( $f ) . ' carries the same $schema as theme.json' );

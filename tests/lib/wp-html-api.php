@@ -157,10 +157,23 @@ function snt_require_wp_interactivity_api() {
 			return empty( $array ) ? null : $array[ array_key_last( $array ) ];
 		}
 	}
+	// Core 7.2's directives processor (data-wp-text and friends) also calls
+	// PHP 8.4's array_find(); compat.php has carried it since 6.8. Core's body,
+	// guarded the same way. (CI's 8.3 jobs lack it; 7.1 never called it here.)
+	if ( ! function_exists( 'array_find' ) ) {
+		function array_find( array $array, callable $callback ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.arrayFound
+			foreach ( $array as $key => $value ) {
+				if ( $callback( $value, $key ) ) {
+					return $value;
+				}
+			}
+			return null;
+		}
+	}
 	// The directives processor calls one static of the full HTML Processor,
 	// is_void(), which sits in a 6,500-line class with its own dependency
-	// tree. This is that one method, its list verbatim from core 7.1
-	// (class-wp-html-processor.php), guarded so a real checkout wins.
+	// tree. This is that one method, its list verbatim from core 7.2.0
+	// (class-wp-html-processor.php, unchanged since 7.1), guarded so a real checkout wins.
 	if ( ! class_exists( 'WP_HTML_Processor', false ) ) {
 		class WP_HTML_Processor {
 			public static function is_void( $tag_name ): bool {

@@ -71,8 +71,8 @@ wp.i18n.setLocaleData( { 'text direction\u0004ltr': [ 'ltr' ] } );
 //# sourceURL=wp-i18n-js-after
 ```
 
-99 bytes between the tags, one newline on each side, on WordPress 7.1.4 in
-en_US. It prints only where `sn-copy` loads: the pages `templates/single.html`
+99 bytes between the tags, one newline on each side, on WordPress 7.1.4 and
+7.2.0 (the same bytes, so the same hash) in en_US. It prints only where `sn-copy` loads: the pages `templates/single.html`
 serves (notes, and attachment pages), not the home page, the index pages or
 the Spanish pages. The Spanish pages change only `lang`,
 never the locale, so the bytes would not differ there. Its hash is pinned as
