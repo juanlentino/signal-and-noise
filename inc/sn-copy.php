@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The one inline script the 'wp-a11y' dependency adds to a page (2026-11-10).
  * wp-a11y needs wp-i18n, and core prints wp-i18n's text direction after it:
- * <script id="wp-i18n-js-after">, 99 bytes on WordPress 7.1.4, en_US. The
+ * <script id="wp-i18n-js-after">, 99 bytes on WordPress 7.1.4 and 7.2.0, en_US. The
  * strict CSP allows inline scripts by hash only, so this hash must be in the
  * Cloudflare rule, or the browser refuses that script on every note and
  * attachment page, the pages templates/single.html serves (nothing breaks:

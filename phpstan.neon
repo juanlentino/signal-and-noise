@@ -12,7 +12,8 @@
 # NOT via szepeviktor/phpstan-wordpress. That extension is abandoned (maintainer
 # stepped away from the WP ecosystem) and its stable release capped stubs at
 # <7.0. Dropping it lets us pin stubs to ^7.0 to match production (Cloudways: WP
-# 7.0.x) AND removes the abandoned dependency. The unknown-symbol gate is
+# 7.2.x since 2026-12-08; with no lock, ^7.0 resolves to stubs v7.2.0) AND
+# removes the abandoned dependency. The unknown-symbol gate is
 # unaffected — it comes from the stubs + phpstan core, not the extension. What we
 # give up (WP-specific dynamic return types + hook-callback rules) is marginal at
 # level 1; the load-bearing bits are replicated below:

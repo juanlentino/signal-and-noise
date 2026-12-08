@@ -29,7 +29,7 @@
 #
 set -euo pipefail
 
-WP_REF="${WP_REF:-7.1.4}"
+WP_REF="${WP_REF:-7.2.0}"
 dest="${1:?usage: fetch-wp-test-core.sh <dest-wp-includes-dir>}"
 base="https://raw.githubusercontent.com/WordPress/wordpress-develop/${WP_REF}/src/wp-includes"
 

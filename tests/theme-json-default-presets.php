@@ -20,7 +20,7 @@
  * custom property on the live site and not believing it. (#284)
  *
  * WHAT IT CHECKS. Core's default slugs are DERIVED from a vendored copy of
- * core's own wp-includes/theme.json (tests/fixtures/core-theme-json-7.1.json)
+ * core's own wp-includes/theme.json (tests/fixtures/core-theme-json-7.2.json)
  * rather than remembered here, so a new core default is a fixture refresh,
  * not a code change. The spacing slugs are derived from the fixture's
  * spacingScale the way core derives them (steps around a midpoint of 50, in
@@ -43,7 +43,7 @@ if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) {
 	exit;
 }
 
-const CORE_FIXTURE = __DIR__ . '/fixtures/core-theme-json-7.1.json';
+const CORE_FIXTURE = __DIR__ . '/fixtures/core-theme-json-7.2.json';
 
 $pass = 0;
 $fail = 0;
@@ -62,7 +62,8 @@ function dp_ok( $cond, $label ) {
 /**
  * The families core guards with a prevent_override flag, as
  * [ settings path of the presets, settings path of the flag ].
- * Mirrors WP_Theme_JSON::PRESETS_METADATA (7.1).
+ * Mirrors WP_Theme_JSON::PRESETS_METADATA (7.2.0, which added the text-shadow
+ * family and its defaultTextShadowPresets flag).
  */
 function dp_families() {
 	return array(
@@ -73,6 +74,7 @@ function dp_families() {
 		'spacing.spacingSizes'   => array( array( 'spacing', 'spacingSizes' ), array( 'spacing', 'defaultSpacingSizes' ) ),
 		'dimensions.aspectRatios' => array( array( 'dimensions', 'aspectRatios' ), array( 'dimensions', 'defaultAspectRatios' ) ),
 		'shadow.presets'         => array( array( 'shadow', 'presets' ), array( 'shadow', 'defaultPresets' ) ),
+		'typography.textShadowPresets' => array( array( 'typography', 'textShadowPresets' ), array( 'typography', 'defaultTextShadowPresets' ) ),
 	);
 }
 
@@ -163,6 +165,17 @@ dp_ok( array( '20', '30', '40', '50', '60', '70', '80' ) === array_values( array
 $core_fs = dp_core_slugs( $core, 'typography.fontSizes' );
 dp_ok( array() !== array_intersect( array( 'small', 'medium', 'large', 'x-large' ), $core_fs ), 'core font-size slugs include small/medium/large/x-large (got ' . implode( ',', $core_fs ) . ')' );
 dp_ok( count( dp_core_slugs( $core, 'color.palette' ) ) >= 10, 'core palette has its dozen default slugs' );
+// 7.2.0: core ships text-shadow presets and turns the control on. The theme
+// declares none today, so this family can only go red the day it declares one.
+$core_ts = dp_core_slugs( $core, 'typography.textShadowPresets' );
+dp_ok( array( 'light', 'strong' ) === $core_ts, 'core 7.2 text-shadow preset slugs are light and strong (got ' . implode( ',', $core_ts ) . ')' );
+$ts_mutant = $theme;
+$ts_mutant['settings']['typography']['textShadowPresets'] = array( array( 'slug' => 'light', 'name' => 'Light', 'textShadow' => 'none' ) );
+$ts_v = dp_violations( $ts_mutant, $core );
+dp_ok( isset( $ts_v['typography.textShadowPresets'] ) && array( 'light' ) === $ts_v['typography.textShadowPresets'], 'a theme text-shadow preset named light, without defaultTextShadowPresets: false, is reported' );
+$ts_mutant['settings']['typography']['defaultTextShadowPresets'] = false;
+dp_ok( ! isset( dp_violations( $ts_mutant, $core )['typography.textShadowPresets'] ), 'the same preset with defaultTextShadowPresets: false is not' );
+unset( $core_ts, $ts_mutant, $ts_v );
 
 echo "\nGroup: theme.json today\n";
 $violations = dp_violations( $theme, $core );

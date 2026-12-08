@@ -1,7 +1,7 @@
 === Signal & Noise ===
 Contributors: juanml
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.3
 Stable tag: 2026.12.1
 License: GPLv2 or later

@@ -33,7 +33,7 @@ require_once __DIR__ . '/lib/wp-inline-script.php';
 snt_require_wp_inline_script();
 require __DIR__ . '/../inc/dark-mode.php';
 
-// core's wp_site_icon(), verbatim from wp-includes/general-template.php (7.1.4).
+// core's wp_site_icon(), verbatim from wp-includes/general-template.php (7.1.4; identical in 7.2.0).
 function core_wp_site_icon() {
 	if ( ! has_site_icon() && ! is_customize_preview() ) {
 		return;

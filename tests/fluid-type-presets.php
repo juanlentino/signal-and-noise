@@ -28,8 +28,8 @@
  * `Xvw`, so the strings differ even where the lines coincide.
  *
  * THE INSTRUMENT IS CORE'S OWN CODE. tests/fixtures/core-block-supports-
- * typography-7.1.php is a verbatim copy of wp-includes/block-supports/
- * typography.php from WordPress 7.1, loaded behind the six stubs it needs.
+ * typography-7.2.php is a verbatim copy of wp-includes/block-supports/
+ * typography.php from WordPress 7.2.0, loaded behind the six stubs it needs.
  * No formula is re-derived here. Refresh it from a WordPress download:
  *   cp <wp>/wp-includes/block-supports/typography.php \
  *      tests/fixtures/core-block-supports-typography-<ver>.php
@@ -47,7 +47,7 @@ if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) {
 	exit;
 }
 
-const CORE_TYPOGRAPHY = __DIR__ . '/fixtures/core-block-supports-typography-7.1.php';
+const CORE_TYPOGRAPHY = __DIR__ . '/fixtures/core-block-supports-typography-7.2.php';
 
 $pass = 0;
 $fail = 0;
@@ -91,7 +91,7 @@ function wp_get_global_settings( $path = array(), $context = array() ) {
 }
 
 require CORE_TYPOGRAPHY;
-ok( function_exists( 'wp_get_typography_font_size_value' ), 'core fixture loaded: wp_get_typography_font_size_value() is core 7.1, not a twin' );
+ok( function_exists( 'wp_get_typography_font_size_value' ), 'core fixture loaded: wp_get_typography_font_size_value() is core 7.2, not a twin' );
 
 $theme_root = realpath( __DIR__ . '/..' );
 $theme      = json_decode( (string) file_get_contents( "$theme_root/theme.json" ), true );
