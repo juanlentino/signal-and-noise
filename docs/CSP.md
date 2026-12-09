@@ -44,8 +44,8 @@ No page had an inline event handler (`onload=` and the like).
 | Inline script | Source | Hash (sha256, base64) | Changes when |
 |---|---|---|---|
 | `<script id="sn-theme-init">` | theme, `inc/dark-mode.php` | `sha256-+aDIk0AQYDEK+tK47t/wNITT4nprLRPhL+LH2Hb8THs=` | the theme changes the script or `SN_THEME_STORAGE_KEY` |
-| `<script id="wp-importmap" type="importmap">` | core | `sha256-Jf2lCBPqQiy5BB3Wn7wYsahOkxB6fFTQrCph9O3wswc=` | every core update (the map carries module `ver=` hashes) |
-| `<script type="module">` (emoji loader) | core | `sha256-iplf8gaE6Q7wxi4LmVk6F7Cwwuk4JEp+qC/FWJul78o=` | core changes the loader |
+| `<script id="wp-importmap" type="importmap">` | core | `sha256-6ascm6yg6IcTcBL/VtvJ2YJpJk3JziS3XH5gGwLIKrQ=` (7.2.0; was `sha256-nDdvIdepphkM1DmcFvFfT7yhaSeF56J2LVRZSjn+74s=` on 7.1.4) | every core update (the map carries module `ver=` hashes) |
+| `<script type="module">` (emoji loader) | core | `sha256-Yz74he1NkL3p7JyBKCQdcEZ3TKHl9nZ7iEw19zT/w+s=` (7.2.0; was `sha256-iplf8gaE6Q7wxi4LmVk6F7Cwwuk4JEp+qC/FWJul78o=` through 7.1.4) | core changes the loader |
 | `<script type="speculationrules">` | core + `inc/speculation.php` | none needed | allowed by `'inline-speculation-rules'` |
 | `<script id="wp-i18n-js-after">` (notes and attachment pages) | core, through the theme's `sn-copy` dependency on `wp-a11y` (`inc/sn-copy.php`) | `sha256-wv9t8ovqnH4ayVaS46LraLM76HAxxF+W6+UxmHbZ6oI=` | core changes wp-i18n's text-direction line, or the site's locale writes right to left |
 
@@ -88,15 +88,16 @@ violation message names this hash.
 
 Each hash is over exactly the bytes between the opening tag's `>` and
 `</script>`, leading and trailing newline included. Sizes on 2026-10-17:
-theme-init 156 bytes, import map 155, emoji module 3055.
+theme-init 156 bytes, import map 155, emoji module 3055. On 7.2.0: import map
+155, emoji module 3180.
 
 ## The proposed script-src
 
 ```
 script-src 'self'
   'sha256-+aDIk0AQYDEK+tK47t/wNITT4nprLRPhL+LH2Hb8THs='
-  'sha256-Jf2lCBPqQiy5BB3Wn7wYsahOkxB6fFTQrCph9O3wswc='
-  'sha256-iplf8gaE6Q7wxi4LmVk6F7Cwwuk4JEp+qC/FWJul78o='
+  'sha256-6ascm6yg6IcTcBL/VtvJ2YJpJk3JziS3XH5gGwLIKrQ='
+  'sha256-Yz74he1NkL3p7JyBKCQdcEZ3TKHl9nZ7iEw19zT/w+s='
   'inline-speculation-rules'
   https://challenges.cloudflare.com
   https://static.cloudflareinsights.com
@@ -182,9 +183,43 @@ against a few pages, not just the home page: a page that enqueues another
 script module gets a different import map, and only a single note carries
 `wp-i18n-js-after`.
 
-**WordPress 7.2 might change this** (unverified): any core release can add,
-drop or reshape an inline script. Check
-the script list and the hashes on the first 7.2 page before trusting this table.
+**WordPress 7.2.0 changed both core hashes** (2026-12-08). The interactivity
+module's `ver=` went from `6a43cba92ed701f32cd9` to `0c838873c424e941c437`, so
+the import map changed, and core rewrote the emoji loader (2977 to 3102 bytes
+in the file). The enforced rule lacked both, so the plugin's `csp_hashes` watch
+went critical on `/provenance/` and `/index/`, the first pages served fresh
+from 7.2. The wp-i18n line did not change.
+
+## Before a core update: compute from source
+
+Both core scripts can be rebuilt from the release's own files, so the new hashes
+can go into the rule before the update rather than after the break. This prints
+them for the import map that holds `@wordpress/interactivity` alone (the one the
+site's pages carry) and for the emoji module. `V` is the version you are about to
+install, as the WordPress/WordPress GitHub mirror tags it:
+
+```bash
+V=7.2
+python3 -I - "$V" <<'EOF'
+import sys, re, json, hashlib, base64, urllib.request
+v, site = sys.argv[1], 'https://juanlentino.com'
+raw = 'https://raw.githubusercontent.com/WordPress/WordPress/' + v + '/wp-includes/'
+get = lambda p: urllib.request.urlopen(raw + p).read()
+h = lambda b: '%d sha256-%s' % (len(b), base64.b64encode(hashlib.sha256(b).digest()).decode())
+pk = get('assets/script-modules-packages.php').decode()
+ver = re.search(r"'interactivity/index\.js' => array\(.*?'version' => '([^']+)'", pk, re.S).group(1)
+url = site + '/wp-includes/js/dist/script-modules/interactivity/index.min.js?ver=' + ver
+imap = json.dumps({'imports': {'@wordpress/interactivity': url}}, separators=(',', ':'))
+print('importmap   ', h(b'\n' + imap.encode() + b'\n'))
+loader = get('js/wp-emoji-loader.min.js').rstrip()
+print('emoji-module', h(b'\n' + loader + b'\n//# sourceURL=' + site.encode() + b'/wp-includes/js/wp-emoji-loader.min.js\n'))
+EOF
+```
+
+It reproduces 7.1.4's and 7.2.0's hashes in the table byte for byte. Add what it
+prints to the rule beside the current hashes, install the update, purge, and drop
+the old pair once the watch reads clean. It cannot see a new inline script a
+release adds, so the live recompute above still has the last word.
 
 ## Checklist (Report-Only, then enforced)
 
