@@ -208,3 +208,23 @@ function snt_require_wp_speculation_rules() {
 	require_once $dir . '/class-wp-url-pattern-prefixer.php';
 	require_once $dir . '/speculative-loading.php';
 }
+
+/**
+ * Load core's feed functions (wp_get_feed_namespaces() and the 7.2
+ * wp_feed_namespaces filter), or end the suite RED. feed.php sits in
+ * wp-includes itself, beside html-api/. The suite stubs what it calls.
+ */
+function snt_require_wp_feed() {
+	if ( function_exists( 'wp_get_feed_namespaces' ) ) {
+		return;
+	}
+	$dir = snt_wp_html_api_dir();
+	$dir = '' === $dir ? '' : dirname( $dir );
+	if ( '' === $dir || ! is_file( $dir . '/feed.php' ) ) {
+		echo "FAIL: WordPress's wp-includes/feed.php is not on this machine, so the namespace pins below would assert nothing.\n";
+		echo "      Fetch it: bash tools/fetch-wp-test-core.sh <dir>, then export SNT_WP_HTML_API=<dir>/html-api.\n";
+		echo "\nResult: 0 passed, 1 failed.\n";
+		exit( 1 );
+	}
+	require_once $dir . '/feed.php';
+}
