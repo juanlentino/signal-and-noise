@@ -46,7 +46,7 @@ No page had an inline event handler (`onload=` and the like).
 | `<script id="sn-theme-init">` | theme, `inc/dark-mode.php` | `sha256-+aDIk0AQYDEK+tK47t/wNITT4nprLRPhL+LH2Hb8THs=` | the theme changes the script or `SN_THEME_STORAGE_KEY` |
 | `<script id="wp-importmap" type="importmap">` | core | `sha256-6ascm6yg6IcTcBL/VtvJ2YJpJk3JziS3XH5gGwLIKrQ=` (7.2.0; was `sha256-nDdvIdepphkM1DmcFvFfT7yhaSeF56J2LVRZSjn+74s=` on 7.1.4) | every core update (the map carries module `ver=` hashes) |
 | `<script type="module">` (emoji loader) | core | `sha256-Yz74he1NkL3p7JyBKCQdcEZ3TKHl9nZ7iEw19zT/w+s=` (7.2.0; was `sha256-iplf8gaE6Q7wxi4LmVk6F7Cwwuk4JEp+qC/FWJul78o=` through 7.1.4) | core changes the loader |
-| `<script type="speculationrules">` | core + `inc/speculation.php` | none needed | allowed by `'inline-speculation-rules'` |
+| `<script type="speculationrules">` | core, shaped by the plugin's speculative-loading switch (`inc/speculation.php` is the fallback without the plugin) | `sha256-csicUMc8FZIY/sWD/ykN5CPVG1RKeNt0Z9wMltjrt4I=` (switch on, live 2026-12-16); `sha256-e19PR7/oWVDBa6TdvBeUye2bV1TNHhkHNxaJFzsjSPo=` with the switch off | the switch, the exclude list, a core change to the rules, the site's paths. Per spec `'inline-speculation-rules'` allows it with no hash; observed otherwise, see below |
 | `<script id="wp-i18n-js-after">` (notes and attachment pages) | core, through the theme's `sn-copy` dependency on `wp-a11y` (`inc/sn-copy.php`) | `sha256-wv9t8ovqnH4ayVaS46LraLM76HAxxF+W6+UxmHbZ6oI=` | core changes wp-i18n's text-direction line, or the site's locale writes right to left |
 
 The theme-init hash is pinned in code as `SN_THEME_INIT_SHA256`, and
@@ -90,6 +90,52 @@ Each hash is over exactly the bytes between the opening tag's `>` and
 `</script>`, leading and trailing newline included. Sizes on 2026-10-17:
 theme-init 156 bytes, import map 155, emoji module 3055. On 7.2.0: import map
 155, emoji module 3180.
+
+## Speculation rules: one block per switch position (2026-12-16)
+
+The plugin's speculative-loading switch (`perf.speculative_loading`, Settings >
+Front end, on by default) now decides what core prints: until 2026-12-16 the
+theme set prerender/moderate after the plugin, so the off position changed
+nothing on the front end. The block is one line of JSON between a leading and a
+trailing newline, and the Cloudflare policy pins its hash.
+
+| State | Block | Hash |
+|---|---|---|
+| Plugin active, switch on (the default) | `prerender`, eagerness `moderate` | `sha256-csicUMc8FZIY/sWD/ykN5CPVG1RKeNt0Z9wMltjrt4I=` (in the live policy; the live `/notes/` block hashed to it on 2026-12-16) |
+| Plugin active, switch off | `prefetch`, eagerness `conservative` | `sha256-e19PR7/oWVDBa6TdvBeUye2bV1TNHhkHNxaJFzsjSPo=` |
+| Plugin absent | `prerender`, `moderate`, without `/contact/*` | `sha256-nWK0yAmDScfo0ekKZfG5CC05sDDDT6r7kviwn7NehK4=` |
+
+The switch-off block, exactly (399 bytes with its two newlines):
+
+```
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/signal-and-noise/*","/*\\?(.+)","/contact/*"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+```
+
+**Before turning the switch off, add
+`'sha256-e19PR7/oWVDBa6TdvBeUye2bV1TNHhkHNxaJFzsjSPo='` to `script-src` in the
+Cloudflare rule.** Without it Chromium may refuse the block: speculative
+loading then does nothing, with no visible error outside the console, and
+pages still work. Adding it early is harmless; the switch-on hash stays.
+
+Whether `'inline-speculation-rules'` alone would allow the block, as two dated
+statements and nothing more:
+
+- **Per spec:** the keyword allows inline `speculationrules` scripts with no
+  hash.
+- **Observed 2026-10-18:** Chromium 152 still reported such blocks on the live
+  site under a policy that carried the keyword, and named their hash (recorded
+  in the plugin's `inc/csp-hash-parts.php`). The policy has pinned the hash
+  since. Nobody has re-tested on a later Chromium.
+
+The switch-off hash holds only while the host leaves core's defaults alone:
+`WP_SPECULATIVE_LOADING_DEFAULT_MODE` or `_EAGERNESS` (a constant or an
+environment variable) changes what `auto` resolves to, and so the block. The
+live block cannot show whether either is set, because prerender/moderate
+overrides them. The hashes also move with the exclude list, the site's home
+path and directory names, and core's rule shape. All three states are computed
+on core 7.2.0's own `wp_print_speculation_rules()` in
+`tests/speculation-defers-to-plugin.php`, and the switch-on state matched the
+live `/notes/` block byte for byte on 2026-12-16.
 
 ## The proposed script-src
 

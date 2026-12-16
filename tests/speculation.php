@@ -28,6 +28,8 @@ function add_filter( $hook, $cb, $priority = 10, $accepted_args = 1 ) {
 function add_action( $hook, $cb, $priority = 10, $accepted_args = 1 ) {
 	return add_filter( $hook, $cb, $priority, $accepted_args );
 }
+// No plugin callback is on the filter here: tests/speculation-defers-to-plugin.php covers that.
+function has_filter( $hook, $cb = false ) { return false; }
 function apply_filters( $hook, $value, ...$args ) {
 	foreach ( $GLOBALS['__filters'][ $hook ] ?? array() as $entry ) {
 		$value = $entry[0]( $value, ...$args );
