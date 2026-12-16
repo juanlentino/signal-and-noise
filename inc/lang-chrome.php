@@ -187,3 +187,4 @@ foreach ( array( 'core/navigation', 'core/html' ) as $sn_chrome_block ) {
 unset( $sn_chrome_block );
 
 require_once __DIR__ . '/lang-chrome-footer.php';
+require_once __DIR__ . '/lang-skip-link.php';
