@@ -6,7 +6,7 @@
  * prints the same string on the three pages that render whole from PHP
  * (inc/frontend-filters.php). Core runs as en_US on every request, so a
  * Spanish page, marked lang="es-AR", carried that one English string, read
- * out by a screen reader in a Spanish voice. Owner, 2026-12-17: on Spanish
+ * out by a screen reader in a Spanish voice. Owner, 2026-12-16: on Spanish
  * pages it reads "Saltar al contenido". English pages are untouched.
  *
  * Run: php tests/lang-skip-link.php

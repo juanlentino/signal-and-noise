@@ -13,7 +13,7 @@
  * a language pack would. A full es_AR pack was weighed and not used: core
  * updates it by itself, and it would replace wording the owner approved.
  *
- * Owner, 2026-12-17: "Saltar al contenido".
+ * Owner, 2026-12-16: "Saltar al contenido".
  *
  * @package signal-and-noise
  */
