@@ -60,7 +60,10 @@ ok( strpos( $body, 'WordPress' ) !== false, 'body references the platform (WordP
 ok( strpos( $body, 'Signal & Noise' ) !== false, 'body references the theme name' );
 ok( strpos( $body, '&amp;' ) === false, 'plain text: the theme header entity is decoded, never printed as &amp;' );
 ok( strpos( $body, 'https://orcid.org/0009-0006-8151-5920' ) !== false, 'PROFILES lists the ORCID iD' );
-ok( strpos( $body, '10.5.0' ) !== false, 'body carries the theme version (read from wp_get_theme, no drift)' );
+ok( strpos( $body, '10.5.0' ) === false, 'body names the theme without its version number' );
+ok( strpos( $body, "/* THEME */\nSignal & Noise\n" ) !== false, 'the THEME section is the theme name alone' );
+ok( strpos( $body, "Standards - HTML5, CSS3, WordPress Full Site Editing\n" ) !== false, 'the Standards line lists the web standards and the platform, and ends there' );
+ok( strpos( $body, 'Hosting: a managed server, with Cloudflare for the CDN and DNS.' ) !== false, 'plugin absent: the fallback Hosting line describes the hosting in general terms' );
 ok( strpos( $body, 'open.spotify.com' ) !== false, 'body lists the Spotify profile (lockstep with footer)' );
 ok( strpos( $body, 'x.com/juan_lentino' ) !== false, 'body lists the X profile (v10.13.4, lockstep with footer)' );
 ok( false === strpos( $body, "\xE2\x80\x94" ), 'body uses straight ASCII, no em-dash U+2014 (v10.13.4)' );

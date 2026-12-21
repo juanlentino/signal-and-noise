@@ -43,12 +43,11 @@ function sn_humans_txt_is_request( $route ) {
  * @return string
  */
 function sn_humans_txt_body() {
-	$theme   = wp_get_theme();
-	$author  = (string) $theme->get( 'Author' );
+	$theme  = wp_get_theme();
+	$author = (string) $theme->get( 'Author' );
 	// The theme header comes back HTML-escaped ("Signal &amp; Noise"); this
 	// file is plain text.
-	$name    = html_entity_decode( (string) $theme->get( 'Name' ), ENT_QUOTES, 'UTF-8' );
-	$version = (string) $theme->get( 'Version' );
+	$name   = html_entity_decode( (string) $theme->get( 'Name' ), ENT_QUOTES, 'UTF-8' );
 
 	$lines = array(
 		'/* TEAM */',
@@ -64,7 +63,7 @@ function sn_humans_txt_body() {
 		'https://orcid.org/0009-0006-8151-5920',
 		'',
 		'/* TECHNOLOGY */',
-		'Standards - HTML5, CSS3, WordPress Full Site Editing, PHP 8.0+',
+		'Standards - HTML5, CSS3, WordPress Full Site Editing',
 	);
 	// 2026-10-06: one source of truth. The colophon's facts live in the
 	// companion plugin ([sn_colophon]); humans.txt prints the same words. The
@@ -72,13 +71,13 @@ function sn_humans_txt_body() {
 	$facts = function_exists( 'sn_colophon_plain_facts' ) ? (array) sn_colophon_plain_facts() : array(
 		'Platform'         => 'WordPress with Full Site Editing, no page builder.',
 		'Code'             => 'hand-written PHP, plain JavaScript and theme.json, no build step.',
-		'Hosting'          => 'Cloudways, with Cloudflare for the CDN and DNS.',
+		'Hosting'          => 'a managed server, with Cloudflare for the CDN and DNS.',
 		'Type'             => 'Bebas Neue for headings, DM Mono for body text.',
 	);
 	foreach ( $facts as $label => $text ) {
 		$lines[] = $label . ': ' . $text;
 	}
-	array_push( $lines, '', '/* THEME */', $name . ' v' . $version, '' );
+	array_push( $lines, '', '/* THEME */', $name, '' );
 
 	return implode( "\n", $lines ) . "\n";
 }
