@@ -20,7 +20,7 @@ adds a bullet below. A release is a separate, deliberate act:
 - **The README and two archived changelog entries describe the theme in general terms.** The README's Stack and Install sections give the minimum requirements (WordPress 7.0+, PHP 8.3+), the tested-up-to version and how the theme is distributed. The archived 2026.12.4 and 2026.12.3 entries say what each release changed. Documentation only.
 
 ### Changed
-- **`/humans.txt` describes the site's technology in general terms.** Its Standards line lists HTML5, CSS3 and WordPress Full Site Editing, its THEME section names the theme, and without the companion plugin its Hosting line reads "a managed server, with Cloudflare for the CDN and DNS." With the plugin, the stack lines stay the colophon's own. Test: `tests/humans-txt.php`.
+- **`/humans.txt`: the theme's own lines list the standards and name the theme.** Its Standards line lists HTML5, CSS3 and WordPress Full Site Editing, its THEME section names the theme, and without the companion plugin its Hosting line reads "a managed server, with Cloudflare for the CDN and DNS." With the plugin, the stack lines stay the colophon's own. Test: `tests/humans-txt.php`.
 
 ## [2026.12.5] - 2026-12-17 — The skip link reads in Spanish on Spanish pages
 
