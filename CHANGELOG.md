@@ -12,6 +12,9 @@ adds a bullet below. A release is a separate, deliberate act:
 
 ## [Unreleased]
 
+### Fixed
+- **CI installs its dev tools again.** `roave/security-advisories` refuses PHP below 8.3.38 as of 2026-12-21, so `composer install` failed in the PHPStan and coding-standards jobs on every pull request. The Composer platform pin in `composer.json` moves from 8.3.37 to 8.3.38, as the plugin's did. Dev tooling only: nothing the theme ships changes.
+
 ## [2026.12.5] - 2026-12-17 — The skip link reads in Spanish on Spanish pages
 
 ### Fixed
