@@ -156,10 +156,6 @@ against a few pages, not just the home page: a page that enqueues another
 script module gets a different import map, and only a single note carries
 `wp-i18n-js-after`.
 
-WordPress 7.2.0 changed both core hashes (2026-12-08): the interactivity
-module's `ver=` changed, so the import map changed, and core rewrote the emoji
-loader. The wp-i18n line did not change.
-
 ## Before a core update: compute from source
 
 Both core scripts can be rebuilt from the release's own files, so the new hashes
