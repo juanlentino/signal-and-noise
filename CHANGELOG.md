@@ -12,6 +12,9 @@ adds a bullet below. A release is a separate, deliberate act:
 
 ## [Unreleased]
 
+### Documentation
+- **The README says how the theme builds on core.** A new "Built on core" section lists the core pieces the theme is assembled from (`theme.json`, block templates and patterns, PHP-only blocks, Block Bindings, Block Hooks, the Time to Read block, the HTML API, Speculation Rules, feed namespaces, the Abilities API), what it adds where core has nothing, and the one core behavior it turns off, each with the file to open. README only: nothing a visitor sees changes.
+
 ## [2026.12.5] - 2026-12-17 — The skip link reads in Spanish on Spanish pages
 
 ### Fixed

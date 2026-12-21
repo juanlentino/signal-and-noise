@@ -4,6 +4,23 @@ A white-first, clinical-industrial **WordPress Full Site Editing block theme** w
 
 ![Signal & Noise](screenshot.png)
 
+## Built on core
+
+The theme is assembled from what WordPress gives a block theme, with no build step and no page builder. Each line names the file to open.
+
+- **`theme.json` first.** The palette, type scale and spacing are `theme.json` settings, and dark mode redefines the same preset properties instead of shipping a second stylesheet: [`theme.json`](theme.json).
+- **Block templates, parts and patterns.** Every page is a block template ([`templates/`](templates/), [`parts/`](parts/)), and the house forms are registered patterns: [`inc/patterns.php`](inc/patterns.php).
+- **PHP-only blocks (7.0).** Template furniture that used to be shortcodes is registered as server-rendered blocks through `supports.autoRegister`, so it shows in the site editor's List View with no JavaScript build: [`inc/blocks-php-only.php`](inc/blocks-php-only.php).
+- **Block Bindings.** Post and site fields reach core blocks through two registered sources: [`inc/block-bindings.php`](inc/block-bindings.php).
+- **Block Hooks.** The closing part of a note is placed by rule, not by hand: [`inc/block-hooks.php`](inc/block-hooks.php).
+- **Core's Time to Read block** shows reading time on notes: [`inc/post-time-to-read.php`](inc/post-time-to-read.php).
+- **HTML API.** Markup is rewritten with `WP_HTML_Tag_Processor`, for example the article table of contents: [`inc/article-toc.php`](inc/article-toc.php).
+- **Speculation Rules.** Core's configuration stands unless the owner's switch in the companion plugin says otherwise; the theme's filter is a fallback, never an override: [`inc/speculation.php`](inc/speculation.php).
+- **Feed namespaces (7.2).** Media RSS is declared through core's `wp_feed_namespaces` filter: [`inc/feed-enrichment.php`](inc/feed-enrichment.php).
+- **Abilities API.** The theme registers read and generation abilities for agents: [`inc/abilities-content.php`](inc/abilities-content.php).
+
+Where core has nothing yet, the theme adds its own: view transitions between the notes index and a note ([`inc/blocks-view-transitions.php`](inc/blocks-view-transitions.php)) and the reader's command palette. One core behavior is turned off on purpose: `wptexturize`, so quotes render straight as authored ([`inc/disable-smart-quotes.php`](inc/disable-smart-quotes.php)).
+
 ## Design DNA
 
 - **Palette** — `void` #ffffff · `asphalt` #f5f5f5 · `concrete` #d9d9d9 · `rust` #666 · `bone` #000 · `blood` #e00404 · `signal` #ff4c47 (all driven by `theme.json`)
