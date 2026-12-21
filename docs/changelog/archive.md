@@ -4294,7 +4294,7 @@ Both Rights bullets rewritten so the default and the exception travel together, 
 - **The early-career fold no longer vanishes from printed resumes** ([print.css](assets/css/print.css)). `.sn-resume-fold` is a `<details>` that ships closed, and a closed `<details>` omits its content from print entirely, so the most-printed page on the site was silently dropping a section. Folds now force open for paper and the `+`/`–` affordance is suppressed. The "Download PDF" button is also stripped, having previously printed as a bordered box followed by its own raw URL.
 - **Two bare `font-size: 0.7rem` declarations join the 11px floor** ([inc/page-notes-render.php](inc/page-notes-render.php)) — the `/notes` eyebrow, meta, section label, and subscribe line now use `max(0.7rem, 11px)` like every peer, including two overrides in the same file.
 - **The cross-package listener count disagreed in three places** — `functions.php` said 7, `docs/WORDPRESS-REFERENCE.md` said 8, and `tests/cross-package-listeners.php` said 8 while testing 9. Nine are live; `sn_seo_robots_directives` (added v10.51.1) was never tabled. All three now say 9, the §10.0 table gains its row, and the suite's meta summary accounts for all nine. Two suite sections were also both numbered "Contract 9"; the robots section is renumbered 11.
-- **A stale module path in [docs/MONITORING.md](docs/MONITORING.md)** pointed at the theme's `inc/og-image.php`, which moved to the plugin as `inc/og-card-generator.php` in v8.4.0.
+- **A stale module path in docs/MONITORING.md** pointed at the theme's `inc/og-image.php`, which moved to the plugin as `inc/og-card-generator.php` in v8.4.0.
 
 ### Removed
 
@@ -4597,7 +4597,7 @@ Shipped across v10.51.0 and v10.51.1 and made permanent here: site search covers
 - [assets/css/critical.css](assets/css/critical.css) → [assets/css/article.css](assets/css/article.css): the inlined critical CSS's back half (~575 lines — the v9.0.0 view-transitions block, the pull-quote/compare-columns/steps patterns, post-closing, all `.single-post` article internals, frontmatter, typography detailing, the cmdk kill-switch) moved VERBATIM into a new `assets/css/article.css`, appended LAST to `sn_css_combine_sources()`. Cascade-safe by construction: those rules were the last stylesheet layer in the document (inline at `wp_head` 50, after every `<link>`), and last-in-the-combined preserves every source-order tie against base/layout/components/responsive/command-palette; the remaining inline front half shares no selector+property pair with the moved rules (verified per selector family). Zero FOUC: the combined sheet has been render-blocking since v10.21.6. Every page head sheds the article payload. Guarded against the v10.21.6 "63 green suites missed it" class in [tests/asset-combine.php](tests/asset-combine.php): the inlined file must NOT contain a known article selector, the source list must include article.css, and the built combined output must contain the moved selectors. Fallback enqueues ([inc/assets-frontend.php](inc/assets-frontend.php)), the editor list ([inc/setup.php](inc/setup.php)), and the stale custom.css-era header comments updated to match.
 - [inc/notes-index-helpers.php](inc/notes-index-helpers.php): the 13 pure /notes-index helpers extracted VERBATIM from [inc/page-notes-render.php](inc/page-notes-render.php) (966 → ~700 lines, render path only). The documented load-bearing `SN_NOTES_RENDER_TEST` mid-file return — the ordering hack that already forced the v10.42.2 emergency extraction — is retired; the three fixtures that required the renderer for its helpers now require the module directly, and the new [tests/notes-index-helpers.php](tests/notes-index-helpers.php) proves the helpers load with no renderer and no sentinel.
 - [inc/frontend-filters.php](inc/frontend-filters.php): all five anonymous hook closures are now named functions (`sn_skip_link`, `sn_spotify_embed_dark`, `sn_social_link_relative_url`, `sn_generator_meta_buffer_start`, `sn_strip_generator_meta`) behind the standard `SN_FRONTEND_FILTERS_TEST` wiring guard. One of the last behavior-bearing modules with no tests file gets one: [tests/frontend-filters.php](tests/frontend-filters.php) pins the output-buffer generator rewrite in/out AND the core/social-link path-relative shim in/out, plus the hook wiring. Behavior unchanged; the upstream-WP-issue TODO stays a TODO (filing it is an owner action).
-- [docs/WORDPRESS-REFERENCE.md](docs/WORDPRESS-REFERENCE.md) §10.0: the cross-package contract table now lists all **8** live theme-listener hooks (it had drifted to 4) — adding `sn_seo_singular_description` (v10.13.0), `sn_og_image_url` (v10.39.0), `sn_cf_purge_urls_for_post` (v10.38.0), and `sn_gh_latest_theme_tag_error_result` (v10.43.0, the plugin's v9.54.0 deploy-card error seam) — and [tests/cross-package-listeners.php](tests/cross-package-listeners.php) extends from 4 to 8 pinned listener contracts (the error seam's pin proves the theme's own recorded failure reason wins over the plugin-resolved value, via now-stateful site-transient stubs).
+- docs/WORDPRESS-REFERENCE.md §10.0: the cross-package contract table now lists all **8** live theme-listener hooks (it had drifted to 4) — adding `sn_seo_singular_description` (v10.13.0), `sn_og_image_url` (v10.39.0), `sn_cf_purge_urls_for_post` (v10.38.0), and `sn_gh_latest_theme_tag_error_result` (v10.43.0, the plugin's v9.54.0 deploy-card error seam) — and [tests/cross-package-listeners.php](tests/cross-package-listeners.php) extends from 4 to 8 pinned listener contracts (the error seam's pin proves the theme's own recorded failure reason wins over the plugin-resolved value, via now-stateful site-transient stubs).
 - [functions.php](functions.php): the header module map regenerated against the actual require list (it had drifted to ~33 of 56 requires; the map now names every module in load order).
 - [style.css](style.css): the frozen 3.9.x-era changelog block (~178 lines nothing parsed) deleted, leaving a one-line pointer at CHANGELOG.md.
 
@@ -6944,7 +6944,7 @@ The Signal & Noise theme becomes a first-class WP 7.0 Abilities API consumer-sur
 - **Theme-owned registration, not plugin-proxied.** Theme-domain knowledge (design tokens, patterns, /notes pillars) belongs in the theme. Lifecycle coupling makes natural sense: swap themes, the abilities swap with them. See [`docs/superpowers/specs/2026-05-24-theme-ai-abilities-design.md`](docs/superpowers/specs/2026-05-24-theme-ai-abilities-design.md) §3 for the full rationale.
 - **Defensive category registration via `wp_has_ability_category` guard.** Per source-verified WP behavior at `class-wp-ability-categories-registry.php:57-67`, double-registration fires `_doing_it_wrong`. The plugin also registers `diagnostics`, `content`, `ai-generation`; the theme's first-mover guard handles theme-only / plugin-only / both-installed install states cleanly.
 - **`function_exists('snt_ai_generate_with_constraints')` guard for generative abilities.** Theme→plugin coupling is a one-directional function call, not a filter. Brief windows where the theme ships before the plugin produce clean `ai_helper_unavailable` errors instead of fatals.
-- **Cross-package filter contract stays at 3.** No new filters added. The existing `sn_purge_all_caches_result`, `sn_clear_template_overrides_result`, `sn_og_font_paths` from v8.4.0 are unchanged. See [`docs/WORDPRESS-REFERENCE.md`](docs/WORDPRESS-REFERENCE.md) §10.0.
+- **Cross-package filter contract stays at 3.** No new filters added. The existing `sn_purge_all_caches_result`, `sn_clear_template_overrides_result`, `sn_og_font_paths` from v8.4.0 are unchanged. See `docs/WORDPRESS-REFERENCE.md` §10.0.
 - **Model pinning inherited from plugin.** Theme abilities don't re-pin the AI model — `snt_ai_generate_with_constraints` already pins Sonnet 4.6 (v3.7.2+). One source of truth, theme inherits.
 
 ### Files
@@ -7203,8 +7203,8 @@ Brings the only Phase 4 file forward into the early-completion bucket, ahead of 
 ### Changed
 
 - **Deleted `mu-plugins/` directory from the theme repo.** Contained `README.md`, `rss-plausible-tracker.php`, and `tests/bot-detection.php`. All three moved to the companion plugin (`inc/rss-plausible-tracker.php` + `tests/bot-detection.php`).
-- **[`docs/WORDPRESS-REFERENCE.md`](docs/WORDPRESS-REFERENCE.md) §10.0:** updated to reflect Phase 4 partial completion. Phase 4 is now empty — the only file it was scheduled to migrate is in the plugin.
-- **[`docs/WORDPRESS-REFERENCE.md`](docs/WORDPRESS-REFERENCE.md) §4, §5, §6, §7:** four `mu-plugins/rss-plausible-tracker.php` reference pointers updated to point at the new location in the companion plugin repo. §5's framing about "supports both install paths" rewritten to historical past tense.
+- **`docs/WORDPRESS-REFERENCE.md` §10.0:** updated to reflect Phase 4 partial completion. Phase 4 is now empty — the only file it was scheduled to migrate is in the plugin.
+- **`docs/WORDPRESS-REFERENCE.md` §4, §5, §6, §7:** four `mu-plugins/rss-plausible-tracker.php` reference pointers updated to point at the new location in the companion plugin repo. §5's framing about "supports both install paths" rewritten to historical past tense.
 
 ### Coordinated plugin release
 
@@ -7245,7 +7245,7 @@ This is Phase 1 of a 4-phase split. Phase 2 will migrate the self-updater itself
 
 ### Added (docs)
 
-- **[`docs/WORDPRESS-REFERENCE.md`](docs/WORDPRESS-REFERENCE.md) §10.0** — new "Theme + companion plugin split" section documenting the contract surface (7 hooks: 5 filters + 2 actions), migration phases, and conventions for adding new cross-package interactions.
+- **`docs/WORDPRESS-REFERENCE.md` §10.0** — new "Theme + companion plugin split" section documenting the contract surface (7 hooks: 5 filters + 2 actions), migration phases, and conventions for adding new cross-package interactions.
 - **[`CLAUDE.md`](CLAUDE.md)** — companion plugin pointer added to the *Project* section.
 
 ### Contract surface (7 hooks)
@@ -7289,7 +7289,7 @@ Authored via the `superpowers:brainstorming` → `superpowers:writing-plans` →
 
 ## [8.1.1] — Handbook hygiene pass — strip i18n, refresh headers
 
-Five mechanical hygiene items aligning the theme with the [WordPress Theme Developer Handbook](https://developer.wordpress.org/themes/) where it costs us little. The deliberate deviations (custom self-updater, external HTTP from theme code, business logic in `inc/`, `mu-plugins/` shipped from the theme repo) remain intentional and are NOT addressed here — they're documented in [docs/WORDPRESS-REFERENCE.md](docs/WORDPRESS-REFERENCE.md) §10 and accepted as the price of running a private single-site theme. The companion plugin split and inline-styles refactor are deferred to their own future phases.
+Five mechanical hygiene items aligning the theme with the [WordPress Theme Developer Handbook](https://developer.wordpress.org/themes/) where it costs us little. The deliberate deviations (custom self-updater, external HTTP from theme code, business logic in `inc/`, `mu-plugins/` shipped from the theme repo) remain intentional and are NOT addressed here — they're documented in docs/WORDPRESS-REFERENCE.md §10 and accepted as the price of running a private single-site theme. The companion plugin split and inline-styles refactor are deferred to their own future phases.
 
 ### Changed
 
@@ -7360,7 +7360,7 @@ Documented in the design spec at [docs/superpowers/specs/2026-05-15-notes-feed-r
 
 - No CSS edits. Existing `.sn-notes-feed { margin-top/bottom: clamp(2rem, 4vw, 3rem) }` translates cleanly to the new context.
 - No new copy, no new links, no new design tokens.
-- `templates/page-notes.html` (FSE fallback) untouched — per [WORDPRESS-REFERENCE.md §10.4](docs/WORDPRESS-REFERENCE.md), it's deliberate incident-response infrastructure that's allowed to drift.
+- `templates/page-notes.html` (FSE fallback) untouched — per WORDPRESS-REFERENCE.md §10.4, it's deliberate incident-response infrastructure that's allowed to drift.
 - `<footer>` element retained (vs. switching to `<aside>`). At HTML5-spec level, `<footer>` is not strictly position-bound; the markup-semantic shift to `<aside>` isn't worth a placement-only change.
 
 ### Why patch + cap note
@@ -8216,12 +8216,12 @@ Plus the second long-form companion essay landed at `/provenance/as-substrate/`,
 
 - **`/notes` hang root-caused, fixed, and architecturally hardened.** UTF-8 byte-vs-character bug in `sn_og_wrap_lines()` truncation loop fixed with `mb_substr` + `$guard` ceiling. OG card generation is now non-blocking on the request path; cards generate proactively via `wp_after_insert_post` and one-time backfill, never lazily on cache-miss. (`e006841`, `3645cc3`)
 - **CI smoke test workflow** at [.github/workflows/smoke-test.yml](.github/workflows/smoke-test.yml). PHP lint + 6-route live check on every push and 15-min schedule. Catches regressions within 15 seconds. (`38cc5b0`)
-- **Cloudflare HTML caching support.** New [inc/cloudflare-purge.php](inc/cloudflare-purge.php) module: configurable token + zone (constants or admin UI), auto-purge on post save and theme update, manual purge button, last-purge timestamp display. New [docs/CACHING.md](docs/CACHING.md) with full Cache Rule setup. (`0e9518a`)
+- **Cloudflare HTML caching support.** New [inc/cloudflare-purge.php](inc/cloudflare-purge.php) module: configurable token + zone (constants or admin UI), auto-purge on post save and theme update, manual purge button, last-purge timestamp display. New docs/CACHING.md with full Cache Rule setup. (`0e9518a`)
 - **Two pillar essays surfaced on `/notes`.** Cards link to on-site long-forms (not SSRN); read-times pulled dynamically via `[sn_reading_time slug="..."]` so figures stay in sync with the cached value on each long-form post. (`cbe3ee5`)
 - **`/provenance/as-substrate/` long-form** — companion to SSRN paper 2 ("Provenance as Substrate: A Cryptographic Identifier Framework for Music Rights and Royalty Infrastructure", Abstract 6730343). Six anchored sections, paired SVG analogy diagram (envelopes-with-tags ↔ file-with-fingerprint), cost-scaling SVG in Section 6. (`73082e6` + `b841daf` + `28a0cde` + `2ca4d1c`)
 - **Self-healing template-override clear.** mtime-based detection in [inc/template-maintenance.php](inc/template-maintenance.php) closes the gap where template-only deploys (no `Version:` bump) didn't trigger `wp_template` DB override clears, leading to silent stale-template rendering on `/notes`. Now self-heals on every admin pageview after any `templates/*.html` or `parts/*.html` change. (`0e9518a`)
 - **Pillar card read-times made dynamic** via new `slug` attribute on `[sn_reading_time]`. Single source of truth across `/provenance`, `/notes`, and each long-form's byline. (`949007e`, `cbe3ee5`)
-- **Operational documentation.** New [docs/MONITORING.md](docs/MONITORING.md) covers all four monitoring tiers (architectural, CI smoke, Uptime Kuma, future) with copy-pasteable Uptime Kuma monitor config and incident-response checklist that routes through the `superpowers:systematic-debugging` skill.
+- **Operational documentation.** New docs/MONITORING.md covers all four monitoring tiers (architectural, CI smoke, Uptime Kuma, future) with copy-pasteable Uptime Kuma monitor config and incident-response checklist that routes through the `superpowers:systematic-debugging` skill.
 
 ### Original detailed entries follow
 
@@ -8270,7 +8270,7 @@ to be caught before it reaches a user-visible failure.
 
 - **Workflow security:** the `run:` blocks consume only hardcoded URLs and never interpolate `github.event.*` fields (commit messages, PR titles, branch names) into shell, so there is no command-injection surface. Documented as a top-of-file comment so future edits don't introduce one.
 
-- **Documented monitoring playbook** at [docs/MONITORING.md](docs/MONITORING.md). Covers the four tiers (architectural, smoke tests, Uptime Kuma, future), step-by-step Uptime Kuma monitor setup with copy-pasteable URL/keyword/interval table for the six routes, notification routing recommendations, and an incident response checklist that points back to the `superpowers:systematic-debugging` skill so the next incident gets diagnosed before being patched.
+- **Documented monitoring playbook** at docs/MONITORING.md. Covers the four tiers (architectural, smoke tests, Uptime Kuma, future), step-by-step Uptime Kuma monitor setup with copy-pasteable URL/keyword/interval table for the six routes, notification routing recommendations, and an incident response checklist that points back to the `superpowers:systematic-debugging` skill so the next incident gets diagnosed before being patched.
 
 - **Uptime Kuma monitors** are documented in `docs/MONITORING.md` for the user to add via the UK web UI on the existing Railway instance. UK doesn't have a public API for programmatic monitor creation, so this step requires manual UI entry — but the guide has the table ready to paste.
 

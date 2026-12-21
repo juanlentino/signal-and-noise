@@ -132,8 +132,8 @@ function sn_gh_latest_theme_tag_fetch() {
 /**
  * v4.1.1 (X-01 in plugin's audit): expose sn_gh_latest_theme_tag() as a
  * filter so the companion plugin (signal-and-noise-tools) can fetch the
- * latest theme tag without calling a theme function directly. Per
- * WORDPRESS-REFERENCE.md §10, plugin → theme calls go through filter/action
+ * latest theme tag without calling a theme function directly. By this
+ * theme's convention, plugin → theme calls go through filter/action
  * contracts — never function_exists guards on theme functions. The plugin
  * dispatches apply_filters('sn_gh_latest_theme_tag_result', null) and
  * this filter substitutes the GitHub tag. Returns null when the call fails

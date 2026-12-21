@@ -7,8 +7,8 @@
  * title); inc/page-index-render.php emits a full HTML document aggregating
  * the site — Notes (post_type=post), Pages (post_type=page), and the
  * discography (sn_discography_entries filter) — reusing the brutalist
- * tabular row idiom. Like every postless route it MUST force HTTP 200
- * (WORDPRESS-REFERENCE gotcha #40). Mirrors tests/humans-txt.php.
+ * tabular row idiom. Like every postless route it MUST force HTTP 200.
+ * Mirrors tests/humans-txt.php.
  *
  * @since theme v10.7.0
  */

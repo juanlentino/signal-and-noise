@@ -186,4 +186,4 @@ These don't block the scaffolding but should be decided post-launch:
 - **Multimodal (image input)** — alt text generation needs this, but that's WP/ai's job per the hybrid split.
 - **Tool definitions / function calling on our side** — Abilities API (Phase 14) is the WP-native way to expose actions to AI; we don't need to roll custom tool schemas.
 
-This doc lives in the theme repo (alongside the canonical reference docs `WP-API-MAP.md`, `WP-7.0-CHECKLIST.md`, `WORDPRESS-REFERENCE.md`). Update after Phase 7 lands with actual measurement (which features shipped, what broke, what was easier than expected).
+This doc lives in the theme repo (alongside the canonical reference docs `WP-API-MAP.md`, `WP-7.0-CHECKLIST.md`). Update after Phase 7 lands with actual measurement (which features shipped, what broke, what was easier than expected).

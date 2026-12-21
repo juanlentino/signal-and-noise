@@ -461,7 +461,7 @@ function sn_notes_search_redirect_target( $term ) {
 // this seam still lands in the one robots tag core prints. v10.51.0
 // hooked wp_robots and was live-verified inert; the pure logic in
 // sn_notes_search_robots() (tests/notes-index-helpers.php) was always correct,
-// only its wiring was wrong. Cross-package listener #9 (WORDPRESS-REFERENCE §10.0).
+// only its wiring was wrong. Cross-package listener #9.
 add_filter( 'sn_seo_robots_directives', function( $directives ) {
 	if ( ! function_exists( 'sn_notes_search_term' ) || ! function_exists( 'sn_notes_search_robots' ) ) {
 		return $directives;

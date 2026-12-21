@@ -49,8 +49,8 @@ function sn_gh_latest_theme_tag_error() {
  * 2026-07-16 outage while the plugin's card, six inches away, named the cause.
  *
  * Mirrors the tag filter's contract: the theme owns its data, the plugin owns
- * the card. (The plugin never calls a theme function directly — see
- * WORDPRESS-REFERENCE.md §10 and the sn_gh_latest_theme_tag_result seam.)
+ * the card. (The plugin never calls a theme function directly; see the
+ * sn_gh_latest_theme_tag_result seam.)
  *
  * @since theme v10.43.0
  */

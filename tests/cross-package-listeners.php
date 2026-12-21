@@ -574,7 +574,7 @@ foreach ( $expected_contracts as $c ) {
 cpl_true( false !== strpos( $sn_tpl_src, "add_filter( 'sn_seo_robots_directives'" ),
 	"Test meta: contract 'sn_seo_robots_directives' has a listener (source-pinned)" );
 cpl_true( 9 === count( $expected_contracts ) + 1,
-	'Test meta: 9 theme-listener contracts accounted for (WORDPRESS-REFERENCE §10.0 table)' );
+	'Test meta: 9 theme-listener contracts accounted for' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
