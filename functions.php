@@ -94,8 +94,8 @@
  * noticing: it still advertised "Plausible integration" long after Plausible was
  * retired in plugin v6.0.0 and replaced by first-party edge analytics. A
  * second-hand feature list in another package is a claim nothing checks.
- * See [docs/WORDPRESS-REFERENCE.md](docs/WORDPRESS-REFERENCE.md) §10.0 for the
- * cross-package contract surface (9 theme-listener hooks as of the v11.4.5 sweep).
+ * The theme listens on 9 plugin hooks; tests/cross-package-listeners.php pins
+ * each one (as of the v11.4.5 sweep).
  *
  * @package SignalNoise
  * @since 1.0.0

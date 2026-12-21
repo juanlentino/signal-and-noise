@@ -1,36 +1,13 @@
-# A strict script-src
+# Inline scripts and the Content-Security-Policy
 
-**Status, 2026-10-24: ENFORCED.** `'unsafe-inline'` is gone from `script-src` on
-the public WordPress pages. Two Cloudflare Transform Rules carry it, and the
-Report-Only copy used for the rollout was removed on 2026-10-24.
+The site's Content-Security-Policy allows an inline script only when its
+sha256 hash is listed in `script-src`. This page lists the inline scripts the
+theme's pages print, the hash of each, and what a contributor does when one
+changes. A new hash has to be in the live policy before the release that
+prints it is installed; the site owner makes that change.
 
-- **The loose rule** sets `script-src 'self' 'unsafe-inline' ...` on every
-  request outside `/wp-admin` and the MCP hosts.
-- **"CSP enforce (strict)"** runs after it and overrides it with the hashed
-  policy, except when the response carries `X-SN-CSP: lax` (the plugin marks
-  per-request pages: logged-in views, login screens, any page with the
-  AllTerrain form, see `inc/csp-lax-marker.php` in signal-and-noise-tools) or
-  the path starts with `/provhub` (see below):
-
-```
-(not starts_with(http.request.uri.path, "/wp-admin")) and not (http.host in {"mcp.juanlentino.com" "mcp-portal.juanlentino.com"}) and not any(http.response.headers["x-sn-csp"][*] eq "lax") and not starts_with(http.request.uri.path, "/provhub")
-```
-
-The plugin's daily check (`inc/csp-hash-check.php`) reads the pages as a
-stranger and raises a watch when an inline script is not pinned.
-
-## Where the policy lives
-
-The live CSP is a Cloudflare **Transform Rule** (Rules → Transform Rules →
-Modify Response Header), with the other security headers. The theme sends no
-CSP. Today's `script-src`:
-
-```
-script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com
-```
-
-Keep the rule's hostname condition. A rule without one once attached the
-WordPress CSP to Cloudflare's own `/cdn-cgi/access/*` pages.
+The companion plugin runs a daily check (`inc/csp-hash-check.php`) that
+reports an inline script whose hash is not pinned.
 
 ## What an inline-free page still runs inline
 
@@ -79,8 +56,8 @@ never the locale, so the bytes would not differ there. Its hash is pinned as
 `SN_COPY_I18N_CSP_SHA256`, and `tests/sn-copy-csp-hash.php` prints the footer
 through core's real `WP_Scripts` and fails unless that is the only inline
 script on the chain and the constant, this table and the bytes agree. Add the
-one source to the live rule's `script-src`; do not paste a line rebuilt from
-this page, since the live rule carries hashes this table does not. Without it
+one source to the live policy's `script-src`; do not paste a line rebuilt from
+this page, since the live policy carries hashes this table does not. Without it
 nothing breaks (`wp.i18n` then defaults to left to right, and the copy is still
 announced: checked in Chrome under `script-src 'self'`, 2026-11-10), but every
 note logs a violation and the plugin's daily check raises a watch. Chrome's own
@@ -97,7 +74,7 @@ The plugin's speculative-loading switch (`perf.speculative_loading`, Settings >
 Front end, on by default) now decides what core prints: until 2026-12-16 the
 theme set prerender/moderate after the plugin, so the off position changed
 nothing on the front end. The block is one line of JSON between a leading and a
-trailing newline, and the Cloudflare policy pins its hash.
+trailing newline, and the live policy pins its hash.
 
 | State | Block | Hash |
 |---|---|---|
@@ -113,7 +90,7 @@ The switch-off block, exactly (399 bytes with its two newlines):
 
 **Before turning the switch off, add
 `'sha256-e19PR7/oWVDBa6TdvBeUye2bV1TNHhkHNxaJFzsjSPo='` to `script-src` in the
-Cloudflare rule.** Without it Chromium may refuse the block: speculative
+live policy.** Without it Chromium may refuse the block: speculative
 loading then does nothing, with no visible error outside the console, and
 pages still work. Adding it early is harmless; the switch-on hash stays.
 
@@ -137,23 +114,6 @@ on core 7.2.0's own `wp_print_speculation_rules()` in
 `tests/speculation-defers-to-plugin.php`, and the switch-on state matched the
 live `/notes/` block byte for byte on 2026-12-16.
 
-## The proposed script-src
-
-```
-script-src 'self'
-  'sha256-+aDIk0AQYDEK+tK47t/wNITT4nprLRPhL+LH2Hb8THs='
-  'sha256-6ascm6yg6IcTcBL/VtvJ2YJpJk3JziS3XH5gGwLIKrQ='
-  'sha256-Yz74he1NkL3p7JyBKCQdcEZ3TKHl9nZ7iEw19zT/w+s='
-  'inline-speculation-rules'
-  https://challenges.cloudflare.com
-  https://static.cloudflareinsights.com
-```
-
-(One line in the header; split here to read.) Every other directive stays as it
-is. Turnstile loads from `challenges.cloudflare.com`, Web Analytics from
-`static.cloudflareinsights.com`; the theme scripts, `web-vitals.iife.js`, the
-navigation view module and `/webmcp/bridge.js` are `'self'`.
-
 ## When a hash changes
 
 Two guards, since 2026-12-02:
@@ -166,42 +126,9 @@ Two guards, since 2026-12-02:
   prints (the wp-i18n line above): those are pinned one by one.
 - `tools/cut-release.sh` compares the pinned hashes with the last tag. A new
   one must be named in a bullet under `## [Unreleased]`, and the cut prints it.
-  Add it to the live rule's `script-src` before installing the release, and
+  Add it to the live policy's `script-src` before installing the release, and
   take the old one out after. The plugin's `csp_hashes` watch is the check
-  that the rule and the pages agree.
-
-## Where it does not apply
-
-- **`/contact/`** has an inline `<script id="allterrain-forms-config-js-before">`
-  from the AllTerrain Forms plugin (third party). It assigns
-  `window.allTerrainForms` with per-request values, so it cannot be hashed and
-  the theme does not own it. Until it moves to a data island or a file, keep
-  `'unsafe-inline'` on `/contact/`, or the form breaks.
-- **`/provhub/*`** (the hub, `/present/`, `/verify/`, `/resources/`) are
-  standalone HTML files on the server, outside WordPress, so the plugin cannot
-  mark them `X-SN-CSP: lax`. Their inline scripts (the verifier's crypto, the
-  QR overlay, the copy button, the beacon config) were blocked once the strict
-  policy was enforced, and the verifier hung on "Fetching sample files" until
-  the strict rule excluded the path (2026-10-24). Any new static page outside
-  WordPress needs the same path clause, or its scripts moved to files.
-- **`/wp-admin/*`, `/wp-login.php`, `/sn-login*`** keep the existing policy.
-  The editor and the login screen run inline scripts by design.
-
-The strict rule should match the public site minus those paths; the existing
-rule keeps serving the rest.
-
-## Rollout
-
-1. Add the strict policy as `Content-Security-Policy-Report-Only` beside the
-   live one. No report endpoint exists today; read violations in the DevTools
-   console on the pages in the checklist.
-2. **Purge the cache before switching**, and again before enforcing. An
-   edge-cached page can predate the data islands or a core update, and its
-   inline bytes would not match the hashes.
-3. Run the checklist with Report-Only on. Zero violations outside `/contact/`
-   and the admin paths.
-4. Only then swap the header name to `Content-Security-Policy`. Keep the old
-   value at hand for a one-step rollback.
+  that the policy and the pages agree.
 
 ## After a core update: recompute
 
@@ -224,22 +151,15 @@ for name, pat in [('theme-init', rb'<script id="sn-theme-init">(.*?)</script>'),
 EOF
 ```
 
-Compare with the table, update the Transform Rule, and update this doc. Run it
+Compare with the table, update the live policy, and update this doc. Run it
 against a few pages, not just the home page: a page that enqueues another
 script module gets a different import map, and only a single note carries
 `wp-i18n-js-after`.
 
-**WordPress 7.2.0 changed both core hashes** (2026-12-08). The interactivity
-module's `ver=` went from `6a43cba92ed701f32cd9` to `0c838873c424e941c437`, so
-the import map changed, and core rewrote the emoji loader (2977 to 3102 bytes
-in the file). The enforced rule lacked both, so the plugin's `csp_hashes` watch
-went critical on `/provenance/` and `/index/`, the first pages served fresh
-from 7.2. The wp-i18n line did not change.
-
 ## Before a core update: compute from source
 
 Both core scripts can be rebuilt from the release's own files, so the new hashes
-can go into the rule before the update rather than after the break. This prints
+can go into the policy before the update rather than after the break. This prints
 them for the import map that holds `@wordpress/interactivity` alone (the one the
 site's pages carry) and for the emoji module. `V` is the version you are about to
 install, as the WordPress/WordPress GitHub mirror tags it:
@@ -263,11 +183,11 @@ EOF
 ```
 
 It reproduces 7.1.4's and 7.2.0's hashes in the table byte for byte. Add what it
-prints to the rule beside the current hashes, install the update, purge, and drop
+prints to the policy beside the current hashes, install the update, purge, and drop
 the old pair once the watch reads clean. It cannot see a new inline script a
 release adds, so the live recompute above still has the last word.
 
-## Checklist (Report-Only, then enforced)
+## Checklist after a hash or policy change
 
 - [ ] **Dark-mode flash:** set dark with the toggle, reload; no light flash
   (theme-init ran).
@@ -279,6 +199,5 @@ release adds, so the live recompute above still has the last word.
 - [ ] **Speculation rules:** hovering a link starts a prefetch or prerender
   (DevTools → Application → Speculative loads).
 - [ ] **Emoji loader:** no violation for the inline module.
-- [ ] **`/contact/`:** the form loads and submits (needs the exception above).
 - [ ] **Console:** no CSP violation on `/`, `/notes/`, a note, `/provenance/`,
   `/index/`.

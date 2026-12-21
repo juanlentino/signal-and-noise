@@ -69,4 +69,4 @@ add_shortcode( 'sn_post_pillar', 'sn_post_pillar_shortcode' );
 // Placed by the signal-noise/post-pillar PHP-only block since 13.1.0; the
 // shortcode stays registered for post content. The belt-and-suspenders
 // render_block bridge went in #389: core already do_shortcodes a template
-// part's raw markup before do_blocks() (docs/WORDPRESS-REFERENCE.md 1.2).
+// part's raw markup before do_blocks().

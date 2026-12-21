@@ -51,7 +51,7 @@ under `## [Unreleased]`; the version digit is decided later, once, at the cut.
 | Migration logic added or changed | **Yes** |
 | Block-template markup change that affects rendering | **Yes** |
 | Content-only template edit (copy change in a static block) | **No** — see "Content edits" below |
-| `docs/` updates (README, this file, MONITORING.md, etc.) | **No** |
+| `docs/` updates (README, this file, etc.) | **No** |
 | `CLAUDE.md` update | **No** |
 | `.github/workflows/` update | **Yes** if it changes deploy/test behaviour, else **No** |
 | `CHANGELOG.md` only | **No** (CHANGELOG is paired with whatever change it documents) |

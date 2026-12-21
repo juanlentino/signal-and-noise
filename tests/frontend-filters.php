@@ -5,8 +5,7 @@
  * The module's anonymous closures are now named functions, so its
  * behavior-bearing seams are pinned: the Spotify oEmbed rewrite (through
  * WP_HTML_Tag_Processor since #383, loaded here by tests/lib/wp-html-api.php),
- * the core/social-link path-relative URL shim (WORDPRESS-REFERENCE §1.1 /
- * gotcha #1: core's render callback turns "/notes/feed/" into
+ * the core/social-link path-relative URL shim (core's render callback turns "/notes/feed/" into
  * "https:///notes/feed/"), and the hook wiring. The site-wide output-buffer
  * generator rewrite this file used to pin is GONE (#383): this file now pins
  * its absence, because that buffer was the one callback that could send an

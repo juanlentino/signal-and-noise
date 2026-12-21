@@ -76,7 +76,7 @@ if ( $sn_start_here_id > 0 ) {
 
 // The router only short-circuits a tag archive for a REAL term, so force
 // HTTP 200 here — even a valid-but-empty tag archive should be 200, not the
-// 404 WP may have committed before template_redirect (WORDPRESS-REFERENCE #40).
+// 404 WP may have committed before template_redirect.
 if ( $sn_tag && function_exists( 'status_header' ) ) {
 	status_header( 200 );
 }
