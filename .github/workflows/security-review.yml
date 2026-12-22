@@ -77,5 +77,9 @@ jobs:
           claude-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude-model: claude-sonnet-5
           comment-pr: 'true'
-          run-every-commit: 'false'
+          # Every push is scanned, as in the plugin repo: the last commits of a PR
+          # are the ones that merge, and a skipped scan leaves no results.
+          run-every-commit: 'true'
           exclude-directories: 'vendor,node_modules,tests'
+      - name: Require a finished scan
+        run: bash .github/scripts/scan-finished.sh claudecode-results.json
