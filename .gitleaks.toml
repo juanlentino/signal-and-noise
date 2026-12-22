@@ -35,8 +35,7 @@ paths = [
   '''(^|/)vendor/''',
   '''(^|/)node_modules/''',
   # Test fixtures: unit tests assign deliberately-fake tokens to exercise
-  # masking/redaction. Mirrors .github/workflows/security-review.yml
-  # (exclude-directories: tests).
+  # masking/redaction.
   '''(^|/)tests/''',
   # Claude Code local state (gitignored): settings.local.json records dev
   # command history that can include curl auth examples. Never committed.
