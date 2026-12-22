@@ -384,7 +384,7 @@ add_action( 'save_post_wp_global_styles', 'sn_auto_purge_on_styles_save', 10, 2 
  *   sn_purge_all_caches_result         → count cleared (int)
  *   sn_clear_template_overrides_result → count cleared (int)
  *
- * See docs/WORDPRESS-REFERENCE.md §10.0.
+ * Both are pinned in tests/cross-package-listeners.php.
  */
 
 /**

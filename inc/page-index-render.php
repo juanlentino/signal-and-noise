@@ -22,8 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Force HTTP 200 for the postless virtual route: WP's handle_404() ran in
 // $wp->main() (before template_redirect) and committed a 404. Without this the
-// dossier would serve its body under a 404 and crawlers would ignore it
-// (WORDPRESS-REFERENCE gotcha #40). Placed before the test guard so the suite
+// dossier would serve its body under a 404 and crawlers would ignore it.
+// Placed before the test guard so the suite
 // can assert it without executing the full document.
 if ( function_exists( 'status_header' ) ) {
 	status_header( 200 );

@@ -12,7 +12,7 @@
  * template router, the renderer just calls them, and the sentinel is retired.
  *
  * Consumed by inc/page-notes-render.php (the template_include short-circuit
- * render path, WORDPRESS-REFERENCE §10.4) and by the standalone fixtures
+ * render path) and by the standalone fixtures
  * (tests/notes-pagination.php, tests/notes-search.php,
  * tests/notes-topic-reframe.php, tests/notes-index-helpers.php).
  *
