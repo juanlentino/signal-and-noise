@@ -40,12 +40,13 @@ function page({ search = '', play, lang, preview = 'https://p.scdn.co/1.mp3' } =
   const tracks = { one: track(preview), two: track('https://p.scdn.co/2.mp3'), none: track('') };
 
   const pushed = [];
+  const states = [];
   const winListeners = {};
   const audios = [];
   const location = { pathname: '/music/', search, hash: '' };
   const window = {
     location, URLSearchParams,
-    history: { pushState: (s, t, url) => { pushed.push(url); const q = url.indexOf('?'); location.search = q < 0 ? '' : url.slice(q); } },
+    history: { pushState: (s, t, url) => { pushed.push(url); states.push(s); const q = url.indexOf('?'); location.search = q < 0 ? '' : url.slice(q); } },
     addEventListener: (type, cb) => { winListeners[type] = cb; },
   };
   const document = {
@@ -63,7 +64,7 @@ function page({ search = '', play, lang, preview = 'https://p.scdn.co/1.mp3' } =
   }
   vm.runInNewContext(SRC, { window, document, Audio, URLSearchParams });
   const visible = () => Object.keys(cards).filter((k) => !cards[k].classList.contains('is-hidden'));
-  return { root, chips, cards, count, tracks, pushed, winListeners, audios, location, visible };
+  return { root, chips, cards, count, tracks, pushed, states, winListeners, audios, location, visible };
 }
 
 // The frame's name is read, not painted. English is the default; a Spanish
@@ -93,6 +94,7 @@ test('a role chip filters the cards, and updates count, aria-pressed and the URL
   assert.equal(p.count.textContent, '3');
   assert.deepEqual(pressed(p), ['all']);
   assert.equal(p.pushed[1], '/music/', 'All drops ?role=');
+  assert.deepEqual(p.states, [null, null], 'no state: on Back, WordPress\'s runtime reloads a page whose entry has one without its id');
 });
 
 test('?role= deep-links on load without a push; an unknown role falls back to All; Back re-applies', () => {

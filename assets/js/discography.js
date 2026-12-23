@@ -156,7 +156,9 @@
 			setActiveChip( role );
 			apply( role );
 			if ( push ) {
-				window.history.pushState( { snRole: role }, '', urlForRole( role ) );
+				// No state: on Back, WordPress's runtime reloads a page whose entry has
+				// one without its id, and the role is in the address.
+				window.history.pushState( null, '', urlForRole( role ) );
 			}
 		}
 
