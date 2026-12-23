@@ -165,6 +165,10 @@ if ( file_exists( $single_path ) ) {
 		preg_match( '/wp:template-part\s*\{[^}]*"slug"\s*:\s*"post-closing"/i', $single ) === 1,
 		'single.html references wp:template-part with slug "post-closing"'
 	);
+	ha_true(
+		1 === substr_count( $single, '"slug":"post-closing"' ) && strpos( $single, '"slug":"post-closing"' ) > strpos( $single, '<!-- wp:post-content' ),
+		'and places it once, after the note\'s content'
+	);
 }
 
 echo "\nResult: $pass passed, $fail failed.\n";

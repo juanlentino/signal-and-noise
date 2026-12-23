@@ -12,7 +12,6 @@ The theme is assembled from what WordPress gives a block theme, with no build st
 - **Block templates, parts and patterns.** Every page is a block template ([`templates/`](templates/), [`parts/`](parts/)), and the house forms are registered patterns: [`inc/patterns.php`](inc/patterns.php).
 - **PHP-only blocks (7.0).** Template furniture that used to be shortcodes is registered as server-rendered blocks through `supports.autoRegister`, so it shows in the site editor's List View with no JavaScript build: [`inc/blocks-php-only.php`](inc/blocks-php-only.php).
 - **Block Bindings.** Post and site fields reach core blocks through two registered sources: [`inc/block-bindings.php`](inc/block-bindings.php).
-- **Block Hooks.** A `hooked_block_types` rule places a note's closing part on any `single` template that lacks it; the shipped template places it explicitly and opts out of the rule: [`inc/block-hooks.php`](inc/block-hooks.php).
 - **Core's Time to Read block** shows reading time on notes: [`inc/post-time-to-read.php`](inc/post-time-to-read.php).
 - **HTML API.** Markup is rewritten with `WP_HTML_Tag_Processor`, for example the article table of contents: [`inc/article-toc.php`](inc/article-toc.php).
 - **Speculation Rules.** Tuned through core's `wp_speculation_rules_configuration` filter. With the companion plugin, the owner's switch decides and the theme passes the value through; without it, the theme sets prerender with moderate eagerness in place of core's prefetch default: [`inc/speculation.php`](inc/speculation.php).
