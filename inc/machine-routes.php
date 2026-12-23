@@ -2,13 +2,14 @@
 /**
  * The machine files, registered with the rewrite API (2026-11-10).
  *
- * /opensearch.xml, /humans.txt, /.well-known/security.txt, /llms.txt and
- * /llms-full.txt have no backing post. Each path gets a rewrite rule and the
- * sn_machine query var, the way core registers robots.txt, so WordPress
- * resolves the request as a known route (a 200), not a 404. Each file's
- * template_redirect handler (priority 0) answers on the query var alone,
- * after send_headers and wp have run (the plugin's security headers and
- * trackers hook those), so nothing they add is skipped.
+ * /opensearch.xml, /humans.txt, /.well-known/security.txt, /llms.txt,
+ * /llms-full.txt, /.well-known/gpc.json and /.well-known/agents.json have no
+ * backing post. Each path gets a rewrite rule and the sn_machine query var,
+ * the way core registers robots.txt, so WordPress resolves the request as a
+ * known route (a 200), not a 404. Each file's template_redirect handler
+ * (priority 0) answers on the query var alone, after send_headers and wp have
+ * run (the plugin's security headers and trackers hook those), so nothing
+ * they add is skipped.
  *
  * Flush safety: a rule only works once the rewrite rules are flushed. The
  * theme stores a signature of SN_MACHINE_ROUTES and, on wp_loaded (after
@@ -31,6 +32,8 @@ const SN_MACHINE_ROUTES = array(
 	'security'   => '^\\.well-known/security\\.txt$',
 	'llms'       => '^llms\\.txt$',
 	'llms-full'  => '^llms-full\\.txt$',
+	'gpc'        => '^\\.well-known/gpc\\.json$',
+	'agents'     => '^\\.well-known/agents\\.json$',
 );
 
 add_action(

@@ -35,12 +35,17 @@ $want = array(
 	'^\.well-known/security\.txt$' => 'security',
 	'^llms\.txt$'                  => 'llms',
 	'^llms-full\.txt$'             => 'llms-full',
+	'^\.well-known/gpc\.json$'     => 'gpc',
+	'^\.well-known/agents\.json$'  => 'agents',
 );
 foreach ( $want as $re => $key ) {
 	ok( isset( $GLOBALS['__rules'][ $re ] ) && 'index.php?sn_machine=' . $key === $GLOBALS['__rules'][ $re ][0] && 'top' === $GLOBALS['__rules'][ $re ][1], "rule $re maps to sn_machine=$key, at the top" );
-	ok( 1 === preg_match( '#' . $re . '#', ltrim( array_search( $key, array( '/opensearch.xml' => 'opensearch', '/humans.txt' => 'humans', '/.well-known/security.txt' => 'security', '/llms.txt' => 'llms', '/llms-full.txt' => 'llms-full' ), true ), '/' ) ), "rule $re matches its path" );
+	ok( 1 === preg_match( '#' . $re . '#', ltrim( array_search( $key, array( '/opensearch.xml' => 'opensearch', '/humans.txt' => 'humans', '/.well-known/security.txt' => 'security', '/llms.txt' => 'llms', '/llms-full.txt' => 'llms-full', '/.well-known/gpc.json' => 'gpc', '/.well-known/agents.json' => 'agents' ), true ), '/' ) ), "rule $re matches its path" );
 }
-ok( 5 === count( $GLOBALS['__rules'] ), 'five rules, no more' );
+ok( 7 === count( $GLOBALS['__rules'] ), 'seven rules, no more' );
+foreach ( array( 'gpc.json', '.well-known/gpc', '.well-known/gpc.jsonx', '.well-known/gpc-json', 'agents.json', '.well-known/agents', '' ) as $path ) {
+	ok( array() === array_filter( array_keys( $GLOBALS['__rules'] ), static fn( $re ) => 1 === preg_match( '#' . $re . '#', $path ) ), "no rule matches /$path" );
+}
 ok( 0 === $GLOBALS['__flushed'], 'registering the rules does not flush' );
 
 // Flush safety: once when the rule set is new or changed, then never again.
@@ -61,10 +66,10 @@ ok( in_array( 'sn_machine', $vars, true ), 'sn_machine is a public query var' );
 ok( empty( $GLOBALS['__hooks']['parse_request'] ), 'nothing answers at parse_request: the template_redirect handlers serve, after send_headers and wp (security headers, trackers)' );
 
 $src = '';
-foreach ( array( 'opensearch', 'humans-txt', 'security-txt', 'llms-txt' ) as $f ) { $src .= (string) file_get_contents( __DIR__ . "/../inc/$f.php" ); }
-ok( 4 === preg_match_all( "/add_action\\( 'template_redirect', 'sn_[a-z_]+_maybe_serve', 0 \\);/", $src ), 'the four template_redirect handlers still serve' );
+foreach ( array( 'opensearch', 'humans-txt', 'security-txt', 'llms-txt', 'gpc-json', 'agents-manifest' ) as $f ) { $src .= (string) file_get_contents( __DIR__ . "/../inc/$f.php" ); }
+ok( 6 === preg_match_all( "/add_action\\( 'template_redirect', 'sn_[a-z_]+_maybe_serve', 0 \\);/", $src ), 'the six template_redirect handlers still serve' );
 ok( false === strpos( $src, 'REQUEST_URI' ), 'no machine-file handler reads REQUEST_URI: the fallback is gone' );
-ok( 4 === substr_count( $src, "get_query_var( 'sn_machine' )" ), 'each handler reads the sn_machine query var' );
+ok( 6 === substr_count( $src, "get_query_var( 'sn_machine' )" ), 'each handler reads the sn_machine query var' );
 ok( false === strpos( $src, 'status_header(' ), 'no machine-file handler forces status_header( 200 ): the route is not a 404' );
 
 echo "Result: $pass passed, $fail failed.\n";

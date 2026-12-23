@@ -13,9 +13,10 @@
  * later phases (the MCP endpoint = sub-project B) append their entry with one
  * filter callback and no edit here.
  *
- * Same flush-free virtual-route mechanism as /.well-known/gpc.json + security.txt
- * (template_redirect priority 0). `updated` is a FIXED date (not request-time) so
- * the resource is byte-stable and edge-cacheable. Advertised from HTML via a
+ * Same mechanism as /.well-known/gpc.json + security.txt: a rewrite rule and the
+ * sn_machine query var (inc/machine-routes.php), answered at template_redirect
+ * priority 0. `updated` is a FIXED date (not request-time) so the resource is
+ * byte-stable and edge-cacheable. Advertised from HTML via a
  * <head> <link> (sn_agents_head_link) and from /llms.txt via a "Machine surfaces"
  * section (see inc/llms-txt.php — wired at release, see the A handoff).
  *
@@ -30,7 +31,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! defined( 'SN_AGENTS_MANIFEST_PATH' ) ) {
 	// The well-known location. Bespoke name (no dominant "agent discovery"
 	// standard exists; llms.txt covers the LLM-markdown angle — this is the
-	// programmatic index). If this ever changes, update the matcher + head link.
+	// programmatic index). If this ever changes, change its rule in
+	// inc/machine-routes.php too.
 	define( 'SN_AGENTS_MANIFEST_PATH', '/.well-known/agents.json' );
 }
 
@@ -38,20 +40,6 @@ if ( ! defined( 'SN_AGENTS_UPDATED' ) ) {
 	// Date the surface set was last materially affirmed. Bump when a surface is
 	// added/removed — keeps the JSON cache-stable between real changes.
 	define( 'SN_AGENTS_UPDATED', '2026-08-30' );
-}
-
-/**
- * Is this request for the manifest? Pure helper (takes the path) so it is
- * testable without $_SERVER. Matches the exact well-known path, with or without a
- * query string / trailing slash; rejects near-misses.
- *
- * @param string $uri Request URI (may carry a query string).
- * @return bool
- */
-function sn_agents_is_request( $uri ) {
-	$path = strtok( (string) $uri, '?' );
-	$path = '/' . trim( (string) $path, '/' );
-	return ( SN_AGENTS_MANIFEST_PATH === $path );
 }
 
 /**
@@ -158,16 +146,11 @@ function sn_agents_json_body() {
 }
 
 /**
- * Emit the 200 status + application/json header + body. status_header( 200 ) is
- * REQUIRED (postless virtual path → 404 by template_redirect; WP-REFERENCE #40).
+ * Emit the application/json header + body.
  */
 function sn_agents_send() {
-	if ( function_exists( 'status_header' ) ) {
-		status_header( 200 );
-	}
 	header( 'Content-Type: application/json; charset=utf-8' );
-	// The shared-cache lifetime replaces the 404 nocache headers WordPress
-	// committed for this postless path (inc/cache-headers.php); anonymous only.
+	// The shared-cache lifetime (inc/cache-headers.php); anonymous only.
 	if ( function_exists( 'sn_edge_cache_send_machine' ) ) {
 		sn_edge_cache_send_machine();
 	}
@@ -179,8 +162,7 @@ function sn_agents_send() {
  * template_redirect handler: serve the manifest, then exit.
  */
 function sn_agents_maybe_serve() {
-	$req = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-	if ( ! sn_agents_is_request( $req ) ) {
+	if ( 'agents' !== get_query_var( 'sn_machine' ) ) {
 		return;
 	}
 	sn_agents_send();

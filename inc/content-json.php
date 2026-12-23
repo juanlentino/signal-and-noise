@@ -3,7 +3,7 @@
  * Signal & Noise — content-as-data: the .json virtual route (machine-readability
  * sub-project C). Appending .json to any Note or Page URL returns a JSON
  * representation of its content. Flush-free (template_redirect pri 0, no
- * add_rewrite_rule), same mechanism as inc/agents-manifest.php.
+ * add_rewrite_rule), same mechanism as inc/page-index-template.php.
  *
  * @package SignalNoise
  * @since 10.38.0
