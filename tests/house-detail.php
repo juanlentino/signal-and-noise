@@ -188,6 +188,7 @@ ok( 1 === preg_match( '/\.sn-notes-row-lane i\s*\{[^}]*left:\s*var\(--x\)/s', $n
 $layout = $css( 'layout.css' );
 ok( 1 === preg_match( '/\.sn-footer a\[data-hint\]:focus-visible::after\s*\{[^}]*content:\s*attr\(data-hint\)/s', $layout ), 'footer icons name themselves on keyboard focus' );
 ok( 1 === preg_match( '/@media \(hover:\s*hover\)\s*\{\s*\.sn-footer a\[data-hint\]:hover::after/s', $layout ), '...and on hover only where the pointer hovers' );
+ok( 1 === preg_match( '/\.sn-footer a\[data-hint\]::after\s*\{([^}]*)\}/', $layout, $hint ) && ! str_contains( $hint[1], 'content:' ), '...and never at rest: the box is declared without content' );
 ok( 1 === preg_match( '/\.sn-resume-lane i\s*\{[^}]*left:\s*var\(--s\);[^}]*width:\s*var\(--w\)/s', $css( 'resume.css' ) ), 'résumé: each lane is placed on the shared axis' );
 
 echo "\nGroup 10: the essay breakout grid holds every section label in one gutter lane\n";

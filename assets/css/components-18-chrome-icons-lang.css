@@ -107,9 +107,8 @@
 	outline: 2px solid var(--wp--preset--color--blood);
 	outline-offset: 3px;
 }
-.wp-block-navigation-item__content[data-hint]:focus-visible::before,
-.sn-lang-switch__seg.is-unavailable:focus-visible::after {
-	content: attr(data-hint);
+.wp-block-navigation-item__content[data-hint]::before,
+.sn-lang-switch__seg.is-unavailable::after {
 	position: absolute;
 	top: calc(100% + 8px);
 	right: 0;
@@ -126,25 +125,14 @@
 	background: var(--wp--preset--color--void);
 	border: 1px solid var(--wp--preset--color--bone);
 }
+.wp-block-navigation-item__content[data-hint]:focus-visible::before,
+.sn-lang-switch__seg.is-unavailable:focus-visible::after {
+	content: attr(data-hint);
+}
 @media (hover: hover) {
 	.wp-block-navigation-item__content[data-hint]:hover::before,
 	.sn-lang-switch__seg.is-unavailable:hover::after {
 		content: attr(data-hint);
-		position: absolute;
-		top: calc(100% + 8px);
-		right: 0;
-		z-index: 2;
-		width: max-content;
-		max-width: min(16rem, 80vw); /* not a track: a hint's line length, capped to the phone */
-		padding: 4px 8px;
-		font-family: var(--wp--preset--font-family--body);
-		font-size: 11px;
-		line-height: 1.4;
-		letter-spacing: 0.04em;
-		text-transform: none;
-		color: var(--wp--preset--color--bone);
-		background: var(--wp--preset--color--void);
-		border: 1px solid var(--wp--preset--color--bone);
 	}
 }
 /* The menu copy sits at the left edge of the dialog: open the hint rightward. */

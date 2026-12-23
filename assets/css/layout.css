@@ -146,12 +146,12 @@ main.wp-block-group {
 
 /* Footer icon labels (2026.10): the meta icons (Now, Accessibility, Colophon,
    Stats, Privacy) name themselves on keyboard focus, and on hover where the
-   pointer hovers. A title tooltip never reaches a keyboard. Never at rest.
-   The text is data-hint, not title: a title draws the browser's own tooltip
-   over this one (owner, 2026-10-18). */
+   pointer hovers. A title tooltip never reaches a keyboard. Never at rest:
+   the box has no content then, so it is not drawn. The text is data-hint, not
+   title: a title draws the browser's own tooltip over this one (owner,
+   2026-10-18). */
 .sn-footer a[data-hint] { position: relative; }
-.sn-footer a[data-hint]:focus-visible::after {
-	content: attr(data-hint);
+.sn-footer a[data-hint]::after {
 	position: absolute;
 	bottom: calc(100% + 8px);
 	left: 50%;
@@ -166,22 +166,12 @@ main.wp-block-group {
 	background: var(--wp--preset--color--void);
 	border: 1px solid var(--wp--preset--color--bone);
 }
+.sn-footer a[data-hint]:focus-visible::after {
+	content: attr(data-hint);
+}
 @media (hover: hover) {
 	.sn-footer a[data-hint]:hover::after {
 		content: attr(data-hint);
-		position: absolute;
-		bottom: calc(100% + 8px);
-		left: 50%;
-		transform: translateX(-50%);
-		padding: 2px 6px;
-		white-space: nowrap;
-		font-family: var(--wp--preset--font-family--body);
-		font-size: 11px;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--wp--preset--color--bone);
-		background: var(--wp--preset--color--void);
-		border: 1px solid var(--wp--preset--color--bone);
 	}
 }
 
