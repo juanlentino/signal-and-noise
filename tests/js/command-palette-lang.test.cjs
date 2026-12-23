@@ -42,8 +42,7 @@ function palette(lang) {
   }
   const trigger = node('button');
   document = { readyState: 'complete', body: node('body'), createElement: node,
-    getElementById: (id) => (id === 'sn-cmdk-data' ? { textContent: ISLAND } : null),
-    querySelector: (sel) => (sel === '.sn-cmdk-trigger' ? trigger : null),
+    querySelector: (sel) => (sel === '.sn-cmdk-trigger' ? trigger : sel === 'script#sn-cmdk-data' ? { textContent: ISLAND } : null),
     addEventListener() {}, removeEventListener() {},
   };
   if (lang !== undefined) document.documentElement = { lang };

@@ -23,7 +23,7 @@ function page({ island = '{"endpoint":"/_sn/px","k":"k"}', referrer = 'https://w
   const sent = [];
   const on = {};
   const add = (t, fn) => { (on[t] = on[t] || []).push(fn); };
-  const doc = { addEventListener: add, prerendering: false, visibilityState: 'visible', referrer, cookie: '', documentElement: { scrollHeight }, getElementById: (id) => (id === 'sn-beacon-data' ? { textContent: island } : null) };
+  const doc = { addEventListener: add, prerendering: false, visibilityState: 'visible', referrer, cookie: '', documentElement: { scrollHeight }, querySelector: (sel) => (sel === 'script#sn-beacon-data' ? { textContent: island } : null) };
   const win = { addEventListener: add, removeEventListener() {}, location: { pathname: '/notes/x/', search, hostname: 'juanlentino.com', origin: 'https://juanlentino.com' }, innerHeight: 1000, scrollY: 0, outerWidth: 1200, chrome: {} };
   const ctx = {
     window: win, document: doc, location: win.location, URLSearchParams, URL, Blob, JSON, Object, Math, Date, isFinite,

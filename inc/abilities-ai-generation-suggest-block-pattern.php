@@ -55,7 +55,7 @@ function sn_theme_ability_ai_suggest_block_pattern( $input ) {
 
 		$parsed = sn_theme_parse_ai_json( $raw );
 		if ( null === $parsed || ! isset( $parsed['suggestions'] ) || ! is_array( $parsed['suggestions'] ) ) {
-			error_log( 'SN ai-suggest-block-pattern: malformed JSON: ' . substr( (string) $raw, 0, 200 ) );
+			error_log( 'SN ai-suggest-block-pattern: malformed JSON: ' . wp_json_encode( substr( (string) $raw, 0, 200 ), JSON_INVALID_UTF8_SUBSTITUTE ) );
 			return new WP_Error(
 				'ai_malformed_response',
 				'AI returned malformed JSON.',

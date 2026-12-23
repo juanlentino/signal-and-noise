@@ -11,8 +11,7 @@
  * lines; a guard pushed past that by a longer header docblock reads as
  * missing to the checker.
  *
- * inc/reading-path-slot.php shipped without the guard and answered 500 to a
- * direct request (#336). The sweep reads every PHP file under inc/, blocks/
+ * The sweep (#336) reads every PHP file under inc/, blocks/
  * and patterns/ and fails on a missing OR late guard, so the omission is found
  * here rather than on the server.
  *

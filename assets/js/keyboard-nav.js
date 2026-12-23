@@ -1,12 +1,12 @@
 /**
  * Signal & Noise — keyboard navigation for single notes (C5).
  *
- * j = next note, k = previous note (following the post-closing prev/next
- * links), ? = a keyboard cheat-sheet overlay. All skipped while typing in a
+ * j = next note, k = previous note (the neighbors the page's head names),
+ * ? = a keyboard cheat-sheet overlay. All skipped while typing in a
  * form field (the same isFormField guard as the command palette, from
  * sn-keys.js). Pure progressive enhancement: the
  * prev/next links and the palette work with this script absent. On the first
- * or last note a missing prev/next link simply makes j or k a no-op.
+ * or last note the head names no neighbor there, and j or k is a no-op.
  *
  * Buildless ES5 IIFE. The overlay's fade is gated in CSS under
  * prefers-reduced-motion: no-preference; it still appears instantly under
@@ -43,11 +43,12 @@
 
 	// ── j / k navigation ─────────────────────────────────────────────────────
 
-	function go( selector ) {
-		var a = document.querySelector( selector );
-		var href = ( a && a.getAttribute( 'href' ) ) ? a.href : '';
-		if ( href ) {
-			window.location.assign( href );
+	// Core names both neighbors in the page's head (inc/keyboard-nav.php), so a
+	// link in the note's text is never one of them.
+	function go( rel ) {
+		var link = document.head.querySelector( 'link[rel="' + rel + '"]' );
+		if ( link ) {
+			window.location.assign( link.href );
 		}
 	}
 
@@ -171,10 +172,10 @@
 		var k = e.key;
 		if ( k === 'j' || e.keyCode === 74 ) {
 			e.preventDefault();
-			go( '.sn-post-closing__next a[href]' );
+			go( 'next' );
 		} else if ( k === 'k' || e.keyCode === 75 ) {
 			e.preventDefault();
-			go( '.sn-post-closing__prev a[href]' );
+			go( 'prev' );
 		} else if ( k === '?' ) {
 			e.preventDefault();
 			open();

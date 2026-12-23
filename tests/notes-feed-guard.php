@@ -48,6 +48,13 @@ function wp_unslash( $s ) {
 function get_theme_file_path( $file ) {
 	return __DIR__ . '/../' . $file;
 }
+function get_page_by_path( $path ) {
+	return (object) array( 'ID' => 6 );
+}
+function get_queried_object() { return null; }
+function get_queried_object_id() {
+	return 6;
+}
 function home_url( $path = '' ) {
 	return 'https://example.test' . $path;
 }

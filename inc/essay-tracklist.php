@@ -129,17 +129,17 @@ function sn_essay_word_count( $text ) {
 }
 
 /**
- * The tracklist for a pillar page, or '' (no post, or fewer than two sections).
+ * The tracklist for a pillar page, or '' (no post, a password, or fewer than two sections).
  *
  * @param int $page_id The pillar page being viewed.
  * @return string
  */
 function sn_essay_tracklist_html( $page_id ) {
 	$page = get_post( (int) $page_id );
-	if ( ! $page ) {
+	if ( ! $page || '' !== (string) ( $page->post_password ?? '' ) ) {
 		return '';
 	}
-	$tracks = sn_essay_tracks( $page->post_content, (int) apply_filters( 'sn_reading_time_wpm', 225, $page ) );
+	$tracks = sn_essay_tracks( sn_visible_content( $page->post_content ), (int) apply_filters( 'sn_reading_time_wpm', 225, $page ) );
 	if ( count( $tracks ) < 2 ) {
 		return '';
 	}

@@ -89,6 +89,10 @@ function sn_content_json_send( $post ) {
 	if ( function_exists( 'status_header' ) ) {
 		status_header( 200 );
 	}
+	// The same no-store answer whatever the query string is.
+	if ( function_exists( 'nocache_headers' ) ) {
+		nocache_headers();
+	}
 	header( 'Content-Type: application/json; charset=utf-8' );
 	$GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- virtual route sets loop context for the_content.
 	if ( function_exists( 'setup_postdata' ) ) {
@@ -106,7 +110,8 @@ function sn_content_json_send( $post ) {
  * template_redirect handler: serve the JSON twin, else return (404 stands).
  */
 function sn_content_json_maybe_serve() {
-	$uri     = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only looked up by url_to_postid(), never echoed. Unsanitized: sanitize_text_field() removes percent-encoded characters.
+	$uri     = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
 	$post_id = sn_content_json_resolve( $uri );
 	if ( ! $post_id ) {
 		return;

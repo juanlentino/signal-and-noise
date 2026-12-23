@@ -4,7 +4,7 @@
  *
  * inc/keyboard-nav.php conditionally enqueues assets/js/keyboard-nav.js +
  * assets/css/keyboard-nav.css on single posts. The JS adds j = next note,
- * k = previous note (following the post-closing prev/next links), and ? = a
+ * k = previous note (the neighbors the page head names), and ? = a
  * keyboard cheat-sheet overlay, all skipped while typing in a form field
  * (same isFormField guard as the command palette). The SN_KBD_NAV_TEST
  * sentinel suppresses the hook wiring on require. Mirrors tests/command-palette.php.
@@ -21,7 +21,8 @@ $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m\n"; } else { $fail++; echo "FAIL: $m\n"; } }
 
 // ── WP primitive stubs ────────────────────────────────────────────────
-function add_action( $h, $cb, $p = 10, $a = 1 ) { return true; }
+$GLOBALS['__actions'] = array();
+function add_action( $h, $cb, $p = 10, $a = 1 ) { $GLOBALS['__actions'][] = array( $h, $cb ); return true; }
 $GLOBALS['__filters'] = array();
 function apply_filters( $tag, $value ) {
 	return array_key_exists( $tag, $GLOBALS['__filters'] ?? array() ) ? $GLOBALS['__filters'][ $tag ] : $value;
@@ -53,10 +54,13 @@ ok( function_exists( 'sn_keyboard_nav_enqueue' ), 'sn_keyboard_nav_enqueue() is 
 $GLOBALS['__enq'] = array(); $GLOBALS['__is_singular'] = false;
 sn_keyboard_nav_enqueue();
 ok( empty( $GLOBALS['__enq'] ), 'no enqueue off single-post views (is_singular false)' );
+$neighbors = array( 'wp_head', 'adjacent_posts_rel_link_wp_head' );
+ok( ! in_array( $neighbors, $GLOBALS['__actions'], true ), 'the head names no neighbors off single-post views' );
 
 $GLOBALS['__enq'] = array(); $GLOBALS['__is_singular'] = true;
 sn_keyboard_nav_enqueue();
 ok( in_array( 'sn-keyboard-nav', $GLOBALS['__enq'], true ), 'enqueues sn-keyboard-nav on single posts' );
+ok( in_array( $neighbors, $GLOBALS['__actions'], true ), 'core prints the neighbors of a single post in its head, where j and k read them' );
 ok( count( array_filter( $GLOBALS['__enq'], function ( $h ) { return $h === 'sn-keyboard-nav'; } ) ) === 2, 'enqueues both the JS and the CSS (2 handles)' );
 
 // Disabled → no enqueue even on a single post.
@@ -86,8 +90,7 @@ ok( array( 'sn-keys' ) === ( $GLOBALS['__deps']['sn-keyboard-nav'] ?? null ) && 
 ok( preg_match( "/===\s*'j'/", $js ) === 1, 'JS handles the j key' );
 ok( preg_match( "/===\s*'k'/", $js ) === 1, 'JS handles the k key' );
 ok( strpos( $js, "'?'" ) !== false, 'JS handles the ? key' );
-ok( strpos( $js, 'sn-post-closing__next' ) !== false, 'JS targets the next-note link' );
-ok( strpos( $js, 'sn-post-closing__prev' ) !== false, 'JS targets the prev-note link' );
+ok( false === strpos( $js, 'sn-post-closing' ), 'JS reads no link from the page body' );
 ok( strpos( $js, 'Escape' ) !== false, 'JS closes the overlay on Escape' );
 ok( strpos( $js, 'console.log' ) === false && strpos( $js, 'debugger' ) === false, 'no console.log / debugger left in JS' );
 ok( strpos( $js, '.innerHTML' ) === false, 'JS never uses innerHTML (textContent-only DOM writes)' );
@@ -102,10 +105,10 @@ ok( preg_match( '/@media\s*\(\s*prefers-reduced-motion[^)]*\)\s*\{[^}]*@keyframe
 ok( preg_match( '/@media\s*\(\s*prefers-reduced-motion\s*\)\s*\{[^}]*display\s*:/s', $css ) !== 1, 'reduced-motion does NOT gate display/visibility' );
 ok( strpos( $css, '--wp--preset--color--' ) !== false, 'CSS uses theme preset color tokens (no bespoke palette)' );
 
-// ── Prev/next links exist in the post-closing part (j/k targets) ──────
+// ── The visible prev/next links are in the post-closing part ──────────
 $closing = file_get_contents( __DIR__ . '/../parts/post-closing.html' );
-ok( strpos( $closing, 'sn-post-closing__prev' ) !== false, 'post-closing part renders the prev container (k target)' );
-ok( strpos( $closing, 'sn-post-closing__next' ) !== false, 'post-closing part renders the next container (j target)' );
+ok( strpos( $closing, 'sn-post-closing__prev' ) !== false, 'post-closing part renders the prev container' );
+ok( strpos( $closing, 'sn-post-closing__next' ) !== false, 'post-closing part renders the next container' );
 
 // The overlay is display:flex, which beats the UA's dialog:not([open]) rule
 // (author origin wins), so without this rule a CLOSED dialog covers the page (review of #620).

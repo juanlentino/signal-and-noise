@@ -128,7 +128,7 @@ ok( strpos( $evil, '"onmouseover="alert(1)' ) === false, 'permalink is esc_url\'
 
 // The render_block bridge cases went with the bridge (#389): the block places
 // the renderer (tests/blocks-php-only.php pins wpautop parity) and no template
-// carries the token. tests/render-block-bridges.php pins the survivors.
+// carries the token. tests/render-block-bridges.php pins that none is left.
 ok( ! function_exists( 'sn_note_share_render_block_bridge' ), 'the global render_block bridge is gone (#389)' );
 
 echo "\nResult: $pass passed, $fail failed.\n";

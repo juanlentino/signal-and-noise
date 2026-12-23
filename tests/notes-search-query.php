@@ -74,5 +74,19 @@ echo "\nGroup: the style\n";
 $css = (string) file_get_contents( __DIR__ . '/../assets/css/notes.css' );
 ok( 1 === preg_match( '/\.sn-notes-row-excerpt\s+mark\s*\{/', $css ), 'notes.css styles mark inside the excerpt' );
 
+echo "\nGroup: the marker lane reads the words the page shows now\n";
+require_once __DIR__ . '/../inc/search-marker-lane.php';
+function get_post_field( $f, $p ) { return $p->$f ?? ''; }
+$p->post_content = '<p>ledger one</p><!-- off --><p>ledger two</p><!-- /off --><p>end</p>';
+ob_start(); sn_notes_render_row( $p ); $html4 = ob_get_clean();
+ok( 2 === substr_count( $html4, '<i style="--x:' ), 'without the plugin the body is used as it is' );
+// The plugin's reader of what a page shows now; here it drops what stands between two marks.
+// Defined at this point only: every assertion above ran without the plugin.
+if ( ! function_exists( 'sn_scheduled_visible_content' ) ) {
+	function sn_scheduled_visible_content( $c ) { return preg_replace( '~<!-- off -->.*?<!-- /off -->~s', '', (string) $c ); }
+}
+ob_start(); sn_notes_render_row( $p ); $html5 = ob_get_clean();
+ok( 1 === substr_count( $html5, '<i style="--x:' ), 'with the plugin a tick is drawn for the visible words only' );
+
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

@@ -51,6 +51,12 @@ function sn_llms_txt_variant( $route ) {
  * @return string
  */
 function sn_llms_txt_body( $full = false, $notes = array(), $pillars = array(), $topics = array(), $note_count = null ) {
+	// Each entry is one line of the file, so a run of white space is one space.
+	$one_line = static fn( $row ) => array_map( static fn( $v ) => is_string( $v ) ? trim( preg_replace( '/\s+/u', ' ', $v ) ?? (string) preg_replace( '/\s+/', ' ', $v ) ) : $v, $row );
+	$notes    = array_map( $one_line, $notes );
+	$pillars  = array_map( $one_line, $pillars );
+	$topics   = array_map( $one_line, $topics );
+
 	$name = (string) get_bloginfo( 'name' );
 	if ( '' === $name ) {
 		$name = 'Signal & Noise';
@@ -304,7 +310,7 @@ function sn_llms_txt_recent_notes( $limit = 40 ) {
 			'title'     => wp_strip_all_tags( html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ) ),
 			'seo_title' => wp_strip_all_tags( html_entity_decode( $seo_title, ENT_QUOTES, 'UTF-8' ) ),
 			'url'       => get_permalink( $post ),
-			'summary'   => trim( (string) preg_replace( '/\s+/', ' ', (string) $summary ) ),
+			'summary'   => $summary,
 		);
 	}
 	wp_reset_postdata();
@@ -345,7 +351,7 @@ function sn_llms_txt_topics() {
 			'name'        => wp_strip_all_tags( html_entity_decode( (string) $term->name, ENT_QUOTES, 'UTF-8' ) ),
 			'url'         => $link,
 			'count'       => (int) $term->count,
-			'description' => trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( html_entity_decode( (string) $term->description, ENT_QUOTES, 'UTF-8' ) ) ) ),
+			'description' => wp_strip_all_tags( html_entity_decode( (string) $term->description, ENT_QUOTES, 'UTF-8' ) ),
 		);
 	}
 	return $topics;

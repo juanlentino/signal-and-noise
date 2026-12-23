@@ -370,7 +370,9 @@ function sn_theme_ability_reading_time_for_slug( $input ) {
 				$post = get_page_by_path( $slug, OBJECT, 'post' );
 			}
 		}
+		// An entry with a password gets the minutes = 0 answer of an unknown slug.
 		$is_viewable = $post
+			&& '' === (string) ( $post->post_password ?? '' )
 			&& function_exists( 'is_post_publicly_viewable' )
 			&& is_post_publicly_viewable( $post );
 		if ( ! $is_viewable ) {

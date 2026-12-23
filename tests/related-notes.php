@@ -197,6 +197,7 @@ $GLOBALS['__cited'] = array();
 function sn_cited_by_query( $post_id, $limit = 5 ) { return array_slice( $GLOBALS['__cited'], 0, $limit ); }
 
 define( 'SN_RELATED_NOTES_TEST', true );
+require_once __DIR__ . '/../inc/notes-index-helpers-display.php'; // sn_visible_content()
 require __DIR__ . '/../inc/related-notes.php';
 
 $pass = 0; $fail = 0;
@@ -257,7 +258,7 @@ ok( strpos( $html, '<b>note</b>' ) === false, 'render: no unescaped HTML leaks i
 
 // The render_block bridge cases went with the bridge (#389): the block places
 // the renderer (tests/blocks-php-only.php pins wpautop parity) and no template
-// carries the token. tests/render-block-bridges.php pins the survivors.
+// carries the token. tests/render-block-bridges.php pins that none is left.
 ok( ! function_exists( 'sn_related_notes_render_block_bridge' ), 'the global render_block bridge is gone (#389)' );
 
 // ── v9.12.0: the shortcode must honor sn_related_count, not a dead literal 3 ──
@@ -438,6 +439,13 @@ $GLOBALS['__cited'] = array( 3 );
 $ids = array_map( fn( $p ) => (int) $p->ID, sn_related_notes_query( 1, 3 ) );
 ok( array( 4, 5, 6 ) === $ids, 'the linked note and the citing note are skipped; the list still fills to 3 (' . implode( ',', $ids ) . ')' );
 ok( array( 2, 3 ) === sn_related_notes_excluded_ids( 1 ), 'excluded: the linked note, then Cited by; an unknown slug resolves to nothing' );
+// The plugin's reader of what a page shows now; here it drops what stands between two marks.
+// Defined at this point only: every assertion above ran without the plugin.
+if ( ! function_exists( 'sn_scheduled_visible_content' ) ) {
+	function sn_scheduled_visible_content( $c ) { return preg_replace( '~<!-- off -->.*?<!-- /off -->~s', '', (string) $c ); }
+}
+$GLOBALS['POSTS'][1]->post_content = '<!-- off --><a href="https://x/notes/linked/">later</a><!-- /off -->';
+ok( array( 3 ) === sn_related_notes_excluded_ids( 1 ), 'a link counts when the visible text holds it' );
 $GLOBALS['__cited'] = array();
 $GLOBALS['POSTS'][1]->post_content = '';
 ok( array( 2, 3, 4 ) === array_map( fn( $p ) => (int) $p->ID, sn_related_notes_query( 1, 3 ) ), 'control: with nothing linked, the tag matches lead as before' );

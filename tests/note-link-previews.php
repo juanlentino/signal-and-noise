@@ -170,5 +170,15 @@ $open = mk_note( 12, 'unlocked', 'Open title', 'Open body.', 'Open excerpt.' );
 $open->post_password = '';
 ok( 'Open excerpt.' === sn_link_preview_summary( $open ) && $open === sn_link_preview_target( 'unlocked' ), 'protected: a note with an empty post_password previews as before (control)' );
 
+// ── 10. The derived summary holds the words the page shows now ──
+$parts = mk_note( 13, 'parts', 'Parts', '<!-- off --><p>Later words.</p><!-- /off --><p>Words on the page.</p>', '' );
+ok( 'Later words.Words on the page.' === sn_link_preview_summary( $parts ), 'without the plugin the body is used as it is' );
+// The plugin's reader of what a page shows now; here it drops what stands between two marks.
+// Defined at this point only: every assertion above ran without the plugin.
+if ( ! function_exists( 'sn_scheduled_visible_content' ) ) {
+	function sn_scheduled_visible_content( $c ) { return preg_replace( '~<!-- off -->.*?<!-- /off -->~s', '', (string) $c ); }
+}
+ok( 'Words on the page.' === sn_link_preview_summary( $parts ), 'with the plugin the summary is made of the visible words only' );
+
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

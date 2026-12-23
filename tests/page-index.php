@@ -47,6 +47,18 @@ class WP_Query {
 	public function have_posts() { return false; }
 }
 
+// What the main query holds: the queried object's id and the slug it asked for.
+$GLOBALS['__held'] = 0;
+$GLOBALS['__name'] = '';
+function wp_unslash( $v ) { return $v; }
+function sanitize_text_field( $s ) { return trim( preg_replace( array( '/<[^>]*>/', '/%[a-f0-9]{2}/i' ), '', (string) $s ) ); }
+function get_queried_object_id() { return $GLOBALS['__held']; }
+$GLOBALS['__entry'] = null; // That object's type and slug, for the cases that turn on them.
+function get_queried_object() { return $GLOBALS['__entry']; }
+function is_attachment() { return str_contains( $_SERVER['REQUEST_URI'], 'attachment' ); } // As in core, the query's word and not the entry's.
+function get_query_var( $var, $default = '' ) { return 'name' === $var ? $GLOBALS['__name'] : $default; }
+
+require __DIR__ . '/../inc/page-notes-template.php'; // sn_route_holds_own_query(), loaded first by functions.php.
 require __DIR__ . '/../inc/page-index-template.php';
 
 echo "Index dossier suite — theme v10.7.0\n\n";
@@ -61,6 +73,26 @@ ok( sn_index_is_request( '/notes' ) === false, 'rejects /notes' );
 ok( sn_index_is_request( '/' ) === false, 'rejects site root' );
 ok( sn_index_is_request( '/index.bak' ) === false, 'rejects near-miss /index.bak' );
 ok( sn_index_is_request( '/indexes' ) === false, 'rejects near-miss /indexes' );
+
+// ── The route answers only when the main query holds no entry ─────────
+$at = static function ( $uri, $held = 0, $name = '' ) {
+	$_SERVER['REQUEST_URI'] = $uri;
+	$GLOBALS['__held']      = $held;
+	$GLOBALS['__name']      = $name;
+	return sn_index_is_index_request();
+};
+ok( $at( '/index/' ) && $at( '/index/?from=footer' ), '/index is the dossier while the main query holds no entry' );
+ok( $at( '/index/?name=index', 0, 'index' ), '/index is the dossier when the query asks for its own slug' );
+ok( ! $at( '/index/?pagename=other', 40, 'other' ), '/index is not the dossier when the main query holds an entry' );
+$GLOBALS['__entry'] = (object) array( 'post_type' => 'attachment', 'post_name' => 'index' );
+ok( $at( '/index/', 40, 'index' ), 'an upload named index leaves /index to the dossier' );
+$GLOBALS['__entry'] = (object) array( 'post_type' => 'attachment', 'post_name' => 'other' );
+ok( ! $at( '/index/?pagename=other', 40, 'other' ) && ! $at( '/index/?name=&attachment_id=40', 40 ), 'an upload with another slug does not, whether the query names its slug or its number' );
+$GLOBALS['__entry'] = (object) array( 'post_type' => 'page', 'post_name' => 'index' );
+ok( ! $at( '/index/', 40, 'index' ) && ! $at( '/index/?attachment_id=40', 40, 'index' ), 'a page named index is its own page, also when the query asks for it as an upload' );
+$GLOBALS['__entry'] = null;
+ok( ! $at( '/index/?pagename=nothing', 0, 'nothing' ), '/index is not the dossier when the main query asked for a slug and found nothing' );
+ok( ! $at( '/index%E9%9F%B3/' ), 'a slug that starts with "index" and goes on in Japanese is not /index' );
 
 // ── Document title ────────────────────────────────────────────────────
 ok( function_exists( 'sn_index_title' ), 'sn_index_title() is defined' );

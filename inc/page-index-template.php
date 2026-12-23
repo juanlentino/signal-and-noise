@@ -36,13 +36,16 @@ function sn_index_is_request( $uri ) {
 }
 
 /**
- * Whether the current request is the /index dossier (reads $_SERVER).
+ * Whether the current request is the /index dossier (reads $_SERVER), with no
+ * other entry as the queried object (sn_route_holds_own_query(),
+ * inc/page-notes-template.php).
  *
  * @return bool
  */
 function sn_index_is_index_request() {
-	$req = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-	return sn_index_is_request( $req );
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- path-compared against a fixed string, never echoed. Unsanitized: sanitize_text_field() removes percent-encoded characters.
+	$req = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+	return sn_index_is_request( $req ) && sn_route_holds_own_query( 'index' );
 }
 
 /**

@@ -16,6 +16,7 @@ function wp_strip_all_tags( $s ) { return trim( strip_tags( (string) $s ) ); }
 function apply_filters( $h, $v ) { return 'sn_reading_time_wpm' === $h && isset( $GLOBALS['__wpm'] ) ? $GLOBALS['__wpm'] : $v; }
 function get_post( $id ) { return $GLOBALS['__posts'][ (int) $id ] ?? null; }
 function sn_get_reading_time( $p ) { return 5; }
+require_once __DIR__ . '/../inc/notes-index-helpers-display.php'; // sn_visible_content()
 require dirname( __DIR__ ) . '/inc/essay-tracklist.php';
 require __DIR__ . '/lib/wp-html-api.php';
 snt_require_wp_html_api();
@@ -34,6 +35,7 @@ $GLOBALS['__posts'] = array(
 	8 => (object) array( 'ID' => 8, 'post_content' => '<p>Section 1</p><h2 id="a">Only one</h2><p>x</p>' ),
 	9 => (object) array( 'ID' => 9, 'post_content' => '<h2 id="a">A</h2><p>no labels here</p><h2 id="b">B</h2>' ),
 );
+$GLOBALS['__posts'][10] = (object) array( 'ID' => 10, 'post_content' => $content, 'post_password' => 'pw' );
 
 $t = sn_essay_tracks( $GLOBALS['__posts'][7]->post_content, 225 );
 ok( 3 === count( $t ), 'wrapped and loose sections both count, and the intro before Section 1 does not' );
@@ -55,6 +57,7 @@ unset( $GLOBALS['__wpm'] );
 ok( '' === sn_essay_tracklist_html( 8 ), 'a single section is not a tracklist' );
 ok( '' === sn_essay_tracklist_html( 9 ), 'headings without Section labels are not tracks' );
 ok( '' === sn_essay_tracklist_html( 404 ), 'no post, no tracklist' );
+ok( '' === sn_essay_tracklist_html( 10 ), 'a page with a password has no tracklist' );
 ok( false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/inc/pillar-title-eyebrow.php' ), 'sn_essay_tracklist_html( $page_id )' ), 'the eyebrow filter emits it after the signal path, outside the signed content' );
 
 // Read with the HTML API (2026-11-10). Characterized against the old regex on
@@ -66,6 +69,15 @@ ok( 2 === count( $t ) && 'why' === $t[0]['id'] && 'how-it-works' === $t[1]['id']
 ok( 62 === $t[0]['seconds'] && 121 === $t[1]['seconds'], 'a non-track label and a sentence that names a section count as body words' );
 $t = sn_essay_tracks( '<p>Section 1</p><!-- note --><h2 id="a">A</h2><p>x</p><p>Section 2</p><h2 id="b">B</h2><p>Tom&amp;Jerry</p>', 225 );
 ok( 2 === count( $t ), 'any comment between label and heading is skipped (the regex skipped only block delimiters)' );
+
+// The plugin's reader of what a page shows now; here it drops what stands between two marks.
+// Defined at this point only: every assertion above ran without the plugin.
+if ( ! function_exists( 'sn_scheduled_visible_content' ) ) {
+	function sn_scheduled_visible_content( $c ) { return preg_replace( '~<!-- off -->.*?<!-- /off -->~s', '', (string) $c ); }
+}
+$GLOBALS['__posts'][10] = (object) array( 'ID' => 10, 'post_content' => '<p>Section 1</p><h2 id="a">A</h2><p>x</p><!-- off --><p>Section 2</p><h2 id="later">Later</h2><p>y</p><!-- /off --><p>Section 3</p><h2 id="c">C</h2><p>z</p>' );
+$h = sn_essay_tracklist_html( 10 );
+ok( 2 === substr_count( $h, '<li>' ) && false === strpos( $h, 'Later' ), 'the tracklist names the sections the page shows now' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

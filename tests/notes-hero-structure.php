@@ -45,6 +45,10 @@ $p_side      = strpos( $src, 'class="sn-notes-hero-side"' );
 $p_subscribe = strpos( $src, 'class="sn-notes-subscribe"' );
 $p_meta      = strpos( $src, 'class="sn-notes-meta"' );
 
+// The Notes page's own body: found by path, printed while published and open.
+ok( 1 === preg_match( "/\\\$sn_slot_page\\s*=\\s*get_page_by_path\\( 'notes' \\);/", $src ) && false === strpos( $src, 'get_queried_object_id' ), 'the owner slot finds the Notes page by its path' );
+ok( 1 === preg_match( "/if \\( \\\$sn_slot_page && 'publish' === \\\$sn_slot_page->post_status && '' === \\\$sn_slot_page->post_password \\)/", $src ), 'the owner slot prints a published page without a password' );
+
 ok( $p_eyebrow < $p_title && $p_title < $p_side, 'source order: eyebrow → title column → side column' );
 /* ── THE CORPUS STAMP MOVED (v12.20.2) ─────────────────────────────────────
  * It used to close the hero's side column. It was the third unrelated job in

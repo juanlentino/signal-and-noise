@@ -16,7 +16,7 @@ const SRC = fs.readFileSync(path.join(__dirname, '../../assets/js/sn-beacon.js')
 
 function run(cookie, ua, nav) {
   const sent = [];
-  const doc = { addEventListener() {}, prerendering: false, visibilityState: 'visible', referrer: '', documentElement: { scrollHeight: 0 }, body: { scrollHeight: 0 }, getElementById: (id) => (id === 'sn-beacon-data' ? { textContent: '{"endpoint":"/_sn/px","k":"k"}' } : null) };
+  const doc = { addEventListener() {}, prerendering: false, visibilityState: 'visible', referrer: '', documentElement: { scrollHeight: 0 }, body: { scrollHeight: 0 }, querySelector: (sel) => (sel === 'script#sn-beacon-data' ? { textContent: '{"endpoint":"/_sn/px","k":"k"}' } : null) };
   if (typeof cookie === 'function') Object.defineProperty(doc, 'cookie', { get: cookie });
   else doc.cookie = cookie;
   const win = { addEventListener() {}, removeEventListener() {}, location: { pathname: '/', search: '', hostname: 'x' }, innerHeight: 0, scrollY: 0 };

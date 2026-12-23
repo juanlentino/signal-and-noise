@@ -14,6 +14,8 @@ ob_start(); // buffer so the real header() in send() does not warn after PASS li
 $GLOBALS['__status'] = 0;
 if ( ! function_exists( 'home_url' ) ) { function home_url( $p = '' ) { return 'https://juanlentino.com' . $p; } }
 if ( ! function_exists( 'status_header' ) ) { function status_header( $c ) { $GLOBALS['__status'] = (int) $c; } }
+if ( ! function_exists( 'nocache_headers' ) ) { function nocache_headers() { $GLOBALS['__nocache'] = ( $GLOBALS['__nocache'] ?? 0 ) + 1; } }
+if ( ! function_exists( 'sanitize_text_field' ) ) { function sanitize_text_field( $s ) { return trim( preg_replace( array( '/<[^>]*>/', '/%[a-f0-9]{2}/i' ), '', (string) $s ) ); } }
 if ( ! function_exists( 'esc_url' ) ) { function esc_url( $u ) { return str_replace( array( '"', '<', '>' ), '', (string) $u ); } }
 if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $h, $v ) { return $v; } }
 if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $s ) { return trim( preg_replace( '/<[^>]*>/', '', (string) $s ) ); } }
@@ -66,6 +68,11 @@ ok( sn_content_json_resolve( '/home.json' ) === 0, 'the static front page is exc
 ob_start(); sn_content_json_send( get_post( 7 ) ); $out = ob_get_clean();
 ok( $GLOBALS['__status'] === 200, 'send() calls status_header(200)' );
 ok( json_decode( $out, true )['type'] === 'note', 'send() emits the JSON document' );
+ok( 1 === ( $GLOBALS['__nocache'] ?? 0 ), 'send() sends the no-store headers itself' );
+$_GET = array( 'name' => 'other' );
+ob_start(); sn_content_json_send( get_post( 7 ) ); ob_end_clean();
+$_GET = array();
+ok( 2 === $GLOBALS['__nocache'], 'also when the address has a query string' );
 
 // --- head link (singular gate handled by caller; test the markup) ---
 if ( ! function_exists( 'is_singular' ) ) { function is_singular( $t = '' ) { return true; } }
@@ -84,6 +91,19 @@ $sn_lane_link = function ( $resume, $lane ) {
 };
 ok( false !== strpos( $sn_lane_link( true, 'operations' ), '/notes/some-note.json"' ) && false === strpos( $sn_lane_link( true, 'operations' ), 'lane' ), 'on /resume/?lane=operations the JSON alternate stays bare: the page is one résumé' );
 ok( false !== strpos( $sn_lane_link( true, null ), '/notes/some-note.json"' ) && false !== strpos( $sn_lane_link( false, 'operations' ), '/notes/some-note.json"' ), 'no lane, or off /resume: the alternate is bare' );
+
+// --- the request path reaches the resolver as the visitor sent it ---
+$asked = array();
+$GLOBALS['__urlmap'] = new class( $asked ) implements ArrayAccess {
+	public function __construct( private array &$asked ) {}
+	public function offsetExists( $u ): bool { $this->asked[] = $u; return false; }
+	public function offsetGet( $u ): mixed { return 0; }
+	public function offsetSet( $u, $v ): void {}
+	public function offsetUnset( $u ): void {}
+};
+$_SERVER['REQUEST_URI'] = '/notes/%E9%9F%B3%E6%A5%BD.json';
+sn_content_json_maybe_serve();
+ok( in_array( 'https://juanlentino.com/notes/%E9%9F%B3%E6%A5%BD/', $asked, true ), 'the .json twin of a note with a Japanese slug is looked up by its whole slug' );
 
 // --- manifest advertisement ---
 $s = sn_content_json_advertise_surface( array() );

@@ -174,7 +174,7 @@ function sn_related_notes_query( $post_id, $limit = 3 ) {
 function sn_related_notes_excluded_ids( $post_id ) {
 	$ids  = array();
 	$post = get_post( $post_id );
-	if ( $post && preg_match_all( '#/notes/([a-z0-9-]+)#i', (string) ( $post->post_content ?? '' ), $m ) ) {
+	if ( $post && preg_match_all( '#/notes/([a-z0-9-]+)#i', sn_visible_content( $post->post_content ?? '' ), $m ) ) {
 		foreach ( array_unique( $m[1] ) as $slug ) {
 			$linked = get_page_by_path( $slug, OBJECT, 'post' );
 			if ( $linked ) {

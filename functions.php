@@ -63,6 +63,7 @@
  *   inc/humans-txt.php           — /humans.txt virtual route + rel=author autodiscovery + maker's-mark comment (C4, v10.5.0)
  *   inc/security-txt.php         — /.well-known/security.txt virtual route (RFC 9116, v10.13.0)
  *   inc/signed-content-guard.php nothing foreign inside signed post content: a known the_content appender (MailPoet) is detached for the render and restored for its own footer path
+ *   inc/password-entries.php     entries with a password stay out of lists (main query, query block) and of previous/next
  *   inc/cache-headers.php        edge cache lifetimes + the feed list (Cache-Control: public, max-age=0 and Cloudflare-CDN-Cache-Control)
  *   inc/cache-headers-rules.php  pure rules: who gets them (anonymous, 200, listed feeds, nothing already set)
  *   inc/cache-headers-hooks.php  sends them for HTML, feeds, machine files (anonymous GET/HEAD only)
@@ -180,6 +181,7 @@ require_once __DIR__ . '/inc/identity-rels.php'; // A4 (v10.5.0): <link rel="me"
 require_once __DIR__ . '/inc/humans-txt.php'; // C4 (v10.5.0): /humans.txt virtual route + rel=author autodiscovery + maker's-mark comment
 require_once __DIR__ . '/inc/security-txt.php'; // v10.13.0: /.well-known/security.txt (RFC 9116) virtual route
 require_once __DIR__ . '/inc/signed-content-guard.php'; // nothing foreign inside the signed post content: MailPoet's the_content append moves to its own footer path
+require_once __DIR__ . '/inc/password-entries.php'; // entries with a password stay out of lists (main query, query block) and of previous/next links
 require_once __DIR__ . '/inc/cache-headers.php'; // edge cache lifetimes and the feed list behind `Cache-Control: public, max-age=0` plus Cloudflare-CDN-Cache-Control (stale-while-revalidate, stale-if-error)
 require_once __DIR__ . '/inc/cache-headers-rules.php'; // the pure rules: anonymous reads only, listed feeds only, never over a Cache-Control already set
 require_once __DIR__ . '/inc/cache-headers-hooks.php'; // sends them: public HTML and feeds at template_redirect 100, the machine files from their send functions; anonymous reads only
@@ -198,7 +200,6 @@ require_once __DIR__ . '/inc/colophon-meta.php'; // C2 (v10.5.0): [sn_build] liv
 require_once __DIR__ . '/inc/availability.php'; // D5 (v10.9.0): [sn_availability] line in the /contact + /services heroes (reads sn_settings identity.availability)
 require_once __DIR__ . '/inc/contact-email.php'; // v10.16.0: [sn_email] scraper-resistant /contact aliases (client-side assembly, no plaintext/mailto in source)
 require_once __DIR__ . '/inc/feed-websub.php'; // D4 (v10.9.0): WebSub <atom:link rel="hub"> advertisement in the RSS2 + Atom feeds
-require_once __DIR__ . '/inc/reading-path-slot.php'; // v11.9.0: [sn_reading_path] block bridge — the plugin's reading-chain nav resolves on single Notes (empty slot when the plugin is absent)
 require_once __DIR__ . '/inc/palettes.php'; // v12.0.0: every palette the site can present (root + variations + dark), read from the files that define them
 require_once __DIR__ . '/inc/nav-current.php'; // 2026.10: aria-current="page" on the header nav link for the page being viewed (custom links get none from core)
 require_once __DIR__ . '/inc/hero-pulse.php'; // 2026.10: the home hero's pulse, the last 24 hours of traffic as a waveform (plugin-guarded, shape only)

@@ -20,7 +20,7 @@
   // id="sn-beacon-data"> (inc/beacon.php, 2026-10-16), which needs no
   // 'unsafe-inline' in the CSP. No island, or a malformed one: no beacon.
   function readConfig() {
-    var el = document.getElementById ? document.getElementById('sn-beacon-data') : null;
+    var el = document.querySelector('script#sn-beacon-data');
     if (!el) return null;
     try { return JSON.parse(el.textContent); } catch (e) { return null; }
   }

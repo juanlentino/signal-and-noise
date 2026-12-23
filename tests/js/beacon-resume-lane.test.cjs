@@ -21,7 +21,7 @@ function page(lanes, pathname = '/resume/') {
   const add = (t, fn) => { (on[t] = on[t] || []).push(fn); };
   const doc = {
     addEventListener: add, prerendering: false, visibilityState: 'visible', referrer: '', documentElement: { scrollHeight: 3000 },
-    getElementById: (id) => (id === 'sn-beacon-data' ? { textContent: '{"endpoint":"/_sn/px","k":"k"}' } : null),
+    querySelector: (sel) => (sel === 'script#sn-beacon-data' ? { textContent: '{"endpoint":"/_sn/px","k":"k"}' } : null),
     querySelectorAll: (sel) => (sel === SHOWN ? lanes.filter((l) => !l.hidden) : sel === '.sn-resume-variant' ? lanes : []),
   };
   const win = { addEventListener: add, removeEventListener() {}, location: { pathname, search: '', hostname: 'juanlentino.com' }, innerHeight: 1000, scrollY: 0, outerWidth: 1200, chrome: {} };

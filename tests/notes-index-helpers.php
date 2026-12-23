@@ -191,5 +191,15 @@ $sn_render = (string) file_get_contents( __DIR__ . '/../inc/page-notes-render.ph
 ok( 1 === preg_match( '/if \( \$sn_searching \) \{/', $sn_render ), 'the render branch keys on $sn_searching, so the year spine folds a tag archive too' );
 ok( 1 === preg_match( '/\$sn_filtered\s*\?\s*0\s*:\s*sn_notes_start_here_id/', $sn_render ), 'and $sn_filtered still governs Start Here — "search OR tag" is right THERE, which is why it was not changed wholesale' );
 
+// ── The pinned row: the first sticky that is a published note without a password ──
+if ( ! function_exists( 'get_option' ) ) { function get_option( $k ) { return 'sticky_posts' === $k ? array( 40, 41 ) : false; } }
+if ( ! function_exists( 'get_post_status' ) ) { function get_post_status( $id ) { return 'publish'; } }
+if ( ! function_exists( 'get_post_type' ) ) { function get_post_type( $id ) { return 'post'; } }
+if ( ! function_exists( 'get_post_field' ) ) { function get_post_field( $f, $id ) { return 'post_password' === $f && 40 === $id ? 'pw' : ''; } }
+$GLOBALS['__is_tag'] = false;
+$_GET = array();
+ok( ! sn_notes_is_published_post( 40 ) && sn_notes_is_published_post( 41 ), 'a published note with a password is not one the index can pin' );
+ok( 41 === sn_notes_start_here_id(), 'the pinned row passes over a sticky with a password' );
+
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

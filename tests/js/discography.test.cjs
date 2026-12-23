@@ -25,7 +25,7 @@ function card(roles, id, type, playable = true) {
   return c;
 }
 
-function page({ search = '', play, lang } = {}) {
+function page({ search = '', play, lang, preview = 'https://p.scdn.co/1.mp3' } = {}) {
   const root = el('div');
   const chip = (role) => root.append(el('button', { class: role === '*' ? 'sn-disco-chip is-active' : 'sn-disco-chip', 'data-role': role, 'aria-pressed': role === '*' ? 'true' : 'false' }));
   const count = root.append(el('strong', { 'data-disco-count': '' }));
@@ -37,7 +37,7 @@ function page({ search = '', play, lang } = {}) {
   const empty = root.append(el('p', { class: 'sn-disco-empty', hidden: '' }));
   const liner = root.append(el('details', { class: 'sn-disco-liner' }));
   const track = (url) => liner.append(el('button', Object.assign({ class: 'sn-disco-track__play', 'aria-pressed': 'false' }, url ? { 'data-preview': url } : {})));
-  const tracks = { one: track('https://p.scdn.co/1.mp3'), two: track('https://p.scdn.co/2.mp3'), none: track('') };
+  const tracks = { one: track(preview), two: track('https://p.scdn.co/2.mp3'), none: track('') };
 
   const pushed = [];
   const winListeners = {};
@@ -206,6 +206,18 @@ test('liner-notes previews: one shared audio, toggle off, switch, end, and a dea
   assert.ok(two.classList.contains('is-dead'));
   assert.equal(two.getAttribute('disabled'), '');
   assert.equal(two.getAttribute('aria-pressed'), 'false');
+});
+
+test('a preview plays only from an https address', () => {
+  const upper = page({ preview: 'HTTPS://p.scdn.co/1.mp3' });
+  upper.tracks.one.click();
+  assert.equal(upper.audios.length, 1, 'the scheme in capitals is the same scheme');
+  for (const url of ['http://p.scdn.co/1.mp3', 'https:p.scdn.co/1.mp3', '//p.scdn.co/1.mp3', '/1.mp3', 'data:audio/mpeg;base64,AAAA', 'blob:https://site.test/1', ' https://p.scdn.co/1.mp3', 'x:https://p.scdn.co/1.mp3']) {
+    const p = page({ preview: url });
+    p.tracks.one.click();
+    assert.equal(p.audios.length, 0, url);
+    assert.equal(p.tracks.one.getAttribute('aria-pressed'), 'false', url);
+  }
 });
 
 test("negative control (#325): A's late play() rejection does not stop B", async () => {

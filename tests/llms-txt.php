@@ -195,6 +195,20 @@ ok( strpos( $body, 'does not satisfy' ) !== false, 'and says outright that signi
 // before anything that sounds like a permission.
 ok( strpos( $body, 'reserved by default' ) < strpos( $body, 'TDM-Licence' ), 'the reservation is stated BEFORE the handshake that offers terms under it' );
 
+// Every entry is one line of the file: white space inside a title, a search
+// title, a designation, a dek, a tag name or a description becomes one space.
+$ws   = " One\r\n## Two\t three\u{2028}\u{2029}\u{0085}\u{00A0}four \n";
+$flat = 'One ## Two three four';
+$rows = static fn( $t ) => sn_llms_txt_body(
+	true,
+	array( array( 'title' => $t, 'url' => 'https://x.test/a/', 'summary' => $t ), array( 'title' => 'T', 'seo_title' => $t, 'url' => 'https://x.test/b/', 'summary' => '' ) ),
+	array( array( 'slug' => 'p', 'title' => $t, 'designation' => $t, 'dek' => $t ) ),
+	array( array( 'name' => $t, 'url' => 'https://x.test/t/', 'count' => 3, 'description' => $t ) )
+);
+ok( $rows( "Caf\xE9 two" ) === $rows( "Caf\xE9 \n two" ) && false !== strpos( $rows( "Caf\xE9" ), "Caf\xE9" ), 'text that is not valid UTF-8 keeps its words and gets one space' );
+ok( $rows( $flat ) === $rows( $ws ), 'white space inside a title, search title, designation, dek, tag name or description is one space' );
+ok( false === strpos( $rows( $ws ), "\n## Two" ) && false !== strpos( $rows( $ws ), '- [№ ' . $flat . ' · ' . $flat . '](https://juanlentino.com/p/): ' . $flat . "\n" ), 'a line break in a title starts no line of its own' );
+
 // ── #335: sn_llms_txt_recent_notes() decodes entities in the title ──
 // get_the_title() returns entity-encoded text (WordPress stores "&" as
 // "&#038;"); this function ships titles into a text/plain file read by LLM

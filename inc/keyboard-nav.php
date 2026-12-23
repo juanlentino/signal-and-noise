@@ -2,12 +2,11 @@
 /**
  * Signal & Noise — keyboard navigation for single notes (C5).
  *
- * On a single note: j = next note, k = previous note (following the
- * post-closing prev/next links rendered in parts/post-closing.html), and
- * ? opens a keyboard cheat-sheet overlay. All behaviors are progressive
- * enhancement — the prev/next links and the command palette work without
- * this script. Conditionally enqueued on single posts only (where the
- * prev/next links exist), footer + deferred, so it never blocks first paint.
+ * On a single note: j = next note, k = previous note (the neighbors core
+ * names in the page's head), and ? opens a keyboard cheat-sheet overlay. All
+ * behaviors are progressive enhancement: the visible prev/next links and the
+ * command palette work without this script. Conditionally enqueued on single
+ * posts only, footer + deferred, so it never blocks first paint.
  *
  * Mirrors the footer/note-share/article-toc conditional-enqueue idiom plus
  * the command palette's kill-switch + SN_*_TEST sentinel.
@@ -36,8 +35,8 @@ function sn_keyboard_nav_enabled() {
 /**
  * Enqueue keyboard-nav CSS + JS on single posts.
  *
- * Singular-post-only: j/k traverse the post-closing prev/next links, which
- * only exist on single notes. The script self-gates further (the cheat-sheet
+ * Singular-post-only: only a single note has neighbors, and core prints them
+ * as rel=prev and rel=next. The script self-gates further (the cheat-sheet
  * only builds on demand). Named (not a closure) so the conditional wiring is
  * testable; mirrors sn_enqueue_discography / sn_enqueue_article_toc.
  */
@@ -65,6 +64,8 @@ function sn_keyboard_nav_enqueue() {
 			'strategy'  => 'defer',
 		)
 	);
+	// j and k go to the neighbors this names.
+	add_action( 'wp_head', 'adjacent_posts_rel_link_wp_head' );
 }
 
 if ( ! defined( 'SN_KBD_NAV_TEST' ) || ! SN_KBD_NAV_TEST ) {

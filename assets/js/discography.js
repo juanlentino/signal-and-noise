@@ -236,8 +236,8 @@
 		for ( var i = 0; i < buttons.length; i++ ) {
 			( function ( btn ) {
 				btn.addEventListener( 'click', function () {
-					var url = btn.getAttribute( 'data-preview' );
-					if ( ! url ) {
+					var url = btn.getAttribute( 'data-preview' ) || '';
+					if ( ! /^https:\/\//i.test( url ) ) { // An https address, or nothing plays.
 						return;
 					}
 					if ( current === btn ) { // toggle the playing track off.

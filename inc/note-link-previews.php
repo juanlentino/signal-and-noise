@@ -49,7 +49,7 @@ function sn_link_preview_summary( $post ) {
 	if ( has_excerpt( $post ) ) {
 		return trim( wp_strip_all_tags( (string) get_the_excerpt( $post ) ) );
 	}
-	$text = wp_strip_all_tags( (string) $post->post_content );
+	$text = wp_strip_all_tags( sn_visible_content( $post->post_content ) );
 	return trim( wp_trim_words( $text, SN_LINK_PREVIEW_WORDS, '…' ) );
 }
 

@@ -14,7 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Breadcrumb trail as an array of { name, url }. Notes: Home → Notes → self.
- * Pages: Home → (ancestors, root-first) → self.
+ * Pages: Home → (ancestors, root-first) → self. An ancestor is named while it
+ * is published and has no password.
  *
  * @param WP_Post|object $post
  * @return array<int,array{name:string,url:string}>
@@ -27,6 +28,10 @@ function sn_content_json_breadcrumb( $post ) {
 		$crumbs[] = array( 'name' => 'Notes', 'url' => home_url( '/notes/' ) );
 	} else {
 		foreach ( array_reverse( get_post_ancestors( $post ) ) as $ancestor_id ) {
+			$ancestor = get_post( $ancestor_id );
+			if ( ! $ancestor || 'publish' !== $ancestor->post_status || '' !== (string) ( $ancestor->post_password ?? '' ) ) {
+				continue;
+			}
 			$crumbs[] = array(
 				// html_entity_decode() BEFORE stripping tags: get_the_title()
 				// returns entity-encoded text (WordPress stores "&" as

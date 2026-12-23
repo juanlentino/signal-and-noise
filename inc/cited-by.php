@@ -95,7 +95,7 @@ function sn_cited_by_query_uncached( $post_id, $limit ) {
 	$pattern = sn_cited_by_link_pattern( (string) $post->post_name );
 	$ids     = array();
 	foreach ( $rows as $row ) {
-		if ( preg_match( $pattern, (string) $row['post_content'] ) ) {
+		if ( preg_match( $pattern, sn_visible_content( $row['post_content'] ) ) ) {
 			$ids[] = (int) $row['ID'];
 			if ( count( $ids ) >= $limit ) {
 				break;

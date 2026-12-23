@@ -37,7 +37,7 @@
 	// id="sn-cmdk-data"> (inc/command-palette.php, 2026-10-16), which needs no
 	// 'unsafe-inline' in the CSP. No island, or a malformed one: the empty default.
 	function readData() {
-		var el = document.getElementById ? document.getElementById( 'sn-cmdk-data' ) : null;
+		var el = document.querySelector( 'script#sn-cmdk-data' );
 		if ( ! el ) { return null; }
 		try { return JSON.parse( el.textContent ); } catch ( e ) { return null; }
 	}

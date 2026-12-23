@@ -64,7 +64,7 @@ if ( ! function_exists( 'get_permalink' ) ) {
 	function get_permalink( $id ) { return "https://juanlentino.com/?p=$id"; }
 }
 if ( ! function_exists( 'wp_json_encode' ) ) {
-	function wp_json_encode( $v ) { return json_encode( $v ); }
+	function wp_json_encode( $v, $flags = 0 ) { return json_encode( $v, $flags ); }
 }
 if ( ! function_exists( 'sanitize_key' ) ) {
 	function sanitize_key( $s ) { return strtolower( preg_replace( '/[^a-z0-9_\-]/', '', (string) $s ) ); }
@@ -448,6 +448,18 @@ function ha_eq( $expected, $actual, $msg ) {
 function ha_true( $cond, $msg ) {
 	global $pass, $fail;
 	if ( $cond ) { $pass++; echo "  PASS: $msg\n"; } else { $fail++; echo "  FAIL: $msg\n"; }
+}
+
+/** What an ability writes to the PHP error log when the model answers $reply. */
+function ha_log_of( $ability, $input, $reply ) {
+	$file = tempnam( sys_get_temp_dir(), 'sn-log' );
+	$old  = ini_set( 'error_log', $file );
+	$GLOBALS['__test_ai_response'] = $reply;
+	call_user_func( $ability['execute_callback'], $input );
+	ini_set( 'error_log', (string) $old );
+	$log = (string) file_get_contents( $file );
+	unlink( $file );
+	return $log;
 }
 
 /**
@@ -1054,6 +1066,11 @@ $malformed = call_user_func( $ability['execute_callback'], array( 'draft_content
 ha_true( is_wp_error( $malformed ),                   'malformed → WP_Error' );
 ha_eq( 'ai_malformed_response', $malformed->code,     'code is ai_malformed_response' );
 
+// The log quotes the start of the reply as one JSON string: one line per entry.
+$log = ha_log_of( $ability, array( 'draft_content' => $draft ), "not json\n[23-Dec-2026] second line\r\xC3" );
+ha_eq( 1, substr_count( $log, "\n" ),                                            'a reply with line breaks is one line in the log' );
+ha_true( false !== strpos( $log, 'malformed JSON: "not json\n[23-Dec-2026] second line\r\ufffd"' ), 'the log quotes the reply JSON-encoded' );
+
 // Pattern name not in registry → dropped from suggestions.
 $GLOBALS['__test_ai_response'] = wp_json_encode( array(
 	'suggestions' => array(
@@ -1140,6 +1157,11 @@ $GLOBALS['__test_ai_response'] = 'totally not json';
 $bad = call_user_func( $ability['execute_callback'], array( 'content' => $sample_content ) );
 ha_true( is_wp_error( $bad ),                   'malformed → WP_Error' );
 ha_eq( 'ai_malformed_response', $bad->code,     'code is ai_malformed_response' );
+
+// The log quotes the start of the reply as one JSON string: one line per entry.
+$log = ha_log_of( $ability, array( 'content' => $sample_content ), "not json\n[23-Dec-2026] second line\r\xC3" );
+ha_eq( 1, substr_count( $log, "\n" ),                                            'a reply with line breaks is one line in the log' );
+ha_true( false !== strpos( $log, 'malformed JSON: "not json\n[23-Dec-2026] second line\r\ufffd"' ), 'the log quotes the reply JSON-encoded' );
 
 // Invalid verdict in finding is sanitized to "drift" (safe default).
 $GLOBALS['__test_ai_response'] = wp_json_encode( array(
@@ -1266,6 +1288,11 @@ $GLOBALS['__test_ai_response'] = 'not json';
 $bad = call_user_func( $ability['execute_callback'], array( 'source_text' => $source ) );
 ha_true( is_wp_error( $bad ),                'malformed → WP_Error' );
 ha_eq( 'ai_malformed_response', $bad->code,  'code is ai_malformed_response' );
+
+// The log quotes the start of the reply as one JSON string: one line per entry.
+$log = ha_log_of( $ability, array( 'source_text' => $source ), "not json\n[23-Dec-2026] second line\r\xC3" );
+ha_eq( 1, substr_count( $log, "\n" ),                                            'a reply with line breaks is one line in the log' );
+ha_true( false !== strpos( $log, 'malformed JSON: "not json\n[23-Dec-2026] second line\r\ufffd"' ), 'the log quotes the reply JSON-encoded' );
 
 // preserve_links flag surfaces in the prompt instructions.
 $with_link = $source . ' See https://example.com for details.';

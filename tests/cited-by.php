@@ -63,6 +63,7 @@ class SnCitedByWpdb {
 }
 $GLOBALS['wpdb'] = new SnCitedByWpdb();
 
+require_once __DIR__ . '/../inc/notes-index-helpers-display.php'; // sn_visible_content()
 require __DIR__ . '/../inc/cited-by.php';
 
 echo "Cited-by suite — theme v10.21.0\n\n";
@@ -121,6 +122,19 @@ $GLOBALS['__rows'] = array();
 ok( '' === sn_cited_by_shortcode(), 'zero citers → empty string' );
 $GLOBALS['__queried_id'] = 0;
 ok( '' === sn_cited_by_shortcode(), 'no queried post → empty string' );
+
+// ── a citer is a note whose page shows the link now ──
+// The plugin's reader of what a page shows now; here it drops what stands between two marks.
+// Defined at this point only: every assertion above ran without the plugin.
+if ( ! function_exists( 'sn_scheduled_visible_content' ) ) {
+	function sn_scheduled_visible_content( $c ) { return preg_replace( '~<!-- off -->.*?<!-- /off -->~s', '', (string) $c ); }
+}
+unset( $GLOBALS['sn_cited_by_memo'] ); // A new fixture is a new request.
+$GLOBALS['__rows'] = array(
+	array( 'ID' => 1, 'post_content' => '<!-- off --><a href="/notes/craft/">x</a><!-- /off -->' ),
+	array( 'ID' => 3, 'post_content' => '<a href="/notes/craft/">x</a>' ),
+);
+ok( array( 3 ) === sn_cited_by_query( 10, 5 ), 'a note is a citer when its visible text holds the link' );
 
 // ── mount + wiring contracts ──
 $tpl = file_get_contents( __DIR__ . '/../templates/single.html' );
