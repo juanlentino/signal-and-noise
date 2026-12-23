@@ -145,19 +145,6 @@ function sn_site_icon_meta_tags( $tags ) {
 add_filter( 'site_icon_meta_tags', 'sn_site_icon_meta_tags' );
 
 /**
- * The toggle's words in the page's language (Spanish on a Spanish page,
- * inc/lang-chrome.php). Guarded: this file loads before that one, and the
- * fixture suites load it alone.
- *
- * @param string $en English.
- * @param string $es Spanish.
- * @return string
- */
-function sn_dark_mode_t( $en, $es ) {
-	return function_exists( 'sn_theme_t' ) ? sn_theme_t( $en, $es ) : $en;
-}
-
-/**
  * The toggle button.
  *
  * TWO PLACEMENTS, ONE CONTROL — and the reason is the footer, not the toggle.
@@ -207,15 +194,15 @@ function sn_dark_mode_toggle_markup( $atts = array() ) {
 			array(
 				'isDark'    => false,
 				'ready'     => false,
-				'label'     => sn_dark_mode_t( __( 'Light', 'signal-and-noise' ), 'Claro' ),
-				'ariaLabel' => sn_dark_mode_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ),
+				'label'     => sn_theme_t( __( 'Light', 'signal-and-noise' ), 'Claro' ),
+				'ariaLabel' => sn_theme_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ),
 				'labels'    => array(
-					'light' => sn_dark_mode_t( __( 'Light', 'signal-and-noise' ), 'Claro' ),
-					'dark'  => sn_dark_mode_t( __( 'Dark', 'signal-and-noise' ), 'Oscuro' ),
+					'light' => sn_theme_t( __( 'Light', 'signal-and-noise' ), 'Claro' ),
+					'dark'  => sn_theme_t( __( 'Dark', 'signal-and-noise' ), 'Oscuro' ),
 				),
 				'names'     => array(
-					'toDark'  => sn_dark_mode_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ),
-					'toLight' => sn_dark_mode_t( __( 'Dark: switch to light theme', 'signal-and-noise' ), 'Oscuro: cambiar al tema claro' ),
+					'toDark'  => sn_theme_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ),
+					'toLight' => sn_theme_t( __( 'Dark: switch to light theme', 'signal-and-noise' ), 'Oscuro: cambiar al tema claro' ),
 				),
 			)
 		);
@@ -229,10 +216,10 @@ function sn_dark_mode_toggle_markup( $atts = array() ) {
 		. ' data-wp-bind--aria-pressed="state.isDark"'
 		. ' data-wp-bind--aria-label="state.ariaLabel"'
 		. ' aria-pressed="false"'
-		. ' aria-label="' . esc_attr( sn_dark_mode_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ) ) . '">'
+		. ' aria-label="' . esc_attr( sn_theme_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ) ) . '">'
 		. '<span class="sn-theme-toggle__dot" aria-hidden="true"></span>'
 		. '<span class="sn-theme-toggle__label" data-wp-text="state.label">'
-		. esc_html( sn_dark_mode_t( __( 'Light', 'signal-and-noise' ), 'Claro' ) )
+		. esc_html( sn_theme_t( __( 'Light', 'signal-and-noise' ), 'Claro' ) )
 		. '</span>'
 		. '</button>';
 }

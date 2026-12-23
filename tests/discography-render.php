@@ -60,6 +60,8 @@ if ( ! function_exists( '_n' ) ) {
 	function _n( $single, $plural, $n, $d = 'default' ) { return 1 === (int) $n ? $single : $plural; }
 }
 
+require __DIR__ . '/../inc/lang-toggle.php';
+require __DIR__ . '/../inc/lang-chrome.php';
 require __DIR__ . '/../inc/discography-render.php';
 
 $pass = 0; $fail = 0;

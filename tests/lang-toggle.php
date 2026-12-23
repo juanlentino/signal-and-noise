@@ -19,9 +19,11 @@ function __( $s ) { return $s; }
 function _n( $a, $b, $n ) { return 1 === $n ? $a : $b; }
 function esc_html__( $s ) { return esc_html( $s ); }
 function add_shortcode() {}
+function add_filter() {}
 function apply_filters( $t, $v ) { return 'sn_discography_entries' === $t ? ( $GLOBALS['__entries'] ?? $v ) : $v; }
 
 require __DIR__ . '/../inc/lang-toggle.php';
+require __DIR__ . '/../inc/lang-chrome.php';
 require __DIR__ . '/../inc/discography-render.php';
 
 function sn_discography_shortcode_bridge_probe() {
@@ -96,7 +98,7 @@ if ( true ) {
 $GLOBALS['pair'] = $pair;
 ok( true === sn_theme_is_spanish(), 'with the plugin answering es, the page is Spanish' );
 ok( false !== strpos( sn_lang_toggle_markup(), 'aria-label="Idioma"' ), 'the block reads the plugin\'s pair and language' );
-ok( 'lanzamientos' === sn_disco_t( 'releases', 'lanzamientos' ), 'a label switches to Spanish' );
+ok( 'lanzamientos' === sn_theme_t( 'releases', 'lanzamientos' ), 'a label switches to Spanish' );
 ok( '<p class="sn-disco-note">Jefe de escenario.</p>' === sn_discography_render_note( array( 'note' => 'Stage manager.', 'note_es' => 'Jefe de escenario.' ) ), 'a Spanish note wins on a Spanish page' );
 ok( '<p class="sn-disco-note" lang="en">Stage manager.</p>' === sn_discography_render_note( array( 'note' => 'Stage manager.', 'note_es' => '' ) ), 'an empty Spanish note falls back to English, marked lang="en"' );
 ok( false !== strpos( sn_discography_shortcode_bridge_probe(), 'Solo desde 2022, pasaron por mis manos unos 110 temas.' ), 'the bridge line is Spanish on a Spanish page' );

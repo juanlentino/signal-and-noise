@@ -48,6 +48,8 @@ function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f ); }
 function apply_filters( $h, $v ) { return $v; }
 function wp_register_script_module() {}
 function sn_asset_ver() { return '1'; }
+require __DIR__ . '/../inc/lang-toggle.php';
+require __DIR__ . '/../inc/lang-chrome.php';
 require __DIR__ . '/../inc/dark-mode.php';
 
 $root = dirname( __DIR__ );
