@@ -51,7 +51,7 @@ function sn_notes_og_card_url() {
  * @return string
  */
 function sn_notes_og_card_image( $url ) {
-	if ( function_exists( 'sn_notes_is_index_request' ) && sn_notes_is_index_request() ) {
+	if ( sn_notes_is_index_request() ) {
 		$card = sn_notes_og_card_url();
 		if ( '' !== (string) $card ) {
 			return $card;

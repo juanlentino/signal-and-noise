@@ -28,7 +28,7 @@ function sn_note_formats_html() {
 		return '';
 	}
 	$permalink = (string) get_permalink();
-	if ( '' === $permalink || ! function_exists( 'sn_note_markdown_url' ) ) {
+	if ( '' === $permalink ) {
 		return '';
 	}
 	$json = rtrim( $permalink, '/' ) . '.json'; // the twin inc/content-json.php serves and advertises.

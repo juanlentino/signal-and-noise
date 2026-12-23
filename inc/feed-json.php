@@ -98,7 +98,7 @@ function sn_feed_json_authors() {
 		'name' => get_bloginfo( 'name' ),
 		'url'  => home_url( '/about/' ),
 	);
-	$icon = function_exists( 'get_site_icon_url' ) ? (string) get_site_icon_url( 512 ) : '';
+	$icon = (string) get_site_icon_url( 512 );
 	if ( '' !== $icon ) {
 		$author['avatar'] = $icon;
 	}
@@ -156,7 +156,7 @@ function sn_feed_json_build_item( $post ) {
 	foreach ( (array) get_the_category( $post->ID ) as $cat ) {
 		$tags[] = $cat->name;
 	}
-	$post_tags = function_exists( 'get_the_tags' ) ? get_the_tags( $post->ID ) : false;
+	$post_tags = get_the_tags( $post->ID );
 	if ( is_array( $post_tags ) ) {
 		foreach ( $post_tags as $tag ) {
 			$tags[] = $tag->name;
@@ -213,7 +213,7 @@ function sn_feed_json_build_item( $post ) {
 	// omitted when the plugin is absent or reports none (mirrors
 	// inc/feed-enrichment.php's >= 1 gate). An item without a uid gets NO
 	// extension key at all.
-	$uid = function_exists( 'sn_theme_note_uid' ) ? sn_theme_note_uid( $post->ID ) : '';
+	$uid = sn_theme_note_uid( $post->ID );
 	if ( '' !== $uid ) {
 		$ext = array(
 			'note_uid'   => $uid,

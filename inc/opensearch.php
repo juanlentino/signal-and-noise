@@ -40,7 +40,7 @@ function sn_opensearch_short_name() {
 	if ( '' === $name ) {
 		$name = 'Signal & Noise';
 	}
-	return function_exists( 'mb_substr' ) ? mb_substr( $name, 0, 16 ) : substr( $name, 0, 16 );
+	return mb_substr( $name, 0, 16 );
 }
 
 /**
@@ -57,7 +57,7 @@ function sn_opensearch_body() {
 	$template = esc_url( $home . '/notes/?s=__SN_SEARCHTERMS__' );
 	$template = str_replace( '__SN_SEARCHTERMS__', '{searchTerms}', $template );
 
-	$icon = function_exists( 'get_site_icon_url' ) ? (string) get_site_icon_url( 64 ) : '';
+	$icon = (string) get_site_icon_url( 64 );
 
 	$lines   = array();
 	$lines[] = '<?xml version="1.0" encoding="UTF-8"?>';

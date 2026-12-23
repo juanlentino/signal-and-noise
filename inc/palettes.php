@@ -185,12 +185,9 @@ function sn_theme_all_palettes() {
  * consumer should know the repo cannot describe what is live.
  *
  * @since theme v12.0.0
- * @return string Palette id, 'custom', or '' when WordPress cannot be asked.
+ * @return string Palette id, 'custom', or '' when no palette color resolves.
  */
 function sn_theme_served_palette_id() {
-	if ( ! function_exists( 'wp_get_global_settings' ) ) {
-		return '';
-	}
 	$resolved = array();
 	$palette  = wp_get_global_settings( array( 'color', 'palette' ) );
 

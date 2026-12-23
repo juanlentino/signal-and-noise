@@ -213,8 +213,8 @@ ok( false === strpos( $rows( $ws ), "\n## Two" ) && false !== strpos( $rows( $ws
 // get_the_title() returns entity-encoded text (WordPress stores "&" as
 // "&#038;"); this function ships titles into a text/plain file read by LLM
 // crawlers, so an undecoded title reads as literal "&#038;" there.
-// class_exists('WP_Query') gates the function — none of the tests above
-// touched it, so this is the first exercise of the actual query path.
+// None of the tests above touched the function, so this is the first
+// exercise of the actual query path.
 class WP_Query {
 	public $posts;
 	public $found_posts = 51;

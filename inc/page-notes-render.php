@@ -77,7 +77,7 @@ if ( $sn_start_here_id > 0 ) {
 // The router only short-circuits a tag archive for a REAL term, so force
 // HTTP 200 here — even a valid-but-empty tag archive should be 200, not the
 // 404 WP may have committed before template_redirect.
-if ( $sn_tag && function_exists( 'status_header' ) ) {
+if ( $sn_tag ) {
 	status_header( 200 );
 }
 
@@ -179,7 +179,7 @@ echo $sn_header_html;
 			// archives repeat one identical sentence — the thin-content shape
 			// the contentless-page rule warns about. A tag with no description
 			// written yet falls back rather than inventing one.
-			$sn_tag_desc = function_exists( 'sn_notes_tag_description' ) ? sn_notes_tag_description() : '';
+			$sn_tag_desc = sn_notes_tag_description();
 			?>
 			<?php if ( '' !== $sn_tag_desc ) : ?>
 			<p class="sn-notes-dek"><?php echo esc_html( $sn_tag_desc ); ?></p>
@@ -261,7 +261,7 @@ echo $sn_header_html;
 			      // path is two things to keep in step. ?>
 			<p class="sn-notes-subscribe">
 				Every note lands in whatever reader you already use, the day it goes up:
-				<a href="<?php echo esc_url( function_exists( 'sn_subscribe_feed_url' ) ? sn_subscribe_feed_url() : home_url( '/notes/feed/' ) ); ?>">RSS</a> or <a href="<?php echo esc_url( function_exists( 'sn_feed_json_pretty_url' ) ? sn_feed_json_pretty_url() : home_url( '/feed/json/' ) ); ?>">JSON Feed</a>. No reader yet? NetNewsWire, Reeder and Feedbin read both, among others.<span class="sn-notes-cursor" aria-hidden="true"></span>
+				<a href="<?php echo esc_url( sn_subscribe_feed_url() ); ?>">RSS</a> or <a href="<?php echo esc_url( sn_feed_json_pretty_url() ); ?>">JSON Feed</a>. No reader yet? NetNewsWire, Reeder and Feedbin read both, among others.<span class="sn-notes-cursor" aria-hidden="true"></span>
 			</p>
 			<p class="sn-notes-subscribe-privacy">Nothing is sent to me, and nothing about you is collected: a reader fetches the file the same way a browser fetches a page.</p>
 			<?php // The one sentence worth carrying over from that page. On a site

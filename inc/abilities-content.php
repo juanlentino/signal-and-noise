@@ -20,10 +20,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function sn_theme_register_content_abilities() {
-	if ( ! function_exists( 'wp_register_ability' ) ) {
-		return;
-	}
-
 	wp_register_ability( 'signal-and-noise/list-block-patterns', array(
 		'label'               => 'List block patterns',
 		'description'         => 'Enumerates all registered block patterns with category + keywords + viewport hints. Optional `category` input filters to a single pattern category.',
@@ -172,18 +168,9 @@ add_action( 'wp_abilities_api_init', 'sn_theme_register_content_abilities' );
  *
  * @since 9.1.0
  * @param array|null $input { category?: string }
- * @return array|WP_Error { patterns: array, categories: array }
+ * @return array { patterns: array, categories: array }
  */
 function sn_theme_ability_list_block_patterns( $input = array() ) {
-	if ( ! class_exists( 'WP_Block_Patterns_Registry' )
-		|| ! class_exists( 'WP_Block_Pattern_Categories_Registry' ) ) {
-		return new WP_Error(
-			'theme_dependency_missing',
-			'WP_Block_Patterns_Registry not available — requires WP 5.5+.',
-			array( 'status' => 503 )
-		);
-	}
-
 	$filter_cat = '';
 	if ( is_array( $input ) && isset( $input['category'] ) ) {
 		$filter_cat = (string) $input['category'];
@@ -234,9 +221,7 @@ function sn_theme_ability_list_block_patterns( $input = array() ) {
 function sn_theme_ability_page_notes_pillars() {
 	$pillars = array();
 	foreach ( sn_theme_pillar_descriptors() as $p ) {
-		$reading_str = function_exists( 'sn_notes_reading_time_for_slug' )
-			? (string) sn_notes_reading_time_for_slug( $p['slug'] )
-			: '5 min';
+		$reading_str = (string) sn_notes_reading_time_for_slug( $p['slug'] );
 		// Parse "N min" into integer minutes.
 		$minutes = 0;
 		if ( preg_match( '/(\d+)/', $reading_str, $m ) ) {
@@ -249,25 +234,23 @@ function sn_theme_ability_page_notes_pillars() {
 		// requires post_parent 0, and every pillar is a child of the hub,
 		// so the last-segment lookup was null for all of them.
 		$last_modified = '';
-		if ( function_exists( 'get_page_by_path' ) ) {
-			// PAGE, not 'post'. Pillars are Pages — sn_theme_pillar_descriptors()
-			// selects on post_type => 'page' (_sn_pillar meta, hub-children
-			// fallback). Core matches post_type IN ($post_type, 'attachment'),
-			// so the old 'post' lookup could never resolve.
-			$post = get_page_by_path( $p['slug'], OBJECT, 'page' );
-			// Only surface the mtime of a PUBLICLY-VIEWABLE post — defense in
-			// depth so a draft/private pillar never leaks its modification date
-			// over the read-gated /wp-abilities run-path (parity with v9.15.x).
-			if ( $post && isset( $post->post_modified )
-				&& ( ! function_exists( 'is_post_publicly_viewable' ) || is_post_publicly_viewable( $post ) ) ) {
-				$last_modified = substr( (string) $post->post_modified, 0, 10 );
-			}
+		// PAGE, not 'post'. Pillars are Pages — sn_theme_pillar_descriptors()
+		// selects on post_type => 'page' (_sn_pillar meta, hub-children
+		// fallback). Core matches post_type IN ($post_type, 'attachment'),
+		// so the old 'post' lookup could never resolve.
+		$post = get_page_by_path( $p['slug'], OBJECT, 'page' );
+		// Only surface the mtime of a PUBLICLY-VIEWABLE post — defense in
+		// depth so a draft/private pillar never leaks its modification date
+		// over the read-gated /wp-abilities run-path (parity with v9.15.x).
+		if ( $post && isset( $post->post_modified )
+			&& is_post_publicly_viewable( $post ) ) {
+			$last_modified = substr( (string) $post->post_modified, 0, 10 );
 		}
 
 		$pillars[] = array(
 			'slug'                 => $p['slug'],
 			'title'                => $p['title'],
-			'url'                  => function_exists( 'home_url' ) ? home_url( '/' . $p['slug'] . '/' ) : '/' . $p['slug'] . '/',
+			'url'                  => home_url( '/' . $p['slug'] . '/' ),
 			'summary'              => $p['dek'],
 			'reading_time_minutes' => $minutes,
 			'last_modified'        => $last_modified,
@@ -344,17 +327,13 @@ function sn_theme_ability_reading_time_for_slug( $input ) {
 	// never resolved a published post — live over MCP every real post
 	// returned the uniform minutes=0 (found on
 	// provenance-signs-the-claim-not-the-truth, 556 words).
-	$post = null;
-	if ( function_exists( 'get_page_by_path' ) ) {
-		$post = get_page_by_path( $slug, OBJECT, 'page' );
-		if ( ! $post ) {
-			$post = get_page_by_path( $slug, OBJECT, 'post' );
-		}
+	$post = get_page_by_path( $slug, OBJECT, 'page' );
+	if ( ! $post ) {
+		$post = get_page_by_path( $slug, OBJECT, 'post' );
 	}
 	// An entry with a password gets the minutes = 0 answer of an unknown slug.
 	$is_viewable = $post
 		&& '' === (string) ( $post->post_password ?? '' )
-		&& function_exists( 'is_post_publicly_viewable' )
 		&& is_post_publicly_viewable( $post );
 	if ( ! $is_viewable ) {
 		return array(

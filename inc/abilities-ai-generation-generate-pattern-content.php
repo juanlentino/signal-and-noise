@@ -36,14 +36,6 @@ function sn_theme_ability_ai_generate_pattern_content( $input ) {
 		);
 	}
 
-	if ( ! class_exists( 'WP_Block_Patterns_Registry' ) ) {
-		return new WP_Error(
-			'theme_dependency_missing',
-			'WP_Block_Patterns_Registry not available.',
-			array( 'status' => 503 )
-		);
-	}
-
 	$pattern = WP_Block_Patterns_Registry::get_instance()->get_registered( $pattern_name );
 	if ( ! $pattern || ! is_array( $pattern ) || ! isset( $pattern['content'] ) ) {
 		return new WP_Error(
@@ -72,7 +64,7 @@ function sn_theme_ability_ai_generate_pattern_content( $input ) {
 	$markup = trim( preg_replace( '/^```(?:[a-z]+)?\s*|\s*```$/i', '', $markup ) );
 
 	$warnings = array();
-	$parsed   = function_exists( 'parse_blocks' ) ? parse_blocks( $markup ) : array();
+	$parsed   = parse_blocks( $markup );
 	if ( empty( $parsed ) ) {
 		$warnings[] = 'AI output did not parse as Gutenberg blocks; returned as-is.';
 	}

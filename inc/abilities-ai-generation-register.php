@@ -22,10 +22,6 @@ const SN_AI_TOKENS_USED_SCHEMA = array(
 );
 
 function sn_theme_register_ai_generation_abilities() {
-	if ( ! function_exists( 'wp_register_ability' ) ) {
-		return;
-	}
-
 	wp_register_ability( 'signal-and-noise/ai-generate-page-note-summary', array(
 		'label'               => 'Generate /notes-voice summary',
 		'description'         => "Generates a brand-voiced single-sentence summary of a post in the SN /notes catalog vocabulary. Runs the official AI plugin's ai/summarization ability with the /notes voice attached when it is registered; otherwise calls the plugin's AI helper (model configurable via the plugin's Front-End settings; defaults to Claude Sonnet 5). Requires the signal-and-noise-tools plugin.",

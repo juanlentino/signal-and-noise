@@ -25,9 +25,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<int, array{title: string, id: string, seconds: int}>
  */
 function sn_essay_tracks( $content, $wpm ) {
-	if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
-		return array();
-	}
 	$tags   = new WP_HTML_Tag_Processor( (string) $content );
 	$tracks = array();
 	$open   = null; // The track being measured, {title, id}.

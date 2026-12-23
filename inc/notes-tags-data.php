@@ -207,7 +207,7 @@ function sn_notes_tag_group_ids() {
  * @return string
  */
 function sn_notes_tag_group_of( $term ) {
-	$gid = function_exists( 'get_term_meta' ) ? (string) get_term_meta( (int) $term->term_id, SN_TAG_GROUP_META, true ) : '';
+	$gid = (string) get_term_meta( (int) $term->term_id, SN_TAG_GROUP_META, true );
 	return in_array( $gid, sn_notes_tag_group_ids(), true ) ? $gid : '';
 }
 

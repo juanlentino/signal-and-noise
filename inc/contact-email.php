@@ -131,7 +131,7 @@ function sn_email_shortcode( $atts ) {
 	// The script follows the shortcode: wherever an alias renders, it is
 	// assembled, not left as "[at]/[dot]" text. The handle is registered at init
 	// by inc/note-reply.php.
-	if ( '' !== $html && function_exists( 'wp_enqueue_script' ) ) {
+	if ( '' !== $html ) {
 		wp_enqueue_script( 'sn-contact-aliases' );
 	}
 	return $html;

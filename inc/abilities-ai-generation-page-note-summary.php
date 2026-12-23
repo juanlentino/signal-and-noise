@@ -32,7 +32,7 @@ function sn_theme_ability_ai_page_note_summary( $input ) {
 	$max_words = isset( $input['max_words'] ) ? (int) $input['max_words'] : 30;
 	$max_words = max( 10, min( 60, $max_words ) );
 
-	$post = function_exists( 'get_post' ) ? get_post( $post_id ) : null;
+	$post = get_post( $post_id );
 	if ( ! $post ) {
 		return new WP_Error(
 			'post_not_found',

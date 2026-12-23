@@ -218,9 +218,6 @@ function sn_theme_pillar_descriptors_derive() {
 	// FALLBACK: the v10.46.0 hub-children derivation, unchanged in
 	// behavior. Content under /provenance/ keeps surfacing until the
 	// owner starts flagging Pages.
-	if ( ! function_exists( 'get_page_by_path' ) ) {
-		return array();
-	}
 	$hub = get_page_by_path( 'provenance' );
 	if ( ! $hub || empty( $hub->ID ) ) {
 		return array();
@@ -274,14 +271,14 @@ function sn_theme_pillar_descriptor_from_page( $page ) {
 	// unpublished parent's slug in the block CTA + Ability payload. Only take
 	// the hierarchical URI when every ancestor is published; otherwise the
 	// bare post_name stands.
-	if ( function_exists( 'get_page_uri' ) && sn_theme_pillar_ancestors_published( $page ) ) {
+	if ( sn_theme_pillar_ancestors_published( $page ) ) {
 		$uri = trim( (string) get_page_uri( $page ), '/' );
 		if ( '' !== $uri ) {
 			$slug = $uri;
 		}
 	}
 	$designation = '';
-	if ( function_exists( 'get_post_meta' ) && isset( $page->ID ) ) {
+	if ( isset( $page->ID ) ) {
 		$designation = trim( (string) get_post_meta( (int) $page->ID, '_sn_pillar_designation', true ) );
 	}
 	return array(
@@ -299,18 +296,13 @@ function sn_theme_pillar_descriptor_from_page( $page ) {
  *
  * Backs the v10.48.0 slug gate in sn_theme_pillar_descriptor_from_page():
  * a non-published ancestor's slug is gated content and must not leak into
- * public surfaces. When the ancestor seams are absent (standalone tests),
- * there is nothing to verify and the URI is trusted — real WP always has
- * both functions.
+ * public surfaces.
  *
  * @since 10.48.0
  * @param object $page Page post object.
  * @return bool
  */
 function sn_theme_pillar_ancestors_published( $page ) {
-	if ( ! function_exists( 'get_post_ancestors' ) || ! function_exists( 'get_post' ) ) {
-		return true;
-	}
 	foreach ( (array) get_post_ancestors( $page ) as $ancestor_id ) {
 		$ancestor = get_post( $ancestor_id );
 		if ( ! $ancestor || 'publish' !== (string) ( $ancestor->post_status ?? '' ) ) {
@@ -329,7 +321,7 @@ function sn_theme_pillar_ancestors_published( $page ) {
  */
 function sn_theme_pillar_dek( $page ) {
 	$dek = (string) ( $page->post_excerpt ?? '' );
-	if ( '' !== $dek && function_exists( 'wp_strip_all_tags' ) ) {
+	if ( '' !== $dek ) {
 		$dek = trim( wp_strip_all_tags( $dek ) );
 	}
 	return $dek;

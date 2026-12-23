@@ -188,25 +188,23 @@ function sn_dark_mode_toggle_markup( $atts = array() ) {
 	// translation stays in PHP; the module derives `label` and `ariaLabel`
 	// from them. Directive values must not be null server-side: a null
 	// `data-wp-text` blanks the element and a null bind drops the attribute.
-	if ( function_exists( 'wp_interactivity_state' ) ) {
-		wp_interactivity_state(
-			'signal-noise/theme-toggle',
-			array(
-				'isDark'    => false,
-				'ready'     => false,
-				'label'     => sn_theme_t( __( 'Light', 'signal-and-noise' ), 'Claro' ),
-				'ariaLabel' => sn_theme_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ),
-				'labels'    => array(
-					'light' => sn_theme_t( __( 'Light', 'signal-and-noise' ), 'Claro' ),
-					'dark'  => sn_theme_t( __( 'Dark', 'signal-and-noise' ), 'Oscuro' ),
-				),
-				'names'     => array(
-					'toDark'  => sn_theme_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ),
-					'toLight' => sn_theme_t( __( 'Dark: switch to light theme', 'signal-and-noise' ), 'Oscuro: cambiar al tema claro' ),
-				),
-			)
-		);
-	}
+	wp_interactivity_state(
+		'signal-noise/theme-toggle',
+		array(
+			'isDark'    => false,
+			'ready'     => false,
+			'label'     => sn_theme_t( __( 'Light', 'signal-and-noise' ), 'Claro' ),
+			'ariaLabel' => sn_theme_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ),
+			'labels'    => array(
+				'light' => sn_theme_t( __( 'Light', 'signal-and-noise' ), 'Claro' ),
+				'dark'  => sn_theme_t( __( 'Dark', 'signal-and-noise' ), 'Oscuro' ),
+			),
+			'names'     => array(
+				'toDark'  => sn_theme_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ),
+				'toLight' => sn_theme_t( __( 'Dark: switch to light theme', 'signal-and-noise' ), 'Oscuro: cambiar al tema claro' ),
+			),
+		)
+	);
 
 	return '<button type="button" class="sn-theme-toggle sn-theme-toggle--' . esc_attr( $placement ) . '" hidden'
 		. ' data-wp-interactive="signal-noise/theme-toggle"'

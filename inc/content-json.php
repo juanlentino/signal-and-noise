@@ -86,22 +86,14 @@ function sn_content_json_resolve( $uri ) {
  * @param WP_Post|object $post
  */
 function sn_content_json_send( $post ) {
-	if ( function_exists( 'status_header' ) ) {
-		status_header( 200 );
-	}
+	status_header( 200 );
 	// The same no-store answer whatever the query string is.
-	if ( function_exists( 'nocache_headers' ) ) {
-		nocache_headers();
-	}
+	nocache_headers();
 	header( 'Content-Type: application/json; charset=utf-8' );
 	$GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- virtual route sets loop context for the_content.
-	if ( function_exists( 'setup_postdata' ) ) {
-		setup_postdata( $post );
-	}
+	setup_postdata( $post );
 	$doc = sn_content_json_document( $post );
-	if ( function_exists( 'wp_reset_postdata' ) ) {
-		wp_reset_postdata();
-	}
+	wp_reset_postdata();
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- application/json from wp_json_encode; HTML escaping would corrupt the JSON.
 	echo wp_json_encode( $doc, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 }
@@ -129,7 +121,7 @@ function sn_content_json_head_link() {
 	if ( function_exists( 'is_front_page' ) && is_front_page() ) {
 		return;
 	}
-	if ( function_exists( 'is_singular' ) && ! is_singular( array( 'post', 'page' ) ) ) {
+	if ( ! is_singular( array( 'post', 'page' ) ) ) {
 		return;
 	}
 	$permalink = get_permalink();
@@ -152,7 +144,7 @@ function sn_content_json_head_link() {
 function sn_content_json_advertise_surface( $surfaces ) {
 	$surfaces[] = array(
 		'type'        => 'content-json',
-		'url'         => function_exists( 'home_url' ) ? home_url( '/' ) : '',
+		'url'         => home_url( '/' ),
 		'format'      => 'application/json',
 		'title'       => 'Content as JSON',
 		'description' => 'Append .json to any Note or Page URL for a JSON representation of its content (title, canonical, breadcrumb, body, schema + provenance references).',

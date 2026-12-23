@@ -23,9 +23,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array{ok:bool,tag:?string}
  */
 function sn_theme_ability_get_latest_theme_tag( $input ) {
-	if ( ! function_exists( 'sn_gh_latest_theme_tag' ) ) {
-		return array( 'ok' => false, 'tag' => null );
-	}
 	// force_refresh triggers a fresh outbound GitHub API call. Honor it ONLY for
 	// operators (manage_options) so a read-capable subscriber cannot drive
 	// unthrottled outbound calls via the core /wp-abilities run-path. Everyone

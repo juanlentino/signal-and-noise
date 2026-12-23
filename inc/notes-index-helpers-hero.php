@@ -37,7 +37,7 @@ function sn_notes_current_tag_id() {
 	if ( ! function_exists( 'is_tag' ) || ! is_tag() ) {
 		return 0;
 	}
-	$obj = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+	$obj = get_queried_object();
 	return ( $obj && isset( $obj->term_id ) ) ? (int) $obj->term_id : 0;
 }
 
@@ -57,34 +57,34 @@ function sn_notes_current_tag_id() {
  * @return string Stripped description, or '' when absent or not a tag view.
  */
 function sn_notes_tag_description() {
-	if ( ! function_exists( 'is_tag' ) || ! is_tag() ) {
+	if ( ! is_tag() ) {
 		return '';
 	}
-	$obj = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+	$obj = get_queried_object();
 	if ( ! $obj || ! isset( $obj->description ) ) {
 		return '';
 	}
 	$desc = (string) $obj->description;
-	$desc = function_exists( 'wp_strip_all_tags' ) ? wp_strip_all_tags( $desc ) : strip_tags( $desc );
+	$desc = wp_strip_all_tags( $desc );
 	return trim( $desc );
 }
 
 /**
- * Is $post_id a published Note (post_type=post) without a password? Guarded for the test
- * harness: false without get_post_status(); without get_post_type() or get_post_field() that one check is skipped.
+ * Is $post_id a published Note (post_type=post) without a password?
+ * A test suite without get_post_field() skips the password check.
  *
  * @param int $post_id
  * @return bool
  */
 function sn_notes_is_published_post( $post_id ) {
 	$post_id = (int) $post_id;
-	if ( $post_id < 1 || ! function_exists( 'get_post_status' ) ) {
+	if ( $post_id < 1 ) {
 		return false;
 	}
 	if ( 'publish' !== get_post_status( $post_id ) ) {
 		return false;
 	}
-	if ( function_exists( 'get_post_type' ) && 'post' !== get_post_type( $post_id ) ) {
+	if ( 'post' !== get_post_type( $post_id ) ) {
 		return false;
 	}
 	return ! function_exists( 'get_post_field' ) || '' === (string) get_post_field( 'post_password', $post_id );
@@ -127,9 +127,6 @@ function sn_notes_start_here_id() {
  * @return int
  */
 function sn_notes_start_here_page_id() {
-	if ( ! function_exists( 'get_page_by_path' ) || ! function_exists( 'get_post_status' ) ) {
-		return 0;
-	}
 	$page = get_page_by_path( 'notes/start-here' );
 	if ( ! $page || ! isset( $page->ID ) ) {
 		return 0;

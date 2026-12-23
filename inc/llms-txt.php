@@ -267,9 +267,6 @@ function sn_llms_txt_resume_line( array $f, $signed = false ) {
  */
 function sn_llms_txt_recent_notes( $limit = 40 ) {
 	$notes = array();
-	if ( ! class_exists( 'WP_Query' ) ) {
-		return $notes;
-	}
 	$query = new WP_Query(
 		array(
 			'post_type'           => 'post',
@@ -331,9 +328,6 @@ function sn_llms_txt_recent_notes( $limit = 40 ) {
  * @return array
  */
 function sn_llms_txt_topics() {
-	if ( ! function_exists( 'get_terms' ) ) {
-		return array();
-	}
 	$terms = get_terms( array( 'taxonomy' => 'post_tag', 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) );
 	if ( ! is_array( $terms ) ) {
 		return array();
@@ -419,15 +413,12 @@ function sn_llms_txt_summary_facts( $note_count, $pillars ) {
  * Published, non-password posts: the count the summary states. The same
  * corpus /notes/ and the Notes section list (sn_notes_index(),
  * sn_llms_txt_recent_notes()): the theme's notes are every published post,
- * not a category. Filters off, so no pre_get_posts can narrow it. null where
- * WP_Query is unavailable.
+ * not a category. Filters off, so no pre_get_posts can narrow it. null when
+ * the query carries no count.
  *
  * @return int|null
  */
 function sn_llms_txt_note_count() {
-	if ( ! class_exists( 'WP_Query' ) ) {
-		return null;
-	}
 	$q = new WP_Query( array(
 		'post_type'           => 'post',
 		'post_status'         => 'publish',

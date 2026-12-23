@@ -88,10 +88,10 @@ function sn_purge_all_caches( $args = array() ) {
 	// 15.0.1 (Codex on #470): both flushes below delete Core's doing_cron
 	// transient, the lock that keeps two cron runs from overlapping. An
 	// automatic update or the rollover runs INSIDE cron, so put it back.
-	$cron_lock = function_exists( 'get_transient' ) ? get_transient( 'doing_cron' ) : false;
+	$cron_lock = get_transient( 'doing_cron' );
 
 	$restore_cron_lock = static function () use ( $cron_lock ) {
-		if ( false !== $cron_lock && function_exists( 'set_transient' ) ) {
+		if ( false !== $cron_lock ) {
 			set_transient( 'doing_cron', $cron_lock ); // Core sets it with no expiry too.
 		}
 	};
@@ -115,7 +115,7 @@ function sn_purge_all_caches( $args = array() ) {
 		// instead: every plugin's transients go (disposable by contract), the
 		// site-transient group (update_core, update_plugins) stays.
 		if ( function_exists( 'wp_using_ext_object_cache' ) && wp_using_ext_object_cache()
-			&& function_exists( 'wp_cache_supports' ) && wp_cache_supports( 'flush_group' ) ) {
+			&& wp_cache_supports( 'flush_group' ) ) {
 			wp_cache_flush_group( 'transient' );
 			$restore_cron_lock();
 		}
@@ -335,7 +335,7 @@ function sn_update_is_only_companion( array $hook_extra ) {
  */
 function sn_plugin_release_skips_purge() {
 	$file = (string) ( $GLOBALS['sn_plugin_main_file'] ?? ( defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR . '/signal-and-noise-tools/signal-and-noise-tools.php' : '' ) );
-	if ( '' === $file || ! is_readable( $file ) || ! function_exists( 'get_file_data' ) ) {
+	if ( '' === $file || ! is_readable( $file ) ) {
 		return false;
 	}
 	$h      = get_file_data( $file, array( 'to' => 'Version', 'front_end' => 'Front-End Change', 'base' => 'Front-End Baseline' ) );

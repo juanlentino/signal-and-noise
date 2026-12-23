@@ -18,14 +18,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array|WP_Error
  */
 function sn_theme_ability_design_tokens() {
-	if ( ! function_exists( 'wp_get_global_settings' ) ) {
-		return new WP_Error(
-			'theme_dependency_missing',
-			'wp_get_global_settings() not available — requires WP 5.9+.',
-			array( 'status' => 503 )
-		);
-	}
-
 	$settings = wp_get_global_settings();
 
 	$colors      = array();
@@ -45,8 +37,8 @@ function sn_theme_ability_design_tokens() {
 	// unwrap needed here; pass through as before.
 	$spacing_scale = isset( $spacing['spacingScale'] ) ? (array) $spacing['spacingScale'] : array();
 
-	$theme   = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
-	$version = $theme && method_exists( $theme, 'get' ) ? (string) $theme->get( 'Version' ) : '';
+	$theme   = wp_get_theme();
+	$version = (string) $theme->get( 'Version' );
 
 	// ── BREAKING (v12.0.0): `colors` IS KEYED BY PALETTE IDENTITY ─────
 	// Was a flat slug => hex map. The site has never served one palette —
@@ -71,8 +63,8 @@ function sn_theme_ability_design_tokens() {
 	// The flat map is REMOVED, not aliased. An alias would let every
 	// existing consumer keep reading the half-truth and never learn there
 	// were other palettes — the wrong call has to stop being expressible.
-	$palettes = function_exists( 'sn_theme_all_palettes' ) ? sn_theme_all_palettes() : array();
-	$served   = function_exists( 'sn_theme_served_palette_id' ) ? sn_theme_served_palette_id() : '';
+	$palettes = sn_theme_all_palettes();
+	$served   = sn_theme_served_palette_id();
 
 	// `resolved` is what WordPress hands back for THIS request — the
 	// activated variation's database copy, not theme.json. Kept as its own

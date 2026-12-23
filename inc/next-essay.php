@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array|null Descriptor (slug, title, ...).
  */
 function sn_next_essay_target( $slug ) {
-	if ( '' === (string) $slug || ! function_exists( 'sn_theme_pillar_descriptors' ) ) {
+	if ( '' === (string) $slug ) {
 		return null;
 	}
 	$pillars = array_values( sn_theme_pillar_sort( sn_theme_pillar_descriptors() ) );

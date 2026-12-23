@@ -12,10 +12,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function sn_theme_register_diagnostics_abilities() {
-	if ( ! function_exists( 'wp_register_ability' ) ) {
-		return;
-	}
-
 	wp_register_ability( 'signal-and-noise/get-active-template-structure', array(
 		'label'               => 'Inspect active template structure',
 		'description'         => 'Returns the FSE template slug + a shallow block tree (blockName + attrs + innerBlocks count) for a given post by ID or slug. Does not recurse into innerBlocks beyond a count — keeps payload bounded.',

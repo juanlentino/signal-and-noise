@@ -60,7 +60,7 @@ function sn_rss_item_enrich() {
 	// already declares, so RSS subscribers can resolve the /verify docket
 	// without a second fetch. No uid, no element. v10.49.0: read via the
 	// canonical normalized helper (inc/note-uid.php).
-	$uid = function_exists( 'sn_theme_note_uid' ) ? sn_theme_note_uid( $id ) : '';
+	$uid = sn_theme_note_uid( $id );
 	if ( '' !== $uid ) {
 		echo '<sn:noteUid>' . esc_html( $uid ) . '</sn:noteUid>' . "\n";
 	}

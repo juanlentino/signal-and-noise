@@ -68,7 +68,7 @@ function sn_prov_brow_page_id() {
 	if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 		return 0;
 	}
-	if ( function_exists( 'is_feed' ) && is_feed() ) {
+	if ( is_feed() ) {
 		return 0;
 	}
 	if ( ! is_singular( 'page' ) || ! in_the_loop() || ! is_main_query() ) {
@@ -139,9 +139,6 @@ function sn_prov_brow_segment( $page_id, $with_separator = true ) {
  * @return bool
  */
 function sn_prov_brow_is_eyebrow( $html ) {
-	if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
-		return false;
-	}
 	$tags = new WP_HTML_Tag_Processor( (string) $html );
 	while ( $tags->next_tag( 'P' ) ) {
 		if ( $tags->has_class( 'sn-catalog-eyebrow' ) || $tags->has_class( 'sn-provenance-eyebrow' ) ) {
@@ -261,23 +258,21 @@ function sn_prov_brow_heading_filter( $block_content, $block = array() ) {
 		: $block_content;
 }
 
-if ( function_exists( 'add_filter' ) ) {
-	// Exactly one of these ever fires: they share the placed-flag, and the
-	// title filter additionally checks the page content for an authored brow
-	// (it renders first, so it cannot rely on the flag alone).
-	add_filter( 'render_block_core/paragraph', 'sn_prov_brow_filter', 10, 2 );
-	add_filter( 'render_block_core/post-title', 'sn_prov_brow_title_filter', 10, 2 );
-	add_filter( 'render_block_core/heading', 'sn_prov_brow_heading_filter', 10, 2 );
+// Exactly one of these ever fires: they share the placed-flag, and the
+// title filter additionally checks the page content for an authored brow
+// (it renders first, so it cannot rely on the flag alone).
+add_filter( 'render_block_core/paragraph', 'sn_prov_brow_filter', 10, 2 );
+add_filter( 'render_block_core/post-title', 'sn_prov_brow_title_filter', 10, 2 );
+add_filter( 'render_block_core/heading', 'sn_prov_brow_heading_filter', 10, 2 );
 
-	// Suppress the plugin's foot append ONLY when the brow actually took it.
-	// Blocks render inside the_content at priority 9; the plugin appends at 20,
-	// so by the time this answers, the flag is truthful for this request.
-	add_filter(
-		'sn_prov_auto_append_page_panel',
-		static function ( $enabled ) {
-			return sn_prov_brow_placed() ? false : $enabled;
-		},
-		10,
-		1
-	);
-}
+// Suppress the plugin's foot append ONLY when the brow actually took it.
+// Blocks render inside the_content at priority 9; the plugin appends at 20,
+// so by the time this answers, the flag is truthful for this request.
+add_filter(
+	'sn_prov_auto_append_page_panel',
+	static function ( $enabled ) {
+		return sn_prov_brow_placed() ? false : $enabled;
+	},
+	10,
+	1
+);

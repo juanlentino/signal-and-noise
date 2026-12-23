@@ -24,9 +24,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string
  */
 function sn_site_title_logo_html( $html, $name, $es_home ) {
-	if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
-		return $html;
-	}
 	$tags = new WP_HTML_Tag_Processor( (string) $html );
 	if ( ! $tags->next_tag( 'A' ) ) {
 		return $html;
@@ -46,7 +43,7 @@ add_filter(
 		if ( false === strpos( (string) ( $block['attrs']['className'] ?? '' ), 'sn-logo-link' ) ) {
 			return $html;
 		}
-		$spanish = function_exists( 'sn_theme_is_spanish' ) && sn_theme_is_spanish() && function_exists( 'sn_lang_spanish_url_for' );
+		$spanish = sn_theme_is_spanish();
 		return sn_site_title_logo_html( (string) $html, (string) get_bloginfo( 'name' ), $spanish ? (string) sn_lang_spanish_url_for( '/' ) : '' );
 	},
 	10,

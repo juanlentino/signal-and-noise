@@ -77,10 +77,9 @@ function sn_view_transition_name( $post_id ) {
  * @return string Modified HTML with the inline style injected.
  */
 function sn_view_transition_post_title( $block_content, $block, $instance ) {
-	$post_id = null;
 	if ( isset( $instance->context['postId'] ) ) {
 		$post_id = (int) $instance->context['postId'];
-	} elseif ( function_exists( 'get_the_ID' ) ) {
+	} else {
 		$post_id = get_the_ID();
 	}
 	if ( ! $post_id ) {

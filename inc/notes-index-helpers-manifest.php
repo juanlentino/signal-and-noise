@@ -34,9 +34,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return int Highest version in the chain, 0 when there is none.
  */
 function sn_notes_prov_version( $post_id ) {
-	if ( ! function_exists( 'get_post_meta' ) ) {
-		return 0;
-	}
 	$chain = get_post_meta( (int) $post_id, '_sn_prov_chain', true );
 	if ( ! is_array( $chain ) ) {
 		return 0;
@@ -77,9 +74,6 @@ function sn_notes_prov_version_is_notable( $version ) {
  * @return array<int,array{name:string,url:string}>
  */
 function sn_notes_row_tags( $post_id, $limit = 2 ) {
-	if ( ! function_exists( 'get_the_tags' ) ) {
-		return array();
-	}
 	$tags = get_the_tags( (int) $post_id );
 	if ( ! is_array( $tags ) ) {
 		return array();
@@ -89,7 +83,7 @@ function sn_notes_row_tags( $post_id, $limit = 2 ) {
 		if ( count( $out ) >= (int) $limit ) {
 			break;
 		}
-		$link  = function_exists( 'get_term_link' ) ? get_term_link( $tag ) : '';
+		$link  = get_term_link( $tag );
 		$out[] = array(
 			'name' => (string) $tag->name,
 			'url'  => is_string( $link ) ? $link : '',

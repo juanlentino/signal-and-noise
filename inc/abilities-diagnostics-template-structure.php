@@ -20,12 +20,10 @@ function sn_theme_ability_active_template_structure( $input ) {
 	$post = null;
 
 	if ( ! empty( $input['post_id'] ) ) {
-		$post = function_exists( 'get_post' ) ? get_post( (int) $input['post_id'] ) : null;
+		$post = get_post( (int) $input['post_id'] );
 	} elseif ( ! empty( $input['slug'] ) ) {
 		$post_type = isset( $input['post_type'] ) ? (string) $input['post_type'] : 'page';
-		$post = function_exists( 'get_page_by_path' )
-			? get_page_by_path( (string) $input['slug'], OBJECT, $post_type )
-			: null;
+		$post = get_page_by_path( (string) $input['slug'], OBJECT, $post_type );
 	}
 
 	if ( ! $post || ! isset( $post->post_type ) ) {
@@ -45,8 +43,8 @@ function sn_theme_ability_active_template_structure( $input ) {
 	// but private" is indistinguishable from "doesn't exist". No content
 	// leaks either way (only the theme's template structure is returned), so
 	// this is defense-in-depth, not a content-disclosure fix.
-	$can_read = ( function_exists( 'is_post_publicly_viewable' ) && is_post_publicly_viewable( $post ) )
-		|| ( function_exists( 'current_user_can' ) && current_user_can( 'read_post', (int) $post->ID ) );
+	$can_read = is_post_publicly_viewable( $post )
+		|| current_user_can( 'read_post', (int) $post->ID );
 	if ( ! $can_read ) {
 		return new WP_Error(
 			'post_not_found',
@@ -64,17 +62,13 @@ function sn_theme_ability_active_template_structure( $input ) {
 		? array( 'page-' . $post_name, 'page' )
 		: array( 'single-' . $post->post_type . '-' . $post_name, 'single-' . $post->post_type, 'single' );
 
-	$theme = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
-	$theme_stylesheet = $theme && method_exists( $theme, 'get_stylesheet' )
-		? (string) $theme->get_stylesheet()
-		: 'signal-and-noise';
+	$theme = wp_get_theme();
+	$theme_stylesheet = (string) $theme->get_stylesheet();
 
 	$template_slug = end( $candidates );
 	$template      = null;
 	foreach ( $candidates as $candidate ) {
-		$found = function_exists( 'get_block_template' )
-			? get_block_template( $theme_stylesheet . '//' . $candidate )
-			: null;
+		$found = get_block_template( $theme_stylesheet . '//' . $candidate );
 		if ( $found ) {
 			$template_slug = $candidate;
 			$template      = $found;
@@ -85,7 +79,7 @@ function sn_theme_ability_active_template_structure( $input ) {
 	$part_slugs    = array();
 
 	if ( $template && isset( $template->content ) ) {
-		$parsed = function_exists( 'parse_blocks' ) ? parse_blocks( (string) $template->content ) : array();
+		$parsed = parse_blocks( (string) $template->content );
 		foreach ( (array) $parsed as $block ) {
 			if ( empty( $block['blockName'] ) ) {
 				continue;

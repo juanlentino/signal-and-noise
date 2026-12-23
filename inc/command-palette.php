@@ -21,8 +21,7 @@ const SN_CMDK_ISLAND_ID = 'sn-cmdk-data';
 /**
  * Build the JS data island. Pure + testable.
  *
- * Pillars come from the theme's own sn_theme_pillar_descriptors() (function_exists-
- * guarded so the palette degrades to search + recent when it is absent).
+ * Pillars come from the theme's own sn_theme_pillar_descriptors().
  *
  * v11.2.0: `notes` carries ALL published notes as {t,u} so the JS can rank
  * client-side with plain token arithmetic (no model ever ships to the reader's
@@ -35,17 +34,15 @@ const SN_CMDK_ISLAND_ID = 'sn-cmdk-data';
  */
 function sn_cmdk_build_data() {
 	$pillars = array();
-	if ( function_exists( 'sn_theme_pillar_descriptors' ) ) {
-		foreach ( sn_theme_pillar_descriptors() as $d ) {
-			$pillars[] = array(
-				// v11.4.6: decode like recent/notes. A pillar title that had been
-				// wptexturized would otherwise render its entity literally in the
-				// palette (the JS writes labels via textContent, so this was only
-				// ever cosmetic — never an injection). CMA audit 2026-08-05 INFO-1.
-				't' => html_entity_decode( (string) $d['title'], ENT_QUOTES ),
-				'u' => home_url( '/' . $d['slug'] . '/' ),
-			);
-		}
+	foreach ( sn_theme_pillar_descriptors() as $d ) {
+		$pillars[] = array(
+			// v11.4.6: decode like recent/notes. A pillar title that had been
+			// wptexturized would otherwise render its entity literally in the
+			// palette (the JS writes labels via textContent, so this was only
+			// ever cosmetic — never an injection). CMA audit 2026-08-05 INFO-1.
+			't' => html_entity_decode( (string) $d['title'], ENT_QUOTES ),
+			'u' => home_url( '/' . $d['slug'] . '/' ),
+		);
 	}
 
 	// Full corpus for the JS ranker: every published note as {t,u}, bounded.

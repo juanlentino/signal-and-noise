@@ -60,10 +60,7 @@ const SN_NOTE_REPLY_ALLOWED = array( 'research', 'press', 'speaking', 'role', 'm
  * @return string One of SN_NOTE_REPLY_ALLOWED.
  */
 function sn_note_reply_alias() {
-	$alias = SN_NOTE_REPLY_USER;
-	if ( function_exists( 'apply_filters' ) ) {
-		$alias = (string) apply_filters( 'sn_note_reply_alias', SN_NOTE_REPLY_USER );
-	}
+	$alias = (string) apply_filters( 'sn_note_reply_alias', SN_NOTE_REPLY_USER );
 	$alias = strtolower( trim( $alias ) );
 	return in_array( $alias, SN_NOTE_REPLY_ALLOWED, true ) ? $alias : SN_NOTE_REPLY_USER;
 }

@@ -182,9 +182,7 @@ function sn_related_notes_excluded_ids( $post_id ) {
 			}
 		}
 	}
-	if ( function_exists( 'sn_cited_by_query' ) ) {
-		$ids = array_merge( $ids, sn_cited_by_query( $post_id, (int) apply_filters( 'sn_cited_by_count', 5 ) ) );
-	}
+	$ids = array_merge( $ids, sn_cited_by_query( $post_id, (int) apply_filters( 'sn_cited_by_count', 5 ) ) );
 	return array_values( array_diff( array_unique( $ids ), array( (int) $post_id ) ) );
 }
 

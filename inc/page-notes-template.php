@@ -90,7 +90,7 @@ function sn_notes_holds_own_query() {
  * queried object (sn_notes_holds_own_query()).
  */
 function sn_notes_is_index_request() {
-	if ( function_exists( 'is_page' ) && is_page( 'notes' ) ) {
+	if ( is_page( 'notes' ) ) {
 		return sn_notes_holds_own_query();
 	}
 	// URL-path fallback. Strip query string + trailing slash, compare
@@ -128,7 +128,7 @@ function sn_notes_is_tag_request() {
 	if ( ! function_exists( 'is_tag' ) || ! is_tag() ) {
 		return false;
 	}
-	$obj = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+	$obj = get_queried_object();
 	return (bool) ( $obj && isset( $obj->term_id ) && (int) $obj->term_id > 0 );
 }
 
@@ -368,9 +368,7 @@ add_action( 'template_redirect', function() {
 	}
 	// This handler exits before priority 100, where the edge cache headers
 	// hook; run the same policy here or /notes never carries them.
-	if ( function_exists( 'sn_edge_cache_template_redirect' ) ) {
-		sn_edge_cache_template_redirect();
-	}
+	sn_edge_cache_template_redirect();
 	include $render;
 	exit;
 }, 0 );
@@ -408,7 +406,7 @@ function sn_notes_index_title() {
  */
 function sn_notes_tag_title() {
 	$site = get_bloginfo( 'name' );
-	$obj  = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+	$obj  = get_queried_object();
 	$name = ( $obj && isset( $obj->name ) ) ? $obj->name : '';
 	$base = $name ? 'Notes — ' . $name : 'Notes';
 	return $site ? $base . ' — ' . $site : $base;
@@ -471,9 +469,6 @@ function sn_notes_search_redirect_target( $term ) {
 // sn_notes_search_robots() (tests/notes-index-helpers.php) was always correct,
 // only its wiring was wrong. Cross-package listener #9.
 add_filter( 'sn_seo_robots_directives', function( $directives ) {
-	if ( ! function_exists( 'sn_notes_search_term' ) || ! function_exists( 'sn_notes_search_robots' ) ) {
-		return $directives;
-	}
 	return sn_notes_search_robots( (array) $directives, sn_notes_search_term() );
 } );
 

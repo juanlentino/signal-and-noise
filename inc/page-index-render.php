@@ -25,9 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // dossier would serve its body under a 404 and crawlers would ignore it.
 // Placed before the test guard so the suite
 // can assert it without executing the full document.
-if ( function_exists( 'status_header' ) ) {
-	status_header( 200 );
-}
+status_header( 200 );
 
 /**
  * Build marker — surfaces as an HTML comment so the deployed version of this

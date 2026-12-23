@@ -25,9 +25,6 @@ function sn_theme_ability_ai_suggest_block_pattern( $input ) {
 	$hint  = isset( $input['topic_hint'] )    ? (string) $input['topic_hint']    : '';
 
 	$catalog = sn_theme_ability_list_block_patterns( array() );
-	if ( is_wp_error( $catalog ) ) {
-		return $catalog;
-	}
 
 	$valid_names = array();
 	$catalog_compact = array();

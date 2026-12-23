@@ -225,8 +225,8 @@ function sn_purge_probe( $url, $expect_epoch ) {
 
 	$epoch_seen = null;
 	// The HTML API, not a regex: attribute order and quoting do not matter.
-	$tags = class_exists( 'WP_HTML_Tag_Processor' ) ? new WP_HTML_Tag_Processor( $body ) : null;
-	while ( $tags && $tags->next_tag( 'META' ) ) {
+	$tags = new WP_HTML_Tag_Processor( $body );
+	while ( $tags->next_tag( 'META' ) ) {
 		if ( 'sn-render-epoch' === $tags->get_attribute( 'name' ) ) {
 			$content    = $tags->get_attribute( 'content' );
 			$epoch_seen = is_string( $content ) && ctype_digit( $content ) ? (int) $content : null;

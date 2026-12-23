@@ -51,7 +51,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  */
 function sn_php_block_output( $html, $label ) {
 	$html = wpautop( (string) $html );
-	if ( '' === $html && function_exists( 'wp_is_serving_rest_request' ) && wp_is_serving_rest_request() ) {
+	if ( '' === $html && wp_is_serving_rest_request() ) {
 		return '<div class="sn-block-placeholder">' . esc_html( $label ) . '</div>';
 	}
 	return $html;
@@ -71,9 +71,6 @@ function sn_php_only_block_slugs() {
 }
 
 function sn_register_php_only_blocks() {
-	if ( ! function_exists( 'register_block_type' ) ) {
-		return;
-	}
 	foreach ( sn_php_only_block_slugs() as $slug ) {
 		register_block_type( __DIR__ . '/../blocks/' . $slug );
 	}

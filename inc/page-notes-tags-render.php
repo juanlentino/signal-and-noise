@@ -22,7 +22,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$sn_groups = function_exists( 'sn_notes_tag_groups_resolved' ) ? sn_notes_tag_groups_resolved() : array();
+$sn_groups = sn_notes_tag_groups_resolved();
 
 ob_start();
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted do_blocks() output (the theme's own header part); escaping would corrupt the markup.

@@ -47,9 +47,7 @@ function sn_gpc_json_body() {
 function sn_gpc_json_send() {
 	header( 'Content-Type: application/json; charset=utf-8' );
 	// The shared-cache lifetime (inc/cache-headers.php); anonymous only.
-	if ( function_exists( 'sn_edge_cache_send_machine' ) ) {
-		sn_edge_cache_send_machine();
-	}
+	sn_edge_cache_send_machine();
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- application/json document from wp_json_encode of static scalars; HTML escaping would corrupt the JSON.
 	echo sn_gpc_json_body();
 }

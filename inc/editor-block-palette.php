@@ -86,7 +86,7 @@ function sn_theme_allowed_blocks( $allowed, $context ) {
 	// never by comparing post_name here — two independent resolutions of "the
 	// Notes page" is exactly how the editor restriction and the slot end up
 	// pointing at different posts after a slug change.
-	if ( function_exists( 'get_page_by_path' ) && 'page' === ( $context->post->post_type ?? '' ) ) {
+	if ( 'page' === ( $context->post->post_type ?? '' ) ) {
 		$sn_notes_page = get_page_by_path( 'notes' );
 		if ( $sn_notes_page && (int) $sn_notes_page->ID === (int) ( $context->post->ID ?? 0 ) ) {
 			return array( 'signal-noise/pillar-essays' );

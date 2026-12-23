@@ -61,7 +61,7 @@ function sn_edge_cache_emit( $kind ) {
  * @return int
  */
 function sn_edge_cache_note_id() {
-	return function_exists( 'is_singular' ) && is_singular( 'post' ) ? (int) get_queried_object_id() : 0;
+	return is_singular( 'post' ) ? (int) get_queried_object_id() : 0;
 }
 
 /**

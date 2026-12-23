@@ -17,20 +17,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 9.1.0
  */
 function sn_theme_ability_theme_version() {
-	if ( ! function_exists( 'wp_get_theme' ) ) {
-		return new WP_Error(
-			'theme_dependency_missing',
-			'wp_get_theme() not available.',
-			array( 'status' => 503 )
-		);
-	}
-
 	$theme         = wp_get_theme();
-	$theme_version = method_exists( $theme, 'get' ) ? (string) $theme->get( 'Version' ) : '';
-	$theme_name    = method_exists( $theme, 'get' ) ? (string) $theme->get( 'Name' )    : '';
-	$template      = method_exists( $theme, 'get_template' ) ? (string) $theme->get_template() : '';
+	$theme_version = (string) $theme->get( 'Version' );
+	$theme_name    = (string) $theme->get( 'Name' );
+	$template      = (string) $theme->get_template();
 
-	$is_block = function_exists( 'wp_is_block_theme' ) ? (bool) wp_is_block_theme() : false;
+	$is_block = (bool) wp_is_block_theme();
 
 	$wp_version = (string) wp_get_wp_version();
 

@@ -51,7 +51,7 @@ if ( ! defined( 'SN_AGENTS_UPDATED' ) ) {
  * @return array<int,array<string,string>>
  */
 function sn_agents_surfaces() {
-	$home = function_exists( 'home_url' ) ? home_url() : '';
+	$home = home_url();
 	$surfaces = array(
 		array( 'type' => 'llms-txt',  'url' => $home . '/llms.txt',      'format' => 'text/markdown',     'title' => 'llms.txt',      'description' => 'Curated key pages + feeds for LLM answer engines.' ),
 		array( 'type' => 'llms-full', 'url' => $home . '/llms-full.txt', 'format' => 'text/markdown',     'title' => 'llms-full.txt', 'description' => 'llms.txt plus a recent-Notes corpus section.' ),
@@ -93,12 +93,12 @@ function sn_agents_surfaces() {
  * @return array<string,mixed>
  */
 function sn_agents_manifest() {
-	$home = function_exists( 'home_url' ) ? home_url() : '';
+	$home = home_url();
 	return array(
 		'site'            => array(
-			'name'        => function_exists( 'get_bloginfo' ) ? (string) get_bloginfo( 'name' ) : '',
+			'name'        => (string) get_bloginfo( 'name' ),
 			'url'         => $home,
-			'description' => function_exists( 'get_bloginfo' ) ? (string) get_bloginfo( 'description' ) : '',
+			'description' => (string) get_bloginfo( 'description' ),
 		),
 		'updated'         => SN_AGENTS_UPDATED,
 		'surfaces'        => sn_agents_surfaces(),
@@ -151,9 +151,7 @@ function sn_agents_json_body() {
 function sn_agents_send() {
 	header( 'Content-Type: application/json; charset=utf-8' );
 	// The shared-cache lifetime (inc/cache-headers.php); anonymous only.
-	if ( function_exists( 'sn_edge_cache_send_machine' ) ) {
-		sn_edge_cache_send_machine();
-	}
+	sn_edge_cache_send_machine();
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- application/json document from wp_json_encode; HTML escaping would corrupt the JSON.
 	echo sn_agents_json_body();
 }
@@ -175,7 +173,7 @@ function sn_agents_maybe_serve() {
  * valid signal (see the A handoff for the bespoke-rel alternative).
  */
 function sn_agents_head_link() {
-	$href = ( function_exists( 'home_url' ) ? home_url( SN_AGENTS_MANIFEST_PATH ) : SN_AGENTS_MANIFEST_PATH );
+	$href = home_url( SN_AGENTS_MANIFEST_PATH );
 	printf(
 		'<link rel="alternate" type="application/json" href="%s" title="Machine surfaces manifest">' . "\n",
 		esc_url( $href )

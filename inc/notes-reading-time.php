@@ -34,9 +34,6 @@ if ( ! function_exists( 'sn_notes_reading_time_for_slug' ) ) {
 	 * @return string
 	 */
 	function sn_notes_reading_time_for_slug( $slug ) {
-		if ( ! function_exists( 'do_shortcode' ) ) {
-			return '5 min';
-		}
 		$out = do_shortcode( '[sn_reading_time slug="' . esc_attr( (string) $slug ) . '"]' );
 		$out = trim( wp_strip_all_tags( (string) $out ) );
 		return '' !== $out ? $out : '5 min';
