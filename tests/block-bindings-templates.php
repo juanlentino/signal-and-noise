@@ -1,11 +1,10 @@
 <?php
 /**
- * Tests: every signal-noise/post-field and signal-noise/site-field binding in
- * the templates names a key its source implements, shapes its <p> the way the
- * source expects (post-field empty, for the source to fill; site-field carrying
- * the fallback line the canvas shows behind the binding lock), and no migrated
- * shortcode survives. Parse-level: the sweep has no WordPress to run
- * do_blocks(); each source's own behaviour is pinned in tests/block-bindings.php.
+ * Tests: every binding in the templates uses signal-noise/site-field, names a
+ * key that source implements and carries the fallback line the canvas shows
+ * behind the binding lock, and no migrated shortcode survives. Parse-level: the
+ * sweep has no WordPress to run do_blocks(); the source's own behavior is
+ * pinned in tests/block-bindings.php.
  * @since theme v13.1.0
  */
 if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) { http_response_code( 404 ); exit; }
@@ -15,7 +14,7 @@ $root = dirname( __DIR__ );
 
 // Keys each source implements, derived from its callback's body, never listed by hand.
 $src  = (string) file_get_contents( $root . '/inc/block-bindings.php' );
-$callbacks = array( 'signal-noise/post-field' => 'sn_post_field_binding_value', 'signal-noise/site-field' => 'sn_site_field_binding_value' );
+$callbacks = array( 'signal-noise/site-field' => 'sn_site_field_binding_value' );
 $keys = array();
 foreach ( $callbacks as $source => $fn ) {
 	$at   = strpos( $src, "function $fn(" );
@@ -25,7 +24,6 @@ foreach ( $callbacks as $source => $fn ) {
 	preg_match_all( "/case '([a-z_]+)':/", $body, $km );
 	$keys[ $source ] = array_unique( $km[1] );
 }
-ok( ! in_array( 'reading_time', $keys['signal-noise/post-field'], true ) && in_array( 'pillar', $keys['signal-noise/post-field'], true ), 'post-field implements pillar, and reading time is core/post-time-to-read now (' . implode( ',', $keys['signal-noise/post-field'] ) . ')' );
 ok( array( 'copyright' ) === array_values( $keys['signal-noise/site-field'] ), 'site-field implements copyright and nothing else (#389)' );
 
 $files = array_merge( glob( $root . '/templates/*.html' ), glob( $root . '/parts/*.html' ) );
@@ -43,11 +41,8 @@ foreach ( $files as $f ) {
 			$source = is_array( $b ) ? (string) ( $b['source'] ?? '' ) : '';
 			if ( ! isset( $keys[ $source ] ) ) { $bad[] = "$rel: a bound paragraph does not use a signal-noise source ('$source')"; continue; }
 			if ( ! in_array( $b['args']['key'] ?? '', $keys[ $source ], true ) ) { $bad[] = "$rel: key '" . ( $b['args']['key'] ?? '' ) . "' is not implemented by $source"; }
-			// post-field is post-dependent and may return null (pillar): its <p> stays
-			// empty so no static text shows when the source has nothing. site-field
-			// never returns null for its keys, so its <p> carries the fallback line
-			// the Site Editor canvas shows behind the binding lock (#389).
-			if ( 'signal-noise/post-field' === $source && '' !== trim( $one[2] ) ) { $bad[] = "$rel: bound <p> is not empty (bindings fill it; static text would be shown when the source returns null)"; }
+			// site-field never returns null for its keys, so its <p> carries the
+			// fallback line the Site Editor canvas shows behind the binding lock (#389).
 			if ( 'signal-noise/site-field' === $source && '' === trim( $one[2] ) ) { $bad[] = "$rel: a site-field <p> carries no fallback line (the canvas would show an empty paragraph)"; }
 		}
 	}
@@ -65,10 +60,10 @@ $left = array();
 foreach ( $files as $f ) { foreach ( $gone as $s ) { if ( false !== strpos( (string) file_get_contents( $f ), $s ) ) { $left[] = str_replace( $root . '/', '', $f ) . " still emits $s"; } } }
 ok( array() === $left, 'no template or part emits a bare [sn_reading_time] or [current_year] any more' . ( $left ? "\n  - " . implode( "\n  - ", $left ) : '' ) );
 
-// Negative control: a planted static inner is caught.
-$probe = '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"signal-noise/post-field","args":{"key":"reading_time"}}}}} --><p class="x">3 min read</p><!-- /wp:paragraph -->';
+// Negative control: a planted empty inner is caught.
+$probe = '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"signal-noise/site-field","args":{"key":"copyright"}}}}} --><p class="x"></p><!-- /wp:paragraph -->';
 preg_match( '/<!-- wp:paragraph (\{.*?"bindings".*?\}) -->\s*<p[^>]*>(.*?)<\/p>/s', $probe, $pm );
-ok( '' !== trim( $pm[2] ), 'control: the parser sees a non-empty inner when one is planted' );
+ok( isset( $pm[2] ) && '' === trim( $pm[2] ), 'control: the parser sees an empty inner when one is planted' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

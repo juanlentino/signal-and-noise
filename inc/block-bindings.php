@@ -1,73 +1,16 @@
 <?php
 /**
- * Signal & Noise: the Block Bindings sources signal-noise/post-field and
- * signal-noise/site-field.
+ * Signal & Noise: the Block Bindings source signal-noise/site-field.
  *
- * post-field is a read-only source resolving pillar|canonical|og_title for
- * the current post (reading time is core's Time to Read block since
- * 2026-11-10, inc/post-time-to-read.php). site-field resolves site-level lines with no
- * post in them (today one key, `copyright`, the footer line; it replaced the
- * inline [current_year] token, #389). PHP-only registration → read-only in the
- * editor (acceptable). All plugin reads function_exists-guarded; returns null
- * to keep the block's fallback markup when a value is genuinely absent.
+ * It resolves site-level lines with no post in them (today one key,
+ * `copyright`, the footer line; it replaced the inline [current_year] token,
+ * #389). PHP-only registration, so it is read-only in the editor (acceptable).
+ * Returns null for an unknown key, which keeps the block's fallback markup.
  *
  * @package SignalNoise
  * @since 9.11.0
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-
-/**
- * get_value_callback for the signal-noise/post-field source.
- *
- * @param array      $source_args    Binding args; expects ['key' => ...].
- * @param mixed|null $block_instance The block instance (for postId context).
- * @param string     $attribute_name The bound attribute name (unused).
- * @return string|null Resolved value, or null to keep the block fallback.
- */
-function sn_post_field_binding_value( $source_args, $block_instance = null, $attribute_name = '' ) {
-	$key = isset( $source_args['key'] ) ? (string) $source_args['key'] : '';
-	if ( '' === $key ) {
-		return null;
-	}
-
-	$post_id = 0;
-	if ( $block_instance && ! empty( $block_instance->context['postId'] ) ) {
-		$post_id = (int) $block_instance->context['postId'];
-	} else {
-		$p = get_post();
-		if ( $p ) {
-			$post_id = (int) $p->ID;
-		}
-	}
-	if ( ! $post_id ) {
-		return null;
-	}
-
-	switch ( $key ) {
-		case 'pillar':
-			// Pass the RESOLVED $post_id (context or global) so the pillar honors
-			// the same post the other keys do — not the global get_post() (BND-4:
-			// matters if this part is ever reused inside a Query Loop).
-			if ( ! function_exists( 'sn_post_pillar_html' ) ) {
-				return null;
-			}
-			$html = sn_post_pillar_html( $post_id );
-			return '' !== $html ? $html : null;
-		case 'canonical':
-			if ( ! function_exists( 'sn_post_settings_get_canonical_url' ) ) {
-				return null;
-			}
-			$v = sn_post_settings_get_canonical_url( $post_id );
-			return '' !== $v ? esc_url( $v ) : null;
-		case 'og_title':
-			if ( ! function_exists( 'sn_post_settings_get_og_card_title' ) ) {
-				return null;
-			}
-			$v = sn_post_settings_get_og_card_title( $post_id );
-			return '' !== $v ? esc_html( $v ) : null;
-	}
-	return null;
-}
 
 /**
  * get_value_callback for the signal-noise/site-field source.
@@ -93,18 +36,9 @@ function sn_site_field_binding_value( $source_args, $block_instance = null, $att
 }
 
 /**
- * Register the signal-noise/post-field and signal-noise/site-field block
- * bindings sources on init.
+ * Register the signal-noise/site-field block bindings source on init.
  */
-function sn_register_post_field_binding() {
-	register_block_bindings_source(
-		'signal-noise/post-field',
-		array(
-			'label'              => __( 'Signal & Noise: Post Field', 'signal-and-noise' ),
-			'get_value_callback' => 'sn_post_field_binding_value',
-			'uses_context'       => array( 'postId', 'postType' ),
-		)
-	);
+function sn_register_site_field_binding() {
 	register_block_bindings_source(
 		'signal-noise/site-field',
 		array(
@@ -115,5 +49,5 @@ function sn_register_post_field_binding() {
 }
 
 if ( ! defined( 'SN_BINDINGS_TEST' ) || ! SN_BINDINGS_TEST ) {
-	add_action( 'init', 'sn_register_post_field_binding' );
+	add_action( 'init', 'sn_register_site_field_binding' );
 }

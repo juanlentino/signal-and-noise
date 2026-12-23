@@ -19,10 +19,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Resolve the pillar anchor HTML for a post.
  *
- * Extracted so the Block Bindings source (inc/block-bindings.php) can pass an
- * explicit, context-resolved $post_id instead of relying on the global post
- * (BND-4). The shortcode wrapper below preserves the no-arg / global behavior.
- *
  * @param int $post_id Post to resolve for; 0 = the current global post.
  * @return string Anchor HTML, or '' when the post has no pillar tag.
  */

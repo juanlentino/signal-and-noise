@@ -1,9 +1,8 @@
 <?php
 /**
- * Standalone fixture tests for the signal-noise/post-field and
- * signal-noise/site-field Block Bindings sources.
- * Stubs WP + plugin primitives; behavioral assertions on sn_post_field_binding_value()
- * and sn_site_field_binding_value(), and the footer line's identical-output pin (#389).
+ * Standalone fixture tests for the signal-noise/site-field Block Bindings
+ * source. Stubs WP primitives; behavioral assertions on
+ * sn_site_field_binding_value(), and the footer line's identical-output pin (#389).
  * @since theme v9.11.0
  */
 if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) { http_response_code( 404 ); exit; }
@@ -23,59 +22,14 @@ function wp_date( $format, $timestamp = null, $timezone = null ) { return '1999'
 // checks the line has none before leaning on that.
 function wp_kses_post( $data ) { return (string) $data; }
 function __( $s, $d = null ) { return $s; }
-function esc_html( $s ) { return $s; }
-function esc_url( $s ) { return $s; }
-function get_post() { return (object) array( 'ID' => 7 ); }
-// Plugin-side stubs (toggle-able via globals).
-function sn_get_reading_time( $id = null ) { return $GLOBALS['__rt']; }
-function sn_post_pillar_html( $post_id = 0 ) { $GLOBALS['__pillar_arg'] = $post_id; return $GLOBALS['__pillar']; }
-function sn_post_settings_get_canonical_url( $id ) { return $GLOBALS['__canon']; }
-function sn_post_settings_get_og_card_title( $id ) { return $GLOBALS['__ogt']; }
 
 require __DIR__ . '/../inc/block-bindings.php';
 
 // Registration capture.
-sn_register_post_field_binding();
-$src = $GLOBALS['__sources']['signal-noise/post-field'] ?? null;
-ok( is_array( $src ), 'signal-noise/post-field registered' );
-ok( $src['get_value_callback'] === 'sn_post_field_binding_value', 'callback wired' );
-ok( in_array( 'postId', $src['uses_context'], true ), 'uses_context includes postId' );
+sn_register_site_field_binding();
 $site = $GLOBALS['__sources']['signal-noise/site-field'] ?? null;
 ok( is_array( $site ) && 'sn_site_field_binding_value' === ( $site['get_value_callback'] ?? '' ), 'signal-noise/site-field registered with its callback (#389)' );
 ok( empty( $site['uses_context'] ), 'site-field uses no post context (a site-level line)' );
-
-// reading_time.
-$GLOBALS['__rt'] = 5;
-ok( null === sn_post_field_binding_value( array( 'key' => 'reading_time' ) ), 'reading_time is not a binding key: core/post-time-to-read carries it (tests/post-time-to-read.php)' );
-$GLOBALS['__rt'] = 0;
-
-// pillar: anchor passes through; empty → null (keep fallback).
-$GLOBALS['__pillar'] = '<a class="sn-post-frontmatter__pillar" href="/provenance/x/">PROVENANCE</a>';
-ok( strpos( (string) sn_post_field_binding_value( array( 'key' => 'pillar' ) ), 'sn-post-frontmatter__pillar' ) !== false, 'pillar returns the anchor' );
-$GLOBALS['__pillar'] = '';
-ok( sn_post_field_binding_value( array( 'key' => 'pillar' ) ) === null, 'pillar returns null when no pillar (keep fallback)' );
-
-// canonical / og_title.
-$GLOBALS['__canon'] = 'https://x.test/canon/';
-ok( sn_post_field_binding_value( array( 'key' => 'canonical' ) ) === 'https://x.test/canon/', 'canonical resolves' );
-$GLOBALS['__canon'] = '';
-ok( sn_post_field_binding_value( array( 'key' => 'canonical' ) ) === null, 'canonical null when empty' );
-$GLOBALS['__ogt'] = 'OG Title';
-ok( sn_post_field_binding_value( array( 'key' => 'og_title' ) ) === 'OG Title', 'og_title resolves' );
-
-// Edge cases.
-ok( sn_post_field_binding_value( array( 'key' => 'bogus' ) ) === null, 'unknown key → null' );
-ok( sn_post_field_binding_value( array() ) === null, 'missing key → null' );
-
-// postId-context precedence (get_post returns null here, context supplies id).
-$blk = (object) array( 'context' => array( 'postId' => 42 ) );
-$GLOBALS['__rt'] = 9;
-
-// pillar must honor the SAME resolved postId, not the global get_post() — BND-4.
-$GLOBALS['__pillar'] = '<a class="sn-post-frontmatter__pillar">P</a>';
-$GLOBALS['__pillar_arg'] = -1;
-sn_post_field_binding_value( array( 'key' => 'pillar' ), $blk );
-ok( $GLOBALS['__pillar_arg'] === 42, 'pillar resolver receives the resolved context postId (not the global)' );
 
 // ── signal-noise/site-field: the footer line (#389) ──────────────────
 $line = function_exists( 'sn_site_field_binding_value' ) ? sn_site_field_binding_value( array( 'key' => 'copyright' ) ) : null;
