@@ -3,7 +3,7 @@
  * Signal & Noise — analytics beacon enqueue (P1).
  *
  * Loads assets/js/sn-beacon.js on the front end and prints its config
- * (endpoint + public site token + post id) as a JSON data island,
+ * (endpoint + public site token) as a JSON data island,
  * <script type="application/json" id="sn-beacon-data">, which the script
  * reads with JSON.parse. A data island is not executable, so it needs no
  * 'unsafe-inline' in the CSP script-src (2026-10-16), mirroring
@@ -75,12 +75,9 @@ function sn_beacon_enqueue() {
 	$cfg  = array(
 		'endpoint' => '/_sn/px',
 		'k'        => sn_beacon_token(),
-		'id'       => (int) get_the_ID(),
 	);
 	// JSON_HEX_TAG keeps "<" out of the island, so no value can close it.
-	// Built here, at enqueue time and before the loop, so get_the_ID() is the
-	// queried page (0 on archives), and printed at wp_footer priority 1, ahead
-	// of the deferred script that reads it.
+	// Printed at wp_footer priority 1, ahead of the deferred script that reads it.
 	$json = wp_json_encode( $cfg, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES );
 	if ( false === $json ) {
 		return;
