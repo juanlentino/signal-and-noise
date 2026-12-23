@@ -11,14 +11,23 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+// Islands by id; `other` is an element of another type that carries the same id
+// earlier in the page, which only an id alone would find.
+const find = (islands, other, sel) => {
+  const m = /^(script)?#([\w-]+)$/.exec(sel);
+  if (!m) return null;
+  if (!m[1] && other) return { textContent: other };
+  return m[2] in islands ? { textContent: islands[m[2]] } : null;
+};
 const JS = (f) => fs.readFileSync(path.join(__dirname, '../../assets/js', f), 'utf8');
 
-function runBeacon(islands, globalCfg) {
+function runBeacon(islands, globalCfg, other) {
   const sent = [];
   const doc = {
     addEventListener() {}, prerendering: false, visibilityState: 'visible', referrer: '', cookie: '',
     documentElement: { scrollHeight: 0 }, body: { scrollHeight: 0 },
-    getElementById(id) { return id in islands ? { textContent: islands[id] } : null; },
+    querySelector(sel) { return find(islands, other, sel); },
+    getElementById(id) { return find(islands, other, '#' + id); },
   };
   const win = { addEventListener() {}, removeEventListener() {}, location: { pathname: '/', search: '', hostname: 'x' }, innerHeight: 0, scrollY: 0 };
   if (globalCfg) win.SN_BEACON = globalCfg;
@@ -57,7 +66,13 @@ test('beacon: a malformed island sends nothing, with or without the old global',
   assert.equal(runBeacon({ 'sn-beacon-data': '{oops' }).sent.length, 0);
 });
 
-function openPalette(islands, globalData) {
+test('beacon: only a script element is read as the island, never another element with its id', () => {
+  const other = '{"endpoint":"/other","k":"k"}';
+  assert.equal(runBeacon({ 'sn-beacon-data': '{"endpoint":"/_sn/island","k":"k"}' }, undefined, other).sent[0], '/_sn/island');
+  assert.equal(runBeacon({}, undefined, other).sent.length, 0);
+});
+
+function openPalette(islands, globalData, other) {
   const nodes = [];
   let document;
   function node(tagName) {
@@ -75,8 +90,8 @@ function openPalette(islands, globalData) {
   }
   const trigger = node('button');
   document = { readyState: 'complete', body: node('body'), createElement: node,
-    querySelector(sel) { return sel === '.sn-cmdk-trigger' ? trigger : null; },
-    getElementById(id) { return id in islands ? { textContent: islands[id] } : null; },
+    querySelector(sel) { return sel === '.sn-cmdk-trigger' ? trigger : find(islands, other, sel); },
+    getElementById(id) { return find(islands, other, '#' + id); },
     addEventListener() {}, removeEventListener() {},
   };
   document.activeElement = document.body;
@@ -99,6 +114,14 @@ test('palette: the island wins over a stale global', () => {
   const text = openPalette({ 'sn-cmdk-data': JSON.stringify(recent('From the island')) }, recent('From the global'));
   assert.match(text, /From the island/);
   assert.doesNotMatch(text, /From the global/);
+});
+
+test('palette: only a script element is read as the island, never another element with its id', () => {
+  const other = JSON.stringify(recent('From another element'));
+  const text = openPalette({ 'sn-cmdk-data': JSON.stringify(recent('From the island')) }, undefined, other);
+  assert.match(text, /From the island/);
+  assert.doesNotMatch(text, /From another element/);
+  assert.doesNotMatch(openPalette({}, undefined, other), /From another element/);
 });
 
 test('palette: no island, no data: opens without throwing and ignores a stale window.SN_CMDK', () => {
@@ -129,8 +152,7 @@ test('palette: a javascript: URL from the island is never navigated to', () => {
   const keys = [];
   const bad = { notesUrl: 'javascript:alert(1)//', recent: [{ t: 'Evil', u: 'javascript:alert(2)' }, { t: 'Slash', u: '/\\evil.example' }, { t: 'Proto', u: '//evil.example/x' }, { t: 'Mixed', u: '/a\\b' }], pillars: [], notes: [] };
   document = { readyState: 'complete', body: node('body'), createElement: node,
-    querySelector(sel) { return sel === '.sn-cmdk-trigger' ? trigger : null; },
-    getElementById(id) { return id === 'sn-cmdk-data' ? { textContent: JSON.stringify(bad) } : null; },
+    querySelector(sel) { return sel === '.sn-cmdk-trigger' ? trigger : sel === 'script#sn-cmdk-data' ? { textContent: JSON.stringify(bad) } : null; },
     addEventListener(type, fn) { if (type === 'keydown') keys.push(fn); }, removeEventListener() {},
   };
   document.activeElement = document.body;

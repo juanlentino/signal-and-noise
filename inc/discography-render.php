@@ -288,7 +288,7 @@ function sn_discography_render_liner( $entry ) {
 		$t_prev  = (string) ( $track['preview_url'] ?? '' );
 
 		$out .= '<li class="sn-disco-track">';
-		if ( '' !== $t_prev ) {
+		if ( str_starts_with( strtolower( $t_prev ), 'https://' ) ) {
 			$out .= '<button type="button" class="sn-disco-track__play" data-preview="' . esc_url( $t_prev )
 				. '" aria-pressed="false" aria-label="' . esc_attr( sprintf( sn_disco_t( __( 'Play a 30-second preview of %s', 'signal-and-noise' ), 'Reproducir un fragmento de 30 segundos de %s' ), $t_title ) )
 				. '"><span class="sn-disco-track__icon" aria-hidden="true"></span></button>';

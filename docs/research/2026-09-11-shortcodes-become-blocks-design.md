@@ -248,8 +248,8 @@ Interactivity-API rewrite of the toggle. (Retiring the shortcodes was considered
 
 ## For the plugin — nothing required; two optional follow-ups
 
-1. **`[sn_reading_path]` is the plugin's** (`inc/reading-path-slot.php` in the
-   theme is only a bridge). Making it a block would be a plugin arc:
+1. **`[sn_reading_path]` is the plugin's** (the theme places it in
+   `templates/single.html`). Making it a block would be a plugin arc:
    `signal-noise/reading-path` registered PHP-only in the plugin, the theme's
    `single.html` swapping the shortcode. Same shape as §2, other repo.
 2. The plugin's `sn-apply` `block_insert` refuses unregistered block names —

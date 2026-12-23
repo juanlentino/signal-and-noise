@@ -88,7 +88,7 @@ function sn_notes_render_row( $p, $args = array() ) {
 		. esc_html( get_the_title( $p ) ) . '</a></h2>';
 	// Search mode: where the term occurs across this note (inc/search-marker-lane.php).
 	if ( '' !== $term && function_exists( 'sn_notes_row_lane_html' ) ) {
-		$plain = wp_strip_all_tags( (string) get_post_field( 'post_content', $p ) );
+		$plain = wp_strip_all_tags( sn_visible_content( get_post_field( 'post_content', $p ) ) );
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes every value it emits.
 		echo sn_notes_row_lane_html( sn_notes_term_positions( $plain, $term ) );
 	}

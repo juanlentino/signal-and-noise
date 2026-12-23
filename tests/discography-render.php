@@ -196,13 +196,16 @@ ok( sn_discography_render_liner( array( 'title' => 'X' ) ) === '', 'missing trac
 $liner = sn_discography_render_liner( array( 'title' => 'Rec', 'tracks' => array(
 	array( 'title' => 'Opener', 'roles' => array( 'Producer', 'Mixing' ), 'preview_url' => 'https://p.scdn.co/mp3-preview/o', 'spotify_id' => 's1' ),
 	array( 'title' => 'No Preview Track', 'roles' => array( 'Engineer' ), 'preview_url' => '', 'spotify_id' => '' ),
+	array( 'title' => 'Other Address Track', 'roles' => array(), 'preview_url' => 'http://p.scdn.co/mp3-preview/h', 'spotify_id' => '' ),
 ) ) );
 ok( strpos( $liner, '<details class="sn-disco-liner"' ) !== false, 'renders a native <details> disclosure (works JS-off)' );
-ok( strpos( $liner, '<summary' ) !== false && strpos( $liner, '2 tracks' ) !== false, 'summary shows the track count' );
+ok( strpos( $liner, '<summary' ) !== false && strpos( $liner, '3 tracks' ) !== false, 'summary shows the track count' );
 ok( strpos( $liner, 'sn-disco-tracklist' ) !== false, 'renders the tracklist <ol>' );
 ok( strpos( $liner, 'Opener' ) !== false && strpos( $liner, 'Producer · Mixing' ) !== false, 'per-track title + middot-joined credits' );
 ok( strpos( $liner, 'data-preview="https://p.scdn.co/mp3-preview/o"' ) !== false, 'a previewable track carries a play button with data-preview' );
-ok( substr_count( $liner, 'sn-disco-track__play"' ) === 1, 'only the track WITH a preview gets a play button' );
+ok( substr_count( $liner, 'sn-disco-track__play"' ) === 1, 'only the track with an https preview gets a play button' );
+$capitals = sn_discography_render_liner( array( 'title' => 'Rec', 'tracks' => array( array( 'title' => 'Opener', 'roles' => array(), 'preview_url' => 'HTTPS://p.scdn.co/mp3-preview/o' ) ) ) );
+ok( strpos( $capitals, 'sn-disco-track__play"' ) !== false, 'the scheme in capitals is the same scheme' );
 ok( strpos( $liner, 'sn-disco-track__noplay' ) !== false, 'a track without a preview gets a no-play spacer (titles stay aligned)' );
 ok( strpos( $liner, 'aria-pressed="false"' ) !== false, 'play button is a toggle (aria-pressed)' );
 

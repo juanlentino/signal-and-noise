@@ -20,7 +20,8 @@ if ( ! function_exists( 'get_the_title' ) ) { function get_the_title( $p ) { $o 
 if ( ! function_exists( 'get_permalink' ) ) { function get_permalink( $p ) { $id = is_object( $p ) ? $p->ID : $p; $o = is_object( $p ) ? $p : ( $GLOBALS['__posts'][ $p ] ?? null ); $slug = $o->post_type === 'page' ? 'about' : 'notes/some-note'; return 'https://juanlentino.com/' . ( $id === 99 ? 'about/uses' : $slug ) . '/'; } }
 if ( ! function_exists( 'get_the_date' ) ) { function get_the_date( $f, $p ) { return '2026-07-01T14:32:00-04:00'; } }
 if ( ! function_exists( 'get_the_modified_date' ) ) { function get_the_modified_date( $f, $p ) { return '2026-07-05T09:10:00-04:00'; } }
-if ( ! function_exists( 'get_post_ancestors' ) ) { function get_post_ancestors( $p ) { $o = is_object( $p ) ? $p : ( $GLOBALS['__posts'][ $p ] ?? null ); return ( $o && $o->post_parent ) ? array( $o->post_parent ) : array(); } }
+if ( ! function_exists( 'get_post_ancestors' ) ) { function get_post_ancestors( $p ) { $o = is_object( $p ) ? $p : ( $GLOBALS['__posts'][ $p ] ?? null ); $ids = array(); while ( $o && $o->post_parent ) { $ids[] = $o->post_parent; $o = $GLOBALS['__posts'][ $o->post_parent ] ?? null; } return $ids; } }
+if ( ! function_exists( 'get_post' ) ) { function get_post( $p ) { return is_object( $p ) ? $p : ( $GLOBALS['__posts'][ $p ] ?? null ); } }
 $GLOBALS['__meta'] = array();
 $GLOBALS['__anchored'] = array(); // ids with an anchored version (sn_prov_machine_pointers_manifest stub below)
 if ( ! function_exists( 'get_post_meta' ) ) { function get_post_meta( $id, $key, $single = false ) { return $GLOBALS['__meta'][ $id ][ $key ] ?? ''; } }
@@ -77,6 +78,14 @@ ok( ( $df['content_signed'] ?? '' ) === 'from-plugin:99', 'sn_content_json_docum
 $GLOBALS['__filters'] = array();
 $names = array_map( function( $c ) { return $c['name']; }, $dp['breadcrumb'] );
 ok( $names === array( 'Home', 'About', 'Uses' ), 'Page breadcrumb walks ancestors: Home → About → Uses' );
+foreach ( array( 'a draft' => array( 'post_status' => 'draft' ), 'a private' => array( 'post_status' => 'private' ), 'a password-protected' => array( 'post_password' => 'pw' ) ) as $kind => $args ) {
+	sn_test_post( 5, array( 'post_type' => 'page', 'post_title' => 'About' ) + $args );
+	ok( array( 'Home', 'Uses' ) === array_column( sn_content_json_breadcrumb( $page ), 'name' ), "Page breadcrumb leaves out $kind ancestor" );
+}
+sn_test_post( 4, array( 'post_type' => 'page', 'post_title' => 'Top', 'post_status' => 'draft' ) );
+sn_test_post( 5, array( 'post_type' => 'page', 'post_title' => 'About', 'post_parent' => 4 ) );
+ok( array( 'Home', 'About', 'Uses' ) === array_column( sn_content_json_breadcrumb( $page ), 'name' ), 'Page breadcrumb keeps the published ancestors around a draft one' );
+sn_test_post( 5, array( 'post_type' => 'page', 'post_title' => 'About' ) );
 
 // Provenance uid republication (v10.45.0): the /verify page resolves a pasted
 // Note URL by probing the twin's provenance.note_uid — without it, paste-a-URL

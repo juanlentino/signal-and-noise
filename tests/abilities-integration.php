@@ -523,6 +523,16 @@ $GLOBALS['__test_posts'][304] = array(
 	'post_status'  => 'draft',
 	'post_content' => implode( ' ', array_fill( 0, 900, 'word' ) ),
 );
+// ...and a published POST with a password.
+$GLOBALS['__test_posts'][305] = array(
+	'ID'            => 305,
+	'post_type'     => 'post',
+	'post_name'     => 'post-with-password',
+	'post_title'    => 'Post with a password',
+	'post_status'   => 'publish',
+	'post_password' => 'pw',
+	'post_content'  => implode( ' ', array_fill( 0, 900, 'word' ) ),
+);
 
 // ─── Harness ─────────────────────────────────────────────────────────
 $pass = 0; $fail = 0;
@@ -742,6 +752,8 @@ ap_eq( 225, is_array( $res5 ) ? $res5['wpm_basis'] : -1, 'post resolution: wpm_b
 // uniform minutes=0 indistinguishable from a missing slug.
 $res6 = wp_get_ability( 'signal-and-noise/get-reading-time-for-slug' )->execute( array( 'slug' => 'secret-draft-post' ) );
 ap_eq( 0, is_array( $res6 ) ? $res6['minutes'] : -1, 'post oracle: a draft POST returns the uniform minutes=0 (no length proxy leaks)' );
+$res7 = wp_get_ability( 'signal-and-noise/get-reading-time-for-slug' )->execute( array( 'slug' => 'post-with-password' ) );
+ap_eq( array( 'slug' => 'post-with-password', 'minutes' => 0, 'wpm_basis' => 225 ), $res7, 'reading time: an entry with a password gets the same answer as an unknown slug' );
 ap_reset_caps();
 
 // ════════════════════════════════════════════════════════════════════

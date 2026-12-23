@@ -45,6 +45,38 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Is the queried object this route's own page, or nothing at all?
+ *
+ * WordPress picks the entry to show from the path and from the query variables
+ * together, so a theme-rendered path asks for the queried object before it
+ * answers. When that is another entry, or there is none and the query asked for
+ * another slug, the request is WordPress's to answer, as at any address. An
+ * upload whose slug is the route's leaves the address to the route.
+ *
+ * @param string $slug    The route's own slug.
+ * @param int    $page_id The route's own page, 0 when it has none.
+ * @return bool
+ */
+function sn_route_holds_own_query( $slug, $page_id = 0 ) {
+	$held  = (int) get_queried_object_id();
+	$entry = get_queried_object();
+	if ( 0 === $held || ( 'attachment' === ( $entry->post_type ?? '' ) && $slug === ( $entry->post_name ?? '' ) ) ) {
+		return in_array( get_query_var( 'name' ), array( '', $slug ), true );
+	}
+	return $held === (int) $page_id;
+}
+
+/**
+ * sn_route_holds_own_query() for /notes, whose own page is the one at that path.
+ *
+ * @return bool
+ */
+function sn_notes_holds_own_query() {
+	$page = get_page_by_path( 'notes' );
+	return sn_route_holds_own_query( 'notes', $page ? $page->ID : 0 );
+}
+
+/**
  * Detect whether the current request is the /notes index page.
  *
  * Two-layer detection because incidents have shown is_page('notes')
@@ -58,23 +90,22 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   2. URL-path equality on REQUEST_URI — fires regardless of how
  *      WP parsed the request. Last-resort match.
  *
- * Returns true if EITHER layer matches. False positives here are
- * harmless (we'd render the index for a route that should have
- * been a different page — but no other route on this site has the
- * exact path `/notes` or `/notes/`).
+ * Returns true if EITHER layer matches and no other entry is the
+ * queried object (sn_notes_holds_own_query()).
  */
 function sn_notes_is_index_request() {
 	if ( function_exists( 'is_page' ) && is_page( 'notes' ) ) {
-		return true;
+		return sn_notes_holds_own_query();
 	}
 	// URL-path fallback. Strip query string + trailing slash, compare
 	// against the canonical bare path. WP will not have resolved a
 	// single-post URL like /notes/some-slug/ to this branch — those
 	// have a longer path.
-	$req  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- path-compared against a fixed string, never echoed. Unsanitized: sanitize_text_field() removes percent-encoded characters.
+	$req  = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
 	$path = strtok( $req, '?' );
 	$path = '/' . trim( (string) $path, '/' );
-	return ( '/notes' === $path );
+	return '/notes' === $path && sn_notes_holds_own_query();
 }
 
 /**
@@ -128,7 +159,8 @@ function sn_notes_owns_request() {
  * Path-matched, because nothing in WordPress resolves this URL: there is no
  * page and no post with that slug, so WP sets a 404 and the dispatcher has to
  * clear it. Matching the path is therefore not a fallback here (as it is for
- * /notes, which IS a real page) — it is the only signal.
+ * /notes, which IS a real page): it is the signal, and it counts while no
+ * other entry is the queried object (sn_route_holds_own_query()).
  *
  * `/notes` and `/notes/tags` cannot collide: sn_notes_is_index_request()
  * compares against the exact bare path.
@@ -137,10 +169,11 @@ function sn_notes_owns_request() {
  * @return bool
  */
 function sn_notes_is_tags_request() {
-	$req  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- path-compared against a fixed string, never echoed. Unsanitized: sanitize_text_field() removes percent-encoded characters.
+	$req  = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
 	$path = strtok( $req, '?' );
 	$path = '/' . trim( (string) $path, '/' );
-	return ( '/notes/tags' === $path );
+	return '/notes/tags' === $path && sn_route_holds_own_query( 'tags' );
 }
 
 /**
@@ -294,7 +327,7 @@ add_action( 'template_redirect', function() {
 			function_exists( 'sn_notes_search_term' ) ? sn_notes_search_term() : '',
 			isset( $_GET['paged'] ) ? (int) $_GET['paged'] : (int) get_query_var( 'paged' ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only.
 		);
-		if ( '' !== $sn_idx ) {
+		if ( '' !== $sn_idx && sn_notes_holds_own_query() ) {
 			wp_safe_redirect( home_url( $sn_idx ), 301 );
 			exit;
 		}

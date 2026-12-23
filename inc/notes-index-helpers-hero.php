@@ -70,8 +70,8 @@ function sn_notes_tag_description() {
 }
 
 /**
- * Is $post_id a published Note (post_type=post)? Guarded for the test
- * harness — returns false when the WP accessors are absent.
+ * Is $post_id a published Note (post_type=post) without a password? Guarded for the test
+ * harness: false without get_post_status(); without get_post_type() or get_post_field() that one check is skipped.
  *
  * @param int $post_id
  * @return bool
@@ -87,7 +87,7 @@ function sn_notes_is_published_post( $post_id ) {
 	if ( function_exists( 'get_post_type' ) && 'post' !== get_post_type( $post_id ) ) {
 		return false;
 	}
-	return true;
+	return ! function_exists( 'get_post_field' ) || '' === (string) get_post_field( 'post_password', $post_id );
 }
 
 /**

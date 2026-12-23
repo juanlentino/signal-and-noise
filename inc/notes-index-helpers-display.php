@@ -1,8 +1,7 @@
 <?php
 /**
- * /notes index helpers: the row date and reading time.
- *
- * Moved verbatim out of inc/notes-index-helpers.php, which loads it.
+ * /notes index helpers: the row date and reading time, and the visible part of
+ * a stored body. Loaded by inc/notes-index-helpers.php.
  *
  * @package SignalNoise
  */
@@ -50,4 +49,15 @@ function sn_notes_render_reading_time( $post_id ) {
 			: 1;
 	}
 	return sprintf( '%02d MIN', $mins );
+}
+
+/**
+ * A stored body as its page shows it now: without hidden blocks and closed
+ * Scheduled blocks, which the plugin knows. Without the plugin, as stored.
+ *
+ * @param string $content Stored block markup (post_content).
+ * @return string
+ */
+function sn_visible_content( $content ) {
+	return function_exists( 'sn_scheduled_visible_content' ) ? sn_scheduled_visible_content( (string) $content ) : (string) $content;
 }

@@ -125,15 +125,10 @@ $sn_footer_html = ob_get_clean();
 // and rendering inside <main> would queue that file after wp_head() has
 // already printed. The pass MUST run BEFORE wp_head().
 $sn_slot_html = '';
-$sn_slot_id   = function_exists( 'sn_notes_is_index_request' ) && sn_notes_is_index_request()
-	? (int) get_queried_object_id()
-	: 0;
-if ( ! $sn_slot_id && function_exists( 'get_page_by_path' ) ) {
-	$sn_slot_page = get_page_by_path( 'notes' );
-	$sn_slot_id   = $sn_slot_page ? (int) $sn_slot_page->ID : 0;
-}
-if ( $sn_slot_id ) {
-	$sn_slot_raw = (string) get_post_field( 'post_content', $sn_slot_id );
+$sn_slot_page = get_page_by_path( 'notes' );
+// Printed while the page is published and has no password.
+if ( $sn_slot_page && 'publish' === $sn_slot_page->post_status && '' === $sn_slot_page->post_password ) {
+	$sn_slot_raw = (string) get_post_field( 'post_content', $sn_slot_page );
 	if ( '' !== trim( $sn_slot_raw ) ) {
 		ob_start();
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- do_blocks() output is trusted rendered block HTML from the owner's own Page body, the same trust model as any other WP page render.

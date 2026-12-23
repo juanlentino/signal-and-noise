@@ -25,6 +25,7 @@ function fixture(file) {
   const handlers = [];
   const navigations = [];
   document = { readyState: 'complete', body: node('body'), createElement: node,
+    head: { querySelector() { return { href: '/next' }; } },
     querySelector(sel) { return sel === '.sn-cmdk-trigger' ? trigger : { href: '/next', getAttribute() { return '/next'; } }; },
     addEventListener(type, fn) { if (type === 'keydown') handlers.push(fn); },
     removeEventListener(type, fn) { const i = handlers.indexOf(fn); if (i >= 0) handlers.splice(i, 1); },

@@ -63,7 +63,7 @@ function sn_theme_ability_ai_rewrite_in_brand_voice( $input ) {
 
 		$parsed = sn_theme_parse_ai_json( $raw );
 		if ( null === $parsed || ! isset( $parsed['rewritten_text'] ) ) {
-			error_log( 'SN ai-rewrite-in-brand-voice: malformed JSON: ' . substr( (string) $raw, 0, 200 ) );
+			error_log( 'SN ai-rewrite-in-brand-voice: malformed JSON: ' . wp_json_encode( substr( (string) $raw, 0, 200 ), JSON_INVALID_UTF8_SUBSTITUTE ) );
 			return new WP_Error(
 				'ai_malformed_response',
 				'AI returned malformed JSON.',

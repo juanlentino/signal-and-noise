@@ -2,7 +2,8 @@
 /**
  * Signal & Noise — Theme setup.
  *
- * Editor styles and the [current_year] shortcode. The global render_block
+ * Editor styles, the [current_year] shortcode, and an empty [sn_reading_path]
+ * for a site without the plugin. The global render_block
  * filter that once re-resolved [current_year] and [sn_build] is gone (#389):
  * core runs do_shortcode() on a template part's raw markup before do_blocks()
  * (wp-includes/blocks.php, _wp_apply_block_content_filters), so the filter
@@ -72,3 +73,13 @@ function signal_noise_current_year() {
 	return wp_date( 'Y' );
 }
 add_shortcode( 'current_year', 'signal_noise_current_year' );
+
+/**
+ * The reading-path slot of templates/single.html is empty without the plugin:
+ * [sn_reading_path] prints nothing unless the plugin has registered it.
+ */
+add_action( 'init', static function () {
+	if ( ! shortcode_exists( 'sn_reading_path' ) ) {
+		add_shortcode( 'sn_reading_path', '__return_empty_string' );
+	}
+}, 99 );

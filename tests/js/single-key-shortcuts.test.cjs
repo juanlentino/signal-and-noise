@@ -32,8 +32,11 @@ function fixture(file, store, opts = {}) {
   const trigger = node('button');
   const handlers = [];
   const navigations = [];
+  const head = opts.head || { 'link[rel="next"]': { href: '/next' }, 'link[rel="prev"]': { href: '/prev' } };
   document = { readyState: 'complete', body: node('body'), createElement: node,
-    querySelector(sel) { return sel === '.sn-cmdk-trigger' ? trigger : { href: '/next', getAttribute() { return '/next'; } }; },
+    head: { querySelector(sel) { return head[sel] || null; } },
+    // Any other selector finds a link written in the note's text.
+    querySelector(sel) { return sel === '.sn-cmdk-trigger' ? trigger : { href: '/from-the-text', getAttribute() { return '/from-the-text'; } }; },
     addEventListener(type, fn) { if (type === 'keydown') handlers.push(fn); },
     removeEventListener(type, fn) { const i = handlers.indexOf(fn); if (i >= 0) handlers.splice(i, 1); },
   };
@@ -66,6 +69,17 @@ test('on by default: j navigates, ? opens the sheet, / opens the palette', () =>
   const pal = fixture('command-palette.js', {});
   assert.equal(pal.key('/').prevented, true);
   assert.equal(dialog(pal, 'sn-cmdk').open, true);
+});
+
+test('j and k go to the neighbors the page head names, never to a link in the text', () => {
+  const nav = fixture('keyboard-nav.js', {});
+  nav.key('j');
+  nav.key('k');
+  assert.deepEqual(nav.navigations, ['/next', '/prev']);
+  const none = fixture('keyboard-nav.js', {}, { head: {} });
+  none.key('j');
+  none.key('k');
+  assert.deepEqual(none.navigations, [], 'a note without a neighbor goes nowhere');
 });
 
 test('off: j, k and ? do nothing on a note, and / does nothing anywhere', () => {

@@ -17,7 +17,7 @@ function page() {
   const sent = [];
   const cb = {};
   const noop = () => {};
-  const doc = { addEventListener: noop, prerendering: false, visibilityState: 'visible', referrer: '', cookie: '', documentElement: { scrollHeight: 3000 }, getElementById: (id) => (id === 'sn-beacon-data' ? { textContent: '{"endpoint":"/_sn/px","k":"k"}' } : null) };
+  const doc = { addEventListener: noop, prerendering: false, visibilityState: 'visible', referrer: '', cookie: '', documentElement: { scrollHeight: 3000 }, querySelector: (sel) => (sel === 'script#sn-beacon-data' ? { textContent: '{"endpoint":"/_sn/px","k":"k"}' } : null) };
   const win = {
     addEventListener: noop, removeEventListener: noop, location: { pathname: '/notes/x/', search: '', hostname: 'juanlentino.com' }, innerHeight: 1000, scrollY: 0, outerWidth: 1200, chrome: {},
     webVitals: { onLCP: (fn) => { cb.vl = fn; }, onINP: (fn) => { cb.vi = fn; }, onCLS: (fn) => { cb.vc = fn; } },

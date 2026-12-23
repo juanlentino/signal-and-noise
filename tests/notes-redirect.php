@@ -32,7 +32,8 @@ if ( ! function_exists( 'add_filter' ) ) {
 }
 if ( ! function_exists( 'sanitize_text_field' ) ) {
 	function sanitize_text_field( $s ) {
-		return trim( preg_replace( '/<[^>]*>/', '', (string) $s ) );
+		// Core removes percent-encoded characters as well as tags.
+		return trim( preg_replace( array( '/<[^>]*>/', '/%[a-f0-9]{2}/i' ), '', (string) $s ) );
 	}
 }
 if ( ! function_exists( 'home_url' ) ) {
@@ -48,6 +49,19 @@ if ( ! function_exists( 'add_query_arg' ) ) {
 		return $url . $sep . $key . '=' . $value;
 	}
 }
+
+// What the main query holds: the queried object's id and the slug it asked for.
+$GLOBALS['__held'] = 0;
+$GLOBALS['__name'] = '';
+function wp_unslash( $v ) { return $v; }
+$GLOBALS['__is_page'] = false; // The Notes page is the posts page, where core says false.
+function is_page( $slug = '' ) { return $GLOBALS['__is_page']; }
+function get_queried_object_id() { return $GLOBALS['__held']; }
+$GLOBALS['__entry'] = null; // That object's type and slug, for the cases that turn on them.
+function get_queried_object() { return $GLOBALS['__entry']; }
+function is_attachment() { return str_contains( $_SERVER['REQUEST_URI'], 'attachment' ); } // As in core, the query's word and not the entry's.
+function get_query_var( $var, $default = '' ) { return 'name' === $var ? $GLOBALS['__name'] : $default; }
+function get_page_by_path( $path ) { return 'notes' === $path ? (object) array( 'ID' => 6 ) : null; }
 
 require __DIR__ . '/../inc/page-notes-template.php';
 
@@ -103,6 +117,42 @@ ok( '/notes/' === sn_notes_paged_index_target( '/notes/page/2/', '', 0 ) && '/no
 ok( '' === sn_notes_paged_index_target( '/notes/', 'c2pa', 2 ), 'a search keeps its pages' );
 ok( '' === sn_notes_paged_index_target( '/notes/', '', 0 ) && '' === sn_notes_paged_index_target( '/notes/', '', 1 ), 'page 1 is served' );
 ok( '' === sn_notes_paged_index_target( '/notes/page-two/', '', 2 ) && '' === sn_notes_paged_index_target( '/notes/some-note/', '', 2 ) && '' === sn_notes_paged_index_target( '/tag/c2pa/', '', 2 ), 'a note, a lookalike and a tag are left alone' );
+
+// ── The /notes routes answer for their own page only ─────────────────────────
+$at = static function ( $fn, $uri, $held = 0, $name = '' ) {
+	$_SERVER['REQUEST_URI'] = $uri;
+	$GLOBALS['__held']      = $held;
+	$GLOBALS['__name']      = $name;
+	return $fn();
+};
+$index = 'sn_notes_is_index_request';
+$tags  = 'sn_notes_is_tags_request';
+ok( $at( $index, '/notes/', 6 ) && $at( $index, '/notes/?s=music', 6 ) && $at( $index, '/notes/?p=40', 6 ), '/notes is the list while the main query holds the Notes page' );
+ok( $at( $index, '/Notes/', 6 ) === false && $at( $index, '//notes/', 6 ), 'the path is compared as written, extra slashes aside' );
+ok( $at( $index, '/notes/', 0 ) && $at( $index, '/notes/', 0, 'notes' ), '/notes is the list when the main query holds nothing' );
+ok( ! $at( $index, '/notes/?pagename=other', 40, 'other' ), '/notes is not the list when the main query holds another entry' );
+ok( ! $at( $index, '/notes/?pagename=nothing', 0, 'nothing' ), '/notes is not the list when the main query asked for another slug and found nothing' );
+$GLOBALS['__is_page'] = true; // Core says so for any page with that slug or title, at any address.
+ok( ! $at( $index, '/about/notes/', 40 ), 'a page named notes at another address is not the list' );
+ok( $at( $index, '/notes/', 6 ), 'the Notes page is the list also where core calls it a page' );
+$GLOBALS['__is_page'] = false;
+ok( $at( $tags, '/notes/tags/', 0, 'tags' ), '/notes/tags is the glossary' );
+ok( ! $at( $tags, '/notes/tags/?pagename=other', 40, 'other' ), '/notes/tags is not the glossary when the main query holds an entry' );
+$GLOBALS['__entry'] = (object) array( 'post_type' => 'attachment', 'post_name' => 'tags' );
+ok( $at( $tags, '/notes/tags/', 40, 'tags' ), 'an upload named tags leaves /notes/tags to the glossary' );
+$GLOBALS['__entry'] = (object) array( 'post_type' => 'attachment', 'post_name' => 'other' );
+ok( ! $at( $tags, '/notes/tags/?pagename=other', 40, 'other' ) && ! $at( $tags, '/notes/tags/?name=&attachment_id=40', 40 ), 'an upload with another slug is not the glossary, whether the query names its slug or its number' );
+ok( ! $at( $index, '/notes/?pagename=&attachment_id=40', 40 ), 'nor is it the list' );
+$GLOBALS['__entry'] = (object) array( 'post_type' => 'post', 'post_name' => 'tags' );
+ok( ! $at( $tags, '/notes/tags/', 40, 'tags' ) && ! $at( $tags, '/notes/tags/?attachment_id=40&post_type=post', 40, 'tags' ), 'a note named tags is its own page, also when the query asks for it as an upload' );
+$GLOBALS['__entry'] = null;
+ok( ! $at( $tags, '/notes/tags/?name=nothing', 0, 'nothing' ), '/notes/tags is not the glossary when the main query asked for another slug' );
+ok( ! $at( 'sn_notes_owns_request', '/notes/?pagename=other', 40, 'other' ), 'the shared gate gives the same answer' );
+ok( 1 === preg_match( "/if \\( '' !== \\\$sn_idx && sn_notes_holds_own_query\\(\\) \\)/", $sn_tpl ), 'so does the page-2 redirect' );
+
+// A slug outside ASCII travels percent-encoded, and the path keeps it.
+ok( ! $at( $index, '/notes/%E9%9F%B3%E6%A5%BD/', 40, 'x' ) && ! $at( $index, '/notes/%E9%9F%B3%E6%A5%BD/', 0 ), 'a note with a Japanese slug is not /notes' );
+ok( ! $at( $tags, '/notes/tags%D0%BC/', 0 ), 'a slug that starts with "tags" and goes on in Cyrillic is not /notes/tags' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

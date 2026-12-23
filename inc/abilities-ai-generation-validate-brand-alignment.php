@@ -49,7 +49,7 @@ function sn_theme_ability_ai_validate_brand_alignment( $input ) {
 
 		$parsed = sn_theme_parse_ai_json( $raw );
 		if ( null === $parsed || ! isset( $parsed['overall_score'], $parsed['findings'] ) || ! is_array( $parsed['findings'] ) ) {
-			error_log( 'SN ai-validate-brand-alignment: malformed JSON: ' . substr( (string) $raw, 0, 200 ) );
+			error_log( 'SN ai-validate-brand-alignment: malformed JSON: ' . wp_json_encode( substr( (string) $raw, 0, 200 ), JSON_INVALID_UTF8_SUBSTITUTE ) );
 			return new WP_Error(
 				'ai_malformed_response',
 				'AI returned malformed JSON.',
