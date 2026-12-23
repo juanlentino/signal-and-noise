@@ -167,6 +167,7 @@ function wp_add_inline_style( $h, $css ) { $GLOBALS['__styles'][ $h ]['css'][] =
 function wp_print_styles( $h = '' ) { $GLOBALS['__printed'][] = $h; echo '<style id="' . $h . '-inline-css">' . "\n" . implode( "\n", $GLOBALS['__styles'][ $h ]['css'] ?? array() ) . "\n</style>\n"; return array( $h ); }
 
 // ── 2. theme-color meta (inc/assets-frontend.php) ──
+require __DIR__ . '/../inc/asset-combine.php';
 require __DIR__ . '/../inc/assets-frontend.php';
 
 require_once __DIR__ . '/lib/wp-inline-script.php';
@@ -193,6 +194,9 @@ $sn_h50 = render_wp_head_at( 50 );
 ok( false === ( $GLOBALS['__styles']['sn-critical']['src'] ?? true ) && 1 === count( $GLOBALS['__styles']['sn-critical']['css'] ?? array() ), 'critical.css is a src-less handle with one inline style' );
 ok( array( 'sn-critical' ) === $GLOBALS['__printed'] && false !== strpos( $sn_h50, '<style id="sn-critical-inline-css">' ), 'and it is printed by handle at priority 50, where the raw tag was' );
 ok( false === strpos( (string) file_get_contents( __DIR__ . '/../inc/assets-frontend.php' ), '<style id="sn-critical-inline">' ), 'no raw <style> echo is left' );
+$sn_file = (string) file_get_contents( __DIR__ . '/../assets/css/critical.css' );
+$sn_css  = (string) ( $GLOBALS['__styles']['sn-critical']['css'][0] ?? '' );
+ok( false !== strpos( $sn_file, '/*' ) && false === strpos( $sn_css, '/*' ) && sn_css_minify( $sn_file ) === $sn_css, 'a page gets the opening styles without the notes of their file' );
 
 $head1 = strtolower( render_wp_head_at( 1 ) );
 ok( strpos( $head1, 'name="theme-color"' ) !== false, 'A4: <meta name="theme-color"> emitted in priority-1 wp_head closure' );

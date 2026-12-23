@@ -62,7 +62,8 @@ function sn_asset_ver( $relative_path ) {
  *
  * SAFETY CONTRACT: assets/css/critical.css is theme-owned, ships in the
  * repo, and MUST never be programmatically rewritten by user-influenced
- * input. The file's contents are echoed verbatim into <style>; any
+ * input. The file's rules are echoed as they are into <style>, without its
+ * notes (sn_css_minify(), about 21 KB less in every page); any
  * future module that programmatically writes to critical.css would
  * inject straight into <head> on every front-end pageview. If such a
  * module is ever added, it must sanitize inputs at the WRITE site, not
@@ -78,7 +79,7 @@ add_action( 'wp_head', function() {
 		// not move. Core prints it as <style id="sn-critical-inline-css">.
 		wp_register_style( 'sn-critical', false, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- no file, nothing to version.
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- repo-shipped, theme-owned CSS file (assets/css/critical.css); trusted by construction.
-		wp_add_inline_style( 'sn-critical', (string) file_get_contents( $css_file ) );
+		wp_add_inline_style( 'sn-critical', sn_css_minify( (string) file_get_contents( $css_file ) ) );
 		wp_print_styles( 'sn-critical' );
 	}
 }, 50 );
