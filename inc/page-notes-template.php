@@ -12,18 +12,18 @@
  * which has too many layers that can drift independently and too
  * many ways to silently render stale content.
  *
- * This module pulls /notes off that chain entirely. We hook
- * `template_include` and short-circuit to a custom render file in
- * `inc/page-notes-render.php`. WP's normal block-template resolution
- * never runs for this page when our hook fires. Front-end rendering
- * is driven from PHP.
+ * This module pulls /notes off that chain entirely. On
+ * `template_redirect` we print a custom render file,
+ * `inc/page-notes-render.php`, and exit. WP's normal block-template
+ * resolution never runs for this page. Front-end rendering is driven
+ * from PHP.
  *
  * Defense layers:
  *   1. PHP renderer in inc/page-notes-render.php (PRIMARY) — the
  *      canonical source of truth; what users actually see.
  *   2. templates/page-notes.html (FALLBACK) — kept on disk with the
  *      correct two-card content. Used by WP normally if our
- *      template_include hook fails to resolve (e.g., the render
+ *      template_redirect hook does not render (e.g., the render
  *      file is missing post-deploy). Better to render from a stale-
  *      but-correct file than to 404.
  *   3. admin_init wp_template DB sweep — clears any stale Site
@@ -123,7 +123,7 @@ function sn_notes_is_index_request() {
  * a non-existent tag slug resolves to no term (WP sets the 404), so we
  * never short-circuit it — and never force a bogus tag to HTTP 200.
  *
- * When true, the same template_include short-circuit that owns /notes
+ * When true, the same template_redirect short-circuit that owns /notes
  * renders the catalog with a tag filter (inc/page-notes-render.php),
  * keeping one styling source of truth instead of the generic index.html
  * fallback.
@@ -179,10 +179,6 @@ function sn_notes_is_tags_request() {
 /**
  * Which render file owns this request.
  *
- * One resolver so the template_redirect short-circuit and the template_include
- * belt-and-suspenders can never disagree about which file to include — the
- * same reason sn_notes_owns_request() is shared with the enqueue.
- *
  * @since 12.15.0
  * @return string Absolute path, or '' when no file exists.
  */
@@ -222,10 +218,10 @@ function sn_notes_enqueue() {
 add_action( 'wp_enqueue_scripts', 'sn_notes_enqueue', 30 );
 
 /**
- * PRIMARY override: short-circuit on `template_redirect`, render
- * the PHP file directly, and exit. This sidesteps the entire WP
- * template-include pipeline so nothing downstream can cache, mask,
- * or otherwise interfere with what we render.
+ * Short-circuit on `template_redirect`, render the PHP file directly,
+ * and exit. This sidesteps the entire WP template-include pipeline so
+ * nothing downstream can cache, mask, or otherwise interfere with what
+ * we render.
  *
  * Priority 0 (very early) so we beat anything else hooked here.
  * After our `include`, exit — WP would otherwise fall through to
@@ -382,23 +378,6 @@ add_action( 'template_redirect', function() {
 	include $render;
 	exit;
 }, 0 );
-
-/**
- * Belt-and-suspenders: also hook `template_include` (priority 999)
- * for any code path that calls into WP's template loader without
- * going through `template_redirect` first. Same render file, same
- * outcome.
- */
-add_filter( 'template_include', function( $template ) {
-	if ( is_feed() ) {
-		return $template;
-	}
-	if ( ! sn_notes_owns_request() ) {
-		return $template;
-	}
-	$render = sn_notes_render_file();
-	return '' !== $render ? $render : $template;
-}, 999 );
 
 /**
  * Build the /notes index document title: "Notes — Site", plus "— Page N" for

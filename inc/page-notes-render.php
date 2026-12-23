@@ -2,7 +2,7 @@
 /**
  * Signal & Noise — /notes full PHP renderer.
  *
- * Included via the `template_include` short-circuit in
+ * Included via the `template_redirect` short-circuit in
  * inc/page-notes-template.php. Renders the entire HTML document for
  * the /notes index page from scratch, bypassing WordPress block-
  * template resolution entirely.
@@ -108,7 +108,7 @@ echo do_blocks( '<!-- wp:template-part {"slug":"footer","area":"footer"} /-->' )
 $sn_footer_html = ob_get_clean();
 
 // OWNER SLOT (v12.19.0). /notes is the one page whose body never rendered:
-// sn_notes_owns_request() short-circuits template_include to this file, so
+// the template_redirect short-circuit prints this file and exits, so
 // the Notes Page's post_content was inert — measured empty (post 1489,
 // word_count 0), which is why turning it on is a no-op until the owner puts
 // something there.

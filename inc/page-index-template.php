@@ -59,9 +59,9 @@ function sn_index_title() {
 }
 
 /**
- * PRIMARY override: short-circuit on template_redirect, render the dossier,
- * and exit so WP's template loader never runs. Priority 0 to beat anything
- * else. Falls through (no exit) if the render file is missing on disk.
+ * Short-circuit on template_redirect, render the dossier, and exit so WP's
+ * template loader never runs. Priority 0 to beat anything else. Falls through
+ * (no exit) if the render file is missing on disk.
  */
 function sn_index_maybe_render() {
 	if ( ! sn_index_is_index_request() ) {
@@ -73,21 +73,6 @@ function sn_index_maybe_render() {
 	}
 	include $render;
 	exit;
-}
-
-/**
- * Belt-and-suspenders: also hook template_include (priority 999) for any code
- * path that reaches WP's template loader without going through template_redirect.
- *
- * @param string $template Resolved template path.
- * @return string
- */
-function sn_index_template_include( $template ) {
-	if ( ! sn_index_is_index_request() ) {
-		return $template;
-	}
-	$render = get_theme_file_path( 'inc/page-index-render.php' );
-	return file_exists( $render ) ? $render : $template;
 }
 
 /**
@@ -121,7 +106,6 @@ function sn_index_enqueue() {
 
 if ( ! defined( 'SN_INDEX_TEST' ) || ! SN_INDEX_TEST ) {
 	add_action( 'template_redirect', 'sn_index_maybe_render', 0 );
-	add_filter( 'template_include', 'sn_index_template_include', 999 );
 	add_filter( 'pre_get_document_title', 'sn_index_document_title', 999 );
 	add_action( 'wp_enqueue_scripts', 'sn_index_enqueue', 30 );
 }

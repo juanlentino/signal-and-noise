@@ -11,7 +11,7 @@
  * here, always-loadable: functions.php requires this module BEFORE the
  * template router, the renderer just calls them, and the sentinel is retired.
  *
- * Consumed by inc/page-notes-render.php (the template_include short-circuit
+ * Consumed by inc/page-notes-render.php (the template_redirect short-circuit
  * render path) and by the standalone fixtures
  * (tests/notes-pagination.php, tests/notes-search.php,
  * tests/notes-topic-reframe.php, tests/notes-index-helpers.php).

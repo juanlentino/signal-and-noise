@@ -70,11 +70,10 @@ function sn_theme_allowed_blocks( $allowed, $context ) {
 
 	// Firewall 3 (v12.19.1): the Notes Page's body is a SLOT, not a page body.
 	//
-	// /notes renders entirely from inc/page-notes-render.php — hero, search,
-	// rows, folds, pagination — because sn_notes_owns_request() short-circuits
-	// template_include. v12.19.0 made the Page's post_content render into ONE
-	// place inside that: the hero's right column, a ~577px rail beside the
-	// masthead.
+	// /notes renders entirely from inc/page-notes-render.php (hero, search,
+	// rows, folds, pagination): the route prints it at template_redirect and
+	// exits. v12.19.0 made the Page's post_content render into ONE place
+	// inside that: the hero's right column, a ~577px rail beside the masthead.
 	//
 	// So this editor is NOT the /now, /uses, /resume situation, where the body
 	// IS the page and what you see is what you get. Here the body is a narrow

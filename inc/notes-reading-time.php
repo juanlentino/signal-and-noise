@@ -3,8 +3,8 @@
  * Signal & Noise — reading-time helper (always loaded).
  *
  * WHY this file exists: sn_notes_reading_time_for_slug() used to live in
- * inc/page-notes-render.php, which functions.php loads ONLY via the /notes
- * template_include (inc/page-notes-template.php). That renderer runs top-level
+ * inc/page-notes-render.php, which loads ONLY on the /notes routes, at
+ * template_redirect (inc/page-notes-template.php). That renderer runs top-level
  * output at include time (ob_start / do_blocks / wp_head), so it cannot be
  * loaded early or on a REST request. But the get-reading-time-for-slug and
  * get-page-notes-pillars Abilities run over REST / the plugin's MCP server,

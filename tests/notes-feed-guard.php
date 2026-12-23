@@ -4,12 +4,11 @@
  *
  * GET /notes/?feed=rss2 resolves to the notes Page, so the route predicate is
  * true; core has already sent an RSS Content-Type by template_redirect, and the
- * closure printed the HTML index under it (#313). Both the template_redirect
- * closure and the template_include filter guard is_feed() first.
+ * closure printed the HTML index under it (#313). The closure guards is_feed()
+ * first.
  *
- * The filter is driven for real (hooks captured at load). The template_redirect
- * closure includes and exits, so it cannot be driven; its guard is pinned by
- * source text.
+ * The template_redirect handlers are driven for real (hooks captured at load),
+ * up to the point where the renderer would print and exit.
  */
 
 if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) {
@@ -27,8 +26,23 @@ function add_action( $tag, $cb, $prio = 10, $args = 1 ) {
 	return true;
 }
 function add_filter( $tag, $cb, $prio = 10, $args = 1 ) {
-	$GLOBALS['__hooks'][ $tag ][] = $cb;
 	return true;
+}
+function is_admin() {
+	return false;
+}
+function is_search() {
+	return false;
+}
+function get_query_var( $name ) {
+	return '';
+}
+function wp_parse_url( $url, $part = -1 ) {
+	return parse_url( $url, $part );
+}
+// The last thing the closure calls before it includes the renderer and exits.
+function sn_edge_cache_template_redirect() {
+	throw new RuntimeException( 'about to print the HTML index' );
 }
 function is_feed() {
 	return ! empty( $GLOBALS['__is_feed'] );
@@ -75,35 +89,30 @@ function ok( $cond, $label ) {
 }
 
 $_SERVER['REQUEST_URI'] = '/notes/?feed=rss2';
-$filters                = $GLOBALS['__hooks']['template_include'] ?? array();
-ok( count( $filters ) >= 1, 'the template_include filter is registered' );
+function prints_the_index() {
+	foreach ( $GLOBALS['__hooks']['template_redirect'] as $cb ) {
+		try {
+			$cb();
+		} catch ( RuntimeException $e ) {
+			return true;
+		}
+	}
+	return false;
+}
 
-// Negative control first: on the plain page the filter DOES swap the template,
+// Negative control first: on the plain page the closure DOES print the index,
 // so a guard that fails open is distinguishable from one that never ran.
 $GLOBALS['__is_feed'] = false;
-$out                  = 'core-template.php';
-foreach ( $filters as $cb ) {
-	$out = call_user_func( $cb, $out );
-}
-ok( 'core-template.php' !== $out && false !== strpos( (string) $out, 'page-notes-render.php' ), 'control: the plain /notes request is routed to the notes renderer' );
+ok( prints_the_index(), 'control: the plain /notes request is routed to the notes renderer' );
 
 $GLOBALS['__is_feed'] = true;
-$out                  = 'feed-rss2.php';
-foreach ( $filters as $cb ) {
-	$out = call_user_func( $cb, $out );
-}
-ok( 'feed-rss2.php' === $out, '/notes/?feed=rss2 keeps the feed template (#313)' );
+ok( ! prints_the_index(), '/notes/?feed=rss2 is left to the feed template (#313)' );
 
-// The template_redirect closure exits after include, so pin its guard by text:
-// the closure that calls sn_notes_render_file() opens with the is_feed() bail.
+// And the is_feed() bail comes first in the closure, by text.
 $src = (string) file_get_contents( __DIR__ . '/../inc/page-notes-template.php' );
 ok(
 	1 === preg_match( '/template_redirect\',\s*function\(\)\s*\{\s*(?:\/\/[^\n]*\n\s*)*if \( is_feed\(\) \) \{\s*return;\s*\}\s*if \( ! sn_notes_owns_request\(\) \)/s', $src ),
 	'the template_redirect render closure bails on is_feed() before anything else (#313)'
-);
-ok(
-	1 === preg_match( '/template_include\',\s*function\(\s*\$template\s*\)\s*\{\s*if \( is_feed\(\) \) \{\s*return \$template;\s*\}/s', $src ),
-	'the template_include filter bails on is_feed() before anything else (#313)'
 );
 
 echo "\nResult: $pass passed, $fail failed.\n";

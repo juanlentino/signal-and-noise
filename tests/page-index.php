@@ -3,8 +3,8 @@
  * Standalone fixture tests for the /index whole-site dossier (C3, v10.7.0).
  *
  * inc/page-index-template.php registers a postless /index virtual route
- * (template_redirect short-circuit + template_include fallback + document
- * title); inc/page-index-render.php emits a full HTML document aggregating
+ * (template_redirect short-circuit + document title);
+ * inc/page-index-render.php emits a full HTML document aggregating
  * the site — Notes (post_type=post), Pages (post_type=page), and the
  * discography (sn_discography_entries filter) — reusing the brutalist
  * tabular row idiom. Like every postless route it MUST force HTTP 200.
