@@ -100,6 +100,8 @@ $GLOBALS['__content'] = '<!-- wp:paragraph --><p>We style a brow with class="sn-
 ok( ! sn_prov_brow_content_has_eyebrow( 7 ), 'content that only MENTIONS the class, in text or a comment, has no brow (the regex said it did)' );
 $GLOBALS['__content'] = '<!-- wp:group --><div class="wp-block-group"><!-- wp:paragraph {"className":"sn-provenance-eyebrow"} --><p class="sn-provenance-eyebrow">A short read</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
 ok( sn_prov_brow_content_has_eyebrow( 7 ), 'a brow paragraph nested in a group is found' );
+$GLOBALS['__content'] = '<!-- wp:paragraph --><p>A plain paragraph.</p><!-- /wp:paragraph -->' . $GLOBALS['__content'];
+ok( sn_prov_brow_content_has_eyebrow( 7 ), 'a brow after another paragraph is found' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

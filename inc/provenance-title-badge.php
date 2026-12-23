@@ -124,7 +124,10 @@ function sn_prov_brow_segment( $page_id, $with_separator = true ) {
 }
 
 /**
- * Does this rendered paragraph carry one of the site's brow classes?
+ * Does this HTML hold a paragraph with one of the site's brow classes?
+ *
+ * A P element carrying the class: a mention of it in text or in a comment is
+ * not a brow.
  *
  * 13.2.2: the two provenance essays open with `.sn-provenance-eyebrow`
  * ("A short read · 5 min read"), the same DM Mono line the catalog pages call
@@ -140,7 +143,12 @@ function sn_prov_brow_is_eyebrow( $html ) {
 		return false;
 	}
 	$tags = new WP_HTML_Tag_Processor( (string) $html );
-	return $tags->next_tag( 'P' ) && ( $tags->has_class( 'sn-catalog-eyebrow' ) || $tags->has_class( 'sn-provenance-eyebrow' ) );
+	while ( $tags->next_tag( 'P' ) ) {
+		if ( $tags->has_class( 'sn-catalog-eyebrow' ) || $tags->has_class( 'sn-provenance-eyebrow' ) ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**
@@ -151,18 +159,7 @@ function sn_prov_brow_is_eyebrow( $html ) {
  */
 function sn_prov_brow_content_has_eyebrow( $page_id ) {
 	$post = get_post( $page_id );
-	if ( ! $post || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
-		return false;
-	}
-	// A P element carrying a brow class: a mention of the class in text or a
-	// comment is not a brow.
-	$tags = new WP_HTML_Tag_Processor( (string) $post->post_content );
-	while ( $tags->next_tag( 'P' ) ) {
-		if ( $tags->has_class( 'sn-catalog-eyebrow' ) || $tags->has_class( 'sn-provenance-eyebrow' ) ) {
-			return true;
-		}
-	}
-	return false;
+	return $post && sn_prov_brow_is_eyebrow( $post->post_content );
 }
 
 /**
@@ -189,7 +186,7 @@ function sn_prov_brow_filter( $block_content, $block = array() ) {
 	}
 	// Insert INSIDE the paragraph, before its closing tag, so the badge shares
 	// the brow's line and baseline rather than starting a second one. Safe as a
-	// string search: the processor above confirmed the block is that P.
+	// string search: a paragraph block is one P, and the processor above found it.
 	$pos = strrpos( $block_content, '</p>' );
 	if ( false === $pos ) {
 		return $block_content;
@@ -259,22 +256,9 @@ function sn_prov_brow_title_filter( $block_content, $block = array() ) {
  * @return string
  */
 function sn_prov_brow_heading_filter( $block_content, $block = array() ) {
-	if ( sn_prov_brow_placed() ) {
-		return $block_content;
-	}
-	if ( 1 !== (int) ( $block['attrs']['level'] ?? 2 ) ) {
-		return $block_content;
-	}
-	$page_id = sn_prov_brow_page_id();
-	if ( ! $page_id || sn_prov_brow_content_has_eyebrow( $page_id ) ) {
-		return $block_content;
-	}
-	$segment = sn_prov_brow_segment( $page_id, false );
-	if ( '' === $segment ) {
-		return $block_content;
-	}
-	sn_prov_brow_placed( true );
-	return '<p class="sn-catalog-eyebrow sn-prov-brow-solo">' . $segment . '</p>' . $block_content;
+	return 1 === (int) ( $block['attrs']['level'] ?? 2 )
+		? sn_prov_brow_title_filter( $block_content, $block )
+		: $block_content;
 }
 
 if ( function_exists( 'add_filter' ) ) {
