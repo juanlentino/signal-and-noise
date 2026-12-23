@@ -21,14 +21,10 @@
  * Defense layers:
  *   1. PHP renderer in inc/page-notes-render.php (PRIMARY) — the
  *      canonical source of truth; what users actually see.
- *   2. templates/page-notes.html (FALLBACK) — kept on disk with the
- *      correct two-card content. Used by WP normally if our
- *      template_redirect hook does not render (e.g., the render
- *      file is missing post-deploy). Better to render from a stale-
- *      but-correct file than to 404.
- *   3. admin_init wp_template DB sweep — clears any stale Site
- *      Editor save that would otherwise win in get_block_templates()
- *      results.
+ *   2. The template WP picks itself if our template_redirect hook
+ *      does not render (e.g., the render file is missing post-
+ *      deploy): templates/home.html while Notes is the Posts page.
+ *      Better to render from a stale-but-correct file than to 404.
  *
  * Trade-off: /notes is no longer practically editable via Site
  * Editor — the canonical layout lives in inc/page-notes-render.php.
@@ -228,8 +224,8 @@ add_action( 'wp_enqueue_scripts', 'sn_notes_enqueue', 30 );
  * its own template loader after this action runs.
  *
  * Fallback: if the render file is missing on disk for any reason,
- * we don't exit — we let WP's normal template resolution run and
- * (eventually) load templates/page-notes.html as a safety net.
+ * we don't exit, and WP's normal template resolution runs
+ * (templates/home.html while Notes is the Posts page).
  */
 /**
  * A tag archive has no page 2 any more — send its old paginated URLs home.
@@ -505,40 +501,3 @@ add_action( 'template_redirect', function() {
 	wp_safe_redirect( sn_notes_search_redirect_target( get_search_query( false ) ), 302 );
 	exit;
 }, 1 );
-
-/**
- * Auto-purge wp_template DB rows for `page-notes` on every admin
- * pageview. The template file has been removed and the renderer
- * is now PHP-authoritative, but a row in the DB could still exist
- * from a Site Editor save in the past. Clearing it keeps
- * `get_block_templates()` results clean for any other code path
- * that queries them, and prevents the row from re-appearing in the
- * Site Editor UI. Cheap query — keyed lookup on post_type +
- * post_name. No-op when no row matches.
- */
-add_action( 'admin_init', function() {
-	if ( ! current_user_can( 'manage_options' ) ) {
-		return;
-	}
-	if ( ! post_type_exists( 'wp_template' ) ) {
-		return;
-	}
-	$ids = get_posts( array(
-		'post_type'      => 'wp_template',
-		'post_status'    => 'any',
-		'name'           => 'page-notes',
-		'posts_per_page' => -1,
-		'fields'         => 'ids',
-		'no_found_rows'  => true,
-		'tax_query'      => array(
-			array(
-				'taxonomy' => 'wp_theme',
-				'field'    => 'name',
-				'terms'    => 'signal-and-noise',
-			),
-		),
-	) );
-	foreach ( $ids as $id ) {
-		wp_delete_post( (int) $id, true );
-	}
-} );
