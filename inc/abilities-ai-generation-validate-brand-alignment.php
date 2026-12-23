@@ -33,7 +33,10 @@ function sn_theme_ability_ai_validate_brand_alignment( $input ) {
 	if ( is_wp_error( $tokens ) ) {
 		return $tokens;
 	}
-	$palette_summary = implode( ',', array_keys( $tokens['colors'] ) );
+	// `resolved` also holds WordPress's default colors. The brand's are the ones
+	// theme.json declares.
+	$brand_colors    = array_intersect_key( $tokens['colors']['resolved'], $tokens['colors']['palettes']['root']['colors'] );
+	$palette_summary = implode( ',', array_keys( $brand_colors ) );
 
 	$system = SN_THEME_BRAND_VOICE_SYSTEM . "\n\nYou MUST return ONLY valid JSON of shape "
 		. '{"overall_score": 0-100, "findings": [{"dimension": "voice|tone|vocabulary|palette_fit|structure", "verdict": "aligned|drift|off-brand", "note": "..."}]}'

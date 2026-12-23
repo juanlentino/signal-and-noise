@@ -1105,6 +1105,8 @@ ha_reset();
 $GLOBALS['__test_global_settings'] = array(
 	'color'      => array(
 		'palette' => array(
+			// One of WordPress's own defaults: every real site hands them over too.
+			array( 'slug' => 'vivid-red', 'color' => '#cf2e2e', 'name' => 'Vivid red' ),
 			array( 'slug' => 'void',  'color' => '#ffffff', 'name' => 'Void' ),
 			array( 'slug' => 'bone',  'color' => '#000000', 'name' => 'Bone' ),
 			array( 'slug' => 'blood', 'color' => '#e00404', 'name' => 'Blood' ),
@@ -1146,6 +1148,7 @@ ha_eq( 72, $result['overall_score'],                'overall_score parsed' );
 ha_eq( 3,  count( $result['findings'] ),            '3 findings returned' );
 ha_eq( 'voice', $result['findings'][0]['dimension'], 'first finding dimension preserved' );
 ha_true( false !== strpos( $GLOBALS['__test_ai_last_system'], 'brutalist' ), 'system uses brand voice constant' );
+ha_true( false !== strpos( $GLOBALS['__test_ai_last_prompt'], "Brand palette slugs: void,bone,blood\n" ), 'the prompt lists the color names of theme.json, and no others' );
 
 // A failed token read, as an error or as an exception, is the answer: without
 // the palette there is nothing to compare with, so the AI is not asked.
