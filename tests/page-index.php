@@ -143,7 +143,8 @@ ok( is_string( $css ) && '' !== $css, 'index.css exists + non-empty' );
 ok( strpos( $css, '.sn-index-row' ) !== false, 'index.css defines the .sn-index-row idiom' );
 ok( strpos( $css, '.sn-index-page' ) !== false, 'index.css is scoped under .sn-index-page' );
 ok( strpos( $css, '--wp--preset--color--' ) !== false, 'index.css uses theme preset color tokens (no bespoke palette)' );
-ok( preg_match( '/prefers-reduced-motion:\s*reduce/', $css ) === 1, 'index.css neutralizes its row transition under reduced motion' );
+$index_tpl = (string) file_get_contents( __DIR__ . '/../inc/page-index-template.php' );
+ok( 1 === preg_match( "/'sn-index',\s*get_theme_file_uri\( 'assets\/css\/index\.css' \),\s*array\( 'sn-components' \)/", $index_tpl ), 'index.css depends on sn-components, so base.css turns its row transition off under reduced motion' );
 
 // ── functions.php wires the module ────────────────────────────────────
 $fn = file_get_contents( __DIR__ . '/../functions.php' );

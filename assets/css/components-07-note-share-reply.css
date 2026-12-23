@@ -67,14 +67,6 @@
 .sn-note-share__native[hidden] {
 	display: none;
 }
-@media (prefers-reduced-motion: reduce) {
-	.sn-note-share__copy,
-	.sn-note-share__native,
-	.sn-note-cite__copy,
-	.sn-note-cite__text a {
-		transition: none;
-	}
-}
 
 /* ── CITE THIS NOTE ──────────────────────────────────────────────────
    Rendered by inc/note-cite.php right under the share row: the plugin's
@@ -196,9 +188,3 @@
 .sn-note-reply .sn-email a:focus-visible {
 	color: var(--wp--preset--color--blood);
 }
-@media (prefers-reduced-motion: reduce) {
-	.sn-note-reply .sn-email a {
-		transition: none;
-	}
-}
-

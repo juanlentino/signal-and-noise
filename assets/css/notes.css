@@ -159,11 +159,6 @@
 		border-bottom-color: var(--wp--preset--color--blood);
 	}
 }
-@media (prefers-reduced-motion: reduce) {
-	.sn-notes-all-tags a {
-		transition: none;
-	}
-}
 
 /* START HERE — hero wayfinding link. Takes the eyebrow's mono/blood treatment
    rather than the dek's prose voice: it is a navigational accent, not a
@@ -204,11 +199,7 @@
 .sn-notes-start-here-arrow {
 	/* gap owns the spacing now */
 }
-@media (prefers-reduced-motion: reduce) {
-	.sn-notes-start-here a {
-		transition: none;
-	}
-}
+
 .sn-notes-meta {
 	display: flex;
 	gap: 1rem;
@@ -478,11 +469,6 @@
 @media (hover: hover) {
 	.sn-notes-row:hover .sn-notes-row-excerpt {
 		padding-top: 0.4rem;
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	.sn-notes-row-excerpt-wrap {
-		transition: none;
 	}
 }
 
@@ -871,11 +857,8 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	to   { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-	.sn-notes-page > * { animation: none; }
-	.sn-notes-cursor { animation: none; opacity: 0.6; }
-	.sn-notes-row { transition: none; }
-	.sn-notes-search { transition: none; }
-	.sn-notes-search button { transition: none; transform: none; }
+	.sn-notes-cursor { opacity: 0.6; }
+	.sn-notes-search button { transform: none; }
 }
 
 /* PINNED ROW — the stickied "Start here" note floated to the top of the

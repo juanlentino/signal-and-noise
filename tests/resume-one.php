@@ -28,17 +28,6 @@ $rule = static function ( $src, $sel ) {
 	$re = str_replace( ',', ',\s*', preg_quote( $sel, '/' ) );
 	return 1 === preg_match( '/(?:^|[{}])\s*' . $re . '\s*\{([^}]*)\}/', $src, $m ) ? $m[1] : null;
 };
-// The text of the first @media block opened by $head, braces balanced.
-$block = static function ( $src, $head ) {
-	$at = strpos( $src, $head );
-	if ( false === $at ) { return ''; }
-	$open = strpos( $src, '{', $at );
-	for ( $i = $open, $d = 0, $n = strlen( $src ); $i < $n; $i++ ) {
-		$d += ( '{' === $src[ $i ] ) - ( '}' === $src[ $i ] );
-		if ( 0 === $d ) { return substr( $src, $open + 1, $i - $open - 1 ); }
-	}
-	return '';
-};
 
 echo "No lane rules left\n";
 ok( ! file_exists( "$root/assets/css/resume-switch.css" ) && ! file_exists( "$root/assets/css/resume-marks.css" ), 'resume-switch.css and resume-marks.css are gone' );
@@ -74,8 +63,6 @@ ok( null !== $prose && sn_css_specificity( $in_p ) > sn_css_specificity( $prose 
 ok( 2 === count( $states ) && 0 === preg_match( '/text-decoration(-line)?:/', implode( ';', $states ) ), 'the prose link\'s hover and focus rules only recolor and thicken the line, so the line kept off at rest stays off' );
 $rail_sel = '.sn-resume-rail a.sn-resume-receipt:not(.wp-element-button)';
 ok( null !== $rule( $css, $rail_sel ) && sn_css_specificity( $rail_sel ) > sn_css_specificity( '.sn-resume-rail a:not(.wp-element-button)' ) && 1 === preg_match( '/(?:^|\})\s*[^{}]*\.sn-resume-rail a:not\(\.wp-element-button\)\s*\{[^}]*text-decoration-line:\s*underline/', $crit ), 'a receipt on a rail outranks critical.css\'s rail underline' );
-$reduce = $block( substr( $css, (int) strrpos( $css, '@media (prefers-reduced-motion: reduce)' ) ), '@media (prefers-reduced-motion: reduce)' );
-ok( '' !== $reduce && false !== strpos( $reduce, $in_p ) && 1 === preg_match( '/transition:\s*none/', $reduce ), 'both receipt fades stop under reduced motion, the paragraph one at its own specificity' );
 
 echo "\nWhat I've Built, the formats line\n";
 ok( 1 === preg_match( '/\}\s*\.sn-resume-built-grid \{\s*margin-top: 1rem;\s*\}\s*@media \(min-width: 1280px\)/', $css ), 'the intro-to-first-card gap is 1rem at every width, set outside the three-across query' );

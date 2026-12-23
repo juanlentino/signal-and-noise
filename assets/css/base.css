@@ -32,7 +32,8 @@ html {
 	   The plugin's motion scan counted 44 declared transitions and
 	   animations with no counterpart, most of them hover fades, a few real
 	   movement (the roadmap fold, the pillar CTA arrow). One reset covers
-	   every sheet on the page; everyone else keeps every fade. */
+	   every sheet on the page; everyone else keeps every fade. A block
+	   stylesheet can load without this one, so it carries its own. */
 	*,
 	*::before,
 	*::after {

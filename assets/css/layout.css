@@ -54,16 +54,6 @@
 	.sn-hero-accent   { animation: fadeInUp 1s ease-out 0.65s both; }
 }
 
-/* Reduced-motion: the entrance animations above are already gated behind
-   no-preference. The scroll-shrink transitions this block used to suppress
-   (mark height, header padding) no longer exist: the header is one height and
-   does not transition. What is left is the nav underline, which animates its
-   width on hover. The mark's opacity fade stays, because opacity is not
-   motion and it was never the thing reduce users needed protecting from. */
-@media (prefers-reduced-motion: reduce) {
-	.wp-block-navigation a::after { transition: none; }
-}
-
 /* ============================================
    FOOTER
    ============================================ */
@@ -118,12 +108,6 @@
 
 .sn-footer__meta-sep {
 	opacity: 0.6;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.sn-footer__meta-nav a {
-		transition: none;
-	}
 }
 
 /* Social icons — minimum 44x44 touch target (WCAG) */

@@ -156,7 +156,6 @@ ok( '' !== $now_css, 'now.css is readable' );
 ok( strpos( $now_css, '.sn-now-page' ) !== false, 'now.css is scoped under .sn-now-page' );
 ok( strpos( $now_css, '.sn-now-item' ) !== false, 'now.css defines the .sn-now-item idiom' );
 ok( strpos( $now_css, '--wp--preset--color--' ) !== false, 'now.css uses theme preset color tokens (no bespoke palette)' );
-ok( strpos( $now_css, 'prefers-reduced-motion' ) !== false, 'now.css neutralizes motion under reduced-motion' );
 
 $uses_css = (string) @file_get_contents( __DIR__ . '/../assets/css/uses.css' );
 ok( '' !== $uses_css, 'uses.css is readable' );
@@ -176,7 +175,6 @@ ok( strpos( $resume_css, '.sn-resume-rail' ) !== false, 'resume.css defines the 
 ok( strpos( $resume_css, '.sn-resume-skills' ) !== false, 'resume.css restyles the skills table (.sn-resume-skills)' );
 ok( strpos( $resume_css, '--wp--preset--color--' ) !== false, 'resume.css uses theme preset color tokens (no bespoke palette)' );
 ok( strpos( $resume_css, 'max(0.7rem, 11px)' ) !== false, 'resume.css honours the 11px type floor idiom' );
-ok( strpos( $resume_css, 'prefers-reduced-motion' ) !== false, 'resume.css neutralizes motion under reduced-motion' );
 ok( false !== strpos( $resume_css, '.sn-resume-pub:not(.sn-resume-built):hover {' ) && false === strpos( $resume_css, '.sn-resume-pub:hover' ), 'a "What I\'ve Built" card is not a link, so it has no card hover; its receipt keeps its own' );
 ok( 1 === preg_match( '/\.sn-resume-rail a \{\s*white-space: nowrap;\s*\}/', $resume_css ), 'a contact-rail link never breaks inside its address (UX proposal 7)' );
 // 2026-11-01 (owner yes, UX proposal 5): Download PDF is a 44px target; border-box keeps

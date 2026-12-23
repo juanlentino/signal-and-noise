@@ -6,7 +6,8 @@
  * skills table. Clones the /now + /uses idiom (Bebas heads, mono labels,
  * hairline rows, blood on hover) with preset tokens only, scoped under
  * sn-resume-* classes carried by the Page content. Loaded only on /resume.
- * 11px type floor honored; motion neutralized under prefers-reduced-motion.
+ * 11px type floor honored; base.css turns motion off under
+ * prefers-reduced-motion: reduce.
  */
 
 /* ── Widths belong to the Page content, NOT this sheet ────────────────────
@@ -370,16 +371,6 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	}
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.sn-resume-fold summary,
-	.sn-resume-pub,
-	.sn-resume-pub-title a,
-	.sn-resume-rail,
-	.wp-block-file.sn-resume-download a.wp-block-file__button {
-		transition: none;
-	}
-}
-
 /* Arrangement lanes (2026.10): under each role's dates, the role on one shared
    axis from the earliest role to today (inc/resume-lanes.php). Open roles run
    to now and end in blood. */
@@ -526,11 +517,4 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
    off. No fade is restated: none outranks the receipt's own here. */
 .sn-resume-rail a.sn-resume-receipt:not(.wp-element-button) {
 	text-decoration: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.sn-resume-receipt,
-	.wp-block-post-content .wp-block-group p a.sn-resume-receipt:not(.wp-element-button) {
-		transition: none;
-	}
 }

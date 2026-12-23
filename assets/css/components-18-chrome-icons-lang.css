@@ -86,11 +86,6 @@
 		color: var(--wp--preset--color--void);
 	}
 }
-@media (prefers-reduced-motion: reduce) {
-	.sn-lang-switch__seg {
-		transition: none;
-	}
-}
 
 /* ES on an English page with no Spanish version (every note): a disabled
    link, not a way out (inc/lang-toggle.php, owner 2026-10-18). Rust, the

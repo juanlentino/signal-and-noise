@@ -169,7 +169,6 @@ $js_map = array(
 	'article-toc.js'      => array( 'GUARDED(matchMedia reduce; instant fallback)', '/prefers-reduced-motion/', null ),
 	'command-palette.js'  => array( 'EXEMPT(scrollIntoView block:nearest — instant, no smooth)', '/scrollIntoView/', '/behavior:\s*[\'"]smooth/' ),
 	'web-vitals.iife.js'  => array( 'EXEMPT(vendored measurement lib — rAF for timing, no motion)', '/requestAnimationFrame/', null ),
-	'sticky-header.js'    => array( 'EXEMPT(rAF is a scroll THROTTLE; the visual motion is a CSS class toggle, and .sn-header transitions are swept + reduce-reset in layout.css)', '/classList\.(add|remove)/', '/\.animate\s*\(|behavior:\s*[\'"]smooth/' ),
 	'sn-beacon.js'        => array( 'EXEMPT(rAF throttles scroll-depth MEASUREMENT for the analytics beacon; nothing in the DOM moves)', '/sendBeacon|beacon/i', '/\.animate\s*\(|behavior:\s*[\'"]smooth/' ),
 );
 $motion_api = '/scrollIntoView\s*\(|\.animate\s*\(|requestAnimationFrame|behavior:\s*[\'"]smooth/';

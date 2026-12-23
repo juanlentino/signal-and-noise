@@ -4,8 +4,8 @@
  * Brutalist/white-first, preset tokens only. Reuses the /notes tabular row
  * idiom (mono spec column + Bebas title, hairline separators, blood on hover)
  * scoped under .sn-index-page so it stays decoupled from the /notes renderer.
- * Loaded only on the /index route. 11px type floor honored; the single row
- * transition is neutralized under prefers-reduced-motion: reduce.
+ * Loaded only on the /index route. 11px type floor honored; base.css turns
+ * the single row transition off under prefers-reduced-motion: reduce.
  *
  * @since theme v10.7.0
  */
@@ -149,11 +149,4 @@
 	color: var(--wp--preset--color--rust);
 	margin: 0.25rem 0 0;
 	max-width: 60ch;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.sn-index-row,
-	.sn-index-row-title a {
-		transition: none;
-	}
 }
