@@ -160,7 +160,7 @@ ok( strpos( $print_css, '.sn-footer' ) !== false, '#318: .sn-footer still hides 
 // #ffffff there; print only forces #000 on html/body/p/li/h1-h3/a, so a
 // bone-colored element (steps-list numerals, .sn-correction strong) prints
 // white on the forced-white page for anyone who had toggled dark mode.
-// print.css must re-assert the LIGHT token values under that same selector.
+// print.css must re-assert the LIGHT token values for that same attribute.
 ok(
 	(bool) preg_match( '/:root\[data-theme="dark"\]\s*\{[^}]*--wp--preset--color--bone:\s*#000000/i', $print_css ),
 	'#319: print.css re-declares --wp--preset--color--bone to the light value under :root[data-theme="dark"]'
@@ -171,6 +171,16 @@ foreach ( array( 'void', 'asphalt', 'rust', 'concrete' ) as $token ) {
 		"#319: print.css also re-declares --wp--preset--color--$token under :root[data-theme=\"dark\"]"
 	);
 }
+// critical.css is printed after print.css, so an equal selector loses to it.
+// Weight here is the number of :root and [attribute] parts, all these rules use.
+$bone_weights = static function ( $css ) {
+	preg_match_all( '/([^{}]+)\{[^{}]*--wp--preset--color--bone:/', (string) preg_replace( '#/\*.*?\*/#s', '', $css ), $m );
+	return array_map( static fn( $sel ) => substr_count( $sel, ':root' ) + substr_count( $sel, '[' ), $m[1] );
+};
+$critical_weights = $bone_weights( (string) file_get_contents( __DIR__ . '/../assets/css/critical.css' ) );
+$print_weights    = $bone_weights( $print_css );
+ok( 2 === count( $critical_weights ) && 1 === count( $print_weights ), '#319: both dark rules of critical.css and the one of print.css were read' );
+ok( min( $print_weights ) > max( $critical_weights ), '#319: the print selector is heavier than every critical.css rule that sets the ink' );
 
 // ── DISCOGRAPHY ENQUEUE (v9.13.0): /music-page-scoped lazy-embed JS ──
 function reset_scripts() {
