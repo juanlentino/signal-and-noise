@@ -123,7 +123,6 @@ require_once __DIR__ . '/inc/front-page-fallback.php';
 require_once __DIR__ . '/inc/og-fonts.php';
 require_once __DIR__ . '/inc/notes-og-card.php'; // v10.39.0: bespoke 1200x630 /notes-index share card via the plugin's sn_og_image_url seam (plugin-guarded)
 require_once __DIR__ . '/inc/wp-update-integration.php';
-require_once __DIR__ . '/inc/wp-update-git-preservation.php';
 
 require_once __DIR__ . '/inc/template-maintenance.php';
 require_once __DIR__ . '/inc/purge-verify.php'; // v10.23.0: render-epoch marker + durable per-leg purge report (verified-purge Tier-1)

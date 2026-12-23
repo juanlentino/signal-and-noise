@@ -8,21 +8,14 @@
  * transient) to compare local version against the latest tagged release,
  * and offers it through core's Update URI hook (`update_themes_github.com`).
  *
- * Both install paths now coexist (since v8.5.2):
- *   - **Canonical:** `gh workflow run deploy.yml --ref vX.Y.Z --repo juanlentino/signal-and-noise`
- *     → Cloudways /api/v1/git/pull → fast, well-understood, preserves .git
- *   - **WP UI:** wp-admin → Updates → Update Now
- *     → WP downloads GitHub tag ZIP → upgrader_source_selection rename
- *     (below) drops the version suffix → install + .git preserved by
- *     inc/wp-update-git-preservation.php pre/post-install filters
+ * Two install paths coexist, and both install the archive of a tag:
+ *   - **WP UI:** wp-admin, Updates, Update Now. WP downloads the GitHub tag
+ *     ZIP, the upgrader_source_selection rename drops the version suffix, and
+ *     WP replaces the theme folder with it.
+ *   - **Workflow:** `gh workflow run deploy.yml --ref vX.Y.Z --repo juanlentino/signal-and-noise`
+ *     builds the archive of that tag and syncs it into the theme folder.
  *
- * The .git preservation work was the missing piece. Without it, clicking
- * "Update Now" destroyed the .git directory (via WP_Upgrader's recursive
- * clear_destination) and broke the next gh workflow_dispatch deploy. The
- * paths shared a destination dir but no coordination protocol. v8.5.0
- * added a WP_Error gate to block WP UI installs entirely; v8.5.1 removed
- * the gate without solving the underlying problem; v8.5.2 added the
- * pre/post-install filter pair that backs up + restores .git atomically.
+ * A release archive has no .git folder, so an update sets none aside.
  *
  * What this file provides:
  *   - Version visibility in wp-admin (badge + "Up to date" / "Update
@@ -33,9 +26,7 @@
  *     installs to the correct stylesheet slug.
  *
  * Added in v8.5.0 (2026-05-16). Reworked in v8.5.1 (2026-05-16) to
- * remove the WP_Error gate. v8.5.2 (2026-05-16) extracted .git
- * preservation into inc/wp-update-git-preservation.php — the missing
- * piece that makes the WP UI install path actually safe.
+ * remove the WP_Error gate.
  *
  * @package SignalNoise
  */
