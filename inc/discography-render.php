@@ -7,8 +7,8 @@
  * v4.13.0+) supplies over the cross-package filter `sn_discography_entries`.
  *
  * v9.14.0 redesign: the covers are the hero. Output is a sticky controls rail
- * (live release count + role-filter chips) → per-year sections of cover cards →
- * a hidden empty state. Each card carries `data-roles` (pipe-joined) so
+ * (live release count + role-filter chips) → per-year sections of cover cards.
+ * Each card carries `data-roles` (pipe-joined) so
  * assets/js/discography.js can filter by credited role client-side, and
  * `data-spotify`/`data-type` so the whole cover acts as a lazy click-to-play
  * trigger (the JS swaps the cover for the Spotify embed — the server emits ZERO
@@ -179,9 +179,6 @@ function sn_discography_shortcode() {
 		$out .= '</div>'; // .sn-disco-grid
 		$out .= '</section>';
 	}
-
-	// Hidden empty state — revealed by the filter JS when nothing matches.
-	$out .= '<p class="sn-disco-empty" hidden>' . esc_html( sn_disco_t( __( 'No releases with that credit.', 'signal-and-noise' ), 'Ningún lanzamiento con ese crédito.' ) ) . '</p>';
 
 	$out .= '</div>'; // .sn-discography
 

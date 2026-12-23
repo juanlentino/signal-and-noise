@@ -5,9 +5,9 @@
  *
  * The shortcode reads normalized discography entries off the cross-package
  * filter `sn_discography_entries` and renders a brutalist cover-grid: a sticky
- * controls rail (live count + role-filter chips), year-grouped sections of
+ * controls rail (live count + role-filter chips) and year-grouped sections of
  * album-cover cards (each carrying data-roles for client-side filtering +
- * data-spotify/data-type for lazy click-to-play), and a hidden empty state.
+ * data-spotify/data-type for lazy click-to-play).
  *
  * Standalone-safe: plugin absent → filter yields array() → shortcode → ''.
  * Every external-data field is escaped; the server emits ZERO eager iframes.
@@ -139,8 +139,17 @@ ok( stripos( $html, '<iframe' ) === false, 'NO eager iframe in server markup' );
 ok( strpos( $html, 'Unlinked' ) !== false, 'unmatched album still rendered' );
 ok( substr_count( $html, 'role="button"' ) === 2, 'only the 2 playable cards are buttons (unmatched is not)' );
 
-// Empty state element present (hidden).
-ok( strpos( $html, 'sn-disco-empty' ) !== false, 'hidden empty-state element present (for the no-match filter case)' );
+// The filter script hides cards (.is-hidden); the stylesheet hides a year left
+// with no visible card. Each rule stands alone: a browser without :has() drops
+// the whole rule it is in, and must still hide the cards.
+$grid_css = (string) file_get_contents( __DIR__ . '/../assets/css/components-09-discography-grid.css' );
+$hiders   = array(
+	'.sn-disco-card.is-hidden' => 'a filtered card',
+	'.sn-disco-year:not(:has(.sn-disco-card:not(.is-hidden)))' => 'a year with no visible card',
+);
+foreach ( $hiders as $sel => $what ) {
+	ok( 1 === preg_match( '~[}/]\s*' . preg_quote( $sel, '~' ) . '\s*\{\s*display:\s*none;\s*\}~', $grid_css ), "css: $what is hidden by a rule of its own" );
+}
 
 // ── ESCAPING ──────────────────────────────────────────────────────────
 $GLOBALS['__test_filters']['sn_discography_entries'] = array( function () {

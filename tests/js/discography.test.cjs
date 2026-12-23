@@ -1,11 +1,12 @@
 // assets/js/discography.js enhances the [sn_discography] grid on /music
 // (inc/discography-render.php). Pinned, against the markup the server prints:
-// role chips filter the cards, collapse empty year sections, update the live
-// count, the empty state and aria-pressed, and sync ?role= (an unknown role
-// falls back to All); the page ships ZERO Spotify iframes and a cover mounts
-// its embed only when played, by click, Enter or Space; liner-notes previews
-// share one <audio>, toggle, retire a dead preview, and a late rejection of
-// A's play() never stops B (#325). Drives the REAL file under a fake DOM.
+// role chips filter the cards, update the live count and aria-pressed, and sync
+// ?role= (an unknown role falls back to All); the page ships ZERO Spotify
+// iframes and a cover mounts its embed only when played, by click, Enter or
+// Space; liner-notes previews share one <audio>, toggle, retire a dead preview,
+// and a late rejection of A's play() never stops B (#325). Drives the REAL file
+// under a fake DOM. The CSS rule that hides an emptied year section is pinned in
+// tests/discography-render.php.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
@@ -30,11 +31,10 @@ function page({ search = '', play, lang, preview = 'https://p.scdn.co/1.mp3' } =
   const chip = (role) => root.append(el('button', { class: role === '*' ? 'sn-disco-chip is-active' : 'sn-disco-chip', 'data-role': role, 'aria-pressed': role === '*' ? 'true' : 'false' }));
   const count = root.append(el('strong', { 'data-disco-count': '' }));
   count.textContent = '3';
-  const chips = { all: chip('*'), mixing: chip('Mixing'), mastering: chip('Mastering'), producer: chip('Producer') };
+  const chips = { all: chip('*'), mixing: chip('Mixing'), mastering: chip('Mastering') };
   const y24 = root.append(el('section', { class: 'sn-disco-year' }));
   const y23 = root.append(el('section', { class: 'sn-disco-year' }));
   const cards = { a: y24.append(card('Mixing|Mastering', 'ALB1', 'album')), b: y24.append(card('Mastering', 'TRK1', 'track')), c: y23.append(card('Mixing', '', 'album', false)) };
-  const empty = root.append(el('p', { class: 'sn-disco-empty', hidden: '' }));
   const liner = root.append(el('details', { class: 'sn-disco-liner' }));
   const track = (url) => liner.append(el('button', Object.assign({ class: 'sn-disco-track__play', 'aria-pressed': 'false' }, url ? { 'data-preview': url } : {})));
   const tracks = { one: track(preview), two: track('https://p.scdn.co/2.mp3'), none: track('') };
@@ -63,7 +63,7 @@ function page({ search = '', play, lang, preview = 'https://p.scdn.co/1.mp3' } =
   }
   vm.runInNewContext(SRC, { window, document, Audio, URLSearchParams });
   const visible = () => Object.keys(cards).filter((k) => !cards[k].classList.contains('is-hidden'));
-  return { root, chips, cards, count, empty, years: [y24, y23], tracks, pushed, winListeners, audios, location, visible };
+  return { root, chips, cards, count, tracks, pushed, winListeners, audios, location, visible };
 }
 
 // The frame's name is read, not painted. English is the default; a Spanish
@@ -79,35 +79,20 @@ for (const [lang, title] of [['es-AR', 'Reproductor de Spotify'], ['es', 'Reprod
 const pressed = (p) => Object.keys(p.chips).filter((k) => p.chips[k].getAttribute('aria-pressed') === 'true');
 const iframes = (n) => all(n, 'iframe');
 
-test('a role chip filters the cards, collapses an empty year, and updates count, aria-pressed and the URL', () => {
+test('a role chip filters the cards, and updates count, aria-pressed and the URL', () => {
   const p = page();
   p.chips.mastering.click();
-  assert.deepEqual(p.visible(), ['a', 'b']);
-  assert.equal(p.years[0].style.display, '');
-  assert.equal(p.years[1].style.display, 'none', '2023 has nothing left');
+  assert.deepEqual(p.visible(), ['a', 'b'], '2023 has nothing left');
   assert.equal(p.count.textContent, '2');
   assert.deepEqual(pressed(p), ['mastering']);
   assert.ok(p.chips.mastering.classList.contains('is-active') && !p.chips.all.classList.contains('is-active'));
-  assert.equal(p.empty.getAttribute('hidden'), '', 'empty state stays hidden');
   assert.deepEqual(p.pushed, ['/music/?role=Mastering']);
 
   p.chips.all.click();
   assert.deepEqual(p.visible(), ['a', 'b', 'c']);
-  assert.equal(p.years[1].style.display, '');
   assert.equal(p.count.textContent, '3');
   assert.deepEqual(pressed(p), ['all']);
   assert.equal(p.pushed[1], '/music/', 'All drops ?role=');
-});
-
-test('a role that matches no card shows the empty state', () => {
-  const p = page();
-  p.chips.producer.click();
-  assert.deepEqual(p.visible(), []);
-  assert.equal(p.count.textContent, '0');
-  assert.equal(p.empty.getAttribute('hidden'), null);
-  assert.ok(p.years.every((y) => y.style.display === 'none'));
-  p.chips.all.click();
-  assert.equal(p.empty.getAttribute('hidden'), '', 'and All hides it again');
 });
 
 test('?role= deep-links on load without a push; an unknown role falls back to All; Back re-applies', () => {

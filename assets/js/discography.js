@@ -7,10 +7,9 @@
  * still work, all releases visible):
  *
  *   1. Role filter — the controls rail ships chips (.sn-disco-chip[data-role]).
- *      Clicking one shows only the cards whose data-roles contains that role,
- *      collapses any year section left empty, updates the live count
- *      ([data-disco-count]), and reveals the empty state when nothing matches.
- *      "All" (data-role="*") resets.
+ *      Clicking one shows only the cards whose data-roles contains that role
+ *      and updates the live count ([data-disco-count]). The stylesheet hides a
+ *      year section left with no visible card. "All" (data-role="*") resets.
  *
  *   2. Click-to-play — the server emits ZERO Spotify iframes (N live embeds
  *      would wreck the page). Each playable cover is a button
@@ -99,9 +98,7 @@
 			return;
 		}
 		var cards = document.querySelectorAll( '.sn-disco-card' );
-		var years = document.querySelectorAll( '.sn-disco-year' );
 		var countEl = document.querySelector( '[data-disco-count]' );
-		var empty = document.querySelector( '.sn-disco-empty' );
 
 		function apply( role ) {
 			var shown = 0;
@@ -113,33 +110,10 @@
 					shown++;
 				}
 			}
-			// Collapse year sections with no visible cards.
-			for ( var y = 0; y < years.length; y++ ) {
-				var ks = years[ y ].querySelectorAll( '.sn-disco-card' );
-				var any = false;
-				for ( var k = 0; k < ks.length; k++ ) {
-					if ( ! ks[ k ].classList.contains( 'is-hidden' ) ) {
-						any = true;
-						break;
-					}
-				}
-				years[ y ].style.display = any ? '' : 'none';
-			}
 			if ( countEl ) {
 				countEl.textContent = String( shown );
 			}
-			if ( empty ) {
-				if ( 0 === shown ) {
-					empty.removeAttribute( 'hidden' );
-				} else {
-					empty.setAttribute( 'hidden', '' );
-				}
-			}
 		}
-
-		// URL sync is progressive — without History/URLSearchParams the chips
-		// still filter, they just don't write the role into the address bar.
-		var canUrl = !! ( window.history && window.history.pushState && window.URLSearchParams );
 
 		// Reflect the active role across the chips' pressed state.
 		function setActiveChip( role ) {
@@ -162,7 +136,6 @@
 		}
 
 		function roleFromUrl() {
-			if ( ! canUrl ) { return '*'; }
 			var r = new URLSearchParams( window.location.search ).get( 'role' );
 			return r ? r : '*';
 		}
@@ -182,7 +155,7 @@
 			if ( ! isKnownRole( role ) ) { role = '*'; }
 			setActiveChip( role );
 			apply( role );
-			if ( push && canUrl ) {
+			if ( push ) {
 				window.history.pushState( { snRole: role }, '', urlForRole( role ) );
 			}
 		}
@@ -195,11 +168,9 @@
 			} )( chips[ c ] );
 		}
 
-		if ( canUrl ) {
-			window.addEventListener( 'popstate', function () {
-				selectRole( roleFromUrl(), false );
-			} );
-		}
+		window.addEventListener( 'popstate', function () {
+			selectRole( roleFromUrl(), false );
+		} );
 
 		// Deep link: honour ?role= on first load (no history push).
 		var initial = roleFromUrl();
