@@ -25,41 +25,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  * sn-components stylesheet, as the old route enqueues did.
  */
 function sn_enqueue_cms_page_styles() {
-	if ( is_page( 'now' ) ) {
-		wp_enqueue_style(
-			'sn-now',
-			get_theme_file_uri( 'assets/css/now.css' ),
-			array( 'sn-components' ),
-			sn_asset_ver( 'assets/css/now.css' )
-		);
-	} elseif ( is_page( 'about/uses' ) ) {
-		wp_enqueue_style(
-			'sn-uses',
-			get_theme_file_uri( 'assets/css/uses.css' ),
-			array( 'sn-components' ),
-			sn_asset_ver( 'assets/css/uses.css' )
-		);
-	} elseif ( is_page( 'accessibility' ) ) {
-		wp_enqueue_style(
-			'sn-a11y',
-			get_theme_file_uri( 'assets/css/accessibility.css' ),
-			array( 'sn-components' ),
-			sn_asset_ver( 'assets/css/accessibility.css' )
-		);
-	} elseif ( is_page( 'workflow' ) ) {
-		wp_enqueue_style(
-			'sn-workflow',
-			get_theme_file_uri( 'assets/css/workflow.css' ),
-			array( 'sn-components' ),
-			sn_asset_ver( 'assets/css/workflow.css' )
-		);
-	} elseif ( is_page( 'resume' ) || ( function_exists( 'sn_lang_is_page' ) && sn_lang_is_page( 'resume' ) ) ) { // and /cv/, its Spanish page
-		wp_enqueue_style(
-			'sn-resume',
-			get_theme_file_uri( 'assets/css/resume.css' ),
-			array( 'sn-components' ),
-			sn_asset_ver( 'assets/css/resume.css' )
-		);
+	$sheets = array(
+		'now'           => array( 'sn-now', 'assets/css/now.css' ),
+		'about/uses'    => array( 'sn-uses', 'assets/css/uses.css' ),
+		'accessibility' => array( 'sn-a11y', 'assets/css/accessibility.css' ),
+		'workflow'      => array( 'sn-workflow', 'assets/css/workflow.css' ),
+		'resume'        => array( 'sn-resume', 'assets/css/resume.css' ),
+	);
+	foreach ( $sheets as $page => list( $handle, $css ) ) {
+		// /cv/ is the Spanish page of /resume.
+		if ( is_page( $page ) || ( 'resume' === $page && function_exists( 'sn_lang_is_page' ) && sn_lang_is_page( 'resume' ) ) ) {
+			wp_enqueue_style( $handle, get_theme_file_uri( $css ), array( 'sn-components' ), sn_asset_ver( $css ) );
+			return;
+		}
 	}
 }
 add_action( 'wp_enqueue_scripts', 'sn_enqueue_cms_page_styles', 30 );
