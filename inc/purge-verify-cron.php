@@ -1,6 +1,6 @@
 <?php
 /**
- * Signal & Noise: deferred cron verify for AUTO purges (verified-purge Tier-2 follow-up).
+ * Signal & Noise: deferred cron verify for AUTO purges.
  *
  * inc/purge-verify.php probes each cache-critical route inline, but only on a VERIFIED
  * (manual) purge, where the owner is watching and the bounded escalation latency is fine.

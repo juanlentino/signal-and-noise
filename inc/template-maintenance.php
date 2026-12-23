@@ -25,22 +25,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Called on theme activation and from the admin "Purge All Caches" /
  * "Full Reset" buttons, and via the companion-plugin filter contract.
  *
- * Why this exists: prior to v7.0.0 these triggers each ran a subset
- * of the necessary clears — missing Breeze/Varnish, so the origin's
- * HTML page cache kept serving the old rendered template even after a
- * theme update wiped the override. The 2026-05-07 "/notes still
- * showing one card after Update" symptom was that.
- *
  * Order matters:
  *   1. WP object cache + theme metadata cache + update_themes — these
  *      are in-process and need to be cleared first so subsequent calls
  *      don't repopulate from stale state.
  *   2. Transients: the transient group in Redis when a persistent object
  *      cache is in use (14.10.0), plus the old targeted sn_* SQL DELETE.
- *   3. Origin HTML caches: Breeze's page files and minified assets called
- *      directly (14.10.0; its clear-all action flushed Redis). No Varnish
- *      step: Varnish is off for this app (2026.10 cache batch).
- *      Plugin no-op if not installed; safe to call unconditionally.
+ *   3. Origin HTML caches: Breeze's page files and minified assets, called
+ *      directly, because Breeze's clear-all action would also empty the
+ *      object cache. Does nothing when Breeze is not installed.
  *   4. CDN cache (Cloudflare) via our own purge module — gated on
  *      having a configured token.
  *   5. DB template overrides via sn_clear_template_overrides().
@@ -52,7 +45,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     Optional flags. All default true.
  *     @type bool $object_cache       Flush the whole object cache (all of Redis).
  *     @type bool $sn_transients      Prune sn_* transients.
- *     @type bool $origin_html        Trigger Breeze / Varnish purges.
+ *     @type bool $origin_html        Clear Breeze's page files and minified assets.
  *     @type bool $cloudflare         Trigger Cloudflare zone purge.
  *     @type bool $template_overrides Delete wp_template DB overrides.
  *     @type bool $repopulate         Re-run update_themes.
@@ -129,32 +122,19 @@ function sn_purge_all_caches( $args = array() ) {
 		}
 	}
 
-	// v9.1.6 (X-07): removed the `self_heal_state` branch. Constants
-	// SN_SELF_HEAL_LAST_CHECK_OPT + SN_SELF_HEAL_FAILURES_OPT were
-	// defined in inc/template-self-heal.php (retired in v8.3.0). The
-	// defined() guards meant the branch was permanently dead code on
-	// the current codebase — no behavior change, just removing the
-	// stale reference to a retired module to reduce confusion.
-
 	if ( $args['origin_html'] ) {
-		// 14.10.0: Breeze's page files and minified assets, called directly.
-		// The breeze_clear_all_cache action this replaced ends in
-		// wp_cache_flush() (Breeze 2.6.0 __flush_object_cache), so every page
-		// purge emptied all of Redis. breeze_cache_flush( false, false, true ):
-		// no post-scoped object-cache work, remove the whole HTML folder.
+		// Breeze's page files and minified assets, called directly. Its
+		// breeze_clear_all_cache action ends in wp_cache_flush() (Breeze 2.6.0),
+		// so every page purge would empty the whole object cache.
+		// breeze_cache_flush( false, false, true ): no post-scoped object-cache
+		// work, remove the whole HTML folder.
 		if ( class_exists( 'Breeze_MinificationCache' ) ) {
 			Breeze_MinificationCache::clear_minification();
 		}
 		if ( class_exists( 'Breeze_PurgeCache' ) ) {
 			Breeze_PurgeCache::breeze_cache_flush( false, false, true );
 		}
-		// 2026.10 cache batch: no breeze_clear_varnish here any more. Varnish is
-		// off for this app (Cloudways API: varnish_enabled false), so the action
-		// only ran the companion's Cloudways app purge, which with Varnish off
-		// just emptied Redis again (up to 10 s of blocking API calls). The
-		// companion retired that purge on 2026-10-14 (plugin #2085), so restoring
-		// the action would reach nothing; Varnish coming back needs a new purge
-		// leg in the companion, not this action.
+		// This chain does not purge Varnish.
 	}
 
 	if ( $args['cloudflare'] ) {
@@ -234,26 +214,19 @@ add_action( 'after_switch_theme', function() {
 } );
 
 /**
- * Automatic purge triggers (v10.22.0).
- *
- * 2026-07-02 incident: installing theme v10.21.9 plus deleting a Styles
- * Additional-CSS rule left three cache layers (Breeze file cache → Varnish
- * → Cloudflare) serving a morning-stale render through four manual
- * layer-by-layer purges — sn_purge_all_caches() had the whole chain in the
- * right order but nothing fired it. These triggers close the gap: the two
- * events that actually change rendered HTML outside a post save (our own
- * package updates, Site Editor Styles saves) now ride the chain
- * automatically.
+ * Automatic purge triggers. A package update and a Site Editor Styles save can
+ * change rendered pages without a post save, so each of them runs
+ * sn_purge_all_caches().
  */
 
 /**
- * Full-chain purge after OUR theme or companion plugin finishes updating.
+ * Purge the page caches after any plugin or theme update, except when only the
+ * companion plugin was updated and its release says that the public site does
+ * not change.
  *
- * Fires on upgrader_process_complete, which runs in the updating request
- * AFTER the new files land — old code runs this hook (the theme being
- * replaced was loaded at request start), which is fine for a purge: it
- * does not depend on new-version semantics, unlike migrations
- * (WP-REFERENCE: install hooks cannot self-observe).
+ * Runs on upgrader_process_complete, in the updating request, AFTER the new
+ * files land. When the theme itself is updated, its old code runs this hook,
+ * which is fine for a purge: it does not depend on what the new version does.
  *
  * @param object $upgrader   WP_Upgrader instance (unused).
  * @param mixed  $hook_extra Package descriptor from the upgrader.
