@@ -75,9 +75,17 @@ $_GET = array();
 ok( 2 === $GLOBALS['__nocache'], 'also when the address has a query string' );
 
 // --- head link (singular gate handled by caller; test the markup) ---
-if ( ! function_exists( 'is_singular' ) ) { function is_singular( $t = '' ) { return true; } }
+$GLOBALS['__type'] = 'post';
+if ( ! function_exists( 'is_singular' ) ) { function is_singular( $t = '' ) { return in_array( $GLOBALS['__type'], (array) $t, true ); } }
 ob_start(); sn_content_json_head_link(); $link = ob_get_clean();
 ok( strpos( $link, 'type="application/json"' ) !== false && strpos( $link, '/notes/some-note.json' ) !== false, 'head link points at the .json twin (no trailing slash)' );
+$GLOBALS['__type'] = 'page';
+ob_start(); sn_content_json_head_link(); $link = ob_get_clean();
+ok( str_contains( $link, 'type="application/json"' ), 'a page announces its JSON copy too' );
+$GLOBALS['__type'] = 'attachment';
+ob_start(); sn_content_json_head_link(); $link = ob_get_clean();
+ok( '' === $link, 'an upload announces none' );
+$GLOBALS['__type'] = 'post';
 // One résumé (2026-11-12): /resume/?lane= means nothing, so its JSON alternate is always bare.
 if ( ! function_exists( 'is_page' ) ) { function is_page( $p = '' ) { return 'resume' === $p && ! empty( $GLOBALS['__resume'] ); } }
 if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $k ) ); } }

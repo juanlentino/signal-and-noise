@@ -7,13 +7,12 @@
  */
 if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) { http_response_code( 404 ); exit; }
 if ( ! defined( 'ABSPATH' ) ) { define( 'ABSPATH', '/' ); }
-define( 'SN_BINDINGS_TEST', true );
 $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m\n"; } else { $fail++; echo "FAIL: $m\n"; } }
 
 $GLOBALS['__sources'] = array();
 function register_block_bindings_source( $name, $props ) { $GLOBALS['__sources'][ $name ] = $props; return true; }
-function add_action( $h, $cb, $p = 10, $a = 1 ) { return true; }
+function add_action( $h, $cb, $p = 10, $a = 1 ) { $GLOBALS['__hooks'][ $h ] = $cb; return true; }
 // The two year sources disagree on purpose: the pin below is red if the
 // site-field source calls wp_date() itself instead of the shortcode's helper.
 function signal_noise_current_year() { return '2031'; }
@@ -25,7 +24,8 @@ function __( $s, $d = null ) { return $s; }
 
 require __DIR__ . '/../inc/block-bindings.php';
 
-// Registration capture.
+// Registration capture, through the hook the module sets.
+ok( 'sn_register_site_field_binding' === ( $GLOBALS['__hooks']['init'] ?? '' ), 'the source is registered on init' );
 sn_register_site_field_binding();
 $site = $GLOBALS['__sources']['signal-noise/site-field'] ?? null;
 ok( is_array( $site ) && 'sn_site_field_binding_value' === ( $site['get_value_callback'] ?? '' ), 'signal-noise/site-field registered with its callback (#389)' );

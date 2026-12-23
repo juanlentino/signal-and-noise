@@ -26,7 +26,8 @@ if ( ! function_exists( 'add_action' ) ) {
 	}
 }
 if ( ! function_exists( 'add_filter' ) ) {
-	function add_filter() {
+	function add_filter( $hook, $callback ) {
+		$GLOBALS['__filters'][ $hook ] = $callback;
 		return true;
 	}
 }
@@ -64,6 +65,8 @@ function get_query_var( $var, $default = '' ) { return 'name' === $var ? $GLOBAL
 function get_page_by_path( $path ) { return 'notes' === $path ? (object) array( 'ID' => 6 ) : null; }
 
 require __DIR__ . '/../inc/page-notes-template.php';
+require __DIR__ . '/../inc/notes-index-helpers-paging.php';
+require __DIR__ . '/../inc/notes-index-helpers-search.php';
 
 $pass = 0; $fail = 0;
 function ok( $cond, $label ) {
@@ -136,6 +139,7 @@ ok( ! $at( $index, '/notes/?pagename=nothing', 0, 'nothing' ), '/notes is not th
 $GLOBALS['__is_page'] = true; // Core says so for any page with that slug or title, at any address.
 ok( ! $at( $index, '/about/notes/', 40 ), 'a page named notes at another address is not the list' );
 ok( $at( $index, '/notes/', 6 ), 'the Notes page is the list also where core calls it a page' );
+ok( $at( $index, '/?page_id=6', 6 ), 'and at an address that names it by its number' );
 $GLOBALS['__is_page'] = false;
 $GLOBALS['__entry']   = (object) array( 'term_id' => 6 );
 ok( ! $at( $index, '/notes/?name=&pagename=&cat=6', 6 ), 'a category with the number of the Notes page is not the list' );
@@ -158,6 +162,13 @@ ok( 1 === preg_match( "/if \\( '' !== \\\$sn_idx && sn_notes_holds_own_query\\(\
 // A slug outside ASCII travels percent-encoded, and the path keeps it.
 ok( ! $at( $index, '/notes/%E9%9F%B3%E6%A5%BD/', 40, 'x' ) && ! $at( $index, '/notes/%E9%9F%B3%E6%A5%BD/', 0 ), 'a note with a Japanese slug is not /notes' );
 ok( ! $at( $tags, '/notes/tags%D0%BC/', 0 ), 'a slug that starts with "tags" and goes on in Cyrillic is not /notes/tags' );
+
+// A search view tells search engines not to list it; the plugin prints the list this filter returns.
+$robots = $GLOBALS['__filters']['sn_seo_robots_directives'];
+ok( array( 'index' ) === $robots( array( 'index' ) ), 'without a search the robots directives stay as they come' );
+$_GET['s'] = 'music';
+ok( in_array( 'noindex', $robots( array( 'max-snippet:-1' ) ), true ), 'a search view gets noindex' );
+unset( $_GET['s'] );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

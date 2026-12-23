@@ -42,8 +42,8 @@ adds a bullet below. A release is a separate, deliberate act:
 ### Removed
 - **The `[sn_build]` shortcode.** No public page uses it. The colophon page prints its facts with the plugin's own shortcode.
 - **The updater's step that set a `.git` folder aside.** A release archive has none. A `.git` folder inside the installed theme folder no longer survives an update from wp-admin. `inc/wp-update-git-preservation.php` and its check on every admin page are removed.
-- **The search for a saved copy of the notes template on every admin page.** WordPress does not use that template while Notes is the Posts page, and a copy saved in the Site Editor now stays. `inc/page-notes-template.php`.
-- **149 checks for functions and classes that are always there.** WordPress 7.2 and `functions.php` load them on every request, so a missing file now stops with an error instead of leaving something out. A check stays where a test suite runs the code without the function, and for functions of the plugins. `inc/`, `blocks/pillar-essays/render.php`.
+- **The search for a saved copy of the notes template on every admin page.** WordPress does not use that template while Notes is the Posts page, and opening the dashboard no longer deletes a copy saved in the Site Editor. `inc/page-notes-template.php`.
+- **About 150 checks for functions and classes that are always there.** WordPress 7.2 and `functions.php` load them on every request, so a missing file now stops with an error instead of leaving something out. A check stays where a test suite runs the code without the function, and for functions of the plugins. `inc/`, `blocks/pillar-essays/render.php`.
 - **Styles that nothing uses or that never win.** Two old card designs, the credibility strip, the old note meta row, two animations, and rules that a later or stronger one always overruled. Pages look the same. `assets/css/`.
 
 ## [2026.12.7] - 2026-12-23 — Routes, lists and keyboard keys follow WordPress's own answers

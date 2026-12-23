@@ -111,5 +111,13 @@ foreach ( array(
 	ok( str_contains( $out, '>' . $state['label'] . '</span>' ), "$name: the visible label states the STATE ({$state['label']})" );
 }
 
+echo "\nGroup: a page the plugin calls Spanish\n";
+if ( true ) { // In a block, so that the groups above run without the plugin's function.
+	function sn_lang_current() { return 'es'; }
+}
+$es = sn_dark_mode_toggle_markup();
+ok( str_contains( $es, ' aria-label="Claro: cambiar al tema oscuro">' ) && str_contains( $es, '>Claro</span>' ) && ! str_contains( $es, 'Light' ), 'the resting button is named and labeled in Spanish' );
+ok( str_contains( $p->process_directives( $es ), 'aria-label="Claro: cambiar al tema oscuro"' ), 'and so is the button that core\'s processor prints' );
+
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
