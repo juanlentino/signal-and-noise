@@ -25,7 +25,7 @@ for (const [file, cls, openKey, closeKey] of [['command-palette.js', 'sn-cmdk', 
     const p = page(file);
     p.trigger.focus();
     for (const close of [
-      () => assert.equal(p.key('Escape').prevented, true, 'the key does nothing else (Safari leaves full screen on one that is not handled)'),
+      () => assert.equal(p.key('Escape').prevented, true, 'the key does nothing else (on macOS one that is not taken can end full screen)'),
       () => p.key(...closeKey),
       () => p.find(cls).children[0].handlers.click[0](),
     ]) {

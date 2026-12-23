@@ -395,8 +395,8 @@
 		// Composition keys belong to the IME, including Enter and Escape.
 		if ( e.isComposing || e.keyCode === 229 ) { return; }
 		var isOpen = root && root.open;
-		// Handled here, not left to the browser: an Escape that the page leaves
-		// alone also takes a full-screen Safari window out of full screen.
+		// Taken here, not left to the browser, so that the key does nothing
+		// else: on macOS an Escape the page leaves alone can end full screen.
 		if ( isOpen && ( e.key === 'Escape' || e.keyCode === 27 ) ) {
 			e.preventDefault();
 			root.close();
