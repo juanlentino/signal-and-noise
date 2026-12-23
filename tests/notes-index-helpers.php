@@ -128,11 +128,9 @@ $GLOBALS['__query_vars']['s'] = '';
 $args = sn_notes_query_posts()->args;
 ok( 'post' === ( $args['post_type'] ?? null ), 'browse mode stays Notes-only by construction' );
 
-// ── v11.4.6: CMA audit 2026-08-05 INFO-3 — protected posts stay off bulk corpus
-// surfaces. Search mode renders get_the_excerpt(), which for a protected post is
-// WP's "There is no excerpt because this is a protected post." placeholder, so no
-// body ever leaked. Stating the gate at the query makes the convention uniform with
-// inc/feed-json.php + inc/llms-txt.php and removes the placeholder rows entirely.
+// ── v11.4.6: entries with a password are left out of the index and of search, as in
+// inc/feed-json.php and inc/llms-txt.php. A row prints get_the_excerpt(), which for
+// such an entry is only "There is no excerpt because this is a protected post."
 $GLOBALS['__query_vars']['s'] = 'signal';
 $args = sn_notes_query_posts()->args;
 ok( false === ( $args['has_password'] ?? null ), 'search mode excludes password-protected posts' );

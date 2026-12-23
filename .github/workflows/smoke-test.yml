@@ -42,11 +42,9 @@ name: Smoke Test
 #   origin. Until the secret is set the header is simply omitted and the
 #   EDGE_BLOCK classifier keeps the build green through CF challenges.
 #
-# Security note: this workflow consumes only hardcoded URLs and a
-# masked repo secret (passed via `env:`, never inlined into the shell).
-# It deliberately does not interpolate any github.event.* fields
-# (commit messages, PR titles, branch names) into shell, so there is no
-# command-injection surface.
+# This workflow reads only fixed URLs and a masked repo secret (passed via
+# `env:`, never inlined into the shell), and puts no github.event.* field
+# (commit messages, PR titles, branch names) into the shell.
 on:
   push:
     branches: [main]

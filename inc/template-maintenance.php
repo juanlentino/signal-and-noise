@@ -124,7 +124,7 @@ function sn_purge_all_caches( $args = array() ) {
 
 	if ( $args['origin_html'] ) {
 		// Breeze's page files and minified assets, called directly. Its
-		// breeze_clear_all_cache action ends in wp_cache_flush() (Breeze 2.6.0),
+		// breeze_clear_all_cache action ends in wp_cache_flush(),
 		// so every page purge would empty the whole object cache.
 		// breeze_cache_flush( false, false, true ): no post-scoped object-cache
 		// work, remove the whole HTML folder.

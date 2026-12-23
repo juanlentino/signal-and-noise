@@ -148,21 +148,16 @@ ok( strpos( $js, "type: 'search'" ) !== false, 'js: the /notes/?s= search action
 // eval, no WASM, no workers smuggling a model in.
 ok( ! preg_match( '/\bfetch\s*\(|XMLHttpRequest|WebAssembly|importScripts|\beval\s*\(/', $js ), 'js: no network/eval/WASM — vanilla arithmetic only (no-model commitment)' );
 
-// ── v11.4.6: CMA audit 2026-08-05 follow-ups (theme INFO-1 + INFO-3) ──
-// INFO-1: all three corpus arrays normalize titles the same way. `recent` and
-// `notes` already decoded; `pillars` passed the descriptor title through raw, so a
-// pillar whose title had been wptexturized would render its entity literally in the
-// palette (textContent, so cosmetic — never an injection).
+// ── v11.4.6: titles and entries with a password ──
+// All three lists decode titles the same way: the script writes them as plain text,
+// so an encoded character would show as its code.
 reset_qargs();
 $GLOBALS['__filters'] = array();
 $data = sn_cmdk_build_data();
 ok( ( $data['pillars'][0]['t'] ?? '' ) === 'Provenance & Detection', 'pillars: titles HTML-decoded like recent/notes (uniform normalization)' );
 
-// INFO-3: protected posts never ride a bulk corpus surface. Not a live leak — only
-// titles and permalinks are emitted, and WP treats those as public — but the
-// convention is that every corpus query states it, so a future change that starts
-// emitting excerpts cannot silently widen the surface. Mirrors the gates already on
-// inc/feed-json.php and inc/llms-txt.php.
+// Entries with a password are left out of the list, as in inc/feed-json.php and
+// inc/llms-txt.php.
 $nq = $GLOBALS['__qargs_all'][0] ?? array();
 ok( false === ( $nq['has_password'] ?? null ), 'notes: query excludes password-protected posts' );
 

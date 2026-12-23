@@ -36,10 +36,8 @@ function sn_cmdk_build_data() {
 	$pillars = array();
 	foreach ( sn_theme_pillar_descriptors() as $d ) {
 		$pillars[] = array(
-			// v11.4.6: decode like recent/notes. A pillar title that had been
-			// wptexturized would otherwise render its entity literally in the
-			// palette (the JS writes labels via textContent, so this was only
-			// ever cosmetic — never an injection). CMA audit 2026-08-05 INFO-1.
+			// v11.4.6: decode like recent/notes. The script writes labels as plain
+			// text, so an encoded character in a title would show as its code.
 			't' => html_entity_decode( (string) $d['title'], ENT_QUOTES ),
 			'u' => home_url( '/' . $d['slug'] . '/' ),
 		);
@@ -101,7 +99,7 @@ function sn_cmdk_body_class( $classes ) {
 
 /**
  * Enqueue palette CSS + JS site-wide (no is_singular guard — palette is global).
- * The data island is injected before the deferred module via wp_add_inline_script.
+ * The list of notes and pillars is printed apart, at wp_footer (SN_CMDK_ISLAND_ID).
  * Skipped entirely when the palette is disabled (sn_palette_enabled=false).
  */
 function sn_cmdk_enqueue() {

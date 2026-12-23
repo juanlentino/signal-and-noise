@@ -52,7 +52,7 @@ ok( sn_seo_route_singular_description( '', null ) === '', 'null post → unchang
 ok( ! function_exists( 'sn_seo_route_meta_for_accessibility' ), 'sn_seo_route_meta_for_accessibility is gone (chain retired; routes are real Pages)' );
 
 // --- Recurrence guard: the get-seo-route-meta ability description stays in sync with the live map ---
-// Audit 2026-07-10 INFO-1: the ability's registered description in
+// The ability's registered description in
 // inc/abilities-diagnostics.php hardcoded a stale route list (about/contact/
 // music/services) after the pages-to-CMS flip left the map with only /colophon.
 // The map (here) and the human-authored copy (there) live in separate files, so

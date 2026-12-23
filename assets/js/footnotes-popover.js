@@ -6,9 +6,8 @@
  * This module adds a hover-preview popover so readers don't lose their
  * reading position. Escape puts the popover away (2026-11).
  *
- * Security: uses safe DOM cloning (cloneNode + appendChild) — never
- * innerHTML. Source content (the footnote li) is already-sanitized WP
- * post_content, but we avoid innerHTML to eliminate the XSS surface.
+ * The footnote's own nodes are copied (cloneNode + appendChild), never through
+ * innerHTML.
  *
  * Mobile / coarse pointer: skipped entirely. Tap on sup falls back to
  * default scroll behavior.

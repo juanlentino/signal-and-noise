@@ -2,7 +2,7 @@
 /**
  * Standalone fixture tests for inc/purge-verify-cron.php.
  *
- * Tier-2 follow-up (the "auto-purge cron verify" slice): the inline route probe in
+ * The inline route probe in
  * inc/purge-verify.php runs only on a VERIFIED (manual) purge; an auto-purge writes its
  * report fast and skips the probe. This module closes that gap by scheduling a one-shot
  * WP-Cron event ~75s after an auto edge-purge, which runs the SAME

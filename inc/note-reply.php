@@ -27,22 +27,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The alias replies travel to. An EXISTING filtered Proton alias on purpose —
- * inventing a new local part here would mint an address the mailbox does not
- * filter (the downstream half of the contact-email threat model).
+ * The alias replies travel to: one that exists already, because the mailbox
+ * filters those.
  */
 const SN_NOTE_REPLY_USER = 'research';
 
 /**
- * The aliases this site actually filters, and the ONLY values the alias may
- * take. This list is the safety property, not a convenience: the whole reason
- * the alias was hardcoded is that a free-text value can mint an address the
- * mailbox does not filter — the downstream half of the contact-email threat
- * model. The plugin validates its own setting against the same list, and this
- * check is the second one on purpose: a misconfigured or compromised filter
- * still cannot put an unfiltered address in front of a reader.
+ * The aliases the mailbox filters, and the ONLY values the alias may take. The
+ * plugin checks its own setting against the same list, and the theme checks again
+ * here on purpose: whatever the filter returns, a reader gets one of these.
  *
- * Mirrors the five /contact aliases (see inc/contact-email.php).
+ * The same five names are in inc/contact-email.php.
  */
 const SN_NOTE_REPLY_ALLOWED = array( 'research', 'press', 'speaking', 'role', 'music' );
 

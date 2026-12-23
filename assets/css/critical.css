@@ -1001,4 +1001,4 @@ body:has(.sn-hero) .wp-site-blocks > footer {
    to assets/css/article.css — served via the render-blocking combined
    stylesheet (inc/asset-combine.php), LAST in the cascade, instead of being
    inlined into every page head. critical.css now carries only first-paint +
-   interaction-timing chrome (WORDPRESS-REFERENCE gotcha #27). */
+   interaction-timing chrome. */

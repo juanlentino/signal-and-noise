@@ -117,8 +117,7 @@ $sn_heading_id = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'sn-pillars-h
 		$sn_row_class   = 'sn-notes-pillar' . ( $sn_is_sub ? ' sn-notes-pillar--sub' : '' );
 		// v11.4.6: home_url(), not a bare '/<slug>/'. Matches what the command
 		// palette already emits for the same pillar, and a root-relative href
-		// resolves outside the install on a subdirectory setup. CMA audit
-		// 2026-08-05 INFO-2.
+		// resolves outside the install on a subdirectory setup.
 		$sn_href        = home_url( '/' . $sn_slug . '/' );
 		$sn_time        = sn_notes_reading_time_for_slug( $sn_slug );
 		?>

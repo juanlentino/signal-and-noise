@@ -94,7 +94,7 @@ ok( false !== strpos( $out, 'Pillar Essay &middot; 7 min' ), 'eyebrow carries th
 ok( false !== strpos( $out, '<h2 class="sn-notes-pillar-title">Provenance Over Detection</h2>' ), 'card title is an h2 (block lands inside an owner Page)' );
 ok( false !== strpos( $out, 'Detection chases what isn&#039;t.' ), 'dek paragraph renders when non-empty (apostrophe entity-escaped by esc_html)' );
 ok( 2 === substr_count( $out, 'sn-notes-pillar-dek' ), 'exactly the two non-empty deks render a dek paragraph (empty dek omitted)' );
-// v11.4.6 (CMA audit INFO-2): the CTA is built with home_url(), not a bare
+// v11.4.6: the CTA is built with home_url(), not a bare
 // root-relative '/<slug>/'. The palette already emitted home_url() for the very
 // same pillar, and a root-relative href silently points outside the install on a
 // subdirectory setup (home_url() = https://x.test/blog → '/slug/' resolves to

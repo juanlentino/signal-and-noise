@@ -19,8 +19,8 @@
  *   - input is role="combobox" with aria-activedescendant tracking the active
  *     option — REAL DOM focus stays on the input; options are never focused.
  *
- * XSS: option labels come from the #sn-cmdk-data island (JSON_HEX_TAG-encoded server-side)
- * and are written with textContent only — never innerHTML.
+ * Option labels come from the #sn-cmdk-data island (JSON_HEX_TAG-encoded server-side)
+ * and are written with textContent only.
  *
  * @since theme v9.11.0
  */
@@ -67,11 +67,6 @@
 	// ── Model ──────────────────────────────────────────────────────────────
 
 	/**
-	 * Lowercase whitespace-tokenize a query string. Plain arithmetic ranking
-	 * only — the site's public commitment: no model ever ships to the reader's
-	 * browser, so scoring is transparent token matching, nothing learned.
-	 */
-	/**
 	 * Fold a string for MATCHING only: lower case, accents removed (NFD, then
 	 * the combining marks dropped), so "musica" finds "música" and an accented
 	 * word still splits into whole words. Never used for what a row shows.
@@ -80,6 +75,11 @@
 		return String( s ).toLowerCase().normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' );
 	}
 
+	/**
+	 * The words of a query, folded. Plain arithmetic ranking only is the site's
+	 * public commitment: no model ever ships to the reader's browser, so scoring
+	 * is transparent token matching, nothing learned.
+	 */
 	function tokenize( s ) {
 		return fold( s ).split( /\s+/ ).filter( Boolean );
 	}

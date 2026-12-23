@@ -2,10 +2,8 @@
 /**
  * Standalone fixture tests for inc/purge-verify.php.
  *
- * Tier-1 of the verified-purge arc (owner-approved 2026-07-03): the render-epoch
- * marker + the durable per-leg purge report. NOT the Tier-2 worker probe /
- * escalate loop (deferred — workers.dev is off + box->edge reachability is an
- * untestable on-box empirical).
+ * The render-epoch marker, the stored report of the last purge, and the check of
+ * the key routes with its retries.
  *
  *   1. sn_render_epoch() seeds at 1; sn_bump_render_epoch() increments and
  *      persists as a NON-autoloaded option; sn_render_epoch_meta() emits the
@@ -13,8 +11,8 @@
  *   2. The epoch bumps at the START of an edge-affecting purge (sn_before_cache_flush)
  *      and NOT on a pure object-cache-only purge.
  *   3. sn_write_purge_report() records a durable sn_last_purge_report OPTION (not a
- *      transient — the purge deletes _transient_sn_%), capturing per-leg state
- *      (Cloudways Varnish + confirmed/dispatched CF), and is written only on
+ *      transient: the purge deletes _transient_sn_%), capturing what
+ *      Cloudflare answered (confirmed or dispatched), and is written only on
  *      edge-affecting purges.
  *
  * Run: php tests/purge-verify.php
@@ -78,7 +76,7 @@ if ( ! function_exists( 'esc_attr' ) ) {
 		return htmlspecialchars( (string) $s, ENT_QUOTES );
 	}
 }
-// ── Tier-2 stubs: filters, home_url, and a queued wp_remote_get ──
+// ── Stubs for the route check: filters, home_url, and a queued wp_remote_get ──
 if ( ! function_exists( 'apply_filters' ) ) {
 	function apply_filters( $tag, $value ) {
 		foreach ( $GLOBALS['__filters'][ $tag ] ?? array() as $cb ) { $value = call_user_func( $cb, $value ); }
@@ -173,10 +171,9 @@ echo "\nScenario 6: durable sn_last_purge_report\n";
 ok( ! empty( $GLOBALS['__actions']['sn_after_full_cache_flush'] ), 'report writer registered on sn_after_full_cache_flush' );
 
 // Verified purge with a confirmed CF result.
-// 2026.10 cache batch: Varnish is off for this app (Cloudways API:
-// varnish_enabled false), so the theme no longer fires breeze_clear_varnish
-// and the report carries no Varnish leg. An old Cloudways confirmation left in
-// the option must NOT be reported as this purge's result.
+// The theme does not purge Varnish, so the report carries no Varnish leg. A
+// confirmation that an older version stored must NOT be reported as this
+// purge's result.
 $GLOBALS['__options']['sn_cloudways_last_purge'] = array( 'time' => 111, 'ok' => true, 'http' => 200, 'operation_id' => 98765 );
 $GLOBALS['sn_cf_verified_result']                = array( 'accepted' => true, 'http' => 200, 'cf_success' => true );
 fire( 'sn_after_full_cache_flush', array( 'origin_html' => true, 'cloudflare' => true, 'verified' => true ), 4 );
@@ -185,7 +182,7 @@ $report = get_option( 'sn_last_purge_report', null );
 ok( is_array( $report ), 'report written as an option' );
 ok( 'verified' === ( $report['mode'] ?? '' ), 'mode records a verified purge' );
 ok( (int) $report['epoch'] === sn_render_epoch(), 'report carries the current epoch' );
-ok( ! isset( $report['legs']['varnish'] ), 'no Varnish leg: a stale Cloudways confirmation is never reported as this purge' );
+ok( ! isset( $report['legs']['varnish'] ), 'no Varnish leg: an old stored confirmation is never reported as this purge' );
 ok( true === ( $report['legs']['cf']['cf_success'] ?? null ), 'CF leg records the confirmed success' );
 ok( 4 === ( $report['template_overrides'] ?? -1 ), 'report carries the template-override count' );
 ok( false === $GLOBALS['__option_writes']['sn_last_purge_report']['autoload'], 'report option is NON-autoloaded' );

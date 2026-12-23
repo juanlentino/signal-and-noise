@@ -2,9 +2,9 @@
 /**
  * Signal & Noise — [sn_email] scraper-resistant contact aliases.
  *
- * Renders the five /contact email aliases (research@, press@, speaking@, role@,
+ * Prints one of the site's email aliases (research@, press@, speaking@, role@,
  * music@) client-assembled so the contiguous user@domain string never appears in the
- * page HTML, meta/OG, JSON-LD, or RSS. Each alias is split into user + domain,
+ * page HTML, meta/OG, JSON-LD, or RSS. The alias is split into user + domain,
  * base64-encoded into data-* attributes, with a human-readable but
  * non-harvestable "user [at] domain [dot] tld" fallback as the visible text.
  * assets/js/contact-aliases.js decodes the parts once the page is parsed and
@@ -13,11 +13,9 @@
  * runtime, never in the served source, so a non-JS harvester (and Cloudflare's
  * edge scan) sees only the split base64 + [at]/[dot] span.
  *
- * THREAT MODEL: defeat non-JS bulk email harvesters (a regex over the rendered
- * source + feeds gets nothing). A determined, JS-executing scraper can still
- * assemble the address — that residual is handled downstream by the filtered
- * Proton aliases + Cloudflare email obfuscation (kept enabled as a second
- * layer). This is friction, not a cryptographic guarantee.
+ * WHAT IT DOES: the page's source and the feeds hold no complete address, and a
+ * browser that runs the page's scripts shows it. The mailbox filters each alias,
+ * and Cloudflare's email obfuscation stays on as a second layer.
  *
  * WHY client-side assembly (not HTML-entity encoding or CSS direction tricks):
  * entity-encoded addresses are trivially decoded by modern scrapers, and CSS
@@ -26,11 +24,8 @@
  * string is never present in any source surface, while the no-JS fallback stays
  * readable and accessible.
  *
- * Resolution: [sn_email] sits inline in the /contact page's post content,
- * which core/post-content runs through the_content, where do_shortcode()
- * sits at priority 11 (do_blocks at 9). The global render_block bridge
- * that went in #389 resolved it two filters earlier with the same bytes. Registered as a shortcode so it also works anywhere
- * shortcodes run.
+ * A shortcode, so it works wherever WordPress runs shortcodes. A note's reply line
+ * (inc/note-reply.php) uses the same markup.
  *
  * @package SignalNoise
  * @since 10.16.0
@@ -41,8 +36,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Default domain for [sn_email] when `domain` is omitted. All five /contact
- * aliases (research@, press@, speaking@, role@, music@) are @juanlentino.com.
+ * Default domain for [sn_email] when `domain` is omitted. The five aliases
+ * (research@, press@, speaking@, role@, music@) are @juanlentino.com.
  */
 const SN_EMAIL_DEFAULT_DOMAIN = 'juanlentino.com';
 
