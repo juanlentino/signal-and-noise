@@ -65,7 +65,7 @@ function get_theme_file_path( $file ) {
 function get_page_by_path( $path ) {
 	return (object) array( 'ID' => 6 );
 }
-function get_queried_object() { return null; }
+function get_queried_object() { return (object) array( 'post_type' => 'page', 'post_name' => 'notes' ); }
 function get_queried_object_id() {
 	return 6;
 }

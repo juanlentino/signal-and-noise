@@ -23,6 +23,7 @@ ob_start(); // buffer in case any header()/output side effect runs.
 
 $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m\n"; } else { $fail++; echo "FAIL: $m\n"; } }
+set_error_handler( static function ( $no, $message ) { ok( false, 'PHP says: ' . $message ); return true; } );
 
 // ── WP primitive stubs ────────────────────────────────────────────────
 function add_action( $h, $cb, $p = 10, $a = 1 ) { return true; }
@@ -84,6 +85,7 @@ $at = static function ( $uri, $held = 0, $name = '' ) {
 ok( $at( '/index/' ) && $at( '/index/?from=footer' ), '/index is the dossier while the main query holds no entry' );
 ok( $at( '/index/?name=index', 0, 'index' ), '/index is the dossier when the query asks for its own slug' );
 ok( ! $at( '/index/?pagename=other', 40, 'other' ), '/index is not the dossier when the main query holds an entry' );
+ok( ! $at( '/index/?author=99', 99 ), 'nor when it names an author who does not exist' );
 $GLOBALS['__entry'] = (object) array( 'post_type' => 'attachment', 'post_name' => 'index' );
 ok( $at( '/index/', 40, 'index' ), 'an upload named index leaves /index to the dossier' );
 $GLOBALS['__entry'] = (object) array( 'post_type' => 'attachment', 'post_name' => 'other' );

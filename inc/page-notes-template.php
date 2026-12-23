@@ -59,7 +59,7 @@ function sn_route_holds_own_query( $slug, $page_id = 0 ) {
 	if ( 0 === $held || ( 'attachment' === ( $entry->post_type ?? '' ) && $slug === ( $entry->post_name ?? '' ) ) ) {
 		return in_array( get_query_var( 'name' ), array( '', $slug ), true );
 	}
-	return $held === (int) $page_id;
+	return $held === (int) $page_id && 'page' === ( $entry->post_type ?? '' );
 }
 
 /**
