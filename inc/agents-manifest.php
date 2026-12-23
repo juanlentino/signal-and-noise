@@ -2,23 +2,20 @@
 /**
  * Signal & Noise — /.well-known/agents.json (machine-surfaces discovery manifest).
  *
- * Sub-project A of the machine-readability program (roadmap:
- * docs/superpowers/specs/2026-07-11-machine-readability-program-roadmap.md).
- *
  * A single machine-readable "front door": one JSON index that enumerates every
  * machine surface the site already exposes (llms.txt, feeds, WebSub, OpenSearch,
  * sitemap, the Abilities/REST base, provenance-verify), so an agent or crawler
  * discovers all of them from one entry point instead of knowing each convention
- * independently. The surface list is PURE + FILTERABLE (`sn_agents_surfaces`) so
- * later phases (the MCP endpoint = sub-project B) append their entry with one
- * filter callback and no edit here.
+ * independently. The surface list is PURE + FILTERABLE (`sn_agents_surfaces`), so
+ * another module, or the companion plugin, adds its entry with one filter
+ * callback and no edit here.
  *
  * Same mechanism as /.well-known/gpc.json + security.txt: a rewrite rule and the
  * sn_machine query var (inc/machine-routes.php), answered at template_redirect
  * priority 0. `updated` is a FIXED date (not request-time) so the resource is
  * byte-stable and edge-cacheable. Advertised from HTML via a
  * <head> <link> (sn_agents_head_link) and from /llms.txt via a "Machine surfaces"
- * section (see inc/llms-txt.php — wired at release, see the A handoff).
+ * section (see inc/llms-txt.php).
  *
  * @package SignalNoise
  * @since 10.37.0
@@ -170,7 +167,7 @@ function sn_agents_maybe_serve() {
 /**
  * Advertise the manifest from HTML: a <link> in <head> so an agent starting from
  * any page finds the machine index. rel="alternate" + the JSON type is the safe,
- * valid signal (see the A handoff for the bespoke-rel alternative).
+ * valid signal.
  */
 function sn_agents_head_link() {
 	$href = home_url( SN_AGENTS_MANIFEST_PATH );

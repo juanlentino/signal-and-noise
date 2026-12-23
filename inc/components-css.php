@@ -4,8 +4,7 @@
  *
  * assets/css/components.css grew to 2,523 lines; on 2026-10-31 it was cut,
  * at top-level rule boundaries only, into the files below. Joined in this
- * order they are byte-identical to the file they were cut from, so the
- * cascade is unchanged: the combined bundle (inc/asset-combine.php) minifies
+ * order they keep that file's cascade: the bundle (inc/asset-combine.php) minifies
  * them as ONE unit, the per-file fallback (inc/assets-frontend.php) and the
  * editor (inc/setup.php) load them in this order where components.css stood.
  *

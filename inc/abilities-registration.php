@@ -11,8 +11,9 @@
  *   - inc/abilities-helpers.php          — Shared constants
  *     (SN_THEME_BRAND_VOICE_SYSTEM, SN_THEME_NOTES_VOICE_SYSTEM), AI
  *     helpers (sn_theme_ai_helper_available, sn_theme_ai_unavailable_error,
- *     sn_theme_parse_ai_json), pillar descriptors, and 2 named permission
- *     callables (sn_theme_perm_read, sn_theme_perm_edit_posts).
+ *     sn_theme_parse_ai_json), pillar descriptors, and the named permission
+ *     callables (sn_theme_perm_read, sn_theme_perm_edit_posts,
+ *     sn_theme_perm_edit_post).
  *   - inc/abilities-categories.php       — 3 category registrations on
  *     `wp_abilities_api_categories_init` (idempotent vs. plugin).
  *   - inc/abilities-diagnostics.php      — 7 abilities: get-active-template-
@@ -24,11 +25,12 @@
  *     ai-suggest-block-pattern, ai-validate-brand-alignment,
  *     ai-generate-pattern-content, ai-rewrite-in-brand-voice.
  *
- * Total: 15 abilities + 3 categories. Each feature file owns its
+ * Total here: 15 abilities + 3 categories (inc/editorial-conventions.php
+ * registers one more, get-editorial-conventions). Each feature file owns its
  * `add_action( 'wp_abilities_api_init', ... )` registration block plus
  * the impl wrappers.
  *
- * Bootstrap require at functions.php:52 — unchanged, drop-in. Helpers
+ * Required by functions.php. The helpers
  * file must be required FIRST because every other file references its
  * constants + perm callables at registration-call time (and impl-call
  * time later). Order between the 3 feature files doesn't matter

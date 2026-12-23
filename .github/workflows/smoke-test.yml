@@ -296,9 +296,8 @@ jobs:
           # hardcoding each surface here, fetch the manifest and probe every
           # advertised URL for its expected status + content-type — so a
           # surface added via the sn_agents_surfaces filter is covered the
-          # moment it ships, and an advertised-but-404 surface (the exact
-          # "advertised resource vanished" rot class of WORDPRESS-REFERENCE
-          # gotcha #40) hard-fails.
+          # moment it ships, and an advertised surface that answers 404
+          # hard-fails.
           #
           # Data-trust note: every probed value comes from OUR OWN site over
           # HTTPS and stays in quoted shell variables (no eval, no

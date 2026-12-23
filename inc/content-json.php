@@ -81,7 +81,7 @@ function sn_content_json_resolve( $uri ) {
 
 /**
  * Emit the 200 + application/json + the JSON document. status_header(200) is
- * REQUIRED (a postless .json path is a 404 by template_redirect; WP-REFERENCE #40).
+ * REQUIRED (a postless .json path is a 404 by template_redirect).
  *
  * @param WP_Post|object $post
  */

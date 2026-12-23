@@ -7,11 +7,10 @@
  * discography — in the tabular row idiom. Server-rendered, no JS required.
  *
  * Why a virtual route (not a real Page): the listing is theme-generated from
- * live queries, so there is nothing for an author to edit. We match on
- * REQUEST_URI at template_redirect (priority 0) — the same flush-free
- * mechanism /notes uses (no add_rewrite_rule; the theme must
- * not flush rewrites — that is the plugin's job). The render file forces HTTP
- * 200 because a postless path inherits WP's handle_404() (gotcha #40).
+ * live queries, so there is nothing for an author to edit. It is matched on
+ * REQUEST_URI at template_redirect (priority 0), as /notes is, so it needs no
+ * rewrite rule. The render file sends HTTP 200, because WordPress has already
+ * set a 404 for a path with no post.
  *
  * @package SignalNoise
  * @since 10.7.0

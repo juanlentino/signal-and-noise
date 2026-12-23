@@ -7,9 +7,10 @@
  * register the site as a search provider. Cookieless standards plumbing over a
  * route we already own.
  *
- * Same flush-free virtual-route mechanism as /humans.txt (template_redirect
- * priority 0). The {searchTerms} token must reach the client LITERAL — esc_url()
- * would mangle the braces, so it is swapped in after escaping via an alnum sentinel.
+ * Routed like /humans.txt: a rewrite rule and the sn_machine query var
+ * (inc/machine-routes.php), answered at template_redirect priority 0. The
+ * {searchTerms} token must reach the client LITERAL: esc_url() would mangle the
+ * braces, so it is swapped in after escaping via an alnum sentinel.
  *
  * @package SignalNoise
  * @since 10.19.0

@@ -318,7 +318,7 @@ summary:focus-visible {
    The hand-rolled display classes are listed explicitly because they
    are not headings in the DOM sense: .sn-notes-hero-title is a <div>
    (inc/page-notes-render.php) and .sn-index-headline is rendered by
-   inc/page-index.php, so an element-only selector misses both. */
+   inc/page-index-render.php, so an element-only selector misses both. */
 
 h1,
 h2,

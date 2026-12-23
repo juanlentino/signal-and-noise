@@ -1,8 +1,7 @@
 /**
  * Signal & Noise — first-party edge analytics beacon.
  * Cookieless: it sets no cookie and no storage, and reads none. No-ops entirely under DNT/GPC. Posts same-origin to the
- * Cloudflare Worker route (window.SN_BEACON.endpoint). See P1 plan + spec
- * docs/superpowers/specs/2026-06-11-first-party-edge-analytics-design.md.
+ * Cloudflare Worker route (window.SN_BEACON.endpoint).
  * v10.4.0: adds window.SN_BEACON.event(name, props) for named custom events
  * (a 'ce' beacon → worker ce/cp rows). The API is a no-op under DNT/GPC.
  * v10.26.0: auto-fires goal-action 'ce' events for conversion-relevant clicks,
