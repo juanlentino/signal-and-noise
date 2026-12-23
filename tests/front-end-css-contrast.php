@@ -151,7 +151,7 @@ $dark_found = 0;
 // below is what caught it; without that guard this file would have shipped
 // green and blind to an entire scheme.
 foreach ( sn_fecc_rules( $crit ) as $rule ) {
-	if ( ':root[data-theme="dark"]' !== trim( preg_replace( '/\s+/', ' ', $rule[0] ) ) ) { continue; }
+	if ( '@media screen :root[data-theme="dark"]' !== trim( preg_replace( '/\s+/', ' ', $rule[0] ) ) ) { continue; }
 	foreach ( sn_fecc_decls( $rule[1] ) as $k => $v ) {
 		if ( 0 === strpos( $k, '--wp--preset--color--' ) ) { $palettes['dark'][ substr( $k, 21 ) ] = strtolower( $v ); ++$dark_found; }
 	}

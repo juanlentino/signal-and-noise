@@ -22,8 +22,8 @@
    resolved to, so there is no second place to keep in sync.
 
    WHY IT NEEDS NO PARTICULAR POSITION. WordPress emits its palette on a
-   bare `:root` (0,1,0). `:root[data-theme="dark"]` is (0,1,1) and
-   `:root:not([data-theme="light"])` is (0,2,0), both strictly higher.
+   bare `:root` (0,1,0). `:root[data-theme="dark"]` and
+   `:root:not([data-theme="light"])` are both (0,2,0), strictly higher.
    The override wins on specificity, so unlike the v11.12.2 grid-area
    fix there is no source order here to get wrong.
 
@@ -99,23 +99,26 @@
 
 }
 
-:root[data-theme="dark"] {
-	color-scheme: dark;
-	--sn-scanline: rgba(255, 255, 255, 0.05);
-	--sn-panel: #161616;
-	--sn-panel-ink: #ffffff;
-	--sn-panel-ink-dim: #a3a3a3;
-	--sn-panel-edge: #3a3a3a;
-	--sn-panel-shadow: #000000;
-	--wp--preset--color--void: #0a0a0a;
-	--wp--preset--color--asphalt: #171717;
-	--wp--preset--color--concrete: #383838;
-	--sn-pulse: #565656;
-	--wp--preset--color--rust: #9e9e9e;
-	--wp--preset--color--bone: #ffffff;
-	--wp--preset--color--blood: #ff4c47;
-	--wp--preset--color--signal: #ff6b66;
-	--sn-grain-blend: screen;
+/* On screen only: a print keeps the attribute, and paper is white. */
+@media screen {
+	:root[data-theme="dark"] {
+		color-scheme: dark;
+		--sn-scanline: rgba(255, 255, 255, 0.05);
+		--sn-panel: #161616;
+		--sn-panel-ink: #ffffff;
+		--sn-panel-ink-dim: #a3a3a3;
+		--sn-panel-edge: #3a3a3a;
+		--sn-panel-shadow: #000000;
+		--wp--preset--color--void: #0a0a0a;
+		--wp--preset--color--asphalt: #171717;
+		--wp--preset--color--concrete: #383838;
+		--sn-pulse: #565656;
+		--wp--preset--color--rust: #9e9e9e;
+		--wp--preset--color--bone: #ffffff;
+		--wp--preset--color--blood: #ff4c47;
+		--wp--preset--color--signal: #ff6b66;
+		--sn-grain-blend: screen;
+	}
 }
 
 @media (prefers-color-scheme: dark) {
