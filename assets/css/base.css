@@ -3,8 +3,10 @@
    Light Industrial — NIN Aesthetic
    ============================================
 
-   Global resets, body-level effects (film grain + scanline), the
-   accessibility skip-link, keyframes, and the custom scrollbar.
+   Global resets, focus rings, keyframes, and the custom scrollbar.
+   The film grain, the scanline, the selection colors, smooth scrolling
+   and the skip link are in critical.css, printed inline on every page
+   that loads this sheet.
    No component or layout rules here — those live in layout.css and
    the component layer (components-*.css).
 
@@ -18,28 +20,14 @@
    ============================================ */
 
 html {
-	scroll-behavior: smooth;
 	/* Offset in-page anchor jumps so the section heading lands BELOW the
 	   fixed header instead of behind it: the body offset plus 16px of
 	   breathing room. --sn-chrome-top carries the per-breakpoint value, so
 	   this one line replaces the three it used to take. */
 	scroll-padding-top: calc(var(--sn-chrome-top) + 16px);
-	scrollbar-width: thin;
-	scrollbar-color: var(--wp--preset--color--concrete) var(--wp--preset--color--void);
-	overflow-x: hidden;
 }
 
-/* v9.5.1: honor prefers-reduced-motion. Smooth scrolling is a motion effect
-   (fires on skip-link activation + every in-page anchor jump) — the one motion
-   vector not already gated (the theme disables all keyframe animations, hover
-   transitions, and View Transitions under reduce). This covers the smooth
-   rule above. The inline critical.css copy prints AFTER this sheet, so it
-   carries its own reduce override right after its smooth rule; this one
-   cannot beat it (2026-10-18 sweep, tests/critical-reduced-motion.php). */
 @media (prefers-reduced-motion: reduce) {
-	html {
-		scroll-behavior: auto;
-	}
 	/* A reduced-motion setting is an instruction (/maturity/a11y-maturity).
 	   The plugin's motion scan counted 44 declared transitions and
 	   animations with no counterpart, most of them hover fades, a few real
@@ -53,26 +41,10 @@ html {
 	}
 }
 
-body {
-	-webkit-font-smoothing: antialiased;
-	-moz-osx-font-smoothing: grayscale;
-	overflow-x: hidden;
-}
-
-::selection {
-	background: var(--wp--preset--color--blood);
-	color: var(--wp--preset--color--void);
-}
-
-::-moz-selection {
-	background: var(--wp--preset--color--blood);
-	color: var(--wp--preset--color--void);
-}
-
 /* SIGNAL ACQUIRED (2026.10). Arriving by a link that points INTO a page:
    a text fragment (#:~:text=, how search engines deep-link a passage) is
    highlighted in house red instead of the browser's yellow, the same
-   blood-on-void pair as ::selection above (measured by the contrast sweep in
+   blood-on-void pair as ::selection in critical.css (measured by the contrast sweep in
    all three palettes); ::target-text is Baseline since December 2024
    and other browsers keep their default. A heading reached by #fragment gets
    a 2px blood rule at its left, drawn in the margin by a pseudo-element so
@@ -135,37 +107,6 @@ body {
 
 @keyframes sn-acquire {
 	from { opacity: 0; }
-}
-
-/* --- Film Grain Overlay --- */
-body::before {
-	content: "";
-	position: fixed;
-	inset: 0;
-	z-index: 9999;
-	pointer-events: none;
-	opacity: 0.035;
-	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-	background-repeat: repeat;
-	background-size: 200px 200px;
-	mix-blend-mode: var(--sn-grain-blend, multiply);
-}
-
-/* --- Scanline effect --- */
-body::after {
-	content: "";
-	position: fixed;
-	inset: 0;
-	z-index: 9998;
-	pointer-events: none;
-	opacity: 0.01;
-	background: repeating-linear-gradient(
-		0deg,
-		transparent,
-		transparent 2px,
-		var(--sn-scanline) 2px,
-		var(--sn-scanline) 4px
-	);
 }
 
 /* Skip to Content: core's #wp-skip-link, styled in critical.css only. */

@@ -160,8 +160,8 @@
 }
 /* Notas on a Spanish page: the hint hangs from the link (right-aligned, as
    Notas sits toward the right of the header row). It draws on ::before because
-   a nav link's ::after is its blood underline (layout.css, critical.css), which
-   the open menu hides with !important. */
+   a nav link's ::after is its blood underline (critical.css), which the open
+   menu hides with !important. */
 .wp-block-navigation-item__content[data-hint] {
 	position: relative;
 }

@@ -108,13 +108,10 @@ ok( strpos( $crit, 'color-scheme:' ) !== false, 'color-scheme is declared so nat
 // The film grain and scanline are the theme's only texture. Both composite with
 // `mix-blend-mode: multiply`, which is a no-op on black — dark mode would
 // silently delete the material the brand is made of. It has to flip to screen.
-foreach ( array( 'assets/css/critical.css', 'assets/css/base.css' ) as $rel ) {
-	$css = (string) file_get_contents( $root . '/' . $rel );
-	ok( strpos( $css, 'mix-blend-mode: var(--sn-grain-blend' ) !== false,
-		"$rel composites the grain through a token, not a hardcoded multiply" );
-	ok( preg_match( '/mix-blend-mode:\s*multiply/', $css ) !== 1,
-		"$rel has no hardcoded multiply left to strand on a black ground" );
-}
+ok( strpos( $crit, 'mix-blend-mode: var(--sn-grain-blend' ) !== false,
+	'critical.css composites the grain through a token, not a hardcoded multiply' );
+ok( preg_match( '/mix-blend-mode:\s*multiply/', $crit ) !== 1,
+	'critical.css has no hardcoded multiply left to strand on a black ground' );
 ok( strpos( $crit, '--sn-grain-blend: screen' ) !== false, 'the dark block flips the grain to screen' );
 
 // ── No hardcoded white veils survive on the inverting surfaces ─────────────

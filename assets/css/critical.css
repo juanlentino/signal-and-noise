@@ -150,9 +150,8 @@ html {
 	overflow-x: hidden;
 }
 
-/* Smooth scrolling is motion. This inline copy prints after the combined
-   sheet, so base.css's reduce override loses to the rule above; the
-   override has to live here, after it (tests/critical-reduced-motion.php). */
+/* Smooth scrolling is motion, so the override sits here, after the rule
+   (tests/critical-reduced-motion.php). */
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
@@ -426,12 +425,10 @@ body {
 /* Navigation links — desktop underline effect */
 .wp-block-navigation a {
 	position: relative;
-	/* Mirrors layout.css. theme.json sets elements.link :hover to
-	   text-decoration: underline, and core's nav reset is `:where(a)`, which
-	   has zero specificity and loses to it. Without this line a desktop nav
-	   link hovered before the combined sheet arrives gets that underline on
-	   top of the ::after blood rule below. Pinned by
-	   tests/critical-deferred-parity.php. */
+	/* theme.json sets elements.link :hover to text-decoration: underline,
+	   and core's nav reset is `:where(a)`, which has zero specificity and
+	   loses to it. Without this line a hovered desktop nav link gets that
+	   underline on top of the ::after blood rule below. */
 	text-decoration: none !important;
 	/* v10.38.2: own the link color instead of relying on core's separate
 	   nav stylesheet. Core's `:where(...nav a){color:inherit}` (its file) is
@@ -470,7 +467,7 @@ body {
    on screen, so the hover rule becomes a tuned-channel indicator, Home
    included on the front page. Forced colors would
    repaint the blood bar to the page background and lose it, so it takes the
-   text color there. Mirrored in critical.css and layout.css. */
+   text color there. */
 .wp-block-navigation a[aria-current="page"]::after {
 	width: 100%;
 }
@@ -744,8 +741,9 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 		--sn-chrome-top: 80px;
 		--sn-gutter: 1.25rem;
 	}
-	/* See responsive.css: a bare `.sn-header` (0,1,0) loses to
-	   `.wp-block-group.has-background` (0,2,0), so this never applied. */
+	/* The second selector is not decoration: a bare `.sn-header` (0,1,0)
+	   loses to responsive.css's `.wp-block-group.has-background` (0,2,0),
+	   also !important, and the header carries that class. */
 	.sn-header,
 	.wp-block-group.sn-header.has-background {
 		padding-left: var(--sn-gutter) !important;
@@ -804,7 +802,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 }
 
 @media (max-width: 480px) {
-	/* See responsive.css: left/right lost to the generic background-group rule. */
+	/* Second selector: see the 781px block. */
 	.sn-header,
 	.wp-block-group.sn-header.has-background {
 		padding-left: var(--sn-gutter) !important;
@@ -889,15 +887,10 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	}
 }
 
-/* v8.5.7 restoration: the mobile nav overlay block was pruned in
-   v8.5.6 on the theory that "it only renders after hamburger tap, so
-   it's below-the-fold and can defer." That confused RENDER timing
-   with INTERACTION timing. Tapping the hamburger can happen at any
-   time, including before deferred layout.css has fetched. Result:
-   on first incognito visit with empty cache, opening the menu shows
-   the WP default right-aligned vertical nav instead of the centered
-   brutalist overlay. These styles need to be critical-path even
-   though the markup isn't above-the-fold. Restoring verbatim. */
+/* The open menu. It is not above the fold, but the menu button can be
+   tapped at any time, before the combined sheet has arrived too, so its
+   rules belong in this inline file (v8.5.6 took them out and the first
+   visit showed WordPress's default right-aligned menu; back in v8.5.7). */
 .wp-block-navigation__responsive-container.is-menu-open {
 	position: fixed !important;
 	top: 0 !important;

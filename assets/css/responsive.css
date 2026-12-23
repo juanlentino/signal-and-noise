@@ -1,8 +1,9 @@
 /* ============================================
    SIGNAL & NOISE — Responsive
-   All @media queries: tablet, mobile, large + xl desktop, and touch
+   Tablet, mobile, large + xl desktop, and touch
    device overrides. Keep layout/component rules in their own files —
    overrides that depend on viewport or pointer type live here.
+   The header's, the open menu's and most of the hero's are in critical.css.
    ============================================ */
 
 /* ============================================
@@ -10,63 +11,6 @@
    ============================================ */
 
 @media (max-width: 781px) {
-
-	/* Performance: Fast hero reveal for mobile Speed Index */
-	.sn-hero-title {
-		animation-duration: 0.3s !important;
-		animation-delay: 0s !important;
-	}
-	.sn-hero-subtitle {
-		animation-duration: 0.3s !important;
-		animation-delay: 0.05s !important;
-	}
-	.sn-hero-cta {
-		animation-duration: 0.3s !important;
-		animation-delay: 0.1s !important;
-	}
-
-	/* Reduce grain on smaller screens */
-	body::before {
-		opacity: 0.015;
-	}
-
-	body::after {
-		display: none;
-	}
-
-	/* Wordmark box */
-	.sn-wordmark {
-		height: 48px;
-	}
-
-
-	/* Header padding.
-	   The second selector is not decoration. `.wp-block-group.has-background`
-	   below sets padding-left/right !important at (0,2,0); a bare `.sn-header`
-	   is (0,1,0) and loses, so these values have never applied to the site
-	   header, which carries `has-background` from parts/header.html. Between
-	   two !important declarations specificity still decides, and source order
-	   would not save it either - the generic rule comes later in this block.
-	   (0,3,0) settles it without depending on order. */
-	.sn-header,
-	.wp-block-group.sn-header.has-background {
-		padding-left: var(--sn-gutter) !important;
-		padding-right: var(--sn-gutter) !important;
-		/* The part pads 16px top and bottom for desktop air (13.7.1); tablets
-		   keep the tighter 0.44rem they had, so the header stays 70px under
-		   the 80px body offset. Pinned by tests/brand-mark.php Group 7. */
-		padding-top: 0.44rem !important;
-		padding-bottom: 0.44rem !important;
-	}
-
-	/* Hero */
-	.sn-hero {
-		padding-top: 4rem !important;
-		padding-bottom: 4rem !important;
-		padding-left: 1.5rem !important;
-		padding-right: 1.5rem !important;
-	}
-
 	/* All WP columns stack on tablet */
 	.wp-block-columns {
 		flex-direction: column !important;
@@ -132,21 +76,6 @@
 		text-align: center !important;
 		display: block !important;
 	}
-
-	/* Hero buttons exception — keep side by side */
-	.sn-hero-cta.wp-block-buttons {
-		flex-direction: row !important;
-		width: auto;
-	}
-
-	.sn-hero-cta .wp-block-button {
-		width: auto;
-	}
-
-	.sn-hero-cta .wp-block-button__link {
-		width: auto;
-		display: inline-block !important;
-	}
 }
 
 /* ============================================
@@ -154,31 +83,6 @@
    ============================================ */
 
 @media (max-width: 480px) {
-
-	/* Header tighter. Second selector: see the 781px block - padding-top and
-	   padding-bottom here were always fine, only left/right were overridden. */
-	.sn-header,
-	.wp-block-group.sn-header.has-background {
-		padding-left: var(--sn-gutter) !important;
-		padding-right: var(--sn-gutter) !important;
-		padding-top: 0.75rem !important;
-		padding-bottom: 0.75rem !important;
-	}
-
-	/* Smaller wordmark box (the text is sized by its own clamp) */
-	.sn-wordmark {
-		height: 36px;
-	}
-
-
-	/* Hero */
-	.sn-hero {
-		padding-top: 3rem !important;
-		padding-bottom: 3rem !important;
-		padding-left: 1.25rem !important;
-		padding-right: 1.25rem !important;
-	}
-
 	/* Content padding */
 	.wp-block-group.has-background {
 		padding-left: 1.25rem !important;
@@ -221,22 +125,6 @@
 	/* Spotify iframe */
 	.wp-block-embed-spotify.wp-has-aspect-ratio .wp-block-embed__wrapper iframe {
 		height: 400px;
-	}
-
-	/* Hero buttons stack on small phones */
-	.sn-hero-cta.wp-block-buttons {
-		flex-direction: column !important;
-		width: 100%;
-	}
-
-	.sn-hero-cta .wp-block-button {
-		width: 100%;
-	}
-
-	.sn-hero-cta .wp-block-button__link {
-		width: 100%;
-		display: block !important;
-		text-align: center !important;
 	}
 
 	/* Nav overlay links on small screens */

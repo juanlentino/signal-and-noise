@@ -158,12 +158,9 @@ ok( '' !== $hslug && 1 === preg_match( '/--sn-gutter:\s*var\(--wp--preset--spaci
 foreach ( array( '781' => '1.25rem', '480' => '1rem' ) as $bp => $v ) {
 	ok( 1 === preg_match( '/@media\s*\(max-width:\s*' . $bp . 'px\)\s*\{(?:[^{}]*\{[^{}]*\})*?[^{}]*:root\s*\{[^}]*--sn-gutter:\s*' . preg_quote( $v, '/' ) . '/s', $gcrit ), "critical.css overrides --sn-gutter to $v at $bp" . 'px' );
 }
-foreach ( array( 'critical.css', 'responsive.css' ) as $f ) {
-	$css = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( "$root/assets/css/$f" ) );
-	preg_match_all( '/\.wp-block-group\.sn-header\.has-background\s*\{([^}]*)\}/', $css, $hr );
-	$typed = array_filter( $hr[1], static fn( $b ) => preg_match( '/padding-(left|right):\s*[0-9.]+(rem|px)/', $b ) );
-	ok( count( $hr[1] ) >= 2 && empty( $typed ), "$f: every header breakpoint rule pads its sides with var(--sn-gutter), none types a number (" . count( $hr[1] ) . ' rules)' );
-}
+preg_match_all( '/\.wp-block-group\.sn-header\.has-background\s*\{([^}]*)\}/', $gcrit, $hr );
+$typed = array_filter( $hr[1], static fn( $b ) => preg_match( '/padding-(left|right):\s*[0-9.]+(rem|px)/', $b ) );
+ok( count( $hr[1] ) >= 2 && empty( $typed ), 'critical.css: every header breakpoint rule pads its sides with var(--sn-gutter), none types a number (' . count( $hr[1] ) . ' rules)' );
 foreach ( array( 'uses.css' => '.sn-uses-page', 'now.css' => '.sn-now-page', 'index.css' => '.sn-index-page', 'accessibility.css' => '.sn-a11y-page', 'notes.css' => '.sn-notes-page', 'workflow.css' => '.sn-workflow-page' ) as $f => $sel ) {
 	$css = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( "$root/assets/css/$f" ) );
 	ok( 1 === preg_match( '/' . preg_quote( $sel, '/' ) . '\s*\{[^}]*margin:\s*0 auto\s*;/s', $css ), "$sel is centred (margin: 0 auto)" );
@@ -196,11 +193,8 @@ ok( 1 === preg_match( '/@media\s*\(min-width:\s*1440px\)\s*\{\s*\.sn-resume-list
 
 // 14.1.2: the home hero sits on the shared page frame, so its headline starts on
 // the same edge as every other page (it had its own 1100px: 110px further in at
-// 1440, 250px at 2000). Both copies, critical and deferred.
-foreach ( array( 'critical.css', 'layout.css' ) as $f ) {
-	$css = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( "$root/assets/css/$f" ) );
-	ok( 1 === preg_match( '/\.sn-hero-inner\s*\{[^}]*max-width:\s*var\(--wp--custom--page-track\)\s*;/', $css ), "$f: the home hero is on the shared page frame" );
-}
+// 1440, 250px at 2000).
+ok( 1 === preg_match( '/\.sn-hero-inner\s*\{[^}]*max-width:\s*var\(--wp--custom--page-track\)\s*;/', $gcrit ), 'critical.css: the home hero is on the shared page frame' );
 
 // 14.1.2: the hero's vertical rhythm comes from the air scale, in critical.css.
 $hc = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( "$root/assets/css/critical.css" ) );

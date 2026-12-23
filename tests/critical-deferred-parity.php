@@ -1,46 +1,22 @@
 <?php
 /**
- * The inline critical CSS and the deferred sheets must agree.
+ * A rule of the inline critical CSS is written once.
  *
- * inc/assets-frontend.php inlines assets/css/critical.css into <head> (:90) and
- * enqueues the combined sheet (:120), which carries layout.css, base.css and
- * responsive.css. Both ship on every page. 19 rules are byte-identical across
- * critical.css and layout.css by design: the inline copy paints before the
- * combined sheet arrives, and the deferred copy has to stand alone because the
- * combined URL can 404 (the fail-open path at inc/asset-combine.php:48).
+ * inc/assets-frontend.php prints assets/css/critical.css inside <head> at
+ * wp_head priority 50, after every stylesheet, on each page that loads the
+ * shared sheets. A shared sheet that sets the same property on the same selector
+ * therefore never decides anything unless it alone is !important, and an edit
+ * made to that second copy changes nothing on screen.
  *
- * That design has one failure mode and this file is the guard for it: an edit
- * lands in one copy and not the other, and nothing notices, because both files
- * are individually valid CSS and every suite stays green. Two real divergences
- * were sitting in the tree when this was written:
+ * GROUP 1 fails on such a copy, whether its value agrees or not, in the base
+ * context and inside at-rules, in every theme and block sheet.
  *
- *   - `.wp-block-navigation a` carried `text-decoration: none !important` in
- *     layout.css and not in critical.css, while layout.css's own comment said
- *     "Mirrors the critical.css copy".
- *   - The hero's `min-height: calc(100vh - 108px - 90px)` still subtracted the
- *     PRE-13.6.0 header height in both files, after body padding-top moved to
- *     100px. The two breakpoint variants tracked the change; the desktop one
- *     did not.
+ * GROUP 2 pins the shared CONSTANT: the hero reserves the viewport minus the
+ * header minus the footer, so whatever `body { padding-top }` is at a given
+ * breakpoint, the hero's min-height subtracts the same number.
  *
- * GROUP 1 pins rule parity where it is real: for a selector present in the base
- * (non-media) context of both files, any property declared in BOTH must carry
- * the same value. A property in only one copy is the critical-subset design
- * (`.sn-footer { position: fixed }` belongs to layout.css alone, the footer is
- * not above the fold), so one-sided declarations are counted and printed, never
- * failed. Asserting identical declaration SETS was the first version of this
- * file and it reported eleven divergences of which two were real, which is the
- * shape of a check people learn to ignore.
- *
- * GROUP 3 pins the SET of duplicated selectors as an explicit list, so that
- * duplicating a new rule is a conscious act rather than a side effect. Group 1
- * cannot catch that: a newly duplicated rule agrees with itself.
- *
- * GROUP 2 pins the shared CONSTANT, which is the deeper invariant and the one
- * that broke: the hero reserves the viewport minus the header minus the footer,
- * so whatever `body { padding-top }` is at a given breakpoint, the hero's
- * min-height subtracts the same number. Pinned as a RELATIONSHIP between the
- * two rules, never as a literal, so moving the header height moves both or the
- * suite goes red.
+ * GROUP 3 names the rules critical.css must keep. No other sheet has them, so a
+ * dropped one leaves the header, the menu or the hero without its styles.
  *
  * Run: php tests/critical-deferred-parity.php
  */
@@ -66,218 +42,71 @@ function ok( $cond, $label ) {
 $root = dirname( __DIR__ );
 
 /**
- * Parse a stylesheet into base-context rules: selector => declaration map.
+ * Every declaration of a stylesheet: "at-rules | selector | property" => value.
  *
- * Rules nested in an at-rule (@media, @supports, @keyframes) are SKIPPED, not
- * flattened. A breakpoint override legitimately differs from the base rule, and
- * folding the two together produced ten false differences the first time this
- * was written. Only the base cascade is compared here.
+ * A selector list counts once per selector. Quoted strings are skipped over, so
+ * a data: URL cannot open or close a block, and @keyframes steps are left out.
  *
  * @param string $css Stylesheet source.
- * @return array<string, array<string, string>> selector => (property => value)
+ * @return array<string, string>
  */
-function cdp_base_rules( $css ) {
-	$css   = (string) preg_replace( '#/\*.*?\*/#s', '', $css );
-	$out   = array();
-	$depth = 0;
-	$buf   = '';
-	$len   = strlen( $css );
-
-	for ( $i = 0; $i < $len; $i++ ) {
-		$ch = $css[ $i ];
-
-		if ( '{' === $ch ) {
-			$head = trim( $buf );
+function cdp_declarations( $css ) {
+	$css = (string) preg_replace( '#/\*.*?\*/#s', '', $css );
+	$out = array();
+	$in  = array();
+	$buf = '';
+	preg_match_all( '/"[^"]*"|\'[^\']*\'|[{};]|[^"\'{};]+/', $css, $tokens );
+	foreach ( $tokens[0] as $tok ) {
+		if ( '{' === $tok ) {
+			$in[] = trim( (string) preg_replace( '/\s+/', ' ', $buf ) );
 			$buf  = '';
-			if ( 0 === $depth && '' !== $head && '@' !== $head[0] ) {
-				// A base-context rule: capture its body verbatim.
-				$body  = '';
-				$inner = 0;
-				for ( $j = $i + 1; $j < $len; $j++ ) {
-					if ( '{' === $css[ $j ] ) {
-						++$inner;
-					} elseif ( '}' === $css[ $j ] ) {
-						if ( 0 === $inner ) {
-							break;
-						}
-						--$inner;
-					}
-					$body .= $css[ $j ];
+		} elseif ( ';' === $tok || '}' === $tok ) {
+			$decl = trim( (string) preg_replace( '/\s+/', ' ', $buf ) );
+			$buf  = '';
+			$ctx  = implode( ' ', array_slice( $in, 0, -1 ) );
+			if ( $in && str_contains( $decl, ':' ) && ! str_contains( $ctx, '@keyframes' ) ) {
+				list( $prop, $val ) = array_map( 'trim', explode( ':', $decl, 2 ) );
+				foreach ( preg_split( '/,(?![^(\[]*[)\]])/', end( $in ) ) as $sel ) {
+					$out[ $ctx . ' | ' . trim( $sel ) . ' | ' . $prop ] = $val;
 				}
-				foreach ( explode( ',', $head ) as $sel ) {
-					$sel = trim( preg_replace( '/\s+/', ' ', $sel ) );
-					if ( '' === $sel ) {
-						continue;
-					}
-					$decls = array();
-					foreach ( explode( ';', $body ) as $d ) {
-						if ( ! str_contains( $d, ':' ) ) {
-							continue;
-						}
-						list( $p, $v ) = explode( ':', $d, 2 );
-						$decls[ trim( preg_replace( '/\s+/', ' ', $p ) ) ] = trim( preg_replace( '/\s+/', ' ', $v ) );
-					}
-					if ( $decls ) {
-						// Later rule for the same selector wins, as the cascade does.
-						$out[ $sel ] = array_merge( $out[ $sel ] ?? array(), $decls );
-					}
-				}
-				$i = $j;
-				continue;
 			}
-			++$depth;
-			continue;
+			if ( '}' === $tok ) {
+				array_pop( $in );
+			}
+		} else {
+			$buf .= $tok;
 		}
-
-		if ( '}' === $ch ) {
-			$depth = max( 0, $depth - 1 );
-			$buf   = '';
-			continue;
-		}
-
-		$buf .= $ch;
 	}
-
 	return $out;
 }
 
-$critical = cdp_base_rules( (string) file_get_contents( $root . '/assets/css/critical.css' ) );
+$critical = cdp_declarations( (string) file_get_contents( $root . '/assets/css/critical.css' ) );
 
-echo "critical-deferred-parity\n\nGroup 1: a rule in both files says the same thing in both\n";
-ok( count( $critical ) > 20, 'the parser found ' . count( $critical ) . ' base-context rules in critical.css (guard: a parser that finds nothing asserts nothing)' );
-
-$checked   = 0;
-$one_sided = 0;
-$mismatch  = array();
-foreach ( array( 'layout.css', 'base.css', 'responsive.css' ) as $rel ) {
-	$other  = cdp_base_rules( (string) file_get_contents( $root . '/assets/css/' . $rel ) );
-	$shared = array_intersect_key( $critical, $other );
-	foreach ( $shared as $sel => $decls ) {
-		++$checked;
-		foreach ( $decls as $prop => $val ) {
-			$their = $other[ $sel ][ $prop ] ?? null;
-			if ( null === $their ) {
-				++$one_sided;   // critical carries it, the deferred sheet does not.
-			} elseif ( $their !== $val ) {
-				$mismatch[] = "$rel :: `$sel` :: `$prop` is `$val` in critical.css but `$their` in $rel";
-			}
-		}
-		foreach ( $other[ $sel ] as $prop => $val ) {
-			if ( ! isset( $decls[ $prop ] ) ) {
-				++$one_sided;   // the deferred sheet carries it, critical does not.
-			}
-		}
-	}
-}
-ok( $checked > 10, "compared $checked shared base-context rules across the three deferred sheets" );
-// A property in only ONE copy is the critical-subset design, not drift:
-// critical.css carries what first paint needs and nothing else, so
-// `.sn-footer { position: fixed }` belongs in layout.css alone. Counted and
-// printed so a reviewer can eyeball the number; never a failure. The invariant
-// that matters is the one below: where both copies speak, they agree.
-echo "   ($one_sided one-sided declarations: the critical subset, by design)\n";
-foreach ( array_slice( $mismatch, 0, 12 ) as $m ) {
-	echo "   -> $m\n";
-}
-ok( empty( $mismatch ), 'where both copies declare the same property, they agree' . ( $mismatch ? ' (' . count( $mismatch ) . ' divergences)' : '' ) );
-
-echo "\nGroup 3: the duplicated set is DECLARED, not accidental\n";
-
-/*
- * Why a literal list. critical.css and the deferred sheets share rules on
- * purpose: the inline copy has to paint alone, and the deferred copy has to
- * stand alone when the combined URL 404s (inc/asset-combine.php:48). Group 1
- * checks that the copies AGREE. It cannot tell you whether a rule should have
- * been duplicated at all, because a newly duplicated rule agrees with itself.
- *
- * So the set itself is the contract. Adding a rule to critical.css that already
- * exists in a deferred sheet now fails here until someone adds it below, which
- * is the conscious decision the duplication deserves. Removing one fails too,
- * so a rule critical.css needs cannot be quietly dropped.
- *
- * An audit of critical.css against its documented contract (above-the-fold,
- * interaction-timing, and defending surfaces core might not style: see
- * inc/assets-frontend.php:73 and the v8.5.6 pruning notes left in the file)
- * found nothing removable, so this list is the state to hold, not a backlog.
- */
-$expected_shared = array(
-	'layout.css' => array(
-		// The fixed header shell and the mark inside it: the first thing painted.
-		'.sn-header',
-		// No `.is-scrolled` pair: the header is one height and the class is gone
-		// with assets/js/sticky-header.js that used to set it.
-		'.sn-logo-link',
-		'.sn-wordmark',
-		// The hero: everything above the fold on a landing view.
-		'.sn-hero',
-		// No `.sn-hero::before` / `.sn-hero > *` pair: the hero veil painted void over
-		// the void hero in both schemes and never rendered; deleted in 13.8.0.
-		'.sn-hero-inner',
-		'.sn-hero-title',
-		'.sn-hero .sn-hero-subtitle',
-		// Desktop nav links and their blood underline.
-		'.wp-block-navigation a',
-		'.wp-block-navigation a::after',
-		// The page you are on keeps that underline (tuned channel, 2026.10).
-		'.wp-block-navigation a[aria-current="page"]::after',
-		// The mobile overlay. Not above the fold, but interaction-timing: it
-		// opens on tap and the contract covers that explicitly.
-		'.wp-block-navigation__responsive-container.is-menu-open',
-		'.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-close',
-		'.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content',
-		'.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content::before',
-		'.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container',
-		'.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container.is-content-justification-right',
-		// Legacy core justification class. Still emitted by WordPress 7.1 on the
-		// live site, verified 2026-09-22, so it is a live fallback not dead code.
-		'.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container.items-justified-right',
-		'.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item',
-		'.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a',
-		'.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a:active',
-		'.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a::after',
-		// The page box, and the fixed footer bar (visible at first paint on desktop).
-		'body',
-		'.sn-footer',
-	),
-	'base.css'       => array(
-		'html',
-		'body',
-		'body::before',   // film grain
-		'body::after',    // scanline
-		'::selection',
-		'::-moz-selection',
-	),
-	// Breakpoint overrides live in media queries, which Group 1 does not compare,
-	// so the base-context overlap here is empty and must stay empty.
-	'responsive.css' => array(),
+echo "critical-deferred-parity\n\nGroup 1: a declaration of critical.css is written nowhere else\n";
+ok( count( $critical ) > 300, 'the parser found ' . count( $critical ) . ' declarations in critical.css (guard: a parser that finds nothing asserts nothing)' );
+ok(
+	array( ' | .a | color' => 'red !important', ' | .b:is(i, b) | color' => 'red !important', '@media (x) | .a | top' => '0' ) === cdp_declarations( '.a, .b:is(i, b) { color: red !important } @media (x) { .a { top: 0; } }' ),
+	'the parser splits a selector list, keeps the importance and names the at-rule'
 );
-
-foreach ( $expected_shared as $rel => $want ) {
-	$other  = cdp_base_rules( (string) file_get_contents( $root . '/assets/css/' . $rel ) );
-	$actual = array_values( array_intersect( array_keys( $critical ), array_keys( $other ) ) );
-	sort( $actual );
-	$want_sorted = $want;
-	sort( $want_sorted );
-
-	$added   = array_diff( $actual, $want_sorted );
-	$dropped = array_diff( $want_sorted, $actual );
-
-	foreach ( $added as $sel ) {
-		echo "   -> NEWLY duplicated, not in the declared set: `$sel`\n";
+$copies = array();
+$read   = 0;
+foreach ( glob( $root . '/{assets/css,assets/css/blocks,blocks/*}/*.css', GLOB_BRACE ) as $file ) {
+	if ( 'critical.css' === basename( $file ) ) {
+		continue;
 	}
-	foreach ( $dropped as $sel ) {
-		echo "   -> declared but NO LONGER duplicated: `$sel`\n";
+	$sheet = cdp_declarations( (string) file_get_contents( $file ) );
+	$read += count( $sheet );
+	foreach ( array_intersect_key( $sheet, $critical ) as $key => $val ) {
+		if ( ! str_contains( $val, '!important' ) || str_contains( $critical[ $key ], '!important' ) ) {
+			$copies[] = basename( $file ) . ": $key: $val";
+		}
 	}
-	ok(
-		$actual === $want_sorted,
-		sprintf(
-			'%s shares exactly the %d declared selectors with critical.css%s',
-			$rel,
-			count( $want_sorted ),
-			$actual === $want_sorted ? '' : ' (' . count( $added ) . ' new, ' . count( $dropped ) . ' gone)'
-		)
-	);
 }
+foreach ( array_slice( $copies, 0, 12 ) as $copy ) {
+	echo "   -> $copy\n";
+}
+ok( $read > 2000, "compared $read declarations of the other sheets" );
+ok( array() === $copies, 'no other sheet sets one again where it cannot win' . ( $copies ? ' (' . count( $copies ) . ' copies)' : '' ) );
 
 echo "\nGroup 2: every header-height consumer reads the chrome variables\n";
 
@@ -315,7 +144,6 @@ foreach ( $want_def as $bp => $vars ) {
 
 $consumers = array(
 	'assets/css/critical.css' => array( 'body', 'hero' ),
-	'assets/css/layout.css'   => array( 'body', 'hero' ),
 	'assets/css/base.css'     => array( 'scroll' ),
 );
 foreach ( $consumers as $rel => $kinds ) {
@@ -348,6 +176,46 @@ foreach ( $typed as $t ) {
 	echo "   -> $t\n";
 }
 ok( empty( $typed ), 'no stylesheet hand-types a header height where a chrome variable belongs' . ( $typed ? ' (' . count( $typed ) . ')' : '' ) );
+
+echo "\nGroup 3: critical.css keeps the rules that only it has\n";
+$menu = '.wp-block-navigation__responsive-container.is-menu-open';
+$gone = array();
+foreach ( array(
+	'html',
+	'body',
+	'body::before', // film grain
+	'body::after',  // scanline
+	'::selection',
+	'.sn-header',
+	'.sn-logo-link',
+	'.sn-wordmark',
+	'.sn-footer',
+	'.sn-hero',
+	'.sn-hero-inner',
+	'.sn-hero-title',
+	'.sn-hero .sn-hero-subtitle',
+	'.wp-block-navigation a',
+	'.wp-block-navigation a::after',
+	'.wp-block-navigation a[aria-current="page"]::after',
+	$menu,
+	"$menu .wp-block-navigation__responsive-container-close",
+	"$menu .wp-block-navigation__responsive-container-content",
+	"$menu .wp-block-navigation__responsive-container-content::before",
+	"$menu .wp-block-navigation__container",
+	"$menu .wp-block-navigation__container.is-content-justification-right",
+	// Legacy core justification class. Still emitted by WordPress 7.1 on the
+	// live site, verified 2026-09-22, so it is a live fallback not dead code.
+	"$menu .wp-block-navigation__container.items-justified-right",
+	"$menu .wp-block-navigation-item",
+	"$menu .wp-block-navigation-item a",
+	"$menu .wp-block-navigation-item a:active",
+	"$menu .wp-block-navigation-item a::after",
+) as $sel ) {
+	if ( ! array_filter( array_keys( $critical ), static fn( $d ) => str_starts_with( $d, " | $sel | " ) ) ) {
+		$gone[] = $sel;
+	}
+}
+ok( array() === $gone, 'every rule of the header, the menu, the hero and the page box is there' . ( $gone ? ': missing ' . implode( ', ', $gone ) : '' ) );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

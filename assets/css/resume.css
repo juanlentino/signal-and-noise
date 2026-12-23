@@ -52,10 +52,6 @@
 }
 
 /* ── Dossier micro-details (this sheet loads only on /resume) ─────────── */
-::selection {
-	background: var(--wp--preset--color--blood);
-	color: var(--wp--preset--color--void);
-}
 
 /* Credential ledger (v11.4.3, owner: the hero's right column read as one
    dense block): chips become hairline rows — 2px bone rule on top, one

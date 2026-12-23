@@ -5,9 +5,9 @@ require_once __DIR__ . '/lib/components-source.php'; // the component layer, joi
  *
  * 1. TUNED CHANNEL. inc/nav-current.php marks the header link for the page you
  *    are on with aria-current="page"; before this, nothing showed it on screen.
- *    The nav's blood hover rule now stays drawn on that link. It has to live in
- *    BOTH critical.css (first paint) and layout.css (the deferred twin), and it
- *    needs a forced-colors fallback or the bar paints to the page color.
+ *    The nav's blood hover rule now stays drawn on that link. It lives in
+ *    critical.css, and it needs a forced-colors fallback or the bar paints to
+ *    the page color.
  *
  * 2. TEST CARD 404. The decorative digits sit on a calibration strip built only
  *    from palette tokens (so dark mode recalibrates it), flicker once with the
@@ -33,15 +33,13 @@ $css = static function ( $file ) {
 	return 'components.css' === $file ? snt_components_source() : (string) file_get_contents( dirname( __DIR__ ) . '/assets/css/' . $file );
 };
 
-// Group 1: the tuned channel, in both sheets.
+// Group 1: the tuned channel.
 $current = '/\.wp-block-navigation a\[aria-current="page"\]::after\s*\{\s*width:\s*100%;\s*\}/';
 $forced  = '/@media \(forced-colors: active\)\s*\{\s*\.wp-block-navigation a::after\s*\{[^}]*forced-color-adjust:\s*none;[^}]*background-color:\s*CanvasText;/';
-foreach ( array( 'critical.css', 'layout.css' ) as $sheet ) {
-	$s = $css( $sheet );
-	ok( 1 === preg_match( $current, $s ), "$sheet: the aria-current link keeps the full-width rule" );
-	ok( 1 === preg_match( $forced, $s ), "$sheet: forced colors paint the rule in CanvasText" );
-	ok( 0 === preg_match( '/body(\.home|:not\(\.home\))[^{]*\.wp-block-navigation/', preg_replace( '/\/\*.*?\*\//s', '', $s ) ), "$sheet: no selector singles out the front page (Home gets the rule there like any page)" );
-}
+$s = $css( 'critical.css' );
+ok( 1 === preg_match( $current, $s ), 'the aria-current link keeps the full-width rule' );
+ok( 1 === preg_match( $forced, $s ), 'forced colors paint the rule in CanvasText' );
+ok( 0 === preg_match( '/body(\.home|:not\(\.home\))[^{]*\.wp-block-navigation/', preg_replace( '/\/\*.*?\*\//s', '', $s ) ), 'no selector singles out the front page (Home gets the rule there like any page)' );
 
 // Group 2: the test card.
 $c = $css( 'components.css' );
