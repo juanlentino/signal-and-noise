@@ -122,7 +122,6 @@ function sn_note_reply_shortcode() {
 }
 
 /**
-/**
  * Register the alias-assembly script; blocks/note-reply/block.json names the
  * handle as its `viewScript` (#384). Core enqueues a block's view script
  * when the block renders (wp-includes/class-wp-block.php, render()), so the
@@ -131,10 +130,10 @@ function sn_note_reply_shortcode() {
  * today), where sn_note_reply_shortcode() returns '' and the script no-ops
  * without its row. The `is_singular( 'post' )` gate that used to sit here
  * repeated that shortcode's own test.
- * Same handle as the /contact enqueue (inc/contact-email.php), which stays
- * (that page is not a block), so the two can never double-load it; footer +
- * deferred, and without JS the [at]/[dot] fallback stays readable, just not
- * clickable. tests/block-view-scripts.php pins the handle and its arguments.
+ * [sn_email] enqueues the same handle where it renders (inc/contact-email.php),
+ * so a page never loads it twice; footer + deferred, and without JS the
+ * [at]/[dot] fallback stays readable, just not clickable.
+ * tests/block-view-scripts.php pins the handle and its arguments.
  */
 function sn_note_reply_register_script() {
 	wp_register_script(

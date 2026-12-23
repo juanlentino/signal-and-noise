@@ -128,38 +128,17 @@ function sn_email_shortcode( $atts ) {
 		'sn_email'
 	);
 	$html = sn_email_markup( $atts['user'], $atts['domain'] );
-	// The script follows the shortcode: wherever an alias renders (a Spanish
-	// contact page the plugin pairs, any other page), it is assembled, not left
-	// as "[at]/[dot]" text. The handle is registered at init by
-	// inc/note-reply.php; sn_enqueue_contact_aliases() below still covers
-	// /contact by slug.
+	// The script follows the shortcode: wherever an alias renders, it is
+	// assembled, not left as "[at]/[dot]" text. The handle is registered at init
+	// by inc/note-reply.php.
 	if ( '' !== $html && function_exists( 'wp_enqueue_script' ) ) {
 		wp_enqueue_script( 'sn-contact-aliases' );
 	}
 	return $html;
 }
 
-/**
- * Enqueue the alias-assembly script on the /contact page only. Footer +
- * deferred so it never blocks first paint; the aliases stay readable (in
- * [at]/[dot] form) without it. Mirrors sn_enqueue_discography — is_page-gated,
- * named (not a closure) so the wiring is testable.
- */
-function sn_enqueue_contact_aliases() {
-	if ( is_page( 'contact' ) ) {
-		wp_enqueue_script(
-			'sn-contact-aliases',
-			get_theme_file_uri( 'assets/js/contact-aliases.js' ),
-			array(),
-			sn_asset_ver( 'assets/js/contact-aliases.js' ),
-			array( 'in_footer' => true, 'strategy' => 'defer' )
-		);
-	}
-}
-
 // Skip WP registration under the standalone test harness (the helpers are
 // exercised directly; add_* aren't the WP ones there).
 if ( ! defined( 'SN_CONTACT_EMAIL_TEST' ) || ! SN_CONTACT_EMAIL_TEST ) {
 	add_shortcode( 'sn_email', 'sn_email_shortcode' );
-	add_action( 'wp_enqueue_scripts', 'sn_enqueue_contact_aliases', 30 );
 }
