@@ -134,11 +134,6 @@
 		}
 	}
 
-	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', init );
-		document.addEventListener( 'DOMContentLoaded', wireFormats );
-	} else {
-		init();
-		wireFormats();
-	}
+	init();
+	wireFormats();
 } )();

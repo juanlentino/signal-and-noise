@@ -259,9 +259,8 @@ function sn_register_note_share() {
 		get_theme_file_uri( 'assets/js/note-share.js' ),
 		array( 'sn-copy' ),
 		sn_asset_ver( 'assets/js/note-share.js' ),
-		// Deferred (2026-11-22): the script waits for DOMContentLoaded itself and
-		// has no inline dependent; a blocking dependent made core print sn-copy
-		// blocking too.
+		// Deferred (2026-11-22): the script has no inline dependent; a blocking
+		// dependent made core print sn-copy blocking too.
 		array( 'in_footer' => true, 'strategy' => 'defer' )
 	);
 }

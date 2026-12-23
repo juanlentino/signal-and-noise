@@ -118,7 +118,6 @@ $js = (string) @file_get_contents( realpath( __DIR__ . '/..' ) . '/assets/js/con
 ok( '' !== $js, 'contact-aliases.js is readable' );
 ok( strpos( $js, '.sn-email' ) !== false, 'JS targets .sn-email' );
 ok( strpos( $js, 'atob' ) !== false, 'JS base64-decodes the parts' );
-ok( strpos( $js, 'DOMContentLoaded' ) !== false, 'JS assembles on DOMContentLoaded' );
 ok( strpos( $js, "createElement('a')" ) !== false, 'JS builds a clickable anchor at runtime' );
 ok( strpos( $js, "'mailto:'" ) !== false, 'JS sets a mailto: href (runtime only)' );
 ok( strpos( $js, '.href' ) !== false, 'JS assigns the href client-side' );

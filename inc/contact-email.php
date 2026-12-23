@@ -7,7 +7,7 @@
  * page HTML, meta/OG, JSON-LD, or RSS. Each alias is split into user + domain,
  * base64-encoded into data-* attributes, with a human-readable but
  * non-harvestable "user [at] domain [dot] tld" fallback as the visible text.
- * assets/js/contact-aliases.js decodes the parts on DOMContentLoaded and
+ * assets/js/contact-aliases.js decodes the parts once the page is parsed and
  * replaces the fallback with a CLICKABLE mailto: link built entirely in the DOM
  * (v10.16.1) — the user@domain string AND the "mailto:" only ever exist at
  * runtime, never in the served source, so a non-JS harvester (and Cloudflare's

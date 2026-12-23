@@ -209,9 +209,5 @@
 		document.addEventListener( 'focusout', onFocusOut );
 	}
 
-	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', init );
-	} else {
-		init();
-	}
+	init();
 } )();

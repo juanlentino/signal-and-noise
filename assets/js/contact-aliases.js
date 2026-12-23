@@ -67,9 +67,5 @@
 		}
 	}
 
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', assemble);
-	} else {
-		assemble();
-	}
+	assemble();
 })();

@@ -2,10 +2,9 @@
  * Signal & Noise: copying to the clipboard, shared by the share row
  * (note-share.js) and the section links (article-toc.js).
  *
- * text( s ) resolves once s is on the clipboard: the Clipboard API, else a
- * transient off-screen textarea that is SELECTED and copied with
- * execCommand (which copies the selection, nothing else). It rejects when
- * neither works.
+ * text( s ) resolves once s is on the clipboard. It rejects when the browser
+ * refuses, or has no Clipboard API (a page over plain http), so the button can
+ * say that the copy failed.
  *
  * The callers announce a copy through core's wp.a11y.speak() (this script
  * depends on 'wp-a11y', inc/sn-copy.php): a button's own label swap is not
@@ -26,25 +25,7 @@
 
 	window.snCopy = {
 		text: function ( s ) {
-			if ( navigator.clipboard && navigator.clipboard.writeText ) {
-				return navigator.clipboard.writeText( s );
-			}
-			return new Promise( function ( resolve, reject ) {
-				try {
-					var ta = document.createElement( 'textarea' );
-					ta.value = s;
-					ta.setAttribute( 'readonly', '' );
-					ta.style.position = 'absolute';
-					ta.style.left = '-9999px';
-					document.body.appendChild( ta );
-					ta.select();
-					var ok = document.execCommand( 'copy' );
-					document.body.removeChild( ta );
-					ok ? resolve() : reject();
-				} catch ( e ) {
-					reject( e );
-				}
-			} );
+			return navigator.clipboard ? navigator.clipboard.writeText( s ) : Promise.reject();
 		}
 	};
 }() );
