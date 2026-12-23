@@ -294,9 +294,8 @@ function sn_theme_pillar_descriptor_from_page( $page ) {
 /**
  * True when every ancestor of the Page is published.
  *
- * Backs the v10.48.0 slug gate in sn_theme_pillar_descriptor_from_page():
- * a non-published ancestor's slug is gated content and must not leak into
- * public surfaces.
+ * Backs the v10.48.0 slug check in sn_theme_pillar_descriptor_from_page(): the
+ * slug of an ancestor that is not published stays off public surfaces.
  *
  * @since 10.48.0
  * @param object $page Page post object.
@@ -395,14 +394,12 @@ function sn_theme_perm_edit_posts() {
 /**
  * Named permission callable: `edit_post` capability on `$input['post_id']`.
  *
- * Used by ai-generate-page-note-summary — the one generative ability that
- * reads a SPECIFIC post's content rather than taking a raw content string.
- * The blanket `edit_posts` cap (sn_theme_perm_edit_posts) would let any
- * contributor summarize — and thereby exfiltrate — the body of any draft,
- * pending, scheduled, or private post by enumerating `post_id`; gating
- * per-post with `edit_post` (the meta-cap WordPress maps to the post's author
- * + status) closes that IDOR. Mirrors the plugin's snt_ability_perm_edit_post()
- * — the convention every post-scoped plugin ability already uses.
+ * Used by ai-generate-page-note-summary, the one generative ability that reads
+ * a SPECIFIC post's content and not a raw content string. It asks for
+ * `edit_post` on that post, which WordPress decides from the post's author and
+ * status, and not for the general `edit_posts`: only people who may edit the
+ * post can have it summarized. The plugin's snt_ability_perm_edit_post() has
+ * the same rule.
  *
  * The Abilities API passes the validated input to the permission_callback
  * (verified against WordPress/abilities-api includes/abilities-api.php); the

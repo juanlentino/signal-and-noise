@@ -70,9 +70,8 @@ function sn_feed_json_query_args() {
 	return array(
 		'post_type'           => 'post',
 		'post_status'         => 'publish',
-		// The raw the_content render below bypasses post_password_required();
-		// protected posts must never reach the public feed (content-json.php
-		// gates the same way; the OG-card leak was this exact trap class).
+		// Only entries without a password: the raw the_content render below does
+		// not ask for one (inc/content-json.php checks the same).
 		'has_password'        => false,
 		'posts_per_page'      => (int) apply_filters( 'sn_json_feed_items', 20 ),
 		'orderby'             => 'date',
@@ -140,8 +139,8 @@ function sn_feed_json_render( $is_comment_feed = false, $feed = 'json' ) {
  * Build one JSON Feed item. Pure + testable. Raw values — wp_json_encode escapes.
  */
 function sn_feed_json_build_item( $post ) {
-	// Defense in depth behind the has_password query exclusion: a filtered
-	// query args array must still never leak a protected post's content.
+	// The query already leaves out entries with a password. Checked here too, so
+	// that none is in the public feed if a filter changes the query.
 	if ( '' !== (string) ( $post->post_password ?? '' ) ) {
 		return null;
 	}

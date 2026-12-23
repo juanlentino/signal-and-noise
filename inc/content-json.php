@@ -59,10 +59,9 @@ function sn_content_json_resolve( $uri ) {
 		return 0;
 	}
 	$post = get_post( $post_id );
-	// Serve only published, non-password-protected singular posts/pages. A
-	// password-protected post is still status=publish (protection lives in
-	// post_password_required(), which the raw the_content render bypasses), so
-	// the password gate MUST be here or gated content leaks.
+	// Serve only published posts and pages without a password. An entry with a
+	// password has the status "publish" too, and the_content, rendered raw for this
+	// document, does not ask for the password, so it MUST be checked here.
 	if ( ! $post
 		|| 'publish' !== $post->post_status
 		|| '' !== (string) $post->post_password

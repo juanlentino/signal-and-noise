@@ -26,9 +26,9 @@ function sn_theme_register_ai_generation_abilities() {
 		'label'               => 'Generate /notes-voice summary',
 		'description'         => "Generates a brand-voiced single-sentence summary of a post in the SN /notes catalog vocabulary. Runs the official AI plugin's ai/summarization ability with the /notes voice attached when it is registered; otherwise calls the plugin's AI helper (model configurable via the plugin's Front-End settings; defaults to Claude Sonnet 5). Requires the signal-and-noise-tools plugin.",
 		'category'            => 'ai-generation',
-		// Per-post gate (v9.15.3): this ability reads a specific post's body, so
-		// it must check edit_post(post_id), not the blanket edit_posts — otherwise
-		// any contributor could summarize/exfiltrate arbitrary drafts via post_id.
+		// Per-post check (v9.15.3): this ability reads one post's body, so it asks
+		// for edit_post on that post, not the general edit_posts. Only people who
+		// may edit the post get its summary.
 		'permission_callback' => 'sn_theme_perm_edit_post',
 		'execute_callback'    => 'sn_theme_ability_ai_page_note_summary',
 		'input_schema'        => array(

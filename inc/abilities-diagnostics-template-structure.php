@@ -34,15 +34,9 @@ function sn_theme_ability_active_template_structure( $input ) {
 		);
 	}
 
-	// v9.15.4: the ability is gated only by the `read` cap (any logged-in
-	// user). Without a per-post check it doubles as an existence/post_type
-	// oracle — a subscriber could enumerate post_id and learn which non-public
-	// posts exist (and whether they're pages) from a 200-vs-404 response.
-	// Require the post be publicly viewable OR readable by the user, and on
-	// failure return the SAME post_not_found as a missing post — so "exists
-	// but private" is indistinguishable from "doesn't exist". No content
-	// leaks either way (only the theme's template structure is returned), so
-	// this is defense-in-depth, not a content-disclosure fix.
+	// v9.15.4: the entry must be public, or readable by the person who asks. Any
+	// other entry gets the same post_not_found as an entry that does not exist.
+	// Only the theme's template structure is returned, never content.
 	$can_read = is_post_publicly_viewable( $post )
 		|| current_user_can( 'read_post', (int) $post->ID );
 	if ( ! $can_read ) {

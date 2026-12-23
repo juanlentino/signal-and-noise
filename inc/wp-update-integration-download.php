@@ -39,13 +39,11 @@ function sn_gh_theme_package_url( $tag ) {
  * http_request_args callback: attach the GitHub token ONLY to api.github.com
  * requests.
  *
- * SECURITY — the API zipball endpoint 302-redirects to a *pre-signed*
- * codeload.github.com URL. The token must never be forwarded to that redirect
- * target (it's already authenticated via the signed URL, and sending a PAT to a
- * different host is a credential leak). Scoping by URL prefix here, and
- * adding/removing this filter around a single download in
- * sn_gh_theme_authenticated_download(), keeps the token bound to the one host
- * that needs it.
+ * The API zipball endpoint answers with a 302 to a *pre-signed*
+ * codeload.github.com URL, which needs no token, so the token MUST NOT go there.
+ * The URL prefix checked here, and adding/removing this filter around a single
+ * download in sn_gh_theme_authenticated_download(), keep the token on the one
+ * host that needs it.
  *
  * @since 10.11.0
  * @param array  $args wp_remote_* request args.

@@ -239,9 +239,8 @@ function sn_theme_ability_page_notes_pillars() {
 		// fallback). Core matches post_type IN ($post_type, 'attachment'),
 		// so the old 'post' lookup could never resolve.
 		$post = get_page_by_path( $p['slug'], OBJECT, 'page' );
-		// Only surface the mtime of a PUBLICLY-VIEWABLE post — defense in
-		// depth so a draft/private pillar never leaks its modification date
-		// over the read-gated /wp-abilities run-path (parity with v9.15.x).
+		// The date is given only for a published, public page: a draft or
+		// private pillar has none.
 		if ( $post && isset( $post->post_modified )
 			&& is_post_publicly_viewable( $post ) ) {
 			$last_modified = substr( (string) $post->post_modified, 0, 10 );
@@ -272,11 +271,9 @@ function sn_theme_ability_page_notes_pillars() {
  * minutes=0 over REST/MCP. wpm_basis stays 225 — the project default baked
  * into sn_get_reading_time().
  *
- * v9.15.5: gated on page viewability so it cannot double as an existence/
- * length oracle (sibling of the v9.15.4 get-active-template-structure fix).
- * v9.15.6: public-only — a non-public page (draft/private/scheduled) returns
- * a uniform minutes=0 (identical to a non-resolving slug) regardless of the
- * caller's caps, matching the plugin v4.14.5 [sn_reading_time] resolver.
+ * v9.15.6: public entries only. Any other entry (a draft, private, scheduled or
+ * with a password) answers minutes=0, the same as a slug that matches nothing,
+ * whoever asks.
  *
  * @since 9.1.0
  * @param array $input { slug: string }
@@ -304,29 +301,12 @@ function sn_theme_ability_reading_time_for_slug( $input ) {
 		);
 	}
 
-	// v9.15.5/v9.15.6: gate so this ability cannot be used as an existence/
-	// length oracle for non-public pages — the sibling of the v9.15.4
-	// get-active-template-structure fix. The ability carries only the bare
-	// `read` cap (any logged-in user). Without this a subscriber could
-	// enumerate slugs and distinguish "a draft/private page with this slug
-	// exists" (a real reading time) from "no such slug" (the 5-min fallback),
-	// leaking the existence — and a coarse length proxy — of non-public
-	// content. Resolve the same page the [sn_reading_time] resolver would
-	// (post_type 'page', any status) and return a uniform minutes=0 unless it
-	// is publicly viewable — so "exists but private" is indistinguishable from
-	// "doesn't exist".
+	// v9.15.6: public entries only. The ability needs only the `read` capability,
+	// so an entry that is not public answers minutes=0, the same as a slug that
+	// matches nothing. Only the integer minutes is returned, never content.
 	//
-	// v9.15.6: PUBLIC-ONLY, matching the plugin v4.14.5 [sn_reading_time]
-	// resolver, which returns empty for any non-public post regardless of cap.
-	// A read_post allowance here would be dead (the resolver blocks it
-	// downstream) and would make the two layers' policies diverge. (Contrast
-	// get-active-template-structure, which computes in-theme and can honor
-	// read_post.) Only the integer minutes is ever returned, never content.
-	// v11.2.2: resolve PAGES first (the original surface), then POSTS.
-	// get_page_by_path() filters by post_type, so the page-only lookup
-	// never resolved a published post — live over MCP every real post
-	// returned the uniform minutes=0 (found on
-	// provenance-signs-the-claim-not-the-truth, 556 words).
+	// v11.2.2: look for a PAGE first, then for a POST, because
+	// get_page_by_path() filters by post_type.
 	$post = get_page_by_path( $slug, OBJECT, 'page' );
 	if ( ! $post ) {
 		$post = get_page_by_path( $slug, OBJECT, 'post' );

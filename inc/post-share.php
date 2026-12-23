@@ -27,9 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * [sn_note_share] — copy-permalink + Web Share row for the queried Note.
  *
- * Single-post only (is_singular('post')); returns '' everywhere else so the
- * shortcode is inert on pages, archives, and the home/list views even if the
- * token ever leaks into a shared template part.
+ * Single-post only (is_singular('post')): returns '' on pages, archives and the
+ * home/list views, also when a shared template part holds it.
  *
  * Text-only labels (no icons), brutalist styling lives in components-07-note-share-reply.css.
  *

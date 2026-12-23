@@ -15,9 +15,8 @@
  * and the click counts as an aggregate 'reply-note' conversion via the same
  * data-sn-goal hook the contact aliases use (DNT/GPC gate applies).
  *
- * Single-post only: the shortcode returns '' anywhere else, so the token is
- * inert if it ever leaks out of parts/post-closing.html (the [sn_note_share]
- * posture).
+ * Single-post only: the shortcode returns '' anywhere else, as [sn_note_share]
+ * does.
  *
  * @package SignalNoise
  * @since 12.9.0

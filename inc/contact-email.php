@@ -113,7 +113,7 @@ function sn_email_markup( $user, $domain, $args = array() ) {
 /**
  * [sn_email user="research" domain="juanlentino.com"] — one client-assembled
  * alias. `domain` defaults to SN_EMAIL_DEFAULT_DOMAIN. Returns '' for a missing
- * user so a malformed shortcode cannot leak a broken element.
+ * user, so a malformed shortcode prints nothing.
  *
  * @param array|string $atts
  * @return string

@@ -29,9 +29,8 @@ function sn_theme_ability_design_system_summary( $input = array() ) {
 
 	// Never format a plausible-looking empty document. A hollow read (no
 	// colors, no named font family/size) is a failure of the read, not an
-	// empty design system — surface it as the SAME design_tokens_empty
-	// error sn_theme_ability_design_tokens() itself guards against, so
-	// this holds even if that guard is ever bypassed or regresses.
+	// empty design system: return the SAME design_tokens_empty error that
+	// sn_theme_ability_design_tokens() returns for it.
 	if ( ! sn_theme_design_tokens_has_content( $tokens ) ) {
 		return new WP_Error(
 			'design_tokens_empty',
