@@ -34,7 +34,7 @@ The same account, with the site's own pages on what each system does and proves,
 
 ## Stack
 
-- WordPress 7.0+ FSE block theme, **tested up to 7.2** (`style.css` `Tested up to`) · PHP 8.3+
+- WordPress 7.2+ FSE block theme, **tested up to 7.2** (`style.css` `Tested up to`) · PHP 8.3+
 - Vanilla CSS + JS — no build step, no framework, no jQuery
 - Inlined critical CSS + one combined, minified stylesheet the theme builds itself (`inc/asset-combine.php`, which falls back to the per-file enqueues); View Transitions for soft navigation
 - Edge-cached via Cloudflare

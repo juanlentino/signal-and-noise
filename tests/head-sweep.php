@@ -142,7 +142,7 @@ require __DIR__ . '/../inc/frontend-filters.php';
 ok( removed_has( 'wp_head', 'wp_generator' ), 'existing wp_generator strip still present (sanity)' );
 ok( removed_has( 'wp_head', 'rsd_link' ), 'A4: rsd_link (EditURI/RSD) removed from wp_head' );
 // 2026.10: core stopped hooking wlwmanifest_link in WP 6.3 (and deprecated it);
-// the theme requires 7.0, so removing it was dead code with a false comment.
+// the theme requires 7.2, so removing it was dead code with a false comment.
 ok( ! removed_has( 'wp_head', 'wlwmanifest_link' ), 'no dead remove_action for wlwmanifest_link (core dropped the hook in WP 6.3)' );
 
 // The site has no comments by design, so core's "Comments Feed" head link

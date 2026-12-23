@@ -3,7 +3,7 @@
  * The linter grades against the floors the theme declares.
  *
  * WHY (2026.10, theme audit P3-6): phpcs.xml.dist said minimum_wp_version 6.4
- * and testVersion 8.0- while style.css and readme.txt declare WP 7.0 and PHP
+ * and testVersion 8.0- while style.css and readme.txt declared WP 7.0 and PHP
  * 8.3. So WPCS graded a function deprecated in 6.5 to 7.0 as a warning, and
  * PHPCompatibility would reject valid 8.1 to 8.3 syntax. The floors are read
  * from style.css, so a future bump there fails here until the linter follows.

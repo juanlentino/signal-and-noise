@@ -24,13 +24,11 @@
  * assets/css/layout.css). The hrefs are path-relative and resolve against
  * the current origin.
  *
- * Why the marks are still literals and not wp_get_icon(): the 7.1 icon
- * registry sanitizes every icon through a fixed allowlist (svg, path,
- * polygon; no stroke attributes, no circle), which strips these stroked
- * marks to unfilled paths. Registering them needs a redraw as filled
- * paths and a pixel acceptance, and a floor of 7.1 or a function_exists
- * guard; both are the owner call the issue names. When that lands, each
- * <svg> below becomes one wp_get_icon() call and nothing else moves.
+ * Why the marks are still literals and not wp_get_icon(): that move is the
+ * owner call the issue names. WordPress 7.2's icon registry keeps strokes and
+ * circles, so the marks need no redraw, only a pixel acceptance (it reorders
+ * their attributes). When that lands, each <svg> below becomes one
+ * wp_get_icon() call and nothing else moves.
  *
  * @package SignalNoise
  */

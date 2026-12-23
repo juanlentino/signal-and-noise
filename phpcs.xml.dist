@@ -87,5 +87,5 @@
 	<config name="testVersion" value="8.3-"/>
 	<rule ref="PHPCompatibilityWP"/>
 
-	<config name="minimum_wp_version" value="7.0"/>
+	<config name="minimum_wp_version" value="7.2"/>
 </ruleset>
