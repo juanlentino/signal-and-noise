@@ -926,28 +926,17 @@
 /* --- FRONTMATTER SPEC CARD (parts/post-frontmatter.html) --- */
 
 .sn-post-frontmatter {
-	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem;
-	margin-bottom: var(--wp--custom--air--xs);
 }
 .sn-post-frontmatter > * {
-	font-family: 'DM Mono', 'Courier New', monospace;
 	font-size: max(var(--wp--preset--font-size--eyebrow), 11px);
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
 	text-transform: uppercase;
-	margin: 0;
 }
 .sn-post-frontmatter__date {
-	color: var(--wp--preset--color--blood);
 	font-weight: 500;
-}
-.sn-post-frontmatter__divider {
-	color: var(--wp--preset--color--rust);
-}
-.sn-post-frontmatter__rt {
-	color: var(--wp--preset--color--blood);
 }
 .sn-post-frontmatter__updated {
 	color: var(--wp--preset--color--rust);

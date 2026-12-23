@@ -76,7 +76,6 @@ body * {
 }
 
 /* ── Strip site chrome + navigational affordances paper can't use. ── */
-.sn-skip-link,
 #wp-skip-link,
 header.wp-block-template-part,
 .sn-header,

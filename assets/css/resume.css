@@ -43,9 +43,6 @@
 }
 
 @media (max-width: 899.98px) {
-	.sn-resume-hero-split {
-		flex-wrap: wrap;
-	}
 	.sn-resume-hero-split > .wp-block-column {
 		flex-basis: 100% !important;
 	}
@@ -328,19 +325,6 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	align-items: center;
 	gap: 1.25rem;
 	flex-wrap: wrap;
-}
-.sn-resume-download > a:first-child {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--wp--preset--color--rust);
-	text-decoration: none;
-}
-@media (hover: hover) {
-	.sn-resume-download > a:first-child:hover {
-		color: var(--wp--preset--color--blood);
-	}
 }
 /* Outranks the combined sheet's `.wp-block-file a.wp-block-file__button`
    (0,2,1) — hence the qualified (0,3,1) selector, not vanity nesting. */

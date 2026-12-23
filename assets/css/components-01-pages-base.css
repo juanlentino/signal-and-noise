@@ -1,23 +1,8 @@
 /* ============================================
    SIGNAL & NOISE — Components
-   About portrait, service cards, process strip, buttons, separators,
-   images, embeds, PDF viewer. Discrete UI components.
+   Service cards, buttons, images, embeds, PDF viewer.
+   Discrete UI components.
    ============================================ */
-
-/* ============================================
-   ABOUT PORTRAIT
-   ============================================ */
-
-.sn-about-portrait img {
-	filter: grayscale(20%) contrast(1.1);
-	transition: filter 0.6s ease;
-}
-
-@media (hover: hover) {
-	.sn-about-portrait:hover img {
-		filter: grayscale(0%) contrast(1);
-	}
-}
 
 /* ============================================
    SERVICE CARDS
@@ -28,11 +13,6 @@
    beside the transforms they animate — a transition for motion that reduced-
    motion users never receive is inert, but pairing them keeps the motion
    scan (tests/motion-pairing.php) honest without HTML knowledge. */
-
-.sn-service-image img {
-	filter: grayscale(40%) contrast(1.1);
-	transition: filter 0.5s ease; /* non-vestibular; stays ungated */
-}
 
 @media (hover: hover) {
 	.wp-block-column:hover .sn-service-image img {

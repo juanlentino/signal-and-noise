@@ -175,11 +175,6 @@ summary:focus-visible {
 	to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes slideInLeft {
-	from { opacity: 0.01; transform: translateX(-40px); }
-	to { opacity: 1; transform: translateX(0); }
-}
-
 @keyframes glitchFlicker {
 	0%, 100% { opacity: 1; }
 	92% { opacity: 1; }
@@ -187,16 +182,6 @@ summary:focus-visible {
 	94% { opacity: 1; transform: translateX(1px); }
 	95% { opacity: 0.9; }
 	96% { opacity: 1; transform: translateX(0); }
-}
-
-/* The glow follows `blood`, which inverts: #e00404 on light, #ff4c47 on dark.
-   Hardcoded, this halo stayed the LIGHT red around an element that had already
-   turned — the same half-migration as converting a surface and leaving its ink.
-   color-mix on the token is the pattern this repo already uses for a token at
-   partial alpha (command-palette.css, components-*.css). */
-@keyframes pulseGlow {
-	0%, 100% { text-shadow: 0 0 8px color-mix( in srgb, var(--wp--preset--color--blood) 20%, transparent ); }
-	50% { text-shadow: 0 0 20px color-mix( in srgb, var(--wp--preset--color--blood) 40%, transparent ), 0 0 40px color-mix( in srgb, var(--wp--preset--color--blood) 10%, transparent ); }
 }
 
 /* No load-in fade on block groups, columns, images or covers (2026.10).
