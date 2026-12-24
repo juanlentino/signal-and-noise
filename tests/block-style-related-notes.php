@@ -101,7 +101,9 @@ if ( ! function_exists( 'wp_enqueue_block_style' ) ) {
 }
 if ( ! function_exists( 'add_action' ) ) {
 	function add_action( $hook, $cb ) {
-		$GLOBALS['__bsrn_init'][] = $cb;
+		if ( 'init' === $hook ) {
+			$GLOBALS['__bsrn_init'][] = $cb;
+		}
 	}
 }
 if ( ! function_exists( 'get_theme_file_uri' ) ) {

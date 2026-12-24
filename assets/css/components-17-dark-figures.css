@@ -92,7 +92,8 @@ img.sn-img-dim {
    here, and so are the literals that only the dark rules below give a palette
    color. */
 @media (forced-colors: active) {
-	.sn-note-single .entry-content svg {
+	.sn-note-single .entry-content svg,
+	.sn-provenance-svg {
 		--wp--preset--color--void: Canvas;
 		--wp--preset--color--bone: CanvasText;
 		--wp--preset--color--rust: CanvasText;

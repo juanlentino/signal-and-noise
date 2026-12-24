@@ -73,7 +73,7 @@ add_action( 'init', 'sn_register_block_styles' );
 function sn_shorten_inlined_block_styles() {
 	$theme = get_theme_file_uri() . '/';
 	foreach ( wp_styles()->registered as $style ) {
-		if ( false === $style->src && str_starts_with( $style->extra['inlined_src'] ?? '', $theme ) ) {
+		if ( str_starts_with( $style->extra['inlined_src'] ?? '', $theme ) ) {
 			$style->extra['after'] = array_map( 'sn_css_minify', $style->extra['after'] );
 		}
 	}

@@ -150,7 +150,8 @@ ok( false !== strpos( $figures, '[data-theme="dark"]' ) && false === strpos( $pr
  *    a drawing. Inside a drawing the palette takes the system's colors, whatever the
  *    reader chose, and so do the literals that have no palette color in light ── */
 $forced = preg_match( '/@media\s*\(forced-colors:\s*active\)\s*(\{(?:[^{}]++|(?1))*\})/', $figures, $fm ) ? $fm[1] : '';
-$tokens = preg_match( '/\.sn-note-single \.entry-content svg\s*\{([^}]*)\}/', $forced, $tm ) ? $tm[1] : '';
+$tokens = preg_match( '/\.sn-note-single \.entry-content svg,\s*\.sn-provenance-svg\s*\{([^}]*)\}/', $forced, $tm ) ? $tm[1] : '';
+ok( 6 === substr_count( $forced, '{' ), 'high contrast mode: one rule for the palette and four for the literals, nothing after them' );
 foreach ( array( 'void' => 'Canvas', 'bone' => 'CanvasText', 'rust' => 'CanvasText', 'blood' => 'CanvasText' ) as $slug => $color ) {
 	ok( 1 === preg_match( '/--wp--preset--color--' . $slug . ':\s*' . $color . ';/', $tokens ), "high contrast mode: $slug is $color inside a drawing" );
 }
@@ -165,7 +166,7 @@ foreach ( array( 'fill', 'stroke' ) as $prop ) {
 $rest = str_replace( $forced, '', $figures );
 $rest = preg_replace( '/:root(\[data-theme="dark"\]|:not\(\[data-theme="light"\]\))[^{]*\{[^}]*\}/s', '', $rest );
 $rest = preg_replace( '/\.sn-note-single \.entry-content svg text\[fill="#fff"\],\s*\.sn-note-single \.entry-content svg text\[fill="white"\]\s*\{[^}]*\}/', '', $rest );
-ok( '' !== $forced && 0 === preg_match( '/svg[^{},]*\[(?:fill|stroke)=/', $rest ), 'no other rule changes a literal color of a drawing, so light mode renders it as authored' );
+ok( '' !== $forced && 0 === preg_match( '/svg[^{}]*\[(?:fill|stroke)=/', $rest ), 'no other rule changes a literal color of a drawing, so light mode renders it as authored' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

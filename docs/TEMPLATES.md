@@ -49,9 +49,10 @@ is here. `tests/templates-print-no-notes.php` keeps it that way.
 
 - `home.html` has its `h1` typed in: `wp:post-title` would print the title of
   the first note there. `page-notes.html` can use `wp:post-title`.
-- The reading times of the two essays come from `[sn_reading_time slug="..."]`,
-  so they are the same figure everywhere.
-- The essay cards link to the essays on this site, not to SSRN.
+- `home.html` has one essay card, which leads to `/provenance/`.
+- In `page-notes.html` the two essay cards lead to the essays on this site, not
+  to SSRN. Their reading times come from `[sn_reading_time slug="..."]`, so
+  they are the same figure everywhere.
 
 ## templates/single.html
 

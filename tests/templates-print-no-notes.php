@@ -41,6 +41,7 @@ ok( 0 === $fail, 'no template file prints a note' );
 
 // Block sheets, as core leaves them in the queue after wp_maybe_inline_styles().
 define( 'ABSPATH', '/' );
+set_error_handler( static function ( $level, $message ) { ok( false, "PHP says: $message" ); return true; } );
 $GLOBALS['hooks'] = array();
 function add_action( $hook, $cb, $priority = 10 ) { $GLOBALS['hooks'][ $hook ][] = array( $cb, $priority ); }
 function get_theme_file_uri( $path = '' ) { return 'https://example.test/wp-content/themes/signal-and-noise' . ( $path ? "/$path" : '' ); }
@@ -65,12 +66,14 @@ $after = array_map( static fn( $s ) => $s->extra['after'][0] ?? '', $GLOBALS['qu
 ok( '.a{color: red}' === $after['ours'], 'a block sheet of the theme is printed without its notes' );
 ok( $css === $after['core'] && $css === $after['inline'], 'the styles of others stay as they are' );
 
-// What the shortening may not touch: text in quotes that holds what it changes.
+// The shortening does not know what stands in quotes, so no sheet may hold there what it changes.
+$changed = static function ( $css ) {
+	preg_match_all( '~"[^"\n]*"|\'[^\'\n]*\'|/\*.*?\*/~s', $css, $m );
+	return array_filter( $m[0], static fn( $q ) => '/' !== $q[0] && preg_match( '~\s{2}|[{};]|/\*~', $q ) );
+};
+ok( 2 === count( $changed( '/* "a  b" */ .a::before { content: "a; b" } .b::before { content: "/* c */" } .c::before { content: "d" }' ) ), 'the search finds quoted text with a semicolon and with a comment, not a quote inside a note' );
 foreach ( array_merge( glob( "$root/blocks/*/style.css" ), glob( "$root/assets/css/blocks/*.css" ) ) as $file ) {
-	$text = preg_replace( '~/\*.*?\*/~s', '', file_get_contents( $file ) );
-	preg_match_all( '/"[^"\n]*"|\'[^\'\n]*\'/', $text, $quoted );
-	$bad = array_filter( $quoted[0], static fn( $q ) => preg_match( '/\s{2}|[{};]/', $q ) );
-	ok( array() === $bad, substr( $file, strlen( $root ) + 1 ) . ': no quoted text that shortening would change' );
+	ok( array() === $changed( file_get_contents( $file ) ), substr( $file, strlen( $root ) + 1 ) . ': no quoted text that shortening would change' );
 }
 
 echo "\n--- $pass passed, $fail failed ---\n";
