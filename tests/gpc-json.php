@@ -5,7 +5,8 @@
  * inc/gpc-json.php serves the Global Privacy Control support resource
  * (https://globalprivacycontrol.github.io/gpc-spec/): {"gpc":true,"lastUpdate":"…"}.
  * The server-side DECLARATION counterpart to the beacon's client-side GPC bail.
- * Mirrors security-txt.php — virtual route + status_header(200) (gotcha #40).
+ * Its path is a rewrite rule (tests/machine-routes.php); here the handler answers
+ * the sn_machine query var.
  *
  * @since theme v10.19.0
  */
@@ -21,18 +22,20 @@ $pass = 0; $fail = 0;
 function ok( $cond, $msg ) { global $pass, $fail; if ( $cond ) { $pass++; echo "PASS: $msg\n"; } else { $fail++; echo "FAIL: $msg\n"; } }
 
 // --- Stub WP primitives ---
-$GLOBALS['__status'] = 0;
 function add_action() { return true; }
-function status_header( $code ) { $GLOBALS['__status'] = (int) $code; }
+function get_query_var( $name ) { return 'sn_machine' === $name ? $GLOBALS['__route'] : ''; }
 function wp_json_encode( $data ) { return json_encode( $data ); }
+// The sender asks for the machine lifetime before it prints. The handler exits
+// after the sender, so the throw is how a served request shows here.
+$GLOBALS['__throw'] = true;
+function sn_edge_cache_send_machine() { if ( $GLOBALS['__throw'] ) { throw new RuntimeException( 'served' ); } }
+function serves( $route ) { $GLOBALS['__route'] = $route; try { sn_gpc_json_maybe_serve(); } catch ( RuntimeException $e ) { return true; } return false; }
 
 require __DIR__ . '/../inc/gpc-json.php';
 
-// --- Route matcher ---
-ok( sn_gpc_json_is_request( '/.well-known/gpc.json' ) === true, 'matches the canonical /.well-known/gpc.json' );
-ok( sn_gpc_json_is_request( '/.well-known/gpc.json?x=1' ) === true, 'matches with a query string' );
-ok( sn_gpc_json_is_request( '/gpc.json' ) === false, 'rejects the non-well-known top-level path' );
-ok( sn_gpc_json_is_request( '/' ) === false, 'rejects site root' );
+// --- Handler ---
+ok( serves( 'gpc' ), 'answers on its own route, and asks for the machine lifetime' );
+ok( ! serves( '' ) && ! serves( 'agents' ) && ! serves( array( 'gpc' ) ), 'and on nothing else' );
 
 // --- Body is valid JSON declaring GPC support with a FIXED (non-request-time) lastUpdate ---
 $body    = sn_gpc_json_body();
@@ -42,9 +45,10 @@ ok( isset( $decoded['gpc'] ) && $decoded['gpc'] === true, 'declares gpc: true' )
 ok( isset( $decoded['lastUpdate'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $decoded['lastUpdate'] ) === 1, 'lastUpdate is a YYYY-MM-DD date' );
 ok( sn_gpc_json_body() === $body, 'body is stable across calls (not request-time derived, so it caches)' );
 
-// --- send() sets 200 (gotcha #40) ---
-ob_start(); sn_gpc_json_send(); ob_end_clean();
-ok( $GLOBALS['__status'] === 200, 'send() calls status_header(200)' );
+// --- send() prints that body and nothing else ---
+$GLOBALS['__throw'] = false;
+ob_start(); sn_gpc_json_send(); $sent = ob_get_clean();
+ok( $body === $sent, 'send() prints the body' );
 
 $report = ob_get_clean();
 echo $report;

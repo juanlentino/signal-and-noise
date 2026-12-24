@@ -56,9 +56,7 @@ function sn_gh_theme_version_watchdog() {
 		// automatically). Bug surfaced when the theme name in style.css
 		// had a literal &amp; entity that double-encoded on display;
 		// fixing the header alone wasn't enough — the cache was stale.
-		if ( function_exists( 'wp_clean_themes_cache' ) ) {
-			wp_clean_themes_cache();
-		}
+		wp_clean_themes_cache();
 		update_option( SN_GH_THEME_LAST_SEEN_OPT, $current );
 	}
 }

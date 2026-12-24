@@ -49,6 +49,7 @@ ok( false === strpos( $es, 'data-hint' ) && false === strpos( $es, 'aria-label' 
 $css = (string) preg_replace( '#/\*.*?\*/#s', '', snt_components_source() );
 ok( 1 === preg_match( '/\.wp-block-navigation-item__content\[data-hint\]:focus-visible::before[^{]*\{[^}]*content:\s*attr\(data-hint\)/', $css ), 'the Notas hint shows on keyboard focus, from data-hint' );
 ok( 1 === preg_match( '/@media \(hover: hover\)\s*\{[^@]*\.wp-block-navigation-item__content\[data-hint\]:hover::before/', $css ), '...and on hover where the pointer hovers' );
+ok( 1 === preg_match( '/__content\[data-hint\]::before,\s*\.sn-lang-switch__seg\.is-unavailable::after\s*\{([^}]*)\}/', $css, $hint ) && ! str_contains( $hint[1], 'content:' ), '...and never at rest, on Notas or on ES: the box is declared without content' );
 ok( 0 === preg_match( '/navigation-item__content\[data-hint\][^{,]*::after/', $css ), 'the hint never takes ::after, the nav link\'s underline (hidden with !important in the open menu)' );
 ok( false === strpos( $es, 'hreflang' ), 'a link to a published Spanish page carries no hreflang="en"' );
 ok( $li === sn_lang_nav_link_html( $li, 'Gallery', '/gallery', '', '/musica' ), 'an unknown link is left alone' );

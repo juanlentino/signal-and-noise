@@ -79,7 +79,7 @@
 }
 /* A COMPACT recovery list — NOT the giant notes-index heading treatment. The
    shortcode reuses .sn-notes-row markup, but the compact title rule is
-   .sn-related-notes-scoped, so on the 404 the <h2> titles fall back to the full
+   scoped to .sn-related-notes, so on the 404 the <h2> titles fall back to the full
    heading step (the "huge fonts"). Scope a small, scannable treatment here. */
 .sn-404-suggestions .sn-notes-row {
 	display: flex;

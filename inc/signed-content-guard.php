@@ -69,7 +69,7 @@ function sn_signed_content_is_signed() {
 		return true;
 	}
 	// The theme's own reader: it trims, so whitespace-only meta is not a UID.
-	return is_singular( 'page' ) && function_exists( 'sn_theme_note_uid' ) && '' !== sn_theme_note_uid( (int) get_queried_object_id() );
+	return is_singular( 'page' ) && '' !== sn_theme_note_uid( (int) get_queried_object_id() );
 }
 
 /**

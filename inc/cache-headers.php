@@ -11,14 +11,13 @@
  * sent then (Breeze is inactive since 2026-10-13; unlisted feeds now get the
  * theme's own no-cache, see the 'nocache' kind in inc/cache-headers-rules.php).
  *
- * TWO HEADERS, because two caches sit in front of WordPress and only one of
- * them should keep the page:
+ * TWO HEADERS, because only Cloudflare should keep the page:
  *
  *   Cache-Control: public, max-age=0
- *     What browsers and Varnish read. No s-maxage, ever: Varnish passes HTML
- *     through today and its only reliable purge is the manual one, so a shared
- *     lifetime here would have it holding pages no save clears. s-maxage also
- *     switches stale serving OFF at Cloudflare (it implies proxy-revalidate).
+ *     What browsers read, and any cache between Cloudflare and WordPress. No
+ *     s-maxage, ever: a save purges Cloudflare, so a shared lifetime here would
+ *     let another cache hold pages that no save clears. s-maxage also switches
+ *     stale serving OFF at Cloudflare (it implies proxy-revalidate).
  *
  *   Cloudflare-CDN-Cache-Control: max-age=N, stale-while-revalidate=M, stale-if-error=K
  *     What Cloudflare alone reads, in place of Cache-Control, and does not

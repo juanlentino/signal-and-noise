@@ -48,20 +48,17 @@ function sn_theme_pillar_descriptors() {
 if ( ! function_exists( 'wp_json_encode' ) ) {
 	function wp_json_encode( $v, $f = 0, $d = 512 ) { return json_encode( $v, $f, $d ); }
 }
-$GLOBALS['__qargs']     = null;    // Args of the FIRST (recent) query per build.
-$GLOBALS['__qargs_all'] = array(); // Full history: [0] recent, [1] notes.
+$GLOBALS['__qargs_all'] = array(); // The args of every query a build makes.
+$GLOBALS['__corpus']    = 2;       // How many published notes there are.
 class WP_Query {
-	public $posts;
+	public $posts = array();
 	public function __construct( $args ) {
-		if ( null === $GLOBALS['__qargs'] ) {
-			$GLOBALS['__qargs'] = $args;
-		}
 		$GLOBALS['__qargs_all'][] = $args;
-		$this->posts = array( (object) array( 'ID' => 1 ), (object) array( 'ID' => 2 ) );
+		$n = min( $GLOBALS['__corpus'], $args['posts_per_page'] ?: 10 ); // Core reads 0 as the site's own posts per page.
+		for ( $id = 1; $id <= $n; $id++ ) { $this->posts[] = (object) array( 'ID' => $id ); }
 	}
 }
 function reset_qargs() {
-	$GLOBALS['__qargs']     = null;
 	$GLOBALS['__qargs_all'] = array();
 }
 function wp_reset_postdata() {}
@@ -74,9 +71,6 @@ ok( $data['notesUrl'] === 'https://x.test/notes/', 'notesUrl is /notes/' );
 ok( count( $data['pillars'] ) === 2, 'pillars from descriptors' );
 ok( $data['pillars'][0]['u'] === 'https://x.test/provenance/over-detection/', 'pillar slug → home_url(/slug/)' );
 ok( $data['recent'][0]['t'] === 'A & B', 'recent titles HTML-decoded' );
-ok( $GLOBALS['__qargs']['posts_per_page'] === 8, 'recent query bounded to 8' );
-ok( $GLOBALS['__qargs']['no_found_rows'] === true, 'recent query uses no_found_rows' );
-ok( $GLOBALS['__qargs']['post_status'] === 'publish', 'recent query is publish-only' );
 
 // XSS contract: JSON_HEX_TAG neutralizes a </script> in a title.
 $enc = wp_json_encode( array( 't' => '</script>' ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES );
@@ -92,15 +86,18 @@ ok( strpos( $cmdk_src, "add_action( 'wp_footer'" ) === false, 'trigger is no lon
 $pal_css = file_get_contents( __DIR__ . '/../assets/css/command-palette.css' );
 ok( ! preg_match( '/\.sn-cmdk-trigger\s*\{[^}]*position\s*:\s*fixed/s', $pal_css ), 'trigger is no longer position:fixed' );
 
-// v9.12.0: recent-notes count honors sn_palette_recent_count (default 8).
-reset_qargs();
-$GLOBALS['__filters']['sn_palette_recent_count'] = 4;
-sn_cmdk_build_data();
-ok( (int) $GLOBALS['__qargs']['posts_per_page'] === 4, 'palette: recent query honors sn_palette_recent_count=4' );
-reset_qargs();
-$GLOBALS['__filters'] = array();
-sn_cmdk_build_data();
-ok( (int) $GLOBALS['__qargs']['posts_per_page'] === 8, 'palette: default recent count is 8' );
+// v9.12.0: recent-notes count honors sn_palette_recent_count (default 8). The
+// companion plugin allows 0 to 20; 0 lists none.
+$GLOBALS['__corpus'] = 25;
+$data = sn_cmdk_build_data();
+ok( 8 === count( $data['recent'] ), 'palette: default recent count is 8' );
+foreach ( array( 0, 8, 20 ) as $n ) {
+	$GLOBALS['__filters']['sn_palette_recent_count'] = $n;
+	$data = sn_cmdk_build_data();
+	ok( $n === count( $data['recent'] ) && array_slice( $data['notes'], 0, $n ) === $data['recent'], "palette: sn_palette_recent_count=$n lists the $n newest notes" );
+	ok( 25 === count( $data['notes'] ), "palette: and notes still carries all 25 (count $n)" );
+}
+$GLOBALS['__corpus'] = 2;
 
 // v9.12.0: enable/disable kill-switch (default on).
 $GLOBALS['__filters'] = array();
@@ -121,8 +118,8 @@ ok( count( $notes ) === 2, 'notes: one entry per returned post' );
 ok( isset( $notes[0]['t'], $notes[0]['u'] ) && count( $notes[0] ) === 2, 'notes: entries are exactly {t,u}' );
 ok( ( $notes[0]['t'] ?? '' ) === 'A & B', 'notes: titles HTML-decoded like recent' );
 ok( ( $notes[0]['u'] ?? '' ) === 'https://x.test/notes/n1/', 'notes: u is the permalink' );
-ok( count( $GLOBALS['__qargs_all'] ) === 2, 'notes: exactly two queries per build (recent + notes)' );
-$nq = $GLOBALS['__qargs_all'][1] ?? array();
+ok( count( $GLOBALS['__qargs_all'] ) === 1, 'notes: exactly one query per build (recent is its start)' );
+$nq = $GLOBALS['__qargs_all'][0] ?? array();
 ok( (int) ( $nq['posts_per_page'] ?? 0 ) === 200, 'notes: query bounded to 200' );
 ok( ( $nq['no_found_rows'] ?? false ) === true, 'notes: query uses no_found_rows' );
 ok( ( $nq['post_status'] ?? '' ) === 'publish', 'notes: query is publish-only' );
@@ -132,11 +129,11 @@ ok( ( $nq['orderby'] ?? '' ) === 'date' && ( $nq['order'] ?? '' ) === 'DESC', 'n
 reset_qargs();
 $GLOBALS['__filters']['sn_palette_notes_cap'] = 50;
 sn_cmdk_build_data();
-ok( (int) ( $GLOBALS['__qargs_all'][1]['posts_per_page'] ?? 0 ) === 50, 'notes: cap honors sn_palette_notes_cap=50' );
+ok( (int) ( $GLOBALS['__qargs_all'][0]['posts_per_page'] ?? 0 ) === 50, 'notes: cap honors sn_palette_notes_cap=50' );
 reset_qargs();
 $GLOBALS['__filters']['sn_palette_notes_cap'] = 10000;
 sn_cmdk_build_data();
-ok( (int) ( $GLOBALS['__qargs_all'][1]['posts_per_page'] ?? 0 ) === 200, 'notes: cap is hard-clamped at 200 even when filtered higher' );
+ok( (int) ( $GLOBALS['__qargs_all'][0]['posts_per_page'] ?? 0 ) === 200, 'notes: cap is hard-clamped at 200 even when filtered higher' );
 $GLOBALS['__filters'] = array();
 
 // ── v11.2.0: JS source contract — vanilla ranking, XSS discipline intact ──
@@ -151,24 +148,17 @@ ok( strpos( $js, "type: 'search'" ) !== false, 'js: the /notes/?s= search action
 // eval, no WASM, no workers smuggling a model in.
 ok( ! preg_match( '/\bfetch\s*\(|XMLHttpRequest|WebAssembly|importScripts|\beval\s*\(/', $js ), 'js: no network/eval/WASM — vanilla arithmetic only (no-model commitment)' );
 
-// ── v11.4.6: CMA audit 2026-08-05 follow-ups (theme INFO-1 + INFO-3) ──
-// INFO-1: all three corpus arrays normalize titles the same way. `recent` and
-// `notes` already decoded; `pillars` passed the descriptor title through raw, so a
-// pillar whose title had been wptexturized would render its entity literally in the
-// palette (textContent, so cosmetic — never an injection).
+// ── v11.4.6: titles and entries with a password ──
+// All three lists decode titles the same way: the script writes them as plain text,
+// so an encoded character would show as its code.
 reset_qargs();
 $GLOBALS['__filters'] = array();
 $data = sn_cmdk_build_data();
 ok( ( $data['pillars'][0]['t'] ?? '' ) === 'Provenance & Detection', 'pillars: titles HTML-decoded like recent/notes (uniform normalization)' );
 
-// INFO-3: protected posts never ride a bulk corpus surface. Not a live leak — only
-// titles and permalinks are emitted, and WP treats those as public — but the
-// convention is that every corpus query states it, so a future change that starts
-// emitting excerpts cannot silently widen the surface. Mirrors the gates already on
-// inc/feed-json.php and inc/llms-txt.php.
-$rq = $GLOBALS['__qargs_all'][0] ?? array();
-$nq = $GLOBALS['__qargs_all'][1] ?? array();
-ok( false === ( $rq['has_password'] ?? null ), 'recent: query excludes password-protected posts' );
+// Entries with a password are left out of the list, as in inc/feed-json.php and
+// inc/llms-txt.php.
+$nq = $GLOBALS['__qargs_all'][0] ?? array();
 ok( false === ( $nq['has_password'] ?? null ), 'notes: query excludes password-protected posts' );
 
 // 2026-10-16 (CSP prep): the palette data is a JSON data island printed at
@@ -176,7 +166,7 @@ ok( false === ( $nq['has_password'] ?? null ), 'notes: query excludes password-p
 // 'unsafe-inline' does not block it. The JS reads #sn-cmdk-data.
 $GLOBALS['__scripts'] = array(); $GLOBALS['__inline'] = array();
 function wp_enqueue_style() {}
-function wp_enqueue_script( $h, $src = '', $deps = array() ) { $GLOBALS['__scripts'][] = $h; $GLOBALS['__script_deps'][ $h ] = $deps; }
+function wp_enqueue_script( $h, $src = '', $deps = array(), $ver = false, $args = array() ) { $GLOBALS['__scripts'][] = $h; $GLOBALS['__script_deps'][ $h ] = $deps; $GLOBALS['__script_args'][ $h ] = $args; }
 function wp_register_script( $h, $src = '' ) { $GLOBALS['__registered_scripts'][ $h ] = $src; }
 function wp_add_inline_script( $h, $d, $pos = 'after' ) { $GLOBALS['__inline'][ $h ] = $d; }
 function get_theme_file_uri( $p = '' ) { return 'https://x.test/' . $p; }
@@ -190,6 +180,7 @@ $GLOBALS['__filters'] = array();
 reset_qargs();
 sn_cmdk_enqueue();
 ok( in_array( 'sn-command-palette', $GLOBALS['__scripts'], true ), 'enqueue: the palette script is enqueued' );
+ok( array( 'in_footer' => true, 'strategy' => 'defer' ) === $GLOBALS['__script_args']['sn-command-palette'], 'enqueue: in the footer, deferred (it looks for the footer button as soon as it runs)' );
 ok( array( 'sn-keys' ) === ( $GLOBALS['__script_deps']['sn-command-palette'] ?? null ) && isset( $GLOBALS['__registered_scripts']['sn-keys'] ), 'enqueue: the palette depends on the registered sn-keys helper (2026-10-31)' );
 ok( ! isset( $GLOBALS['__inline']['sn-command-palette'] ), 'enqueue: no executable inline script (window.SN_CMDK=) is attached any more' );
 ok( 1 === count( $GLOBALS['__footer'] ) && 1 === (int) $GLOBALS['__footer'][0]['pri'], 'enqueue: the island prints from ONE wp_footer callback at priority 1' );

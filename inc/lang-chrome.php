@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string
  */
 function sn_theme_t( $en, $es ) {
-	return function_exists( 'sn_theme_is_spanish' ) && sn_theme_is_spanish() ? $es : $en;
+	return sn_theme_is_spanish() ? $es : $en;
 }
 
 /**
@@ -122,7 +122,7 @@ function sn_lang_nav_link_html( $html, $label, $path, $es_url, $request ) {
 add_filter(
 	'render_block_core/navigation-link',
 	static function ( $html, $block ) {
-		if ( ! sn_theme_is_spanish() || ! function_exists( 'sn_nav_current_path' ) ) {
+		if ( ! sn_theme_is_spanish() ) {
 			return $html;
 		}
 		$path = sn_nav_current_path( (string) ( $block['attrs']['url'] ?? '' ) );

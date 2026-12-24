@@ -42,11 +42,9 @@ name: Smoke Test
 #   origin. Until the secret is set the header is simply omitted and the
 #   EDGE_BLOCK classifier keeps the build green through CF challenges.
 #
-# Security note: this workflow consumes only hardcoded URLs and a
-# masked repo secret (passed via `env:`, never inlined into the shell).
-# It deliberately does not interpolate any github.event.* fields
-# (commit messages, PR titles, branch names) into shell, so there is no
-# command-injection surface.
+# This workflow reads only fixed URLs and a masked repo secret (passed via
+# `env:`, never inlined into the shell), and puts no github.event.* field
+# (commit messages, PR titles, branch names) into the shell.
 on:
   push:
     branches: [main]
@@ -282,7 +280,7 @@ jobs:
               echo "::warning::Combined stylesheet: edge block (HTTP ${O_CODE}); inconclusive."
               warn=1
             else
-              echo "::error::Combined stylesheet: the sheet every page links answered HTTP ${O_CODE} (${ctype:-no content type}, ${O_BYTES} B): pages render unstyled."
+              echo "::error::Combined stylesheet: the shared sheet answered HTTP ${O_CODE} (${ctype:-no content type}, ${O_BYTES} B): pages render unstyled."
               echo "Result: FAIL"
               fail=1
             fi
@@ -296,9 +294,8 @@ jobs:
           # hardcoding each surface here, fetch the manifest and probe every
           # advertised URL for its expected status + content-type — so a
           # surface added via the sn_agents_surfaces filter is covered the
-          # moment it ships, and an advertised-but-404 surface (the exact
-          # "advertised resource vanished" rot class of WORDPRESS-REFERENCE
-          # gotcha #40) hard-fails.
+          # moment it ships, and an advertised surface that answers 404
+          # hard-fails.
           #
           # Data-trust note: every probed value comes from OUR OWN site over
           # HTTPS and stays in quoted shell variables (no eval, no

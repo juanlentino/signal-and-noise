@@ -13,13 +13,14 @@
  * @wordpress/commands palette — these never coexist on one document.
  *
  * Accessibility = APG dialog + combobox:
- *   - a native <dialog> opened with showModal(), so the page behind is inert
- *     (2026-10-31); focus trap, Escape restores trigger focus.
+ *   - a native <dialog> opened with showModal(), so the browser makes the page
+ *     behind inert (2026-10-31) and gives focus back to what had it when the
+ *     dialog opened. Escape closes it; Tab stays on the input.
  *   - input is role="combobox" with aria-activedescendant tracking the active
  *     option — REAL DOM focus stays on the input; options are never focused.
  *
- * XSS: option labels come from the #sn-cmdk-data island (JSON_HEX_TAG-encoded server-side)
- * and are written with textContent only — never innerHTML.
+ * Option labels come from the #sn-cmdk-data island (JSON_HEX_TAG-encoded server-side)
+ * and are written with textContent only.
  *
  * @since theme v9.11.0
  */
@@ -58,36 +59,29 @@
 	// Ranked-search cap: how many scored notes render for a query.
 	var MAX_RANKED = 8;
 
-	var root, backdrop, input, list, trigger, lastFocus;
+	var root, backdrop, input, list, trigger;
 	var items = [];      // The flat, currently-rendered model.
 	var activeIndex = -1;
 	var built = false;
-	var isOpen = false;
 
 	// ── Model ──────────────────────────────────────────────────────────────
 
-	/**
-	 * Lowercase whitespace-tokenize a query string. Plain arithmetic ranking
-	 * only — the site's public commitment: no model ever ships to the reader's
-	 * browser, so scoring is transparent token matching, nothing learned.
-	 */
 	/**
 	 * Fold a string for MATCHING only: lower case, accents removed (NFD, then
 	 * the combining marks dropped), so "musica" finds "música" and an accented
 	 * word still splits into whole words. Never used for what a row shows.
 	 */
 	function fold( s ) {
-		s = String( s ).toLowerCase();
-		return s.normalize ? s.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ) : s;
+		return String( s ).toLowerCase().normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' );
 	}
 
+	/**
+	 * The words of a query, folded. Plain arithmetic ranking only is the site's
+	 * public commitment: no model ever ships to the reader's browser, so scoring
+	 * is transparent token matching, nothing learned.
+	 */
 	function tokenize( s ) {
-		var raw = fold( s ).split( /\s+/ );
-		var out = [];
-		for ( var i = 0; i < raw.length; i++ ) {
-			if ( raw[ i ] ) { out.push( raw[ i ] ); }
-		}
-		return out;
+		return fold( s ).split( /\s+/ ).filter( Boolean );
 	}
 
 	/**
@@ -146,7 +140,7 @@
 	 */
 	function buildItems( q ) {
 		var out = [];
-		var trimmed = ( q || '' ).replace( /^\s+|\s+$/g, '' );
+		var trimmed = ( q || '' ).trim();
 		var i;
 
 		var searchItem = {
@@ -233,9 +227,7 @@
 			el.setAttribute( 'aria-selected', 'true' );
 			input.setAttribute( 'aria-activedescendant', el.id );
 			// Keep the active row in view without moving DOM focus off the input.
-			if ( el.scrollIntoView ) {
-				el.scrollIntoView( { block: 'nearest' } );
-			}
+			el.scrollIntoView( { block: 'nearest' } );
 		} else {
 			input.setAttribute( 'aria-activedescendant', '' );
 		}
@@ -262,7 +254,7 @@
 			return;
 		}
 		if ( item.type === 'search' ) {
-			var q = item.query || input.value.replace( /^\s+|\s+$/g, '' );
+			var q = item.query || input.value.trim();
 			go( ( safeUrl( data.notesUrl ) || '/notes/' ) + ( q ? '?s=' + encodeURIComponent( q ) : '' ) );
 			return;
 		}
@@ -288,47 +280,14 @@
 		return m ? '/' + m[ 1 ] : '';
 	}
 
-	// ── Open / close ───────────────────────────────────────────────────────
+	// ── Open ───────────────────────────────────────────────────────────────
 
-	function open( fromTrigger ) {
+	function open() {
 		ensureBuilt();
-		if ( isOpen ) { return; }
-		lastFocus = fromTrigger || document.activeElement;
-		isOpen = true;
 		root.showModal();
 		input.value = '';
 		render( '' );
 		input.focus();
-		document.addEventListener( 'keydown', onTrapKeydown, true );
-	}
-
-	// Also run by the dialog's close event (see ensureBuilt): a close the
-	// browser makes itself (Escape's cancel, Android back) lands here too.
-	function close() {
-		if ( ! isOpen ) { return; }
-		isOpen = false;
-		if ( root.open ) { root.close(); }
-		document.removeEventListener( 'keydown', onTrapKeydown, true );
-		if ( lastFocus && lastFocus.focus ) {
-			lastFocus.focus();
-		}
-	}
-
-	// Focus trap: the dialog has exactly one tabbable control (the input), so
-	// Tab/Shift-Tab simply re-focus it. Escape restores focus to the opener.
-	function onTrapKeydown( e ) {
-		// Composition keys belong to the IME, including Enter and Escape.
-		if ( e.isComposing || e.keyCode === 229 ) { return; }
-		if ( ! isOpen ) { return; }
-		if ( e.key === 'Escape' || e.keyCode === 27 ) {
-			e.preventDefault();
-			close();
-			return;
-		}
-		if ( e.key === 'Tab' || e.keyCode === 9 ) {
-			e.preventDefault();
-			input.focus();
-		}
 	}
 
 	// ── Build the DOM once ───────────────────────────────────────────────────
@@ -341,13 +300,9 @@
 		root.id = 'sn-cmdk';
 		root.className = 'sn-cmdk';
 		root.setAttribute( 'aria-label', t( 'Search and navigate', 'Buscar y navegar' ) );
-		// The close event is queued: after close() and a quick reopen it would
-		// arrive for a dialog that is open again, so it acts only on a closed one.
-		root.addEventListener( 'close', function () { if ( ! root.open ) { close(); } } );
 
 		backdrop = document.createElement( 'div' );
 		backdrop.className = 'sn-cmdk-backdrop';
-		backdrop.setAttribute( 'data-close', '' );
 		root.appendChild( backdrop );
 
 		var panel = document.createElement( 'div' );
@@ -397,7 +352,7 @@
 			}
 		} );
 
-		backdrop.addEventListener( 'click', close );
+		backdrop.addEventListener( 'click', function () { root.close(); } );
 
 		// Hover/click on options: track + activate via pointer.
 		list.addEventListener( 'mousemove', function ( e ) {
@@ -439,11 +394,26 @@
 	function onGlobalKeydown( e ) {
 		// Composition keys belong to the IME, including Enter and Escape.
 		if ( e.isComposing || e.keyCode === 229 ) { return; }
+		var isOpen = root && root.open;
+		// Taken here, not left to the browser, so that the key does nothing
+		// else: on macOS an Escape the page leaves alone can end full screen.
+		if ( isOpen && ( e.key === 'Escape' || e.keyCode === 27 ) ) {
+			e.preventDefault();
+			root.close();
+			return;
+		}
+		// The dialog has exactly one tabbable control (the input), so
+		// Tab/Shift-Tab simply re-focus it.
+		if ( isOpen && ( e.key === 'Tab' || e.keyCode === 9 ) ) {
+			e.preventDefault();
+			input.focus();
+			return;
+		}
 		// ⌘K / Ctrl-K — works everywhere.
 		var k = e.key ? e.key.toLowerCase() : '';
 		if ( ( e.metaKey || e.ctrlKey ) && ( k === 'k' || e.keyCode === 75 ) ) {
 			e.preventDefault();
-			isOpen ? close() : open();
+			isOpen ? root.close() : open();
 			return;
 		}
 		// "/" — only when not typing into a form field, and the palette is closed.
@@ -464,14 +434,13 @@
 		syncTriggerKeys();
 		if ( trigger ) {
 			trigger.addEventListener( 'click', function () {
-				isOpen ? close() : open( trigger );
+				// Safari does not focus a clicked button, and the dialog gives
+				// focus back to what had it when it opened.
+				trigger.focus( { preventScroll: true } );
+				root && root.open ? root.close() : open();
 			} );
 		}
 	}
 
-	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', init );
-	} else {
-		init();
-	}
+	init();
 } )();

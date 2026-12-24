@@ -27,13 +27,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 9.1.0
  */
 function sn_theme_register_ability_categories() {
-	if ( ! function_exists( 'wp_register_ability_category' ) ) {
-		return;
-	}
-	if ( ! function_exists( 'wp_has_ability_category' ) ) {
-		return;
-	}
-
 	if ( ! wp_has_ability_category( 'diagnostics' ) ) {
 		wp_register_ability_category( 'diagnostics', array(
 			'label'       => 'Diagnostics',

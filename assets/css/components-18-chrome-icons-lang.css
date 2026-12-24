@@ -21,16 +21,10 @@
 }
 
 /* ── ONE TOGGLE, TWO HOMES (v12.0.2) ───────────────────────────────────
-   The control follows whichever bar is PERSISTENT at that width.
-
-   >= 782px: the footer is fixed, so the footer instance shows.
-   <= 781px: the footer is static (v11.12.2 — a fixed footer cost 23.5%
-             of a phone screen), so it is below the fold on every page and
-             the header instance takes over.
-
-   The 781px figure is not chosen here; it is the SAME boundary that makes
-   the footer static in responsive.css. Tying both to it is what stops the
-   two from ever disagreeing about which bar a reader can actually see.
+   >= 782px: the footer's toggle shows.
+   <= 781px: the header's toggle shows. On a phone (480px and less) the footer
+             is static, below the fold of every page (responsive.css), so a
+             toggle there would be out of sight.
 
    Both instances render and both are wired, so a resize or an orientation
    change reveals an already-correct control rather than a stale one. */
@@ -86,11 +80,6 @@
 		color: var(--wp--preset--color--void);
 	}
 }
-@media (prefers-reduced-motion: reduce) {
-	.sn-lang-switch__seg {
-		transition: none;
-	}
-}
 
 /* ES on an English page with no Spanish version (every note): a disabled
    link, not a way out (inc/lang-toggle.php, owner 2026-10-18). Rust, the
@@ -112,9 +101,8 @@
 	outline: 2px solid var(--wp--preset--color--blood);
 	outline-offset: 3px;
 }
-.wp-block-navigation-item__content[data-hint]:focus-visible::before,
-.sn-lang-switch__seg.is-unavailable:focus-visible::after {
-	content: attr(data-hint);
+.wp-block-navigation-item__content[data-hint]::before,
+.sn-lang-switch__seg.is-unavailable::after {
 	position: absolute;
 	top: calc(100% + 8px);
 	right: 0;
@@ -131,25 +119,14 @@
 	background: var(--wp--preset--color--void);
 	border: 1px solid var(--wp--preset--color--bone);
 }
+.wp-block-navigation-item__content[data-hint]:focus-visible::before,
+.sn-lang-switch__seg.is-unavailable:focus-visible::after {
+	content: attr(data-hint);
+}
 @media (hover: hover) {
 	.wp-block-navigation-item__content[data-hint]:hover::before,
 	.sn-lang-switch__seg.is-unavailable:hover::after {
 		content: attr(data-hint);
-		position: absolute;
-		top: calc(100% + 8px);
-		right: 0;
-		z-index: 2;
-		width: max-content;
-		max-width: min(16rem, 80vw); /* not a track: a hint's line length, capped to the phone */
-		padding: 4px 8px;
-		font-family: var(--wp--preset--font-family--body);
-		font-size: 11px;
-		line-height: 1.4;
-		letter-spacing: 0.04em;
-		text-transform: none;
-		color: var(--wp--preset--color--bone);
-		background: var(--wp--preset--color--void);
-		border: 1px solid var(--wp--preset--color--bone);
 	}
 }
 /* The menu copy sits at the left edge of the dialog: open the hint rightward. */
@@ -160,8 +137,8 @@
 }
 /* Notas on a Spanish page: the hint hangs from the link (right-aligned, as
    Notas sits toward the right of the header row). It draws on ::before because
-   a nav link's ::after is its blood underline (layout.css, critical.css), which
-   the open menu hides with !important. */
+   a nav link's ::after is its blood underline (critical.css), which the open
+   menu hides with !important. */
 .wp-block-navigation-item__content[data-hint] {
 	position: relative;
 }

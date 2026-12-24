@@ -40,16 +40,12 @@ function span({ user = 'research', domain = 'juanlentino.com', subject = '', eu,
   return s;
 }
 
-function run(spans, { readyState = 'complete' } = {}) {
-  const listeners = {};
+function run(spans) {
   const document = {
-    readyState,
     querySelectorAll: (sel) => (sel === '.sn-email' ? spans : []),
     createElement: (tag) => el(tag.toUpperCase()),
-    addEventListener: (type, cb) => { listeners[type] = cb; },
   };
   vm.runInNewContext(SRC, { window: { atob, document }, document });
-  return listeners;
 }
 
 const link = (s) => s.children.find((c) => c.tagName === 'A') || null;
@@ -97,14 +93,6 @@ test('malformed or hostile spans keep the inert fallback; the next span is still
     assert.equal(s.textContent, FALLBACK);
   }
   assert.equal(link(good).href, 'mailto:research@juanlentino.com', 'one bad span does not stop the loop');
-});
-
-test('while the document is loading nothing changes until DOMContentLoaded', () => {
-  const s = span();
-  const listeners = run([s], { readyState: 'loading' });
-  assert.equal(s.textContent, FALLBACK, 'no-JS-equivalent state until the event');
-  listeners.DOMContentLoaded();
-  assert.equal(link(s).href, 'mailto:research@juanlentino.com');
 });
 
 test('negative control: the script itself carries no address or mailto target', () => {

@@ -8,10 +8,10 @@
  * do_shortcode() on a template's and a part's RAW markup before do_blocks()
  * (wp-includes/block-template.php get_the_block_template_html(),
  * wp-includes/blocks.php _wp_apply_block_content_filters()). The two
- * post-content ones ([sn_email], [sn_build]) resolved their token at
- * the_content priority 9 (do_blocks) instead of 11 (do_shortcode), the same
- * bytes two filters early. Since 13.1.0 the tokens themselves left
- * the templates for PHP-only blocks, and the footer year is a
+ * post-content ones ([sn_email], and [sn_build] while it existed) resolved
+ * their token at the_content priority 9 (do_blocks) instead of 11
+ * (do_shortcode), the same bytes two filters early. Since 13.1.0 the tokens
+ * themselves left the templates for PHP-only blocks, and the footer year is a
  * signal-noise/site-field binding (tests/block-bindings.php pins its output).
  *
  * No global render_block filter is in inc/. The block-specific

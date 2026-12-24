@@ -49,29 +49,25 @@ function sn_pillar_eyebrow_page_id( $block, $instance = null ) {
 	if ( 'core/post-title' !== $name && 'core/post-content' !== $name ) {
 		return 0;
 	}
-	if ( function_exists( 'is_admin' ) && is_admin() ) {
+	if ( is_admin() ) {
 		return 0;
 	}
 	if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
 		return 0;
 	}
-	if ( function_exists( 'is_feed' ) && is_feed() ) {
+	if ( is_feed() ) {
 		return 0;
 	}
-	if ( ! function_exists( 'is_singular' ) || ! is_singular( 'page' ) ) {
-		return 0;
-	}
-	if ( ! function_exists( 'get_queried_object_id' ) ) {
+	if ( ! is_singular( 'page' ) ) {
 		return 0;
 	}
 	$queried = (int) get_queried_object_id();
 	if ( $queried < 1 ) {
 		return 0;
 	}
-	$context_id = 0;
 	if ( is_object( $instance ) && isset( $instance->context['postId'] ) ) {
 		$context_id = (int) $instance->context['postId'];
-	} elseif ( function_exists( 'get_the_ID' ) ) {
+	} else {
 		$context_id = (int) get_the_ID();
 	}
 	return ( $context_id === $queried ) ? $queried : 0;
@@ -88,9 +84,6 @@ function sn_pillar_eyebrow_page_id( $block, $instance = null ) {
  * @return string
  */
 function sn_pillar_eyebrow_designation( $page_id ) {
-	if ( ! function_exists( 'get_post_meta' ) ) {
-		return '';
-	}
 	if ( '1' !== (string) get_post_meta( $page_id, '_sn_pillar', true ) ) {
 		return '';
 	}

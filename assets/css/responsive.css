@@ -1,8 +1,8 @@
 /* ============================================
    SIGNAL & NOISE — Responsive
-   All @media queries: tablet, mobile, large + xl desktop, and touch
-   device overrides. Keep layout/component rules in their own files —
-   overrides that depend on viewport or pointer type live here.
+   Tablet, mobile, large + xl desktop. Keep layout/component rules in
+   their own files: overrides that depend on the viewport live here.
+   The header's, the open menu's and most of the hero's are in critical.css.
    ============================================ */
 
 /* ============================================
@@ -10,63 +10,6 @@
    ============================================ */
 
 @media (max-width: 781px) {
-
-	/* Performance: Fast hero reveal for mobile Speed Index */
-	.sn-hero-title {
-		animation-duration: 0.3s !important;
-		animation-delay: 0s !important;
-	}
-	.sn-hero-subtitle {
-		animation-duration: 0.3s !important;
-		animation-delay: 0.05s !important;
-	}
-	.sn-hero-cta {
-		animation-duration: 0.3s !important;
-		animation-delay: 0.1s !important;
-	}
-
-	/* Reduce grain on smaller screens */
-	body::before {
-		opacity: 0.015;
-	}
-
-	body::after {
-		display: none;
-	}
-
-	/* Wordmark box */
-	.sn-wordmark {
-		height: 48px;
-	}
-
-
-	/* Header padding.
-	   The second selector is not decoration. `.wp-block-group.has-background`
-	   below sets padding-left/right !important at (0,2,0); a bare `.sn-header`
-	   is (0,1,0) and loses, so these values have never applied to the site
-	   header, which carries `has-background` from parts/header.html. Between
-	   two !important declarations specificity still decides, and source order
-	   would not save it either - the generic rule comes later in this block.
-	   (0,3,0) settles it without depending on order. */
-	.sn-header,
-	.wp-block-group.sn-header.has-background {
-		padding-left: var(--sn-gutter) !important;
-		padding-right: var(--sn-gutter) !important;
-		/* The part pads 16px top and bottom for desktop air (13.7.1); tablets
-		   keep the tighter 0.44rem they had, so the header stays 70px under
-		   the 80px body offset. Pinned by tests/brand-mark.php Group 7. */
-		padding-top: 0.44rem !important;
-		padding-bottom: 0.44rem !important;
-	}
-
-	/* Hero */
-	.sn-hero {
-		padding-top: 4rem !important;
-		padding-bottom: 4rem !important;
-		padding-left: 1.5rem !important;
-		padding-right: 1.5rem !important;
-	}
-
 	/* All WP columns stack on tablet */
 	.wp-block-columns {
 		flex-direction: column !important;
@@ -87,24 +30,6 @@
 	/* Services section spacing */
 	.wp-block-columns .wp-block-column:has(.sn-service-image) {
 		padding-bottom: 2rem !important;
-	}
-
-	/* Disable hover transforms on touch */
-	@media (hover: hover) {
-		.wp-block-column:hover {
-			transform: none;
-
-		}
-	}
-
-	/* Credibility strip stacks */
-	.sn-credibility-strip {
-		flex-direction: column !important;
-		gap: 1rem !important;
-	}
-
-	.sn-credibility-strip .wp-block-column {
-		padding: 0.25rem 0 !important;
 	}
 
 	/* PDF viewer shorter on tablet */
@@ -132,21 +57,6 @@
 		text-align: center !important;
 		display: block !important;
 	}
-
-	/* Hero buttons exception — keep side by side */
-	.sn-hero-cta.wp-block-buttons {
-		flex-direction: row !important;
-		width: auto;
-	}
-
-	.sn-hero-cta .wp-block-button {
-		width: auto;
-	}
-
-	.sn-hero-cta .wp-block-button__link {
-		width: auto;
-		display: inline-block !important;
-	}
 }
 
 /* ============================================
@@ -154,31 +64,6 @@
    ============================================ */
 
 @media (max-width: 480px) {
-
-	/* Header tighter. Second selector: see the 781px block - padding-top and
-	   padding-bottom here were always fine, only left/right were overridden. */
-	.sn-header,
-	.wp-block-group.sn-header.has-background {
-		padding-left: var(--sn-gutter) !important;
-		padding-right: var(--sn-gutter) !important;
-		padding-top: 0.75rem !important;
-		padding-bottom: 0.75rem !important;
-	}
-
-	/* Smaller wordmark box (the text is sized by its own clamp) */
-	.sn-wordmark {
-		height: 36px;
-	}
-
-
-	/* Hero */
-	.sn-hero {
-		padding-top: 3rem !important;
-		padding-bottom: 3rem !important;
-		padding-left: 1.25rem !important;
-		padding-right: 1.25rem !important;
-	}
-
 	/* Content padding */
 	.wp-block-group.has-background {
 		padding-left: 1.25rem !important;
@@ -208,11 +93,6 @@
 		font-size: clamp(2.2rem, 10vw, 3rem) !important; /* not a step: clamp(2.2rem, 10vw, 3rem) is its own value; the nearest type token, font-size--page-section-label, would move it 25px */
 	}
 
-	/* Credibility strip — left align on phone */
-	.sn-credibility-strip p {
-		text-align: left !important;
-	}
-
 	/* PDF viewer even shorter */
 	.wp-block-file .wp-block-file__embed {
 		min-height: 50vh;
@@ -221,36 +101,6 @@
 	/* Spotify iframe */
 	.wp-block-embed-spotify.wp-has-aspect-ratio .wp-block-embed__wrapper iframe {
 		height: 400px;
-	}
-
-	/* Hero buttons stack on small phones */
-	.sn-hero-cta.wp-block-buttons {
-		flex-direction: column !important;
-		width: 100%;
-	}
-
-	.sn-hero-cta .wp-block-button {
-		width: 100%;
-	}
-
-	.sn-hero-cta .wp-block-button__link {
-		width: 100%;
-		display: block !important;
-		text-align: center !important;
-	}
-
-	/* Nav overlay links on small screens */
-	.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a {
-		font-size: 2rem !important;
-	}
-	.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content {
-		padding: 4.5rem 1.5rem 2rem !important;
-	}
-
-	/* Footer */
-	.sn-footer {
-		padding-left: 1.25rem !important;
-		padding-right: 1.25rem !important;
 	}
 
 	/* ON A PHONE THE FOOTER IS STATIC, NOT FIXED.
@@ -342,32 +192,6 @@
 }
 
 /* ============================================
-   PROVENANCE PAPER SERIES — STACK BELOW 781px
-   Two-card paper index renders side-by-side on tablet+ and stacks
-   vertically on phones. Breakpoint chosen at the theme's tablet
-   threshold so the cards never compress into an unreadable two-column
-   strip on narrower viewports.
-   ============================================ */
-
-@media (max-width: 781px) {
-	.sn-prov-papers {
-		grid-template-columns: 1fr;
-		gap: var(--wp--preset--spacing--30);
-	}
-
-	.sn-prov-paper-card {
-		padding: var(--wp--preset--spacing--20);
-	}
-
-	/* Sub-pillar rail/indent eases back so the indented child still has
-	   breathing room at the 11px floor on phones. */
-	.sn-prov-subcard {
-		margin-left: var(--wp--preset--spacing--20);
-		padding-left: var(--wp--preset--spacing--20);
-	}
-}
-
-/* ============================================
    PROVENANCE DIAGRAM — STACK BELOW 640px
    The detection-vs-provenance panels render side-by-side at >640px and
    stack vertically on phones. Viewport breakpoint chosen to match the
@@ -411,19 +235,4 @@
 	.sn-notes-list .sn-note-card-excerpt {
 		font-size: max(0.85rem, 11px);
 	}
-
-	.sn-note-single .sn-note-meta {
-		gap: var(--wp--preset--spacing--10) !important;
-	}
 }
-
-/* ============================================
-   TOUCH DEVICE OVERRIDES
-   ============================================ */
-
-/* A `(hover: none) and (pointer: coarse)` block that only ever nested
- * `@media (hover: hover)` blocks inside it used to live here. The v12.0.3
- * mechanical hover-sweep wrapped every `:hover` rule in `(hover: hover)`,
- * including these three, which were already inside `(hover: none)` — the
- * two conditions are mutually exclusive, so none of the three could ever
- * match. Removed (#326). */

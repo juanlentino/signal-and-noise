@@ -34,8 +34,8 @@ function sn_home_latest_line_html() {
 	if ( ! $note ) {
 		return '';
 	}
-	$no    = function_exists( 'sn_notes_catalog_number' ) ? (int) sn_notes_catalog_number( $note->ID ) : 0;
-	$es    = function_exists( 'sn_theme_is_spanish' ) && sn_theme_is_spanish();
+	$no    = (int) sn_notes_catalog_number( $note->ID );
+	$es    = sn_theme_is_spanish();
 	$label = $es ? 'Lo último' : 'Latest';
 	// On the Spanish home the note is still English: say so (hreflang, lang).
 	return '<a class="sn-home-latest" href="' . esc_url( get_permalink( $note ) ) . '"' . ( $es ? ' hreflang="en"' : '' ) . '>'
@@ -62,7 +62,7 @@ function sn_home_latest_line_reset() {
  * @return string
  */
 function sn_home_latest_line_filter( $block_content, $block, $instance = null ) {
-	if ( ! empty( $GLOBALS['sn_home_latest_emitted'] ) || ! function_exists( 'sn_hero_pulse_is_home' ) || ! sn_hero_pulse_is_home() ) {
+	if ( ! empty( $GLOBALS['sn_home_latest_emitted'] ) || ! sn_hero_pulse_is_home() ) {
 		return $block_content;
 	}
 	if ( ! is_object( $instance ) || (int) ( $instance->context['postId'] ?? 0 ) !== (int) get_queried_object_id() ) {

@@ -1,13 +1,11 @@
 <?php
 /**
- * Tests: the feed's extra namespaces (media:, sn:) reach core by its 7.2
- * `wp_feed_namespaces` filter, and by the older `rss2_ns` action where core
- * has no such filter. A feed reader must see the same declarations either way.
+ * Tests: the feed's extra namespaces (media:, sn:) reach core by its
+ * `wp_feed_namespaces` filter.
  *
- * Each path builds the root element the way core's templates do (7.2.0:
- * wp_feed_namespaces( $type ), then do_action( "{$family}_ns" ); before 7.2:
- * the defaults written into the template, then the action), parses it as XML
- * and compares the namespace set. A namespace declared twice is not
+ * Each root element is built the way core's templates do
+ * (wp_feed_namespaces( $type ), then do_action( "{$family}_ns" )), parsed as
+ * XML, and its namespace set compared. A namespace declared twice is not
  * well-formed XML, so a root that does not parse is a failure here.
  *
  * Runs core's own wp_get_feed_namespaces() (feed.php, fetched by
@@ -34,8 +32,7 @@ require_once __DIR__ . '/lib/wp-html-api.php';
 require __DIR__ . '/../inc/feed-enrichment.php';
 
 // Core's five feed types, the action each template fires, and the defaults
-// core 7.2.0 declares for it (wp_get_feed_namespaces()), which are the ones
-// its 7.1 templates wrote inline.
+// core 7.2.0 declares for it (wp_get_feed_namespaces()).
 $rss      = array( 'content' => 'http://purl.org/rss/1.0/modules/content/', 'dc' => 'http://purl.org/dc/elements/1.1/', 'atom' => 'http://www.w3.org/2005/Atom', 'sy' => 'http://purl.org/rss/1.0/modules/syndication/' );
 $types    = array(
 	'rss2'          => array( 'rss2_ns', $rss + array( 'wfw' => 'http://wellformedweb.org/CommentAPI/', 'slash' => 'http://purl.org/rss/1.0/modules/slash/' ) ),
@@ -66,38 +63,25 @@ function sn_test_root_namespaces( $attributes ) {
 }
 
 /** One root's attributes: what core prints first, then what the action adds. */
-function sn_test_feed_root( $type, $action, $legacy_defaults ) {
+function sn_test_feed_root( $type, $action ) {
 	ob_start();
-	if ( null !== $legacy_defaults ) {
-		foreach ( $legacy_defaults as $prefix => $uri ) { echo 'xmlns:' . $prefix . '="' . $uri . '"' . "\n\t"; }
-	} else {
-		wp_feed_namespaces( $type );
-	}
+	wp_feed_namespaces( $type );
 	do_action( $action );
 	return (string) ob_get_clean();
 }
 
-echo "Group: core before 7.2 (no wp_feed_namespaces): the rss2_ns action declares them\n";
-ok( ! function_exists( 'wp_feed_namespaces' ), 'core\'s feed.php is not loaded yet, as on WordPress 7.0 and 7.1' );
-$before = array();
-foreach ( $types as $type => $t ) {
-	$before[ $type ] = sn_test_root_namespaces( sn_test_feed_root( $type, $t[0], $t[1] ) );
-	ok( $expected[ $type ] === $before[ $type ], "$type: well-formed, and declares exactly the expected namespaces" );
-}
-
-echo "\nGroup: core 7.2: the wp_feed_namespaces filter declares them\n";
+echo "Group: the wp_feed_namespaces filter declares them\n";
 snt_require_wp_feed();
 foreach ( $types as $type => $t ) {
-	$after = sn_test_root_namespaces( sn_test_feed_root( $type, $t[0], null ) );
-	ok( null !== $after, "$type: the root element is well-formed XML (no namespace declared twice)" );
-	ok( $before[ $type ] === $after, "$type: the same namespace set as before 7.2" );
-	ok( $expected[ $type ] === $after, "$type: exactly the expected namespaces" );
+	$found = sn_test_root_namespaces( sn_test_feed_root( $type, $t[0] ) );
+	ok( null !== $found, "$type: the root element is well-formed XML (no namespace declared twice)" );
+	ok( $expected[ $type ] === $found, "$type: exactly the expected namespaces" );
 }
 ob_start(); do_action( 'rss2_ns' ); $echoed = ob_get_clean();
-ok( '' === $echoed, 'under 7.2 the rss2_ns action prints nothing: core prints the filtered set once' );
+ok( '' === $echoed, 'the rss2_ns action prints nothing: core prints the filtered set once' );
 $filtered = wp_get_feed_namespaces( 'rss2' );
 ok( ( $filtered['media'] ?? '' ) === $ours['media'] && ( $filtered['sn'] ?? '' ) === $ours['sn'], 'wp_get_feed_namespaces( rss2 ) carries media: and sn:' );
-ok( array( 'media', 'sn' ) === array_slice( array_keys( $filtered ), -2 ), 'they follow core\'s defaults, in the order the action printed them' );
+ok( array( 'media', 'sn' ) === array_slice( array_keys( $filtered ), -2 ), 'they follow core\'s defaults, media: before sn:' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

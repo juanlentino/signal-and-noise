@@ -2,22 +2,20 @@
 /**
  * Signal & Noise — /.well-known/agents.json (machine-surfaces discovery manifest).
  *
- * Sub-project A of the machine-readability program (roadmap:
- * docs/superpowers/specs/2026-07-11-machine-readability-program-roadmap.md).
- *
  * A single machine-readable "front door": one JSON index that enumerates every
  * machine surface the site already exposes (llms.txt, feeds, WebSub, OpenSearch,
  * sitemap, the Abilities/REST base, provenance-verify), so an agent or crawler
  * discovers all of them from one entry point instead of knowing each convention
- * independently. The surface list is PURE + FILTERABLE (`sn_agents_surfaces`) so
- * later phases (the MCP endpoint = sub-project B) append their entry with one
- * filter callback and no edit here.
+ * independently. The surface list is PURE + FILTERABLE (`sn_agents_surfaces`), so
+ * another module, or the companion plugin, adds its entry with one filter
+ * callback and no edit here.
  *
- * Same flush-free virtual-route mechanism as /.well-known/gpc.json + security.txt
- * (template_redirect priority 0). `updated` is a FIXED date (not request-time) so
- * the resource is byte-stable and edge-cacheable. Advertised from HTML via a
+ * Same mechanism as /.well-known/gpc.json + security.txt: a rewrite rule and the
+ * sn_machine query var (inc/machine-routes.php), answered at template_redirect
+ * priority 0. `updated` is a FIXED date (not request-time) so the resource is
+ * byte-stable and edge-cacheable. Advertised from HTML via a
  * <head> <link> (sn_agents_head_link) and from /llms.txt via a "Machine surfaces"
- * section (see inc/llms-txt.php — wired at release, see the A handoff).
+ * section (see inc/llms-txt.php).
  *
  * @package SignalNoise
  * @since 10.37.0
@@ -30,7 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! defined( 'SN_AGENTS_MANIFEST_PATH' ) ) {
 	// The well-known location. Bespoke name (no dominant "agent discovery"
 	// standard exists; llms.txt covers the LLM-markdown angle — this is the
-	// programmatic index). If this ever changes, update the matcher + head link.
+	// programmatic index). If this ever changes, change its rule in
+	// inc/machine-routes.php too.
 	define( 'SN_AGENTS_MANIFEST_PATH', '/.well-known/agents.json' );
 }
 
@@ -38,20 +37,6 @@ if ( ! defined( 'SN_AGENTS_UPDATED' ) ) {
 	// Date the surface set was last materially affirmed. Bump when a surface is
 	// added/removed — keeps the JSON cache-stable between real changes.
 	define( 'SN_AGENTS_UPDATED', '2026-08-30' );
-}
-
-/**
- * Is this request for the manifest? Pure helper (takes the path) so it is
- * testable without $_SERVER. Matches the exact well-known path, with or without a
- * query string / trailing slash; rejects near-misses.
- *
- * @param string $uri Request URI (may carry a query string).
- * @return bool
- */
-function sn_agents_is_request( $uri ) {
-	$path = strtok( (string) $uri, '?' );
-	$path = '/' . trim( (string) $path, '/' );
-	return ( SN_AGENTS_MANIFEST_PATH === $path );
 }
 
 /**
@@ -63,7 +48,7 @@ function sn_agents_is_request( $uri ) {
  * @return array<int,array<string,string>>
  */
 function sn_agents_surfaces() {
-	$home = function_exists( 'home_url' ) ? home_url() : '';
+	$home = home_url();
 	$surfaces = array(
 		array( 'type' => 'llms-txt',  'url' => $home . '/llms.txt',      'format' => 'text/markdown',     'title' => 'llms.txt',      'description' => 'Curated key pages + feeds for LLM answer engines.' ),
 		array( 'type' => 'llms-full', 'url' => $home . '/llms-full.txt', 'format' => 'text/markdown',     'title' => 'llms-full.txt', 'description' => 'llms.txt plus a recent-Notes corpus section.' ),
@@ -105,12 +90,12 @@ function sn_agents_surfaces() {
  * @return array<string,mixed>
  */
 function sn_agents_manifest() {
-	$home = function_exists( 'home_url' ) ? home_url() : '';
+	$home = home_url();
 	return array(
 		'site'            => array(
-			'name'        => function_exists( 'get_bloginfo' ) ? (string) get_bloginfo( 'name' ) : '',
+			'name'        => (string) get_bloginfo( 'name' ),
 			'url'         => $home,
-			'description' => function_exists( 'get_bloginfo' ) ? (string) get_bloginfo( 'description' ) : '',
+			'description' => (string) get_bloginfo( 'description' ),
 		),
 		'updated'         => SN_AGENTS_UPDATED,
 		'surfaces'        => sn_agents_surfaces(),
@@ -158,19 +143,12 @@ function sn_agents_json_body() {
 }
 
 /**
- * Emit the 200 status + application/json header + body. status_header( 200 ) is
- * REQUIRED (postless virtual path → 404 by template_redirect; WP-REFERENCE #40).
+ * Emit the application/json header + body.
  */
 function sn_agents_send() {
-	if ( function_exists( 'status_header' ) ) {
-		status_header( 200 );
-	}
 	header( 'Content-Type: application/json; charset=utf-8' );
-	// The shared-cache lifetime replaces the 404 nocache headers WordPress
-	// committed for this postless path (inc/cache-headers.php); anonymous only.
-	if ( function_exists( 'sn_edge_cache_send_machine' ) ) {
-		sn_edge_cache_send_machine();
-	}
+	// The shared-cache lifetime (inc/cache-headers.php); anonymous only.
+	sn_edge_cache_send_machine();
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- application/json document from wp_json_encode; HTML escaping would corrupt the JSON.
 	echo sn_agents_json_body();
 }
@@ -179,8 +157,7 @@ function sn_agents_send() {
  * template_redirect handler: serve the manifest, then exit.
  */
 function sn_agents_maybe_serve() {
-	$req = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-	if ( ! sn_agents_is_request( $req ) ) {
+	if ( 'agents' !== get_query_var( 'sn_machine' ) ) {
 		return;
 	}
 	sn_agents_send();
@@ -190,10 +167,10 @@ function sn_agents_maybe_serve() {
 /**
  * Advertise the manifest from HTML: a <link> in <head> so an agent starting from
  * any page finds the machine index. rel="alternate" + the JSON type is the safe,
- * valid signal (see the A handoff for the bespoke-rel alternative).
+ * valid signal.
  */
 function sn_agents_head_link() {
-	$href = ( function_exists( 'home_url' ) ? home_url( SN_AGENTS_MANIFEST_PATH ) : SN_AGENTS_MANIFEST_PATH );
+	$href = home_url( SN_AGENTS_MANIFEST_PATH );
 	printf(
 		'<link rel="alternate" type="application/json" href="%s" title="Machine surfaces manifest">' . "\n",
 		esc_url( $href )

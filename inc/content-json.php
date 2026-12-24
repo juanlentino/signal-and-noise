@@ -3,7 +3,7 @@
  * Signal & Noise — content-as-data: the .json virtual route (machine-readability
  * sub-project C). Appending .json to any Note or Page URL returns a JSON
  * representation of its content. Flush-free (template_redirect pri 0, no
- * add_rewrite_rule), same mechanism as inc/agents-manifest.php.
+ * add_rewrite_rule), same mechanism as inc/page-index-template.php.
  *
  * @package SignalNoise
  * @since 10.38.0
@@ -59,10 +59,9 @@ function sn_content_json_resolve( $uri ) {
 		return 0;
 	}
 	$post = get_post( $post_id );
-	// Serve only published, non-password-protected singular posts/pages. A
-	// password-protected post is still status=publish (protection lives in
-	// post_password_required(), which the raw the_content render bypasses), so
-	// the password gate MUST be here or gated content leaks.
+	// Serve only published posts and pages without a password. An entry with a
+	// password has the status "publish" too, and the_content, rendered raw for this
+	// document, does not ask for the password, so it MUST be checked here.
 	if ( ! $post
 		|| 'publish' !== $post->post_status
 		|| '' !== (string) $post->post_password
@@ -81,27 +80,19 @@ function sn_content_json_resolve( $uri ) {
 
 /**
  * Emit the 200 + application/json + the JSON document. status_header(200) is
- * REQUIRED (a postless .json path is a 404 by template_redirect; WP-REFERENCE #40).
+ * REQUIRED (a postless .json path is a 404 by template_redirect).
  *
  * @param WP_Post|object $post
  */
 function sn_content_json_send( $post ) {
-	if ( function_exists( 'status_header' ) ) {
-		status_header( 200 );
-	}
+	status_header( 200 );
 	// The same no-store answer whatever the query string is.
-	if ( function_exists( 'nocache_headers' ) ) {
-		nocache_headers();
-	}
+	nocache_headers();
 	header( 'Content-Type: application/json; charset=utf-8' );
 	$GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- virtual route sets loop context for the_content.
-	if ( function_exists( 'setup_postdata' ) ) {
-		setup_postdata( $post );
-	}
+	setup_postdata( $post );
 	$doc = sn_content_json_document( $post );
-	if ( function_exists( 'wp_reset_postdata' ) ) {
-		wp_reset_postdata();
-	}
+	wp_reset_postdata();
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- application/json from wp_json_encode; HTML escaping would corrupt the JSON.
 	echo wp_json_encode( $doc, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 }
@@ -129,7 +120,7 @@ function sn_content_json_head_link() {
 	if ( function_exists( 'is_front_page' ) && is_front_page() ) {
 		return;
 	}
-	if ( function_exists( 'is_singular' ) && ! is_singular( array( 'post', 'page' ) ) ) {
+	if ( ! is_singular( array( 'post', 'page' ) ) ) {
 		return;
 	}
 	$permalink = get_permalink();
@@ -152,7 +143,7 @@ function sn_content_json_head_link() {
 function sn_content_json_advertise_surface( $surfaces ) {
 	$surfaces[] = array(
 		'type'        => 'content-json',
-		'url'         => function_exists( 'home_url' ) ? home_url( '/' ) : '',
+		'url'         => home_url( '/' ),
 		'format'      => 'application/json',
 		'title'       => 'Content as JSON',
 		'description' => 'Append .json to any Note or Page URL for a JSON representation of its content (title, canonical, breadcrumb, body, schema + provenance references).',

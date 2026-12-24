@@ -22,8 +22,8 @@
    resolved to, so there is no second place to keep in sync.
 
    WHY IT NEEDS NO PARTICULAR POSITION. WordPress emits its palette on a
-   bare `:root` (0,1,0). `:root[data-theme="dark"]` is (0,1,1) and
-   `:root:not([data-theme="light"])` is (0,2,0), both strictly higher.
+   bare `:root` (0,1,0). `:root[data-theme="dark"]` and
+   `:root:not([data-theme="light"])` are both (0,2,0), strictly higher.
    The override wins on specificity, so unlike the v11.12.2 grid-area
    fix there is no source order here to get wrong.
 
@@ -99,23 +99,26 @@
 
 }
 
-:root[data-theme="dark"] {
-	color-scheme: dark;
-	--sn-scanline: rgba(255, 255, 255, 0.05);
-	--sn-panel: #161616;
-	--sn-panel-ink: #ffffff;
-	--sn-panel-ink-dim: #a3a3a3;
-	--sn-panel-edge: #3a3a3a;
-	--sn-panel-shadow: #000000;
-	--wp--preset--color--void: #0a0a0a;
-	--wp--preset--color--asphalt: #171717;
-	--wp--preset--color--concrete: #383838;
-	--sn-pulse: #565656;
-	--wp--preset--color--rust: #9e9e9e;
-	--wp--preset--color--bone: #ffffff;
-	--wp--preset--color--blood: #ff4c47;
-	--wp--preset--color--signal: #ff6b66;
-	--sn-grain-blend: screen;
+/* On screen only: a print keeps the attribute, and paper is white. */
+@media screen {
+	:root[data-theme="dark"] {
+		color-scheme: dark;
+		--sn-scanline: rgba(255, 255, 255, 0.05);
+		--sn-panel: #161616;
+		--sn-panel-ink: #ffffff;
+		--sn-panel-ink-dim: #a3a3a3;
+		--sn-panel-edge: #3a3a3a;
+		--sn-panel-shadow: #000000;
+		--wp--preset--color--void: #0a0a0a;
+		--wp--preset--color--asphalt: #171717;
+		--wp--preset--color--concrete: #383838;
+		--sn-pulse: #565656;
+		--wp--preset--color--rust: #9e9e9e;
+		--wp--preset--color--bone: #ffffff;
+		--wp--preset--color--blood: #ff4c47;
+		--wp--preset--color--signal: #ff6b66;
+		--sn-grain-blend: screen;
+	}
 }
 
 @media (prefers-color-scheme: dark) {
@@ -150,12 +153,20 @@ html {
 	overflow-x: hidden;
 }
 
-/* Smooth scrolling is motion. This inline copy prints after the combined
-   sheet, so base.css's reduce override loses to the rule above; the
-   override has to live here, after it (tests/critical-reduced-motion.php). */
+/* A reduced-motion setting is an instruction (/maturity/a11y-maturity). One
+   rule turns the motion of every sheet off. It is printed inside the page, so
+   it holds also when a stylesheet does not load; a block stylesheet can load
+   without this file, so it carries its own. Smooth scrolling is motion too: its
+   override sits after the rule it answers (tests/critical-reduced-motion.php). */
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
 	}
 }
 
@@ -166,11 +177,6 @@ body {
 }
 
 ::selection {
-	background: var(--wp--preset--color--blood);
-	color: var(--wp--preset--color--void);
-}
-
-::-moz-selection {
 	background: var(--wp--preset--color--blood);
 	color: var(--wp--preset--color--void);
 }
@@ -213,11 +219,9 @@ body::before {
    it, by a different amount at each size. Trimmed to cap height and baseline,
    the letters sit on the rule. The home hero title is settled design and keeps
    its box. Browsers without text-box keep today's spacing exactly. */
-@supports (text-box: trim-both cap alphabetic) {
-	.sn-note-title,
-	main :is(h1, h2).wp-block-heading:not(.sn-hero-title) {
-		text-box: trim-both cap alphabetic;
-	}
+.sn-note-title,
+main :is(h1, h2).wp-block-heading:not(.sn-hero-title) {
+	text-box: trim-both cap alphabetic;
 }
 
 /* --- Scanline effect --- */
@@ -343,12 +347,9 @@ p.has-rust-color a:not(.wp-element-button),
 	fill: var(--wp--preset--color--rust);
 }
 
-/* v8.5.6 critical.css pruning: 5 @keyframes (fadeInUp, fadeIn,
-   slideInLeft, glitchFlicker, pulseGlow) + block-level entrance
-   animation lived here. Keyframes only need to load before the
-   animation fires — block-level entrances animate content below the
-   fold (.wp-block-group etc). Full definitions in assets/css/base.css
-   (deferred). Removing ~41 LOC. */
+/* The fadeInUp keyframes are in base.css: keyframes only need to load
+   before their animation starts. */
+
 /* ============================================
    LOGO
    ============================================ */
@@ -426,12 +427,10 @@ body {
 /* Navigation links — desktop underline effect */
 .wp-block-navigation a {
 	position: relative;
-	/* Mirrors layout.css. theme.json sets elements.link :hover to
-	   text-decoration: underline, and core's nav reset is `:where(a)`, which
-	   has zero specificity and loses to it. Without this line a desktop nav
-	   link hovered before the combined sheet arrives gets that underline on
-	   top of the ::after blood rule below. Pinned by
-	   tests/critical-deferred-parity.php. */
+	/* theme.json sets elements.link :hover to text-decoration: underline,
+	   and core's nav reset is `:where(a)`, which has zero specificity and
+	   loses to it. Without this line a hovered desktop nav link gets that
+	   underline on top of the ::after blood rule below. */
 	text-decoration: none !important;
 	/* v10.38.2: own the link color instead of relying on core's separate
 	   nav stylesheet. Core's `:where(...nav a){color:inherit}` (its file) is
@@ -470,7 +469,7 @@ body {
    on screen, so the hover rule becomes a tuned-channel indicator, Home
    included on the front page. Forced colors would
    repaint the blood bar to the page background and lose it, so it takes the
-   text color there. Mirrored in critical.css and layout.css. */
+   text color there. */
 .wp-block-navigation a[aria-current="page"]::after {
 	width: 100%;
 }
@@ -744,8 +743,9 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 		--sn-chrome-top: 80px;
 		--sn-gutter: 1.25rem;
 	}
-	/* See responsive.css: a bare `.sn-header` (0,1,0) loses to
-	   `.wp-block-group.has-background` (0,2,0), so this never applied. */
+	/* The second selector is not decoration: a bare `.sn-header` (0,1,0)
+	   loses to responsive.css's `.wp-block-group.has-background` (0,2,0),
+	   also !important, and the header carries that class. */
 	.sn-header,
 	.wp-block-group.sn-header.has-background {
 		padding-left: var(--sn-gutter) !important;
@@ -804,7 +804,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 }
 
 @media (max-width: 480px) {
-	/* See responsive.css: left/right lost to the generic background-group rule. */
+	/* Second selector: see the 781px block. */
 	.sn-header,
 	.wp-block-group.sn-header.has-background {
 		padding-left: var(--sn-gutter) !important;
@@ -889,15 +889,10 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	}
 }
 
-/* v8.5.7 restoration: the mobile nav overlay block was pruned in
-   v8.5.6 on the theory that "it only renders after hamburger tap, so
-   it's below-the-fold and can defer." That confused RENDER timing
-   with INTERACTION timing. Tapping the hamburger can happen at any
-   time, including before deferred layout.css has fetched. Result:
-   on first incognito visit with empty cache, opening the menu shows
-   the WP default right-aligned vertical nav instead of the centered
-   brutalist overlay. These styles need to be critical-path even
-   though the markup isn't above-the-fold. Restoring verbatim. */
+/* The open menu. It is not above the fold, but the menu button can be
+   tapped at any time, before the combined sheet has arrived too, so its
+   rules belong in this inline file (v8.5.6 took them out and the first
+   visit showed WordPress's default right-aligned menu; back in v8.5.7). */
 .wp-block-navigation__responsive-container.is-menu-open {
 	position: fixed !important;
 	top: 0 !important;
@@ -973,8 +968,9 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	text-align: center !important;
 	transition: color 0.2s ease !important;
 }
-/* An !important transition outranks base.css's reduced-motion reset (same
-   importance, higher specificity), so it carries its own (Codex on #514). */
+/* An !important transition outranks the reduced-motion rule near the top of
+   this file (same importance, higher specificity), so it carries its own
+   (Codex on #514). */
 @media (prefers-reduced-motion: reduce) {
 	.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a {
 		transition: none !important;
@@ -1015,4 +1011,4 @@ body:has(.sn-hero) .wp-site-blocks > footer {
    to assets/css/article.css — served via the render-blocking combined
    stylesheet (inc/asset-combine.php), LAST in the cascade, instead of being
    inlined into every page head. critical.css now carries only first-paint +
-   interaction-timing chrome (WORDPRESS-REFERENCE gotcha #27). */
+   interaction-timing chrome. */

@@ -19,6 +19,7 @@ function fixture(file, store, opts = {}) {
     const el = { tagName: tagName.toUpperCase(), children: [], attributes: {}, handlers: {},
       classList: { add() {}, remove() {} },
       appendChild(child) { this.children.push(child); child.parentNode = this; },
+      contains() { return true; }, // Every key here is pressed inside the open dialog.
       setAttribute(k, v) { this.attributes[k] = String(v); },
       getAttribute(k) { return k in this.attributes ? this.attributes[k] : null; },
       removeAttribute(k) { delete this.attributes[k]; },

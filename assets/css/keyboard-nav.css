@@ -3,8 +3,8 @@
  *
  * Brutalist/white-first, preset tokens only (no bespoke vars), matching the
  * command palette's vocabulary: bone panel, void border + offset shadow,
- * blood on the keycaps. z-index 100002 (shared with the palette — the two
- * never sit open together). The fade runs only under prefers-reduced-motion:
+ * blood on the keycaps. z-index 100002 (shared with the palette; the palette
+ * can open over it). The fade runs only under prefers-reduced-motion:
  * no-preference; the overlay still appears instantly under reduced motion
  * (no @keyframes gating display). 11px type floor honored.
  *

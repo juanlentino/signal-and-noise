@@ -9,8 +9,7 @@
  * data-* attributes with an "[at]/[dot]" fallback; assets/js/contact-aliases.js
  * assembles the clean form client-side as plain text (no anchor).
  *
- * Mirrors tests/print-styles.php (is_page-gated enqueue) + the shortcode shape
- * in tests/related-notes.php.
+ * Mirrors the shortcode shape in tests/related-notes.php.
  *
  * @since theme v10.16.0
  */
@@ -33,19 +32,12 @@ function shortcode_atts( $defaults, $atts, $shortcode = '' ) {
 function add_shortcode( $tag, $cb ) { return true; }
 function add_filter( $h, $cb, $p = 10, $a = 1 ) { return true; }
 function add_action( $h, $cb, $p = 10, $a = 1 ) { return true; }
-function sn_asset_ver( $p ) { return '123'; }
-function get_theme_file_uri( $p = '' ) { return 'https://example.test/wp-content/themes/signal-and-noise/' . ltrim( $p, '/' ); }
-$GLOBALS['__page_slug']        = '';
 $GLOBALS['__enqueued_scripts'] = array();
-function is_page( $page = '' ) {
-	if ( '' === $page ) { return '' !== $GLOBALS['__page_slug']; }
-	return (string) $page === $GLOBALS['__page_slug'];
-}
 function wp_enqueue_script( $handle, $src = '', $deps = array(), $ver = false, $args = false ) {
 	$GLOBALS['__enqueued_scripts'][ $handle ] = array( 'src' => $src, 'deps' => $deps, 'ver' => $ver, 'args' => $args );
 }
 
-define( 'SN_CONTACT_EMAIL_TEST', true ); // skip add_shortcode/add_filter/add_action wiring on require
+define( 'SN_CONTACT_EMAIL_TEST', true ); // skip the add_shortcode() wiring on require
 require __DIR__ . '/../inc/contact-email.php';
 
 $pass = 0; $fail = 0;
@@ -100,13 +92,12 @@ ok( strpos( $s, 'press@juanlentino.com' ) === false, 'shortcode LEAK GUARD: no c
 $s2 = sn_email_shortcode( array( 'user' => 'a', 'domain' => 'b.org' ) );
 ok( strpos( $s2, 'data-ed="' . base64_encode( 'b.org' ) . '"' ) !== false, 'shortcode honors an explicit domain' );
 
-// ── the shortcode brings its own script: wherever [sn_email] renders (a
-// Spanish contact page paired by the plugin, any other page), the address is
-// assembled, not left as "[at]/[dot]" text. The handle is the one
+// ── the shortcode brings its own script: wherever [sn_email] renders, the
+// address is assembled, not left as "[at]/[dot]" text. The handle is the one
 // inc/note-reply.php registers at init.
-$GLOBALS['__enqueued_scripts'] = array(); $GLOBALS['__page_slug'] = 'contacto';
+$GLOBALS['__enqueued_scripts'] = array();
 sn_email_shortcode( array( 'user' => 'press' ) );
-ok( isset( $GLOBALS['__enqueued_scripts']['sn-contact-aliases'] ), 'rendering [sn_email] enqueues sn-contact-aliases, off /contact too' );
+ok( isset( $GLOBALS['__enqueued_scripts']['sn-contact-aliases'] ), 'rendering [sn_email] enqueues sn-contact-aliases, on whatever page' );
 ok( '' === ( $GLOBALS['__enqueued_scripts']['sn-contact-aliases']['src'] ?? null ), 'by its registered handle (no second src to drift)' );
 $GLOBALS['__enqueued_scripts'] = array();
 sn_email_shortcode( array( 'user' => '' ) );
@@ -119,19 +110,6 @@ ok( ! isset( $GLOBALS['__enqueued_scripts']['sn-contact-aliases'] ), 'sn_email_m
 // page's post content, which the_content resolves at priority 11 ──────
 ok( ! function_exists( 'sn_email_render_block_bridge' ), 'the global render_block bridge is gone (#389)' );
 
-// ── enqueue gating (mirrors sn_enqueue_discography) ───────────────────
-ok( function_exists( 'sn_enqueue_contact_aliases' ), 'sn_enqueue_contact_aliases() is defined' );
-$GLOBALS['__enqueued_scripts'] = array(); $GLOBALS['__page_slug'] = 'contact';
-sn_enqueue_contact_aliases();
-ok( isset( $GLOBALS['__enqueued_scripts']['sn-contact-aliases'] ), 'sn-contact-aliases enqueued on /contact' );
-$enq = $GLOBALS['__enqueued_scripts']['sn-contact-aliases'] ?? array();
-ok( strpos( (string) ( $enq['src'] ?? '' ), 'assets/js/contact-aliases.js' ) !== false, 'enqueue src points at assets/js/contact-aliases.js' );
-ok( is_array( $enq['args'] ?? null ) && ! empty( $enq['args']['in_footer'] ) && ( $enq['args']['strategy'] ?? '' ) === 'defer', 'enqueued in footer + deferred' );
-ok( ( $enq['ver'] ?? null ) !== false, 'enqueue carries a cache-bust version' );
-$GLOBALS['__enqueued_scripts'] = array(); $GLOBALS['__page_slug'] = 'music';
-sn_enqueue_contact_aliases();
-ok( ! isset( $GLOBALS['__enqueued_scripts']['sn-contact-aliases'] ), 'NOT enqueued off the /contact page' );
-
 // ── JS contract: client-side assembly into a CLICKABLE mailto link ────
 // The scraper invariant lives in the SOURCE (the markup + template guards
 // above/below). The JS builds the @-joined address AND the mailto: link only
@@ -140,7 +118,6 @@ $js = (string) @file_get_contents( realpath( __DIR__ . '/..' ) . '/assets/js/con
 ok( '' !== $js, 'contact-aliases.js is readable' );
 ok( strpos( $js, '.sn-email' ) !== false, 'JS targets .sn-email' );
 ok( strpos( $js, 'atob' ) !== false, 'JS base64-decodes the parts' );
-ok( strpos( $js, 'DOMContentLoaded' ) !== false, 'JS assembles on DOMContentLoaded' );
 ok( strpos( $js, "createElement('a')" ) !== false, 'JS builds a clickable anchor at runtime' );
 ok( strpos( $js, "'mailto:'" ) !== false, 'JS sets a mailto: href (runtime only)' );
 ok( strpos( $js, '.href' ) !== false, 'JS assigns the href client-side' );

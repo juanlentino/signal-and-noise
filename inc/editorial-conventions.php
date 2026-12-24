@@ -297,9 +297,6 @@ function sn_theme_ability_get_editorial_conventions( $input = array() ) {
  * three category registrars so the census and the Copilot schema sweep see it.
  */
 function sn_theme_register_editorial_conventions_ability() {
-	if ( ! function_exists( 'wp_register_ability' ) ) {
-		return;
-	}
 	wp_register_ability( 'signal-and-noise/get-editorial-conventions', array(
 		'label'               => 'Editorial conventions (the house forms, as data)',
 		'description'         => 'One source of truth for every house editorial convention regardless of mechanism: registered patterns, block styles, className conventions on core blocks, dynamic blocks and markup idioms. Each entry carries id, kind, block, selector, exemplar (serialized markup to paste), when to use it, placement, anchor_reachable and, where the corpus has never chosen it, unused:true. Read this before composing markup: sn-validate warns on markup that matches a convention\'s shape but not its form, naming the id here. Read-only.',

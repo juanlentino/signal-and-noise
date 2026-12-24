@@ -7,9 +7,10 @@
  * register the site as a search provider. Cookieless standards plumbing over a
  * route we already own.
  *
- * Same flush-free virtual-route mechanism as /humans.txt (template_redirect
- * priority 0). The {searchTerms} token must reach the client LITERAL — esc_url()
- * would mangle the braces, so it is swapped in after escaping via an alnum sentinel.
+ * Routed like /humans.txt: a rewrite rule and the sn_machine query var
+ * (inc/machine-routes.php), answered at template_redirect priority 0. The
+ * {searchTerms} token must reach the client LITERAL: esc_url() would mangle the
+ * braces, so it is swapped in after escaping via an alnum sentinel.
  *
  * @package SignalNoise
  * @since 10.19.0
@@ -40,7 +41,7 @@ function sn_opensearch_short_name() {
 	if ( '' === $name ) {
 		$name = 'Signal & Noise';
 	}
-	return function_exists( 'mb_substr' ) ? mb_substr( $name, 0, 16 ) : substr( $name, 0, 16 );
+	return mb_substr( $name, 0, 16 );
 }
 
 /**
@@ -57,7 +58,7 @@ function sn_opensearch_body() {
 	$template = esc_url( $home . '/notes/?s=__SN_SEARCHTERMS__' );
 	$template = str_replace( '__SN_SEARCHTERMS__', '{searchTerms}', $template );
 
-	$icon = function_exists( 'get_site_icon_url' ) ? (string) get_site_icon_url( 64 ) : '';
+	$icon = (string) get_site_icon_url( 64 );
 
 	$lines   = array();
 	$lines[] = '<?xml version="1.0" encoding="UTF-8"?>';

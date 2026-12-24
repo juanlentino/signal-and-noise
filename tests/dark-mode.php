@@ -108,13 +108,10 @@ ok( strpos( $crit, 'color-scheme:' ) !== false, 'color-scheme is declared so nat
 // The film grain and scanline are the theme's only texture. Both composite with
 // `mix-blend-mode: multiply`, which is a no-op on black — dark mode would
 // silently delete the material the brand is made of. It has to flip to screen.
-foreach ( array( 'assets/css/critical.css', 'assets/css/base.css' ) as $rel ) {
-	$css = (string) file_get_contents( $root . '/' . $rel );
-	ok( strpos( $css, 'mix-blend-mode: var(--sn-grain-blend' ) !== false,
-		"$rel composites the grain through a token, not a hardcoded multiply" );
-	ok( preg_match( '/mix-blend-mode:\s*multiply/', $css ) !== 1,
-		"$rel has no hardcoded multiply left to strand on a black ground" );
-}
+ok( strpos( $crit, 'mix-blend-mode: var(--sn-grain-blend' ) !== false,
+	'critical.css composites the grain through a token, not a hardcoded multiply' );
+ok( preg_match( '/mix-blend-mode:\s*multiply/', $crit ) !== 1,
+	'critical.css has no hardcoded multiply left to strand on a black ground' );
 ok( strpos( $crit, '--sn-grain-blend: screen' ) !== false, 'the dark block flips the grain to screen' );
 
 // ── No hardcoded white veils survive on the inverting surfaces ─────────────
@@ -187,20 +184,19 @@ $comp_pre = (string) preg_replace( '#/\*.*?\*/#s', '', snt_components_source() )
 ok( preg_match( '/\.sn-header \.sn-site-title\s*\{[^}]*margin-right:\s*auto/s', $comp_pre ) === 1,
 	'THE LOGO HOLDS THE LEFT EDGE (margin-right: auto) — the only reason a third header child does not strand mid-gap' );
 
-// Exactly one is visible at any width, and the switch is tied to the SAME
-// boundary that makes the footer static. A toggle in a bar the reader cannot
-// see is the bug this release exists to fix.
+// Exactly one is visible at any width. A phone's footer is not fixed, so a toggle
+// in it would sit below the fold.
 ok( preg_match( '/\.sn-theme-toggle--header\s*\{\s*display:\s*none/s', $comp_pre ) === 1,
 	'the header instance is hidden by default (desktop shows the footer one)' );
 ok( preg_match( '/@media\s*\(max-width:\s*781px\)\s*\{[^}]*\.sn-theme-toggle--footer\s*\{\s*display:\s*none/s', $comp_pre ) === 1,
-	'below 781px the FOOTER instance hides — that is where the footer stops being fixed' );
+	'at 781px and below the FOOTER instance hides' );
 ok( preg_match( '/@media\s*\(max-width:\s*781px\)\s*\{.*?\.sn-theme-toggle--header\s*\{\s*display:\s*inline-flex/s', $comp_pre ) === 1,
-	'below 781px the HEADER instance shows' );
+	'at 781px and below the HEADER instance shows' );
 
 // The boundary is shared, not coincidental.
 $resp = (string) file_get_contents( $root . '/assets/css/responsive.css' );
 ok( strpos( $resp, 'max-width: 781px' ) !== false,
-	'781px is the SAME boundary responsive.css uses — the toggle follows the persistent bar, it does not invent a breakpoint' );
+	'781px is a boundary responsive.css uses too: the toggle does not invent a breakpoint' );
 
 // Two instances means an id would be duplicated. It must be class-bound.
 $mod = (string) file_get_contents( $root . '/inc/dark-mode.php' );

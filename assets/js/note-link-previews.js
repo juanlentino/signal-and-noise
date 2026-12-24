@@ -205,9 +205,5 @@
 		document.addEventListener( 'keydown', onKeyDown );
 	}
 
-	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', init );
-	} else {
-		init();
-	}
+	init();
 } )();

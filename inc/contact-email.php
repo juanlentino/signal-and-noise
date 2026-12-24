@@ -2,22 +2,20 @@
 /**
  * Signal & Noise — [sn_email] scraper-resistant contact aliases.
  *
- * Renders the five /contact email aliases (research@, press@, speaking@, role@,
+ * Prints one of the site's email aliases (research@, press@, speaking@, role@,
  * music@) client-assembled so the contiguous user@domain string never appears in the
- * page HTML, meta/OG, JSON-LD, or RSS. Each alias is split into user + domain,
+ * page HTML, meta/OG, JSON-LD, or RSS. The alias is split into user + domain,
  * base64-encoded into data-* attributes, with a human-readable but
  * non-harvestable "user [at] domain [dot] tld" fallback as the visible text.
- * assets/js/contact-aliases.js decodes the parts on DOMContentLoaded and
+ * assets/js/contact-aliases.js decodes the parts once the page is parsed and
  * replaces the fallback with a CLICKABLE mailto: link built entirely in the DOM
  * (v10.16.1) — the user@domain string AND the "mailto:" only ever exist at
  * runtime, never in the served source, so a non-JS harvester (and Cloudflare's
  * edge scan) sees only the split base64 + [at]/[dot] span.
  *
- * THREAT MODEL: defeat non-JS bulk email harvesters (a regex over the rendered
- * source + feeds gets nothing). A determined, JS-executing scraper can still
- * assemble the address — that residual is handled downstream by the filtered
- * Proton aliases + Cloudflare email obfuscation (kept enabled as a second
- * layer). This is friction, not a cryptographic guarantee.
+ * WHAT IT DOES: the page's source and the feeds hold no complete address, and a
+ * browser that runs the page's scripts shows it. The mailbox filters each alias,
+ * and Cloudflare's email obfuscation stays on as a second layer.
  *
  * WHY client-side assembly (not HTML-entity encoding or CSS direction tricks):
  * entity-encoded addresses are trivially decoded by modern scrapers, and CSS
@@ -26,11 +24,8 @@
  * string is never present in any source surface, while the no-JS fallback stays
  * readable and accessible.
  *
- * Resolution: [sn_email] sits inline in the /contact page's post content,
- * which core/post-content runs through the_content, where do_shortcode()
- * sits at priority 11 (do_blocks at 9). The global render_block bridge
- * that went in #389 resolved it two filters earlier with the same bytes. Registered as a shortcode so it also works anywhere
- * shortcodes run.
+ * A shortcode, so it works wherever WordPress runs shortcodes. A note's reply line
+ * (inc/note-reply.php) uses the same markup.
  *
  * @package SignalNoise
  * @since 10.16.0
@@ -41,8 +36,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Default domain for [sn_email] when `domain` is omitted. All five /contact
- * aliases (research@, press@, speaking@, role@, music@) are @juanlentino.com.
+ * Default domain for [sn_email] when `domain` is omitted. The five aliases
+ * (research@, press@, speaking@, role@, music@) are @juanlentino.com.
  */
 const SN_EMAIL_DEFAULT_DOMAIN = 'juanlentino.com';
 
@@ -113,7 +108,7 @@ function sn_email_markup( $user, $domain, $args = array() ) {
 /**
  * [sn_email user="research" domain="juanlentino.com"] — one client-assembled
  * alias. `domain` defaults to SN_EMAIL_DEFAULT_DOMAIN. Returns '' for a missing
- * user so a malformed shortcode cannot leak a broken element.
+ * user, so a malformed shortcode prints nothing.
  *
  * @param array|string $atts
  * @return string
@@ -128,38 +123,17 @@ function sn_email_shortcode( $atts ) {
 		'sn_email'
 	);
 	$html = sn_email_markup( $atts['user'], $atts['domain'] );
-	// The script follows the shortcode: wherever an alias renders (a Spanish
-	// contact page the plugin pairs, any other page), it is assembled, not left
-	// as "[at]/[dot]" text. The handle is registered at init by
-	// inc/note-reply.php; sn_enqueue_contact_aliases() below still covers
-	// /contact by slug.
-	if ( '' !== $html && function_exists( 'wp_enqueue_script' ) ) {
+	// The script follows the shortcode: wherever an alias renders, it is
+	// assembled, not left as "[at]/[dot]" text. The handle is registered at init
+	// by inc/note-reply.php.
+	if ( '' !== $html ) {
 		wp_enqueue_script( 'sn-contact-aliases' );
 	}
 	return $html;
-}
-
-/**
- * Enqueue the alias-assembly script on the /contact page only. Footer +
- * deferred so it never blocks first paint; the aliases stay readable (in
- * [at]/[dot] form) without it. Mirrors sn_enqueue_discography — is_page-gated,
- * named (not a closure) so the wiring is testable.
- */
-function sn_enqueue_contact_aliases() {
-	if ( is_page( 'contact' ) ) {
-		wp_enqueue_script(
-			'sn-contact-aliases',
-			get_theme_file_uri( 'assets/js/contact-aliases.js' ),
-			array(),
-			sn_asset_ver( 'assets/js/contact-aliases.js' ),
-			array( 'in_footer' => true, 'strategy' => 'defer' )
-		);
-	}
 }
 
 // Skip WP registration under the standalone test harness (the helpers are
 // exercised directly; add_* aren't the WP ones there).
 if ( ! defined( 'SN_CONTACT_EMAIL_TEST' ) || ! SN_CONTACT_EMAIL_TEST ) {
 	add_shortcode( 'sn_email', 'sn_email_shortcode' );
-	add_action( 'wp_enqueue_scripts', 'sn_enqueue_contact_aliases', 30 );
 }

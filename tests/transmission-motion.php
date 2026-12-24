@@ -125,7 +125,7 @@ foreach ( array( 'base.css', 'layout.css', 'critical.css' ) as $file ) {
 	ok( 0 === preg_match( $entrance, $read( $file ) ), "3: no load-in fade on the header or on block groups in $file (it showed through the raster)" );
 }
 ok( 0 === preg_match( '/@keyframes fadeIn\s*\{/', $b ), '3: the header-only fadeIn keyframes are gone with their one user' );
-ok( false !== strpos( $read( 'layout.css' ), '.sn-hero-title    { animation: fadeInUp' ), '3: the home hero cascade is out of scope and stays' );
+ok( false !== strpos( $read( 'critical.css' ), '.sn-hero-title    { animation: fadeInUp' ), '3: the home hero cascade is out of scope and stays' );
 
 echo sprintf( "\nResult: %d passed, %d failed.\n", $pass, $fail );
 exit( $fail ? 1 : 0 );

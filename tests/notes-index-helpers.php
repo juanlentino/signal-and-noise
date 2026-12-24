@@ -128,11 +128,9 @@ $GLOBALS['__query_vars']['s'] = '';
 $args = sn_notes_query_posts()->args;
 ok( 'post' === ( $args['post_type'] ?? null ), 'browse mode stays Notes-only by construction' );
 
-// ── v11.4.6: CMA audit 2026-08-05 INFO-3 — protected posts stay off bulk corpus
-// surfaces. Search mode renders get_the_excerpt(), which for a protected post is
-// WP's "There is no excerpt because this is a protected post." placeholder, so no
-// body ever leaked. Stating the gate at the query makes the convention uniform with
-// inc/feed-json.php + inc/llms-txt.php and removes the placeholder rows entirely.
+// ── v11.4.6: entries with a password are left out of the index and of search, as in
+// inc/feed-json.php and inc/llms-txt.php. A row prints get_the_excerpt(), which for
+// such an entry is only "There is no excerpt because this is a protected post."
 $GLOBALS['__query_vars']['s'] = 'signal';
 $args = sn_notes_query_posts()->args;
 ok( false === ( $args['has_password'] ?? null ), 'search mode excludes password-protected posts' );
@@ -193,12 +191,13 @@ ok( 1 === preg_match( '/\$sn_filtered\s*\?\s*0\s*:\s*sn_notes_start_here_id/', $
 
 // ── The pinned row: the first sticky that is a published note without a password ──
 if ( ! function_exists( 'get_option' ) ) { function get_option( $k ) { return 'sticky_posts' === $k ? array( 40, 41 ) : false; } }
-if ( ! function_exists( 'get_post_status' ) ) { function get_post_status( $id ) { return 'publish'; } }
-if ( ! function_exists( 'get_post_type' ) ) { function get_post_type( $id ) { return 'post'; } }
+if ( ! function_exists( 'get_post_status' ) ) { function get_post_status( $id ) { return 42 === $id ? 'draft' : 'publish'; } }
+if ( ! function_exists( 'get_post_type' ) ) { function get_post_type( $id ) { return 43 === $id ? 'page' : 'post'; } }
 if ( ! function_exists( 'get_post_field' ) ) { function get_post_field( $f, $id ) { return 'post_password' === $f && 40 === $id ? 'pw' : ''; } }
 $GLOBALS['__is_tag'] = false;
 $_GET = array();
 ok( ! sn_notes_is_published_post( 40 ) && sn_notes_is_published_post( 41 ), 'a published note with a password is not one the index can pin' );
+ok( ! sn_notes_is_published_post( 42 ) && ! sn_notes_is_published_post( 43 ), 'nor is a draft or a page' );
 ok( 41 === sn_notes_start_here_id(), 'the pinned row passes over a sticky with a password' );
 
 echo "\nResult: $pass passed, $fail failed.\n";

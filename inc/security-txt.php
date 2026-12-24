@@ -4,9 +4,8 @@
  *
  * Serves a flat /.well-known/security.txt (RFC 9116's canonical location; the
  * deprecated top-level alias was removed in v11.0.0) advertising how to report a security
- * issue. The spiritual sibling of /humans.txt — same flush-free virtual-route
- * mechanism (a rewrite rule and the sn_machine query var, inc/machine-routes.php,
- * answered at template_redirect priority 0).
+ * issue. Routed like /humans.txt: a rewrite rule and the sn_machine query var
+ * (inc/machine-routes.php), answered at template_redirect priority 0.
  *
  * The mandatory `Expires` field is derived as ~1 year from the request time, so
  * the file never silently expires and needs zero recurring maintenance. Contact

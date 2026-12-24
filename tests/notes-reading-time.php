@@ -6,7 +6,7 @@
  *
  * WHY this exists: sn_notes_reading_time_for_slug() used to live inside
  * inc/page-notes-render.php, a full-page renderer that runs top-level output
- * at include time and is therefore loaded ONLY on the /notes template_include.
+ * at include time and is therefore loaded ONLY on the /notes routes.
  * The get-reading-time-for-slug and get-page-notes-pillars Abilities run over
  * REST/MCP, where that file is never loaded, so the helper was undefined and
  * the abilities silently fell back to "5 min". This suite pins that the helper

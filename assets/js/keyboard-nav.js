@@ -31,8 +31,7 @@
 		return;
 	}
 
-	var sheet, panel, toggle, lastFocus;
-	var isOpen = false;
+	var sheet, panel, toggle;
 
 	// The form-field test and the single-key shortcut preference (WCAG 2.1.4)
 	// live in sn-keys.js, shared with command-palette.js (2026-10-31): one
@@ -70,12 +69,9 @@
 		sheet = document.createElement( 'dialog' );
 		sheet.className = 'sn-kbdn';
 		sheet.setAttribute( 'aria-label', 'Keyboard shortcuts' );
-		// Queued, so it can arrive after a quick reopen: act only on a closed one.
-		sheet.addEventListener( 'close', function () { if ( ! sheet.open ) { close(); } } );
 
 		var backdrop = document.createElement( 'div' );
 		backdrop.className = 'sn-kbdn-backdrop';
-		backdrop.setAttribute( 'data-close', '' );
 		sheet.appendChild( backdrop );
 
 		panel = document.createElement( 'div' );
@@ -119,28 +115,14 @@
 		sheet.appendChild( panel );
 		document.body.appendChild( sheet );
 
-		backdrop.addEventListener( 'click', close );
+		backdrop.addEventListener( 'click', function () { sheet.close(); } );
 	}
 
 	function open() {
 		build();
-		if ( isOpen ) { return; }
-		lastFocus = document.activeElement;
-		isOpen = true;
 		toggle.checked = singleKeysOn();
 		sheet.showModal();
 		panel.focus();
-	}
-
-	// Also run by the dialog's close event (see build): a close the browser
-	// makes itself (Escape's cancel, Android back) lands here too.
-	function close() {
-		if ( ! isOpen ) { return; }
-		isOpen = false;
-		if ( sheet.open ) { sheet.close(); }
-		if ( lastFocus && lastFocus.focus ) {
-			lastFocus.focus();
-		}
 	}
 
 	// ── Global key handling ──────────────────────────────────────────────────
@@ -152,11 +134,13 @@
 		if ( e.metaKey || e.ctrlKey || e.altKey ) { return; }
 
 		// While the overlay is open it owns the keyboard: Escape (or ?) closes,
-		// Tab is trapped on the switch (the one control). j/k do not fire.
-		if ( isOpen ) {
+		// Tab is trapped on the switch (the one control). j/k do not fire. A key
+		// typed in the palette, when that is open over it, is the palette's.
+		if ( sheet && sheet.open ) {
+			if ( ! sheet.contains( e.target ) ) { return; }
 			if ( e.key === 'Escape' || e.keyCode === 27 || e.key === '?' ) {
 				e.preventDefault();
-				close();
+				sheet.close();
 			} else if ( e.key === 'Tab' || e.keyCode === 9 ) {
 				e.preventDefault();
 				toggle.focus();

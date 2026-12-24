@@ -192,8 +192,8 @@ function sn_css_ensure_combined() {
 				// data:/https?:/protocol-relative/absolute, plus `#`
 				// (same-document SVG fragment, not a file fetch) and `%23`
 				// (the ENCODED '#' — url(%23noise) INSIDE an encoded SVG
-				// data: payload is what base.css's grain texture contains;
-				// it bit v10.21.7 because the guard scans every url(
+				// data: payload, as the grain texture had while base.css
+				// held it; it bit v10.21.7 because the guard scans every url(
 				// occurrence, including ones inside an already-safe data:
 				// URI). %23 specifically, NOT bare `%`: the WHATWG URL
 				// Standard normalizes %2e/%2e%2e to the dot-segments ./..

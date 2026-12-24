@@ -33,11 +33,11 @@ require __DIR__ . '/../inc/note-uid.php'; // v10.49.0: canonical uid read the mo
 require __DIR__ . '/../inc/feed-enrichment.php';
 
 // Namespace declaration.
-ob_start(); sn_rss_media_ns(); $ns = ob_get_clean();
-ok( strpos( $ns, 'xmlns:media="http://search.yahoo.com/mrss/"' ) !== false, 'rss2_ns emits the Media RSS namespace' );
+$ns = sn_feed_namespaces( array(), 'rss2' );
+ok( 'http://search.yahoo.com/mrss/' === ( $ns['media'] ?? '' ), 'the RSS2 feed declares the Media RSS namespace' );
 // RSS-1: the sn: prefix MUST be declared or every <sn:readingTimeMinutes> below
 // is an undeclared-prefix XML well-formedness error that breaks the whole feed.
-ok( strpos( $ns, 'xmlns:sn="https://juanlentino.com/ns/feed"' ) !== false, 'rss2_ns declares the sn: namespace backing readingTimeMinutes (RSS-1)' );
+ok( 'https://juanlentino.com/ns/feed' === ( $ns['sn'] ?? '' ), 'the RSS2 feed declares the sn: namespace backing readingTimeMinutes (RSS-1)' );
 
 // Item enrichment WITH a featured image + plugin reading-time.
 $GLOBALS['__has_thumb'] = true;

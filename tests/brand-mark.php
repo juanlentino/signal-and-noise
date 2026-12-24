@@ -50,7 +50,7 @@ foreach ( array( 'critical', 'layout', 'responsive' ) as $css ) {
 		if ( preg_match( '/\bwidth:\s*(\d+)px/', $body ) ) { $widths[] = $css; }
 	}
 }
-ok( count( $heights ) >= 6, 'the wordmark box has explicit heights at every breakpoint, in critical and deferred (' . count( $heights ) . ' found)' );
+ok( 3 === count( $heights ), 'the wordmark box has one explicit height at every breakpoint (' . count( $heights ) . ' found)' );
 ok( empty( $widths ), 'no fixed pixel width: the name sets its own width' );
 $crit = (string) file_get_contents( $root . '/assets/css/critical.css' );
 $wm   = preg_match( '/\.sn-wordmark\s*\{([^}]*)\}/s', $crit, $wb ) ? $wb[1] : '';

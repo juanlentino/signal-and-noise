@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function sn_notes_pagination_base() {
 	$tag_id = sn_notes_current_tag_id();
-	if ( $tag_id > 0 && function_exists( 'get_term_link' ) ) {
+	if ( $tag_id > 0 ) {
 		$link = get_term_link( $tag_id, 'post_tag' );
 		if ( is_string( $link ) && '' !== $link ) {
 			return $link;

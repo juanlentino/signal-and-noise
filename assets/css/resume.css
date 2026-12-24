@@ -6,7 +6,8 @@
  * skills table. Clones the /now + /uses idiom (Bebas heads, mono labels,
  * hairline rows, blood on hover) with preset tokens only, scoped under
  * sn-resume-* classes carried by the Page content. Loaded only on /resume.
- * 11px type floor honored; motion neutralized under prefers-reduced-motion.
+ * 11px type floor honored; critical.css turns motion off under
+ * prefers-reduced-motion: reduce.
  */
 
 /* ── Widths belong to the Page content, NOT this sheet ────────────────────
@@ -43,19 +44,12 @@
 }
 
 @media (max-width: 899.98px) {
-	.sn-resume-hero-split {
-		flex-wrap: wrap;
-	}
 	.sn-resume-hero-split > .wp-block-column {
 		flex-basis: 100% !important;
 	}
 }
 
 /* ── Dossier micro-details (this sheet loads only on /resume) ─────────── */
-::selection {
-	background: var(--wp--preset--color--blood);
-	color: var(--wp--preset--color--void);
-}
 
 /* Credential ledger (v11.4.3, owner: the hero's right column read as one
    dense block): chips become hairline rows — 2px bone rule on top, one
@@ -333,19 +327,6 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	gap: 1.25rem;
 	flex-wrap: wrap;
 }
-.sn-resume-download > a:first-child {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--wp--preset--color--rust);
-	text-decoration: none;
-}
-@media (hover: hover) {
-	.sn-resume-download > a:first-child:hover {
-		color: var(--wp--preset--color--blood);
-	}
-}
 /* Outranks the combined sheet's `.wp-block-file a.wp-block-file__button`
    (0,2,1) — hence the qualified (0,3,1) selector, not vanity nesting. */
 .wp-block-file.sn-resume-download a.wp-block-file__button {
@@ -387,16 +368,6 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	}
 	.sn-resume-skills tr:first-child td:last-child {
 		border-top: 0;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.sn-resume-fold summary,
-	.sn-resume-pub,
-	.sn-resume-pub-title a,
-	.sn-resume-rail,
-	.wp-block-file.sn-resume-download a.wp-block-file__button {
-		transition: none;
 	}
 }
 
@@ -546,11 +517,4 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
    off. No fade is restated: none outranks the receipt's own here. */
 .sn-resume-rail a.sn-resume-receipt:not(.wp-element-button) {
 	text-decoration: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.sn-resume-receipt,
-	.wp-block-post-content .wp-block-group p a.sn-resume-receipt:not(.wp-element-button) {
-		transition: none;
-	}
 }

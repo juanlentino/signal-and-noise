@@ -1,128 +1,14 @@
 /* ============================================
    SIGNAL & NOISE — Layout
-   Logo, header, mobile nav overlay, hero, footer.
-   Page-level structure and fixed-position chrome.
+   The menu buttons, the hero's accent line, and the fixed footer with
+   the space <main> keeps free for it. The logo, the header, its links,
+   the open menu and the hero are in critical.css, printed inline on every
+   page that loads this sheet: tests/critical-deferred-parity.php keeps
+   them there.
    ============================================ */
 
 /* ============================================
-   LOGO
-   ============================================ */
-
-.sn-logo-link {
-	display: flex;
-	align-items: center;
-	text-decoration: none;
-	margin: 0; /* the wrapper is core/site-title's P */
-	flex-shrink: 0;
-	/* Breathing room above and below the wordmark box; with the box heights
-	   it sets the header height that --sn-chrome-top is keyed to. */
-	padding-block: 0.25rem;
-}
-
-.sn-wordmark {
-	display: flex;
-	align-items: center;
-	text-decoration: none; /* the wordmark is the link itself */
-	/* The box keeps the old mark's heights (64, 48, 36), so the header and
-	   every offset keyed to it (--sn-chrome-top) are unchanged. The text is
-	   sized on its own and centred in the box. */
-	height: 64px;
-	font-family: var(--wp--preset--font-family--heading);
-	font-size: clamp(2rem, 10vw, 2.875rem); /* not a step: the wordmark's own size, 32px at 320 to 46px from 460 up; no air or page token is near it, pageHeadline is 48-112px */
-	line-height: 1;
-	/* 0.04em, not the lockup's `wide` 0.15em: at wide the name cannot hold one
-	   header row on a phone at any readable size (docs/BRAND.md). */
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	white-space: nowrap;
-	color: var(--wp--preset--color--bone);
-	transition: opacity 0.3s ease;
-}
-
-@media (hover: hover) {
-	.sn-logo-link:hover .sn-wordmark {
-		opacity: 0.7;
-	}
-}
-
-/* ============================================
-   HEADER
-   ============================================ */
-
-.sn-header {
-	position: fixed;
-	top: 0;
-	left: 0;
-	right: 0;
-	z-index: 10000;
-	/* The anchor the reading dial pins to (components-12-article-toc.css, .sn-article-dial). */
-	anchor-name: --sn-header;
-	/* Solid, one height, no transition. This was a 72%-alpha veil with
-	   `backdrop-filter: blur(12px) saturate(1.2)` that gained a soft shadow
-	   and eased its own padding on scroll, which is glassmorphism and the
-	   least brutalist surface on the site. The footer bar was already opaque
-	   (`backgroundColor: void` on the block), so the two fixed bars now
-	   match. No rule underneath (13.7.0 drew a 1px `concrete` hairline; the
-	   owner found it added nothing): a solid bar on a ground of the same
-	   colour has an edge already, and the separation comes from AIR, the
-	   16px block padding and 36px gutters on the header part itself. */
-	background-color: var(--wp--preset--color--void) !important;
-	border-bottom: none !important;
-}
-
-/* Push page content below fixed header */
-body {
-	padding-top: var(--sn-chrome-top);
-}
-
-/* Navigation links — desktop underline effect */
-.wp-block-navigation a {
-	position: relative;
-	text-decoration: none !important;
-	/* v10.38.2: own the link color rather than relying on core's separate nav
-	   stylesheet (which supplies color:inherit). When that file is dropped the
-	   links fell back to the theme.json global link color (red); this restores
-	   the header ink. Mirrors the critical.css copy. */
-	color: inherit;
-	transition: color 0.3s ease;
-}
-
-.wp-block-navigation a::after {
-	content: "";
-	position: absolute;
-	bottom: -4px;
-	left: 0;
-	width: 0;
-	height: 2px;
-	background-color: var(--wp--preset--color--blood);
-	transition: width 0.3s ease;
-}
-
-@media (hover: hover) {
-	.wp-block-navigation a:hover::after {
-		width: 100%;
-	}
-}
-
-/* The page you are on keeps the rule (2026.10). inc/nav-current.php marks
-   that link aria-current="page" for screen readers; this shows the same fact
-   on screen, so the hover rule becomes a tuned-channel indicator, Home
-   included on the front page. Forced colors would
-   repaint the blood bar to the page background and lose it, so it takes the
-   text color there. Mirrored in critical.css and layout.css. */
-.wp-block-navigation a[aria-current="page"]::after {
-	width: 100%;
-}
-
-@media (forced-colors: active) {
-	.wp-block-navigation a::after {
-		forced-color-adjust: none;
-		background-color: CanvasText;
-	}
-}
-
-/* ============================================
-   MOBILE NAV OVERLAY — Editorial Left
+   MENU BUTTONS
    ============================================ */
 
 .wp-block-navigation__responsive-container-open {
@@ -148,136 +34,6 @@ body {
 	justify-content: center;
 }
 
-/* Full-screen overlay */
-.wp-block-navigation__responsive-container.is-menu-open {
-	position: fixed !important;
-	top: 0 !important;
-	left: 0 !important;
-	right: 0 !important;
-	bottom: 0 !important;
-	width: 100% !important;
-	height: 100vh !important;
-	height: 100dvh !important;
-	z-index: 100000 !important;
-	background-color: var(--wp--preset--color--void) !important;
-	display: flex !important;
-	flex-direction: column !important;
-	align-items: center !important;
-	justify-content: center !important;
-	padding: 0 !important;
-	overflow-y: auto !important;
-}
-
-/* Close button — top right, matching header position */
-.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-close {
-	position: absolute !important;
-	top: 1rem !important;
-	right: 1.25rem !important;
-	z-index: 100001 !important;
-}
-
-/* Content wrapper */
-.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content {
-	display: flex !important;
-	flex-direction: column !important;
-	align-items: center !important;
-	justify-content: center !important;
-	gap: 0 !important;
-	width: 100% !important;
-	height: 100% !important;
-	padding: 4rem 2rem 2rem !important;
-}
-
-/* Red accent line above the nav links */
-.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content::before {
-	content: "" !important;
-	display: block !important;
-	width: 40px !important;
-	height: 3px !important;
-	background: var(--wp--preset--color--blood) !important;
-	margin-bottom: 2rem !important;
-}
-
-/* Override WP's right-justification on the inner <ul> */
-.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container,
-.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container.is-content-justification-right,
-.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container.items-justified-right {
-	display: flex !important;
-	flex-direction: column !important;
-	align-items: center !important;
-	justify-content: center !important;
-	width: 100% !important;
-	gap: 0 !important;
-}
-
-/* Each nav item */
-.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item {
-	width: auto !important;
-	border-bottom: none !important;
-}
-
-/* Nav links */
-.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a {
-	font-size: 2.4rem !important;
-	font-family: var(--wp--preset--font-family--heading) !important;
-	letter-spacing: 0.04em !important;
-	text-transform: uppercase !important;
-	padding: 0.6rem 0 !important;
-	color: var(--wp--preset--color--bone) !important;
-	text-decoration: none !important;
-	display: block !important;
-	line-height: var(--wp--custom--line-height--tight) !important;
-	text-align: center !important;
-	transition: color 0.2s ease !important;
-}
-/* An !important transition outranks base.css's reduced-motion reset (same
-   importance, higher specificity), so it carries its own (Codex on #514). */
-@media (prefers-reduced-motion: reduce) {
-	.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a {
-		transition: none !important;
-	}
-}
-
-/* Hover/active — red */
-@media (hover: hover) {
-	.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a:hover {
-		color: var(--wp--preset--color--blood) !important;
-	}
-}
-
-.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a:active {
-	color: var(--wp--preset--color--blood) !important;
-}
-
-/* Remove desktop underline effect inside overlay */
-.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a::after {
-	display: none !important;
-}
-
-/* ============================================
-   HERO SECTION
-   ============================================ */
-
-.sn-hero {
-	position: relative;
-	overflow: hidden;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	min-height: calc(100vh - var(--sn-chrome-top) - var(--sn-chrome-bottom)) !important;
-	min-height: calc(100dvh - var(--sn-chrome-top) - var(--sn-chrome-bottom)) !important;
-}
-
-
-.sn-hero .sn-hero-subtitle {
-	max-width: 640px; /* not a track: the hero dek line length inside the hero frame, which positions rather than constrains */
-}
-
-/* Reset UA default margin-block. See critical.css for rationale. */
-.sn-hero-title {
-	margin-block: 0 !important;
-}
-
 /* Hero accent — blood-red editorial mark beneath the dek.
    Fixed 120px width is intentional. v7.1.4 tried matching the
    dek's max-width (640px) to read as an underline; the result
@@ -290,38 +46,15 @@ body {
 	width: 120px;
 	height: 3px;
 	background-color: var(--wp--preset--color--blood);
-	margin: var(--wp--custom--air--sm) 0; /* the hero rhythm lives in critical.css; this matches it */
+	/* For the block editor: its own boxes keep the hero's child selector in
+	   critical.css from reaching the line. On the site that rule decides. */
+	margin: var(--wp--custom--air--sm) 0;
 }
 
-/* Hero entrance, a staggered cascade (the header's own fadeIn went in
-   2026.10: it showed through the channel change; tests/transmission-motion.php). Single gate behind
-   `prefers-reduced-motion: no-preference` so motion-sensitive users
-   get the static layout immediately. Mirrors the same block in
-   critical.css (CSS architecture has duplication between the two
-   files; this fix lives in both for parity). */
+/* The accent's step in the hero entrance. The title, the subtitle and the
+   buttons have theirs in critical.css, behind the same gate. */
 @media (prefers-reduced-motion: no-preference) {
-	.sn-hero-title    { animation: fadeInUp 1s ease-out 0.2s both; }
-	.sn-hero-subtitle { animation: fadeInUp 1s ease-out 0.5s both; }
 	.sn-hero-accent   { animation: fadeInUp 1s ease-out 0.65s both; }
-	.sn-hero-cta      { animation: fadeInUp 1s ease-out 0.8s both; }
-}
-
-/* Reduced-motion: the entrance animations above are already gated behind
-   no-preference. The scroll-shrink transitions this block used to suppress
-   (mark height, header padding) no longer exist: the header is one height and
-   does not transition. What is left is the nav underline, which animates its
-   width on hover. The mark's opacity fade stays, because opacity is not
-   motion and it was never the thing reduce users needed protecting from. */
-@media (prefers-reduced-motion: reduce) {
-	.wp-block-navigation a::after { transition: none; }
-}
-
-/* Hero centring via inner markup wrapper. See critical.css for rationale. */
-.sn-hero-inner {
-	width: 100%;
-	max-width: var(--wp--custom--page-track); /* the shared page frame, like every page (14.1.2); was its own 1100px */
-	margin-left: auto;
-	margin-right: auto;
 }
 
 /* ============================================
@@ -329,7 +62,6 @@ body {
    ============================================ */
 
 .sn-footer {
-	border-top: none;
 	position: fixed;
 	bottom: 0;
 	left: 0;
@@ -381,12 +113,6 @@ body {
 	opacity: 0.6;
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.sn-footer__meta-nav a {
-		transition: none;
-	}
-}
-
 /* Social icons — minimum 44x44 touch target (WCAG) */
 .sn-footer .wp-block-social-link-anchor {
 	min-width: 44px;
@@ -423,12 +149,12 @@ main.wp-block-group {
 
 /* Footer icon labels (2026.10): the meta icons (Now, Accessibility, Colophon,
    Stats, Privacy) name themselves on keyboard focus, and on hover where the
-   pointer hovers. A title tooltip never reaches a keyboard. Never at rest.
-   The text is data-hint, not title: a title draws the browser's own tooltip
-   over this one (owner, 2026-10-18). */
+   pointer hovers. A title tooltip never reaches a keyboard. Never at rest:
+   the box has no content then, so it is not drawn. The text is data-hint, not
+   title: a title draws the browser's own tooltip over this one (owner,
+   2026-10-18). */
 .sn-footer a[data-hint] { position: relative; }
-.sn-footer a[data-hint]:focus-visible::after {
-	content: attr(data-hint);
+.sn-footer a[data-hint]::after {
 	position: absolute;
 	bottom: calc(100% + 8px);
 	left: 50%;
@@ -443,22 +169,12 @@ main.wp-block-group {
 	background: var(--wp--preset--color--void);
 	border: 1px solid var(--wp--preset--color--bone);
 }
+.sn-footer a[data-hint]:focus-visible::after {
+	content: attr(data-hint);
+}
 @media (hover: hover) {
 	.sn-footer a[data-hint]:hover::after {
 		content: attr(data-hint);
-		position: absolute;
-		bottom: calc(100% + 8px);
-		left: 50%;
-		transform: translateX(-50%);
-		padding: 2px 6px;
-		white-space: nowrap;
-		font-family: var(--wp--preset--font-family--body);
-		font-size: 11px;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--wp--preset--color--bone);
-		background: var(--wp--preset--color--void);
-		border: 1px solid var(--wp--preset--color--bone);
 	}
 }
 

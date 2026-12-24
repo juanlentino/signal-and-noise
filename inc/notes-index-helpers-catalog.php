@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function sn_notes_group_by_year( $posts ) {
 	$out = array();
 	foreach ( (array) $posts as $p ) {
-		$year = function_exists( 'get_the_date' ) ? (string) get_the_date( 'Y', $p ) : '';
+		$year = (string) get_the_date( 'Y', $p );
 		if ( '' === $year ) {
 			$year = isset( $p->post_date ) ? substr( (string) $p->post_date, 0, 4 ) : '—';
 		}
@@ -56,7 +56,7 @@ function sn_notes_year_spine_is_useful( $grouped ) {
 function sn_notes_group_by_month( $posts ) {
 	$out = array();
 	foreach ( (array) $posts as $p ) {
-		$key = function_exists( 'get_the_date' ) ? (string) get_the_date( 'Y-m', $p ) : '';
+		$key = (string) get_the_date( 'Y-m', $p );
 		if ( '' === $key ) {
 			$key = isset( $p->post_date ) ? substr( (string) $p->post_date, 0, 7 ) : '0000-00';
 		}

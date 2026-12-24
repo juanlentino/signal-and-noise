@@ -48,6 +48,8 @@ function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f ); }
 function apply_filters( $h, $v ) { return $v; }
 function wp_register_script_module() {}
 function sn_asset_ver() { return '1'; }
+require __DIR__ . '/../inc/lang-toggle.php';
+require __DIR__ . '/../inc/lang-chrome.php';
 require __DIR__ . '/../inc/dark-mode.php';
 
 $root = dirname( __DIR__ );
@@ -108,6 +110,14 @@ foreach ( array(
 	ok( $state['ariaLabel'] === $t->get_attribute( 'aria-label' ), "$name: the accessible name states the ACTION ({$state['ariaLabel']})" );
 	ok( str_contains( $out, '>' . $state['label'] . '</span>' ), "$name: the visible label states the STATE ({$state['label']})" );
 }
+
+echo "\nGroup: a page the plugin calls Spanish\n";
+if ( true ) { // In a block, so that the groups above run without the plugin's function.
+	function sn_lang_current() { return 'es'; }
+}
+$es = sn_dark_mode_toggle_markup();
+ok( str_contains( $es, ' aria-label="Claro: cambiar al tema oscuro">' ) && str_contains( $es, '>Claro</span>' ) && ! str_contains( $es, 'Light' ), 'the resting button is named and labeled in Spanish' );
+ok( str_contains( $p->process_directives( $es ), 'aria-label="Claro: cambiar al tema oscuro"' ), 'and so is the button that core\'s processor prints' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

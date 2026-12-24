@@ -216,7 +216,7 @@ $c = purge_counts();
 ok( 1 === $c['breeze'], 'Breeze file cache purge fired' );
 ok( array( false, false, true ) === $GLOBALS['__breeze_args'], 'Breeze is asked for its HTML folder only, with no object-cache work' );
 ok( 0 === $c['breeze_action'], 'breeze_clear_all_cache is never fired (it ends in wp_cache_flush)' );
-ok( 0 === $c['varnish'], 'no Varnish purge: Varnish is off for this app (Cloudways varnish_enabled false)' );
+ok( 0 === $c['varnish'], 'no Varnish purge' );
 ok( 1 === $c['cf'], 'Cloudflare zone purge fired' );
 ok( 0 === $c['flush'], 'the object cache is NOT flushed (Core and the readings live there)' );
 ok( array( 'transient' ) === $GLOBALS['__flush_groups'], 'transients clear as a group; site transients (update_core) stay' );

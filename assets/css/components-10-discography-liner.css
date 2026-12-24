@@ -161,15 +161,3 @@
 	text-transform: uppercase;
 	color: var(--wp--preset--color--rust);
 }
-
-@media (prefers-reduced-motion: reduce) {
-	.sn-disco-card,
-	.sn-disco-art,
-	.sn-disco-chip,
-	.sn-disco-play-badge,
-	.sn-disco-track__play,
-	.sn-disco-credits {
-		transition: none;
-	}
-}
-

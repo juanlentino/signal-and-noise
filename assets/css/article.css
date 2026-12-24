@@ -39,7 +39,7 @@
  * changing, change it HERE; do not add a rule elsewhere and rely on which
  * file loads last.
  *
- * Despite the filename this file is enqueued on EVERY page
+ * Despite the filename this file is one of the shared styles
  * (inc/assets-frontend.php), which is what makes a cross-document transition
  * possible at all: both the outgoing and incoming document need the opt-in.
  * ─────────────────────────────────────────────────────────────────── */
@@ -926,28 +926,17 @@
 /* --- FRONTMATTER SPEC CARD (parts/post-frontmatter.html) --- */
 
 .sn-post-frontmatter {
-	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem;
-	margin-bottom: var(--wp--custom--air--xs);
 }
 .sn-post-frontmatter > * {
-	font-family: 'DM Mono', 'Courier New', monospace;
 	font-size: max(var(--wp--preset--font-size--eyebrow), 11px);
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
 	text-transform: uppercase;
-	margin: 0;
 }
 .sn-post-frontmatter__date {
-	color: var(--wp--preset--color--blood);
 	font-weight: 500;
-}
-.sn-post-frontmatter__divider {
-	color: var(--wp--preset--color--rust);
-}
-.sn-post-frontmatter__rt {
-	color: var(--wp--preset--color--blood);
 }
 .sn-post-frontmatter__updated {
 	color: var(--wp--preset--color--rust);
@@ -1017,11 +1006,9 @@
 		border-color: var(--wp--preset--color--blood);
 	}
 }
-/* v9.11.0 made the reading-time slot a Block-Bindings paragraph; when the
-   binding returns null WP keeps the slot's empty fallback <p>, which would
-   otherwise consume a flex gap. Hide the empty flex item so the row stays
-   tight. (The sibling pillar slot from the same commit was reverted in
-   v9.11.1; its rules outlived the markup until v12.18.9.) */
+/* Hide the reading-time slot if it is ever empty, so it takes no flex gap. The
+   slot is core's post-time-to-read block (parts/post-frontmatter.html), which
+   prints at least one minute. */
 .sn-post-frontmatter__rt:empty {
 	display: none;
 }

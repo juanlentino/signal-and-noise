@@ -155,22 +155,12 @@ ok( strpos( $print_css, '.sn-related-notes' ) !== false, 'FIX 7: print.css hides
 ok( 0 === preg_match( '/(^|[,\s])footer\.wp-block-template-part\b/m', $print_css ), '#318: print.css no longer hides every <footer>, only .sn-footer' );
 ok( strpos( $print_css, '.sn-footer' ) !== false, '#318: .sn-footer still hides the real site footer' );
 
-// #319 — `:root[data-theme="dark"]` is an ATTRIBUTE selector, not a media
-// query, so it stays active in print. critical.css sets bone (ink) to
-// #ffffff there; print only forces #000 on html/body/p/li/h1-h3/a, so a
-// bone-colored element (steps-list numerals, .sn-correction strong) prints
-// white on the forced-white page for anyone who had toggled dark mode.
-// print.css must re-assert the LIGHT token values under that same selector.
-ok(
-	(bool) preg_match( '/:root\[data-theme="dark"\]\s*\{[^}]*--wp--preset--color--bone:\s*#000000/i', $print_css ),
-	'#319: print.css re-declares --wp--preset--color--bone to the light value under :root[data-theme="dark"]'
-);
-foreach ( array( 'void', 'asphalt', 'rust', 'concrete' ) as $token ) {
-	ok(
-		(bool) preg_match( '/:root\[data-theme="dark"\]\s*\{[^}]*--wp--preset--color--' . $token . ':/i', $print_css ),
-		"#319: print.css also re-declares --wp--preset--color--$token under :root[data-theme=\"dark\"]"
-	);
-}
+// #319: the site's dark switch is an attribute, which a print keeps. Its palette
+// applies on screen only, so a page prints in the light one.
+$no_comments  = static fn( $css ) => (string) preg_replace( '#/\*.*?\*/#s', '', $css );
+$critical_css = $no_comments( (string) file_get_contents( __DIR__ . '/../assets/css/critical.css' ) );
+ok( 1 === substr_count( $critical_css, ':root[data-theme="dark"]' ) && 1 === preg_match( '/@media screen\s*\{\s*:root\[data-theme="dark"\]\s*\{[^{}]*--wp--preset--color--bone:[^{}]*\}\s*\}/', $critical_css ), '#319: the palette of the dark switch applies on screen only' );
+ok( 0 === preg_match( '/--wp--preset--color--[a-z-]+\s*:/', $no_comments( $print_css ) ), '#319: print.css sets no palette of its own' );
 
 // ── DISCOGRAPHY ENQUEUE (v9.13.0): /music-page-scoped lazy-embed JS ──
 function reset_scripts() {
@@ -185,7 +175,7 @@ $GLOBALS['__page_slug'] = 'music';
 sn_enqueue_discography();
 ok( isset( $GLOBALS['__enqueued_scripts']['sn-discography'] ), 'sn-discography enqueued on /music page' );
 ok( strpos( (string) ( $GLOBALS['__enqueued_scripts']['sn-discography']['src'] ?? '' ), 'assets/js/discography.js' ) !== false, 'sn-discography src points at assets/js/discography.js' );
-ok( array( 'in_footer' => true, 'strategy' => 'defer' ) === ( $GLOBALS['__enqueued_scripts']['sn-discography']['in_footer'] ?? null ), 'sn-discography loaded in the footer, deferred (it waits for DOMContentLoaded itself and nothing depends on it)' );
+ok( array( 'in_footer' => true, 'strategy' => 'defer' ) === ( $GLOBALS['__enqueued_scripts']['sn-discography']['in_footer'] ?? null ), 'sn-discography loaded in the footer, deferred (it looks for the cards as soon as it runs, and nothing depends on it)' );
 $af_src = (string) file_get_contents( realpath( __DIR__ . '/..' ) . '/inc/assets-frontend.php' );
 ok( false !== strpos( $af_src, "sn_asset_ver( 'assets/js/footnotes-popover.js' )" ) && 0 === preg_match( "~footnotes-popover\\.js' \\),\\s*array\\( \\),\\s*wp_get_theme~", $af_src ), 'the footnotes script is versioned by sn_asset_ver(), like every other script' );
 ok( ( $GLOBALS['__enqueued_scripts']['sn-discography']['ver'] ?? null ) !== false, 'sn-discography carries a cache-bust version (sn_asset_ver)' );

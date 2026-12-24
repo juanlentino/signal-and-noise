@@ -53,12 +53,11 @@ function sn_gh_theme_failure_ttl( $code ) {
 }
 
 /**
- * Strip anything token-shaped out of a message before it can reach a screen.
+ * Replace GitHub tokens and Bearer values in a message with [redacted] before
+ * the message is shown.
  *
- * The reason is rendered in wp-admin. An HTTP driver message is not ours and
- * could in principle quote a request header back at us. Redact defensively
- * rather than reason about whether cURL ever does: the cost is a regex, the
- * failure mode is a leaked credential.
+ * The reason is shown in wp-admin, and an HTTP driver's message is not ours: it
+ * could quote a request header.
  *
  * @since theme v10.43.0
  * @param string $message

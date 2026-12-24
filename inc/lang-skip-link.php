@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string
  */
 function sn_lang_skip_link_text( $translation, $text ) {
-	if ( 'Skip to content' !== $text || ! function_exists( 'sn_theme_is_spanish' ) || ! sn_theme_is_spanish() ) {
+	if ( 'Skip to content' !== $text || ! sn_theme_is_spanish() ) {
 		return $translation;
 	}
 	return 'Saltar al contenido';

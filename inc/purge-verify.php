@@ -1,21 +1,15 @@
 <?php
 /**
- * Signal & Noise — verified purge, Tier-1 (render-epoch marker + durable report).
+ * Signal & Noise: verified purge.
  *
- * Owner-approved 2026-07-03 as the box-DNS-independent slice of the verified-purge
- * arc. Tier-2 (an external worker probe + verify-and-escalate loop) is deferred:
- * the analytics worker's workers.dev URL is disabled by security design, and
- * whether the origin box can reach its own edge is an on-box empirical we cannot
- * settle from here. This module ships the two things that DON'T need an external
- * vantage:
- *
- *   1. A monotonic render-epoch emitted in every page <head>. It bumps at the
- *      start of every edge-affecting purge, so a still-stale edge serves the old
- *      value while a fresh origin render serves the new one — a universal staleness
- *      differential (any render change, not just CSS) the dashboard dot compares
- *      canonical-vs-cache-busted.
- *   2. A durable per-leg purge report (sn_last_purge_report) recording what each
- *      cache layer actually returned, surfaced read-only by the companion plugin.
+ *   1. A render epoch in every page <head>: a number that goes up at the start
+ *      of every edge-affecting purge. A page that carries an older number was
+ *      rendered before the last purge.
+ *   2. A report of the last purge (the option sn_last_purge_report): whether
+ *      Breeze and its page cache are on, and what Cloudflare answered when the
+ *      purge waited for it. The companion plugin shows it.
+ *   3. A check of the cache-critical routes: in the same request after a manual
+ *      purge, from WP-Cron after an automatic one (inc/purge-verify-cron.php).
  *
  * @package SignalNoise
  * @since 10.23.0
@@ -119,15 +113,12 @@ function sn_purge_leg_state() {
  * Write the durable per-leg purge report after an edge-affecting purge.
  *
  * MUST be an OPTION, never a transient: the purge itself deletes every
- * _transient_sn_% row, so a transient report would erase itself (see the
- * transients-are-flush-volatile-under-Breeze note).
+ * _transient_sn_% row, so a transient report would erase itself.
  *
  * Per-leg truth: the CF leg is a confirmed {accepted,http,cf_success} on a
  * verified purge (the manual button, which ran the blocking CF variant and
  * stashed its result) or a plain dispatched-but-unconfirmed record on a fast
- * auto-purge. There is no Varnish leg (2026.10 cache batch): Varnish is off for
- * this app and the chain no longer fires it, so the companion's last Cloudways
- * record would describe some older purge, not this one.
+ * auto-purge.
  *
  * @param array $args    Parsed purge args (from sn_after_full_cache_flush).
  * @param int   $cleared Template overrides cleared (the flush's int return).
@@ -167,11 +158,10 @@ function sn_write_purge_report( $args, $cleared = 0 ) {
 		'template_overrides' => (int) $cleared,
 	);
 
-	// Tier-2 (v10.24.0): a verified (manual) purge probes each cache-critical route
-	// through CF from the box — now that the box→CF path is confirmed reachable — and
-	// records per-route freshness + the escalation outcome, so the report proves the
-	// edge serves the current render instead of assuming it. Auto-purges skip the
-	// inline probe to stay fast (a deferred cron verify is a later slice).
+	// A verified (manual) purge requests each cache-critical route and records
+	// what came back, so the report shows what the edge serves and does not
+	// assume it. An automatic purge skips this to stay fast, and
+	// inc/purge-verify-cron.php checks the same routes later.
 	if ( $verified ) {
 		$verify             = sn_purge_verify_routes( sn_render_epoch() );
 		$report['routes']   = $verify['routes'];
@@ -197,16 +187,11 @@ function sn_verified_purge_routes() {
 }
 
 /**
- * Probe one route through Cloudflare from the origin box (the box→CF path is
- * confirmed reachable — verified-purge spec §12). Reads the served render-epoch out
- * of the edge HTML and compares it to the epoch this purge bumped to: a stale edge
- * carries an older N. Anonymous GET (no cookies) so it sees the PUBLIC cache state.
- * Redirects are CAPPED at one hop (`redirection => 1`): the probe carries no
- * credential (so the credential-forwarding reason for `=> 0` is moot here), but an
- * uncapped chain is still SSRF-relevant. One canonicalizing 3xx (trailing-slash or
- * http->https) is legitimate and must be followed to measure the final page; capping
- * the chain stops a hypothetical open redirect on a probed route from walking the
- * origin box down to an internal endpoint (AUDIT-CHECKLIST §1.3 outbound convention).
+ * Request one route at its public URL, as a visitor does (an anonymous GET, no
+ * cookies), and compare the render epoch in the HTML with the epoch this purge
+ * bumped to: a stale page carries an older number. It follows at most one
+ * redirect (`redirection => 1`): a trailing slash or http to https needs one,
+ * and a longer chain would end on a page this check is not about.
  *
  * @param string $url          Absolute URL on our host.
  * @param int    $expect_epoch The epoch the current purge bumped to.
@@ -225,8 +210,8 @@ function sn_purge_probe( $url, $expect_epoch ) {
 
 	$epoch_seen = null;
 	// The HTML API, not a regex: attribute order and quoting do not matter.
-	$tags = class_exists( 'WP_HTML_Tag_Processor' ) ? new WP_HTML_Tag_Processor( $body ) : null;
-	while ( $tags && $tags->next_tag( 'META' ) ) {
+	$tags = new WP_HTML_Tag_Processor( $body );
+	while ( $tags->next_tag( 'META' ) ) {
 		if ( 'sn-render-epoch' === $tags->get_attribute( 'name' ) ) {
 			$content    = $tags->get_attribute( 'content' );
 			$epoch_seen = is_string( $content ) && ctype_digit( $content ) ? (int) $content : null;
@@ -247,16 +232,12 @@ function sn_purge_probe( $url, $expect_epoch ) {
 /**
  * How long to wait before retry attempt $i, in microseconds.
  *
- * GROWS with the attempt. A flat 1.5s was the other half of the coin flip: a
- * Cloudflare zone purge does not reach every colo in a fixed interval, so one
- * short wait either caught it or did not. Attempt 1 waits one interval for the
- * purge that already went out; attempt 2 follows an escalation re-purge and
- * waits two, because it is timing a purge issued moments earlier rather than
- * one that has had the whole function's runtime to travel.
+ * GROWS with the attempt, because a zone purge does not reach every Cloudflare
+ * location in a fixed time. With the default three attempts, the first retry
+ * waits one interval for the purge that already went out, and the second sends a
+ * new purge first and then waits two.
  *
- * Pure and separate so the DECISION is testable — the sleep itself is not
- * observable in a unit test, and a mutation that deleted the wait passed every
- * assertion in this suite while it lived inline.
+ * Its own function so that a test can check it.
  *
  * @param int $attempt Zero-based attempt index; 0 never waits.
  * @param int $base    Base interval in microseconds.
@@ -272,13 +253,14 @@ function sn_purge_verify_backoff_for( $attempt, $base ) {
 }
 
 /**
- * Probe every verified route; a route that reads stale is escalated — re-evict the
- * CDN (the resistant layer is CF re-seeding) + back off for propagation, then re-probe, up to a small attempt budget. Returns the per-route
- * probe results + a `resolved` verdict (false iff any route is DEFINITIVELY stale;
- * an unknown/unreachable route never flips resolved — it is surfaced honestly).
+ * Probe every verified route. A route that reads stale is tried again after a
+ * wait, up to $attempts tries, and the last try purges Cloudflare again first.
+ * Returns the per-route probe results and a `resolved` verdict: false only when
+ * a route is DEFINITIVELY stale. An unreachable route, or one with no marker,
+ * is reported as unknown and never flips it.
  *
- * Runs only on the synchronous manual purge (the owner watches), so the bounded
- * backoff (≈1.5s × ≤2 escalations) is acceptable request latency.
+ * Runs in the request of a manual purge, and from WP-Cron after an automatic
+ * one (inc/purge-verify-cron.php). By default a stale route waits 1.5 s, then 3 s.
  *
  * @param int      $expect_epoch The epoch the current purge bumped to.
  * @param int      $attempts     Max probes per route (>=1).
@@ -299,26 +281,10 @@ function sn_purge_verify_routes( $expect_epoch, $attempts = 3, $backoff_us = nul
 		$probe = null;
 		for ( $i = 0; $i < $attempts; $i++ ) {
 			if ( $i > 0 ) {
-				// v12.18.1 — OBSERVE BEFORE RE-PURGING. This used to re-evict CF at
-				// the top of EVERY retry and then wait, which meant the loop could
-				// only ever measure the edge 1.5s after a zone purge: each attempt
-				// invalidated the copy the previous wait was giving time to land.
-				// Convergence became a coin flip on whether the colo serving this
-				// box had repopulated inside the backoff.
-				//
-				// Measured on the live log 2026-09-02/03: FOUR OF EIGHT manual
-				// purges recorded stale, including a fresh at 03:55:31 followed by
-				// a stale at 03:56:05 — the edge did not decay in 34 seconds, the
-				// second press re-emptied it and the probe caught the hole. Every
-				// post-save probe over the same window read fresh. So the failures
-				// tracked PRESSING THE BUTTON, and the surface's own advice
-				// ("purge again") fed the loop.
-				//
-				// A purge has already gone out before this function is called. The
-				// first retry now just WAITS for it, which is the whole fix. Only
-				// the final attempt escalates, for the case this was written for: an
-				// inner cache re-seeding CF with a stale render, which no amount of
-				// waiting resolves.
+				// WAIT FIRST, purge again only on the last attempt. A purge already
+				// went out before this function ran, and another one would empty the
+				// copy this loop is waiting for. The last attempt is for an inner
+				// cache that gave Cloudflare an old page, which no wait resolves.
 				$is_last = ( $i === $attempts - 1 );
 				if ( $is_last ) {
 					if ( function_exists( 'sn_cf_purge_everything_verified' ) ) {
@@ -329,7 +295,7 @@ function sn_purge_verify_routes( $expect_epoch, $attempts = 3, $backoff_us = nul
 				}
 				$wait = sn_purge_verify_backoff_for( $i, $backoff_us );
 				if ( $wait > 0 ) {
-					usleep( $wait ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- bounded, sync manual-purge only
+					usleep( $wait ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- bounded; runs in a manual purge or in WP-Cron
 				}
 			}
 			$probe = sn_purge_probe( $url, $expect_epoch );

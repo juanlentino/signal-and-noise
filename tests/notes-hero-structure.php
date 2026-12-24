@@ -116,8 +116,7 @@ ok( false !== $p_start_here && $p_start_here < $p_side,
 $sn_tj_fs = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/theme.json' ), true )['settings']['custom']['fontSize'] ?? array();
 ok( false !== strpos( $css, 'font-size: var(--wp--custom--font-size--page-headline)' ) && 'clamp(3rem, 8vw, 7rem)' === ( $sn_tj_fs['pageHeadline'] ?? '' ),
 	'headline reads the page-headline token, and that token is the uniform title scale clamp(3rem, 8vw, 7rem)' );
-// Declaration form only — inc/page-notes-render.php:188 keeps the superseded
-// value in a prose comment as history, which must not trip this guard.
+// Declaration form only, so a comment that names the old value does not trip it.
 ok( false === strpos( $src, 'font-size: clamp(4rem' ), 'the pre-v11.4.1 176px outlier is not a live declaration' );
 
 // v11.4.2: top alignment is the single split-hero rule across notes/now/uses.

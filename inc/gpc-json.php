@@ -8,9 +8,10 @@
  * to the analytics beacon's client-side GPC bail (assets/js/sn-beacon.js). The
  * site sets no cookies on readers and sets no cross-site tracking, so the declaration is honest.
  *
- * Same flush-free virtual-route mechanism as /.well-known/security.txt
- * (template_redirect priority 0). lastUpdate is a FIXED date (not request-time)
- * so the resource is byte-stable and edge-cacheable.
+ * Same mechanism as /.well-known/security.txt: a rewrite rule and the
+ * sn_machine query var (inc/machine-routes.php), answered at template_redirect
+ * priority 0. lastUpdate is a FIXED date (not request-time) so the resource is
+ * byte-stable and edge-cacheable.
  *
  * @package SignalNoise
  * @since 10.19.0
@@ -24,18 +25,6 @@ if ( ! defined( 'SN_GPC_LAST_UPDATE' ) ) {
 	// Date the GPC-honoring posture was last affirmed. Bump only when the
 	// privacy posture materially changes — keeps the JSON cache-stable.
 	define( 'SN_GPC_LAST_UPDATE', '2026-06-30' );
-}
-
-/**
- * Is this request for /.well-known/gpc.json? Pure helper (takes the path).
- *
- * @param string $uri Request URI (may carry a query string).
- * @return bool
- */
-function sn_gpc_json_is_request( $uri ) {
-	$path = strtok( (string) $uri, '?' );
-	$path = '/' . trim( (string) $path, '/' );
-	return ( '/.well-known/gpc.json' === $path );
 }
 
 /**
@@ -53,14 +42,12 @@ function sn_gpc_json_body() {
 }
 
 /**
- * Emit the 200 status + application/json header + body. status_header( 200 ) is
- * REQUIRED (postless virtual path → 404 by template_redirect; WP-REFERENCE #40).
+ * Emit the application/json header + body.
  */
 function sn_gpc_json_send() {
-	if ( function_exists( 'status_header' ) ) {
-		status_header( 200 );
-	}
 	header( 'Content-Type: application/json; charset=utf-8' );
+	// The shared-cache lifetime (inc/cache-headers.php); anonymous only.
+	sn_edge_cache_send_machine();
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- application/json document from wp_json_encode of static scalars; HTML escaping would corrupt the JSON.
 	echo sn_gpc_json_body();
 }
@@ -69,8 +56,7 @@ function sn_gpc_json_send() {
  * template_redirect handler: serve the GPC resource, then exit.
  */
 function sn_gpc_json_maybe_serve() {
-	$req = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-	if ( ! sn_gpc_json_is_request( $req ) ) {
+	if ( 'gpc' !== get_query_var( 'sn_machine' ) ) {
 		return;
 	}
 	sn_gpc_json_send();

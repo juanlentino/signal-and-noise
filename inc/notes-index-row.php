@@ -44,7 +44,7 @@ function sn_notes_render_row( $p, $args = array() ) {
 	// v13.0.0: in search mode the plugin may answer with the sentence that
 	// matched, query words in <mark>. Anything that is not literally the
 	// excerpt came from the filter and is trusted for exactly one tag.
-	$term    = function_exists( 'sn_notes_search_term' ) ? sn_notes_search_term() : '';
+	$term    = sn_notes_search_term();
 	$snippet = ( '' !== $term ) ? (string) apply_filters( 'sn_notes_search_snippet', $excerpt, (int) $p->ID, $term ) : $excerpt;
 	$tags    = $pinned ? array() : sn_notes_row_tags( $p->ID, 2 );
 	$version = sn_notes_prov_version( $p->ID );

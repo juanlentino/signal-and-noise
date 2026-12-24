@@ -7,11 +7,10 @@
  * discography — in the tabular row idiom. Server-rendered, no JS required.
  *
  * Why a virtual route (not a real Page): the listing is theme-generated from
- * live queries, so there is nothing for an author to edit. We match on
- * REQUEST_URI at template_redirect (priority 0) — the same flush-free
- * mechanism /notes uses (no add_rewrite_rule; the theme must
- * not flush rewrites — that is the plugin's job). The render file forces HTTP
- * 200 because a postless path inherits WP's handle_404() (gotcha #40).
+ * live queries, so there is nothing for an author to edit. It is matched on
+ * REQUEST_URI at template_redirect (priority 0), as /notes is, so it needs no
+ * rewrite rule. The render file sends HTTP 200, because WordPress has already
+ * set a 404 for a path with no post.
  *
  * @package SignalNoise
  * @since 10.7.0
@@ -59,9 +58,9 @@ function sn_index_title() {
 }
 
 /**
- * PRIMARY override: short-circuit on template_redirect, render the dossier,
- * and exit so WP's template loader never runs. Priority 0 to beat anything
- * else. Falls through (no exit) if the render file is missing on disk.
+ * Short-circuit on template_redirect, render the dossier, and exit so WP's
+ * template loader never runs. Priority 0 to beat anything else. Falls through
+ * (no exit) if the render file is missing on disk.
  */
 function sn_index_maybe_render() {
 	if ( ! sn_index_is_index_request() ) {
@@ -73,21 +72,6 @@ function sn_index_maybe_render() {
 	}
 	include $render;
 	exit;
-}
-
-/**
- * Belt-and-suspenders: also hook template_include (priority 999) for any code
- * path that reaches WP's template loader without going through template_redirect.
- *
- * @param string $template Resolved template path.
- * @return string
- */
-function sn_index_template_include( $template ) {
-	if ( ! sn_index_is_index_request() ) {
-		return $template;
-	}
-	$render = get_theme_file_path( 'inc/page-index-render.php' );
-	return file_exists( $render ) ? $render : $template;
 }
 
 /**
@@ -121,7 +105,6 @@ function sn_index_enqueue() {
 
 if ( ! defined( 'SN_INDEX_TEST' ) || ! SN_INDEX_TEST ) {
 	add_action( 'template_redirect', 'sn_index_maybe_render', 0 );
-	add_filter( 'template_include', 'sn_index_template_include', 999 );
 	add_filter( 'pre_get_document_title', 'sn_index_document_title', 999 );
 	add_action( 'wp_enqueue_scripts', 'sn_index_enqueue', 30 );
 }

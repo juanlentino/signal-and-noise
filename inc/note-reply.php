@@ -15,9 +15,8 @@
  * and the click counts as an aggregate 'reply-note' conversion via the same
  * data-sn-goal hook the contact aliases use (DNT/GPC gate applies).
  *
- * Single-post only: the shortcode returns '' anywhere else, so the token is
- * inert if it ever leaks out of parts/post-closing.html (the [sn_note_share]
- * posture).
+ * Single-post only: the shortcode returns '' anywhere else, as [sn_note_share]
+ * does.
  *
  * @package SignalNoise
  * @since 12.9.0
@@ -28,22 +27,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The alias replies travel to. An EXISTING filtered Proton alias on purpose —
- * inventing a new local part here would mint an address the mailbox does not
- * filter (the downstream half of the contact-email threat model).
+ * The alias replies travel to: one that exists already, because the mailbox
+ * filters those.
  */
 const SN_NOTE_REPLY_USER = 'research';
 
 /**
- * The aliases this site actually filters, and the ONLY values the alias may
- * take. This list is the safety property, not a convenience: the whole reason
- * the alias was hardcoded is that a free-text value can mint an address the
- * mailbox does not filter — the downstream half of the contact-email threat
- * model. The plugin validates its own setting against the same list, and this
- * check is the second one on purpose: a misconfigured or compromised filter
- * still cannot put an unfiltered address in front of a reader.
+ * The aliases the mailbox filters, and the ONLY values the alias may take. The
+ * plugin checks its own setting against the same list, and the theme checks again
+ * here on purpose: whatever the filter returns, a reader gets one of these.
  *
- * Mirrors the five /contact aliases (see inc/contact-email.php).
+ * The same five names are in inc/contact-email.php.
  */
 const SN_NOTE_REPLY_ALLOWED = array( 'research', 'press', 'speaking', 'role', 'music' );
 
@@ -60,10 +54,7 @@ const SN_NOTE_REPLY_ALLOWED = array( 'research', 'press', 'speaking', 'role', 'm
  * @return string One of SN_NOTE_REPLY_ALLOWED.
  */
 function sn_note_reply_alias() {
-	$alias = SN_NOTE_REPLY_USER;
-	if ( function_exists( 'apply_filters' ) ) {
-		$alias = (string) apply_filters( 'sn_note_reply_alias', SN_NOTE_REPLY_USER );
-	}
+	$alias = (string) apply_filters( 'sn_note_reply_alias', SN_NOTE_REPLY_USER );
 	$alias = strtolower( trim( $alias ) );
 	return in_array( $alias, SN_NOTE_REPLY_ALLOWED, true ) ? $alias : SN_NOTE_REPLY_USER;
 }
@@ -122,7 +113,6 @@ function sn_note_reply_shortcode() {
 }
 
 /**
-/**
  * Register the alias-assembly script; blocks/note-reply/block.json names the
  * handle as its `viewScript` (#384). Core enqueues a block's view script
  * when the block renders (wp-includes/class-wp-block.php, render()), so the
@@ -131,10 +121,10 @@ function sn_note_reply_shortcode() {
  * today), where sn_note_reply_shortcode() returns '' and the script no-ops
  * without its row. The `is_singular( 'post' )` gate that used to sit here
  * repeated that shortcode's own test.
- * Same handle as the /contact enqueue (inc/contact-email.php), which stays
- * (that page is not a block), so the two can never double-load it; footer +
- * deferred, and without JS the [at]/[dot] fallback stays readable, just not
- * clickable. tests/block-view-scripts.php pins the handle and its arguments.
+ * [sn_email] enqueues the same handle where it renders (inc/contact-email.php),
+ * so a page never loads it twice; footer + deferred, and without JS the
+ * [at]/[dot] fallback stays readable, just not clickable.
+ * tests/block-view-scripts.php pins the handle and its arguments.
  */
 function sn_note_reply_register_script() {
 	wp_register_script(

@@ -81,11 +81,3 @@
 .sn-theme-toggle[aria-pressed="true"] .sn-theme-toggle__dot {
 	background: transparent;
 }
-
-@media (prefers-reduced-motion: reduce) {
-	.sn-theme-toggle,
-	.sn-theme-toggle__dot {
-		transition: none;
-	}
-}
-

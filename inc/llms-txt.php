@@ -7,10 +7,10 @@
  * engines. The reader-facing complement to robots.txt's AI-crawler policy: where
  * robots.txt says *who* may crawl, llms.txt says *what's worth reading*.
  *
- * Same flush-free virtual-route mechanism as /humans.txt and /.well-known/
- * security.txt (template_redirect priority 0, no add_rewrite_rule — the theme
- * must not flush; that is the plugin's job). Body is built from home_url() +
- * get_bloginfo() so it stays portable.
+ * Routed like /humans.txt and /.well-known/security.txt: a rewrite rule and the
+ * sn_machine query var (inc/machine-routes.php), answered at template_redirect
+ * priority 0. Body is built from home_url() + get_bloginfo() so it stays
+ * portable.
  *
  * @package SignalNoise
  * @since 10.19.0
@@ -267,9 +267,6 @@ function sn_llms_txt_resume_line( array $f, $signed = false ) {
  */
 function sn_llms_txt_recent_notes( $limit = 40 ) {
 	$notes = array();
-	if ( ! class_exists( 'WP_Query' ) ) {
-		return $notes;
-	}
 	$query = new WP_Query(
 		array(
 			'post_type'           => 'post',
@@ -318,22 +315,12 @@ function sn_llms_txt_recent_notes( $limit = 40 ) {
 }
 
 /**
- * Emit the text/plain header + body. Split from the handler so it is testable
- * without exit(). No forced status: the sn_machine rewrite route
- * (inc/machine-routes.php) already resolves as 200, not a 404.
- *
- * @param bool $full Serve the full corpus variant.
- */
-/**
  * The tags as topics: name, archive URL, note count, owner-written description.
  *
  * @since 13.2.8
  * @return array
  */
 function sn_llms_txt_topics() {
-	if ( ! function_exists( 'get_terms' ) ) {
-		return array();
-	}
 	$terms = get_terms( array( 'taxonomy' => 'post_tag', 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) );
 	if ( ! is_array( $terms ) ) {
 		return array();
@@ -357,6 +344,13 @@ function sn_llms_txt_topics() {
 	return $topics;
 }
 
+/**
+ * Emit the text/plain header + body. Split from the handler so it is testable
+ * without exit(). No forced status: the sn_machine rewrite route
+ * (inc/machine-routes.php) already resolves as 200, not a 404.
+ *
+ * @param bool $full Serve the full corpus variant.
+ */
 function sn_llms_txt_send( $full = false ) {
 	header( 'Content-Type: text/plain; charset=' . get_option( 'blog_charset', 'UTF-8' ) );
 	// The shared-cache lifetime (inc/cache-headers.php); anonymous only.
@@ -417,17 +411,14 @@ function sn_llms_txt_summary_facts( $note_count, $pillars ) {
 
 /**
  * Published, non-password posts: the count the summary states. The same
- * corpus /notes/ and the Notes section list (sn_notes_index(),
+ * corpus /notes/ and the Notes section list (sn_notes_query_posts(),
  * sn_llms_txt_recent_notes()): the theme's notes are every published post,
- * not a category. Filters off, so no pre_get_posts can narrow it. null where
- * WP_Query is unavailable.
+ * not a category. `suppress_filters` keeps other code's posts_* filters out of
+ * the count. null when the query carries no count.
  *
  * @return int|null
  */
 function sn_llms_txt_note_count() {
-	if ( ! class_exists( 'WP_Query' ) ) {
-		return null;
-	}
 	$q = new WP_Query( array(
 		'post_type'           => 'post',
 		'post_status'         => 'publish',

@@ -83,10 +83,10 @@ function sn_resume_lane_axis_start() {
 		return $GLOBALS['sn_resume_lane_axis'];
 	}
 	$min  = null;
-	$post = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+	$post = get_queried_object();
 	$raw  = is_object( $post ) ? (string) ( $post->post_content ?? '' ) : '';
-	$tags = class_exists( 'WP_HTML_Tag_Processor' ) ? new WP_HTML_Tag_Processor( $raw ) : null;
-	while ( $tags && $tags->next_tag( array( 'tag_name' => 'P', 'class_name' => 'sn-resume-rail' ) ) ) {
+	$tags = new WP_HTML_Tag_Processor( $raw );
+	while ( $tags->next_tag( array( 'tag_name' => 'P', 'class_name' => 'sn-resume-rail' ) ) ) {
 		$text = '';
 		while ( $tags->next_token() && ! ( 'P' === $tags->get_tag() && $tags->is_tag_closer() ) ) {
 			$text .= '#text' === $tags->get_token_type() ? $tags->get_modifiable_text() : '';

@@ -34,7 +34,7 @@ function sn_header_lang_menu( $html, $block ) {
 	if ( 'Main navigation' !== ( $attrs['ariaLabel'] ?? '' ) || 'never' === ( $attrs['overlayMenu'] ?? 'mobile' ) ) {
 		return $html;
 	}
-	$switch = function_exists( 'sn_lang_toggle_markup' ) ? (string) sn_lang_toggle_markup() : '';
+	$switch = (string) sn_lang_toggle_markup();
 	if ( '' === $switch ) {
 		return $html;
 	}

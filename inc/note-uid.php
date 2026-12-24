@@ -22,15 +22,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The Note's provenance uid, normalized: lowercased + trimmed. '' when the
- * meta is absent, whitespace-only, or the meta seam is unavailable (the
- * standalone fixtures only stub what they exercise).
+ * meta is absent or whitespace-only.
  *
  * @param int $post_id Post id.
  * @return string
  */
 function sn_theme_note_uid( $post_id ) {
-	if ( ! function_exists( 'get_post_meta' ) ) {
-		return '';
-	}
 	return strtolower( trim( (string) get_post_meta( (int) $post_id, '_sn_prov_uid', true ) ) );
 }

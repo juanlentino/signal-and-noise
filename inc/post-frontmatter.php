@@ -2,8 +2,9 @@
 /**
  * Signal & Noise — Post frontmatter pillar shortcode.
  *
- * Registers [sn_post_pillar] — used inside parts/post-frontmatter.html
- * to render the PILLAR slot when a post is tagged with a pillar slug.
+ * Registers [sn_post_pillar]. The signal-noise/post-pillar block in
+ * parts/post-frontmatter.html uses the same function to render the PILLAR slot
+ * when a post is tagged with a pillar slug.
  *
  * Convention-based tag matching. The shortcode degrades gracefully:
  * posts whose tags don't match any pillar return empty string.
@@ -17,11 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Resolve the pillar anchor HTML for a post.
- *
- * Extracted so the Block Bindings source (inc/block-bindings.php) can pass an
- * explicit, context-resolved $post_id instead of relying on the global post
- * (BND-4). The shortcode wrapper below preserves the no-arg / global behavior.
+ * Resolve the pillar anchor HTML for a post. Its one caller, the shortcode
+ * below, passes no $post_id, so today it is always the current post.
  *
  * @param int $post_id Post to resolve for; 0 = the current global post.
  * @return string Anchor HTML, or '' when the post has no pillar tag.

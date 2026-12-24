@@ -5,7 +5,7 @@
  *
  * inc/agents-manifest.php serves one JSON index of every machine surface, built
  * by a pure + filterable sn_agents_surfaces(), advertised via a <head> <link>.
- * Stubs home_url/get_bloginfo/wp_json_encode/status_header/apply_filters/esc_url
+ * Stubs home_url/get_bloginfo/wp_json_encode/get_query_var/apply_filters/esc_url
  * so the pure functions run without a WP load.
  *
  * @since theme v10.37.0
@@ -19,7 +19,11 @@ define( 'SN_AGENTS_TEST', true ); // suppress add_action wiring on require
 if ( ! function_exists( 'home_url' ) ) { function home_url( $p = '' ) { return 'https://juanlentino.com' . $p; } }
 if ( ! function_exists( 'get_bloginfo' ) ) { function get_bloginfo( $k = '' ) { return 'name' === $k ? 'Signal & Noise' : 'tagline'; } }
 if ( ! function_exists( 'wp_json_encode' ) ) { function wp_json_encode( $d, $f = 0, $depth = 512 ) { return json_encode( $d, $f, $depth ); } }
-if ( ! function_exists( 'status_header' ) ) { function status_header( $c ) { $GLOBALS['__status'] = (int) $c; } }
+if ( ! function_exists( 'get_query_var' ) ) { function get_query_var( $name ) { return 'sn_machine' === $name ? $GLOBALS['__route'] : ''; } }
+// The sender asks for the machine lifetime before it prints. The handler exits
+// after the sender, so the throw is how a served request shows here.
+function sn_edge_cache_send_machine() { throw new RuntimeException( 'served' ); }
+function serves( $route ) { $GLOBALS['__route'] = $route; try { sn_agents_maybe_serve(); } catch ( RuntimeException $e ) { return true; } return false; }
 if ( ! function_exists( 'esc_url' ) ) { function esc_url( $u ) { return str_replace( array( '"', '<', '>' ), '', (string) $u ); } }
 $GLOBALS['__filters'] = array();
 if ( ! function_exists( 'apply_filters' ) ) {
@@ -32,18 +36,18 @@ if ( ! function_exists( 'add_action' ) ) { function add_action() { return true; 
 
 require __DIR__ . '/../inc/agents-manifest.php';
 
+// Driven before anything is printed: the sender sets a header.
+$served_own   = serves( 'agents' );
+$served_other = serves( '' ) || serves( 'gpc' ) || serves( array( 'agents' ) );
+
 $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m\n"; } else { $fail++; echo "FAIL: $m\n"; } }
 
 echo "agents.json discovery manifest — theme v10.37.0\n\n";
 
-// ── request matcher ──
-ok( sn_agents_is_request( '/.well-known/agents.json' ) === true, 'matches the well-known path' );
-ok( sn_agents_is_request( '/.well-known/agents.json/' ) === true, 'matches with a trailing slash' );
-ok( sn_agents_is_request( '/.well-known/agents.json?x=1' ) === true, 'matches with a query string' );
-ok( sn_agents_is_request( '/.well-known/agents' ) === false, 'rejects the near-miss without .json' );
-ok( sn_agents_is_request( '/agents.json' ) === false, 'rejects /agents.json outside .well-known' );
-ok( sn_agents_is_request( '/' ) === false, 'rejects site root' );
+// ── handler (its path is a rewrite rule, tests/machine-routes.php) ──
+ok( $served_own, 'answers on its own route, and asks for the machine lifetime' );
+ok( ! $served_other, 'and on nothing else' );
 
 // ── surfaces (pure) ──
 $s = sn_agents_surfaces();

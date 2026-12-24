@@ -23,7 +23,7 @@ add_filter(
 			return $html;
 		}
 		$post_id = (int) ( $instance->context['postId'] ?? 0 );
-		if ( ! $post_id || ! function_exists( 'sn_get_reading_time' ) || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+		if ( ! $post_id || ! function_exists( 'sn_get_reading_time' ) ) {
 			return $html;
 		}
 		$tags = new WP_HTML_Tag_Processor( (string) $html );

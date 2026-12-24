@@ -2,24 +2,22 @@
 /**
  * Signal & Noise — Frontend asset delivery.
  *
- * Everything related to loading CSS, JS, fonts, and favicons on the public
- * side. Does NOT cover admin-side assets (see inc/admin-assets.php).
+ * Loads CSS, JS and fonts on the public side. The theme's favicon links and
+ * `theme-color` are in inc/dark-mode.php.
  *
  * Performance goals:
  *   - critical.css inlined in <head> for first paint + interaction-timing
- *     chrome only (v10.49.0: the single-note article back half lives in
- *     assets/css/article.css, last in the combined cascade)
+ *     chrome only (the single-note article styles are assets/css/article.css,
+ *     last in the combined cascade)
  *   - the modular stylesheets ship as ONE combined render-blocking file
  *     (inc/asset-combine.php), with per-file enqueues as the fail-open
- *     fallback (the custom.css this header once described was retired long
- *     ago — the combined sn-styles file is the deferred-payload successor)
+ *     fallback
  *   - Bebas Neue @font-face inlined and preloaded; browser uses it immediately
  *   - core's per-block CSS inlined by core itself, with the budget raised to
  *     64 KB (styles_inline_size_limit) so the navigation sheet lands in the
  *     same inline block instead of a separate render-blocking request
  *   - Script modules from @wordpress/* load at fetchpriority="low": core
- *     sets that itself (script-modules.php); the theme's own filter for it
- *     hooked a filter core never applies and was removed 2026-10-31
+ *     sets that itself (script-modules.php)
  *
  * @package SignalNoise
  */
@@ -57,17 +55,6 @@ function sn_asset_ver( $relative_path ) {
 	return wp_get_theme()->get( 'Version' );
 }
 
-/*
- * assets/js/sticky-header.js and its enqueue are gone. It existed to add
- * `.is-scrolled` to the header so CSS could shrink its padding and the mark,
- * swap the veil for a stronger one and fade in a soft shadow. The header is
- * now one height with a solid ground and a 1px rule, so there is no second
- * state to toggle: the scroll listener, the rAF throttle and the class all
- * had nothing left to drive. Every other front-end script this theme ships
- * is registered by the block that needs it (block.json viewScript, #384), so
- * no general-purpose enqueue callback remains here.
- */
-
 /**
  * Performance: Inline only critical above-the-fold + interaction-timing CSS.
  * The rest of the theme CSS ships as the combined render-blocking stylesheet
@@ -75,9 +62,10 @@ function sn_asset_ver( $relative_path ) {
  *
  * SAFETY CONTRACT: assets/css/critical.css is theme-owned, ships in the
  * repo, and MUST never be programmatically rewritten by user-influenced
- * input. The file's contents are echoed verbatim into <style>; any
+ * input. The file's rules are echoed as they are into <style>, without its
+ * notes (sn_css_minify(), about 22 KB less in a page); any
  * future module that programmatically writes to critical.css would
- * inject straight into <head> on every front-end pageview. If such a
+ * inject straight into <head>. If such a
  * module is ever added, it must sanitize inputs at the WRITE site, not
  * here — strip-on-read is the wrong layer because the file is already
  * trusted-by-construction by the rest of the loader chain (Breeze
@@ -91,7 +79,7 @@ add_action( 'wp_head', function() {
 		// not move. Core prints it as <style id="sn-critical-inline-css">.
 		wp_register_style( 'sn-critical', false, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- no file, nothing to version.
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- repo-shipped, theme-owned CSS file (assets/css/critical.css); trusted by construction.
-		wp_add_inline_style( 'sn-critical', (string) file_get_contents( $css_file ) );
+		wp_add_inline_style( 'sn-critical', sn_css_minify( (string) file_get_contents( $css_file ) ) );
 		wp_print_styles( 'sn-critical' );
 	}
 }, 50 );
@@ -99,36 +87,26 @@ add_action( 'wp_head', function() {
 /**
  * Performance: serve the modular stylesheets as ONE combined + minified
  * file (inc/asset-combine.php). Critical CSS (above) covers first paint;
- * the combined sheet fills in the rest. v10.21.6: the old comment here
- * assumed "Breeze will concatenate them in production anyway" — it never
- * did (Performance Lab audit, 2026-07-02), so the theme owns it now.
+ * the combined sheet fills in the rest.
  *
- * Fail-open: when the combiner returns null (missing source, unwritable
- * uploads, relative url() guard), fall back to the separate files in cascade
- * order: base → layout → components → responsive → article. Responsive
- * @media rules must override the earlier layout/component defaults, and
- * article.css (v10.49.0, the single-note back half moved out of the inlined
- * critical.css) stays last — it was the last stylesheet layer in the
- * document before the move. (Keep the fallback list in sync with
- * sn_css_combine_sources() and inc/setup.php add_editor_style; the
- * command-palette stylesheet rides the combined file too — its fallback
- * enqueue lives in inc/command-palette.php. Article ↔ command-palette
- * relative order is a non-issue: the only shared surface, the .sn-cmdk-off
- * kill-switch, wins on specificity (0,2,0 vs 0,1,0), not source order.)
+ * Fail-open: when the combiner returns null (a missing source, an uploads
+ * folder it cannot write to, a relative url()), load the separate files in
+ * cascade order: base, layout, components, responsive, article. Responsive
+ * @media rules must override the layout and component defaults, and article.css
+ * stays last. Keep this list in sync with sn_css_combine_sources() and with
+ * add_editor_style() in inc/setup.php. The command palette's sheet is in the
+ * combined file too; its own fallback is in inc/command-palette.php.
  */
 add_action( 'wp_enqueue_scripts', function() {
 	$combined = function_exists( 'sn_css_ensure_combined' ) ? sn_css_ensure_combined() : null;
 	if ( null !== $combined ) {
 		wp_enqueue_style( 'sn-styles', $combined['url'], array(), $combined['ver'] );
-		// Alias for the six sibling modules (keyboard-nav + the
-		// now/index/accessibility/uses/notes routes) that declare a hard
-		// dependency on 'sn-components' — a handle only the fallback
-		// branch registers. WP_Dependencies silently drops any handle
-		// whose dependency is unregistered (no <link>, only a
-		// _doing_it_wrong), so without this alias every one of those
-		// stylesheets vanished in combined mode (shipped v10.21.6–.8).
-		// A false src makes this a pure alias per _WP_Dependency: it
-		// prints nothing itself and resolves dependents to sn-styles.
+		// Other modules (keyboard navigation, /index, /notes, the page
+		// stylesheets) declare a dependency on 'sn-components', a handle that
+		// only the fallback below registers. WP_Dependencies silently drops any
+		// handle whose dependency is unregistered (no <link>, only a
+		// _doing_it_wrong), so it is registered here too. A false src makes it
+		// a pure alias: it prints nothing and resolves dependents to sn-styles.
 		wp_register_style( 'sn-components', false, array( 'sn-styles' ) );
 		return;
 	}
@@ -150,14 +128,12 @@ add_action( 'wp_enqueue_scripts', function() {
 
 /**
  * Performance: Preload critical font files.
- * Also output favicon link tags as theme-level fallback.
  */
 add_action( 'wp_head', function() {
-	// v11.13.0: theme-color and the favicon links moved to inc/dark-mode.php,
-	// which emits a per-colour-scheme pair of each. The old single values were a
-	// brand-red bar (which read as a notification rather than as chrome) and one
-	// near-black mark that vanished into a dark tab strip. Nothing is emitted
-	// here any more so there is exactly one owner and the two cannot disagree.
+	// theme-color and the theme's favicon links come from inc/dark-mode.php only,
+	// so no second value can disagree. v11.13.0 moved them there: a single
+	// brand-red bar read as a notification, and a single near-black icon could
+	// not be seen on a dark tab strip.
 	echo '<link rel="preload" href="' . esc_url( get_theme_file_uri( 'assets/fonts/bebas-neue-latin.woff2' ) ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
 	echo '<link rel="preload" href="' . esc_url( get_theme_file_uri( 'assets/fonts/dm-mono-300-latin.woff2' ) ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
 }, 1 );
@@ -259,9 +235,8 @@ function sn_register_note_share() {
 		get_theme_file_uri( 'assets/js/note-share.js' ),
 		array( 'sn-copy' ),
 		sn_asset_ver( 'assets/js/note-share.js' ),
-		// Deferred (2026-11-22): the script waits for DOMContentLoaded itself and
-		// has no inline dependent; a blocking dependent made core print sn-copy
-		// blocking too.
+		// Deferred (2026-11-22): the script has no inline dependent; a blocking
+		// dependent made core print sn-copy blocking too.
 		array( 'in_footer' => true, 'strategy' => 'defer' )
 	);
 }
@@ -270,9 +245,9 @@ add_action( 'init', 'sn_register_note_share' );
 /**
  * v9.13.0: discography click-to-play lazy Spotify embed (/music only).
  *
- * The [sn_discography] timeline (inc/discography-render.php) renders ZERO
- * eager Spotify iframes — each release ships a .sn-disco-play button that
- * this script swaps for the embed on demand. Loaded only on the /music
+ * The [sn_discography] timeline (inc/discography-render.php) renders no Spotify
+ * iframe: the cover of a playable release (.sn-disco-cover-wrap) is a button,
+ * and this script puts the embed in it on demand. Loaded only on the /music
  * Page where the shortcode lives, footer + deferred so it never blocks
  * first paint. The timeline is fully usable without it (the Credits link
  * + the page's Muso CTA still work) — pure progressive enhancement.

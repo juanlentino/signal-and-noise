@@ -31,8 +31,8 @@ $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { ++$pass; echo "PASS: $m\n"; } else { ++$fail; echo "FAIL: $m\n"; } }
 
 echo "Group 4: hairline-true display type\n";
-ok( 1 === preg_match( '/@supports\s*\(\s*text-box:\s*trim-both cap alphabetic\s*\)\s*\{[^{}]*\.sn-note-title[^{}]*\{[^}]*text-box:\s*trim-both cap alphabetic/s', $crit ), 'critical.css trims the note title, inside @supports so other browsers keep today\'s spacing' );
-ok( 1 === preg_match( '/@supports\s*\(\s*text-box:[^)]*\)\s*\{[^{}]*:is\(h1,\s*h2\)\.wp-block-heading:not\(\.sn-hero-title\)/s', $crit ), '...and page h1/h2 display heads, never the home hero title (settled design)' );
+ok( 1 === preg_match( '/([^{}]*\.sn-note-title[^{}]*)\{\s*text-box:\s*trim-both cap alphabetic;\s*\}/s', $crit, $trim ), 'critical.css trims the note title, in a rule with no other declaration, so a browser without text-box keeps its spacing' );
+ok( 1 === preg_match( '/:is\(h1,\s*h2\)\.wp-block-heading:not\(\.sn-hero-title\)/', $trim[1] ?? '' ), '...and page h1/h2 display heads, never the home hero title (settled design)' );
 
 echo "\nGroup 7: noise floor\n";
 ok( 1 === preg_match( '/@supports\s*\(\s*animation-timeline:\s*scroll\(\)\s*\)\s*\{\s*@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{\s*body::before\s*\{[^}]*animation:\s*sn-noise-floor[^}]*animation-timeline:\s*scroll\(root\)[^}]*animation-range:\s*0\s+100vh/s', $crit ), 'the grain settles on the root scroll timeline over the first screen, only with no-preference motion and only where scroll timelines exist' );

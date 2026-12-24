@@ -145,34 +145,14 @@ function sn_site_icon_meta_tags( $tags ) {
 add_filter( 'site_icon_meta_tags', 'sn_site_icon_meta_tags' );
 
 /**
- * The toggle's words in the page's language (Spanish on a Spanish page,
- * inc/lang-chrome.php). Guarded: this file loads before that one, and the
- * fixture suites load it alone.
- *
- * @param string $en English.
- * @param string $es Spanish.
- * @return string
- */
-function sn_dark_mode_t( $en, $es ) {
-	return function_exists( 'sn_theme_t' ) ? sn_theme_t( $en, $es ) : $en;
-}
-
-/**
  * The toggle button.
  *
- * TWO PLACEMENTS, ONE CONTROL — and the reason is the footer, not the toggle.
- * Below 781px `.sn-footer` is `position: static` (v11.12.2, because a fixed
- * footer cost 23.5% of a phone screen). So the footer bar is always on screen
- * on desktop and always BELOW THE FOLD on a phone: v12.0.1 put the toggle there
- * and it needed 180px of scrolling on every page to reach. Correct for desktop,
- * unreachable on mobile.
- *
- * So the control follows its bar. At >=782px it lives in the footer utility
- * strip; at <=781px that strip stops being persistent, and it moves to the
- * header — into the RIGHT cluster beside the menu button, never beside the
- * logo. Both instances render; CSS shows exactly one, keyed to the same 781px
- * boundary that governs the footer, so the two can never disagree about which
- * bar is persistent.
+ * TWO PLACEMENTS, ONE CONTROL. At >=782px it shows in the footer's utility
+ * strip; at <=781px it shows in the header, in the RIGHT cluster beside the menu
+ * button, never beside the logo. On a phone (<=480px) `.sn-footer` is
+ * `position: static`, because a fixed footer cost 23.5% of the screen, so a
+ * control in it would need 180px of scrolling on every page. Both instances
+ * render; CSS shows exactly one.
  *
  * NO `id`. Two instances mean an id would be duplicated, which is invalid and
  * would make getElementById pick one arbitrarily. The script binds by class and
@@ -201,25 +181,23 @@ function sn_dark_mode_toggle_markup( $atts = array() ) {
 	// translation stays in PHP; the module derives `label` and `ariaLabel`
 	// from them. Directive values must not be null server-side: a null
 	// `data-wp-text` blanks the element and a null bind drops the attribute.
-	if ( function_exists( 'wp_interactivity_state' ) ) {
-		wp_interactivity_state(
-			'signal-noise/theme-toggle',
-			array(
-				'isDark'    => false,
-				'ready'     => false,
-				'label'     => sn_dark_mode_t( __( 'Light', 'signal-and-noise' ), 'Claro' ),
-				'ariaLabel' => sn_dark_mode_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ),
-				'labels'    => array(
-					'light' => sn_dark_mode_t( __( 'Light', 'signal-and-noise' ), 'Claro' ),
-					'dark'  => sn_dark_mode_t( __( 'Dark', 'signal-and-noise' ), 'Oscuro' ),
-				),
-				'names'     => array(
-					'toDark'  => sn_dark_mode_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ),
-					'toLight' => sn_dark_mode_t( __( 'Dark: switch to light theme', 'signal-and-noise' ), 'Oscuro: cambiar al tema claro' ),
-				),
-			)
-		);
-	}
+	wp_interactivity_state(
+		'signal-noise/theme-toggle',
+		array(
+			'isDark'    => false,
+			'ready'     => false,
+			'label'     => sn_theme_t( __( 'Light', 'signal-and-noise' ), 'Claro' ),
+			'ariaLabel' => sn_theme_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ),
+			'labels'    => array(
+				'light' => sn_theme_t( __( 'Light', 'signal-and-noise' ), 'Claro' ),
+				'dark'  => sn_theme_t( __( 'Dark', 'signal-and-noise' ), 'Oscuro' ),
+			),
+			'names'     => array(
+				'toDark'  => sn_theme_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ),
+				'toLight' => sn_theme_t( __( 'Dark: switch to light theme', 'signal-and-noise' ), 'Oscuro: cambiar al tema claro' ),
+			),
+		)
+	);
 
 	return '<button type="button" class="sn-theme-toggle sn-theme-toggle--' . esc_attr( $placement ) . '" hidden'
 		. ' data-wp-interactive="signal-noise/theme-toggle"'
@@ -229,10 +207,10 @@ function sn_dark_mode_toggle_markup( $atts = array() ) {
 		. ' data-wp-bind--aria-pressed="state.isDark"'
 		. ' data-wp-bind--aria-label="state.ariaLabel"'
 		. ' aria-pressed="false"'
-		. ' aria-label="' . esc_attr( sn_dark_mode_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ) ) . '">'
+		. ' aria-label="' . esc_attr( sn_theme_t( __( 'Light: switch to dark theme', 'signal-and-noise' ), 'Claro: cambiar al tema oscuro' ) ) . '">'
 		. '<span class="sn-theme-toggle__dot" aria-hidden="true"></span>'
 		. '<span class="sn-theme-toggle__label" data-wp-text="state.label">'
-		. esc_html( sn_dark_mode_t( __( 'Light', 'signal-and-noise' ), 'Claro' ) )
+		. esc_html( sn_theme_t( __( 'Light', 'signal-and-noise' ), 'Claro' ) )
 		. '</span>'
 		. '</button>';
 }

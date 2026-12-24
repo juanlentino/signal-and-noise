@@ -151,12 +151,3 @@ img.sn-img-dim {
 		stroke: var(--wp--preset--color--blood);
 	}
 }
-@media (prefers-reduced-motion: reduce) {
-	.sn-img-invert img,
-	img.sn-img-invert,
-	.sn-img-dim img,
-	img.sn-img-dim {
-		transition: none;
-	}
-}
-

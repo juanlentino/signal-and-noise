@@ -128,7 +128,7 @@ if ( ! defined( 'SN_FRONTEND_FILTERS_TEST' ) || ! SN_FRONTEND_FILTERS_TEST ) {
 	 * xmlrpc.php). No explicit priority arg is needed: core registers it at the
 	 * default priority 10, which is what remove_action() matches when omitted.
 	 * (wlwmanifest_link was removed here too until 2026.10; core stopped
-	 * hooking it in WP 6.3, and the theme requires 7.0.)
+	 * hooking it in WP 6.3, and the theme requires 7.2.)
 	 */
 	remove_action( 'wp_head', 'rsd_link' );
 

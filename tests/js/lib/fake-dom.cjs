@@ -1,18 +1,20 @@
 // A minimal element tree for driving a real front-end script under node:vm.
-// Selectors: a tag, `.class`, `[attr]`, `[attr="value"]`, or `.class[attr="value"]`,
-// which is every selector the scripts tested with it pass to querySelector(All).
+// Selectors: a tag, `.class`, `.class:not(.other)`, `[attr]`, `[attr="value"]`, or
+// `.class[attr="value"]`, which is every selector the scripts tested with it pass
+// to querySelector(All).
 // classList lives on the `class` attribute, so markup copied from the PHP
 // renderer reads the same way the browser would read it.
 'use strict';
 
-const SEL = /^([a-z]+)?(?:\.([\w-]+))?(?:\[([\w-]+)(?:="([^"]*)")?\])?$/;
+const SEL = /^([a-z]+)?(?:\.([\w-]+))?(?::not\(\.([\w-]+)\))?(?:\[([\w-]+)(?:="([^"]*)")?\])?$/;
 
 function match(n, sel) {
   const m = SEL.exec(sel);
   if (!m) throw new Error('fake-dom: unsupported selector ' + sel);
-  const [, tag, cls, attr, val] = m;
+  const [, tag, cls, not, attr, val] = m;
   if (tag && n.tagName !== tag.toUpperCase()) return false;
   if (cls && !n.classList.contains(cls)) return false;
+  if (not && n.classList.contains(not)) return false;
   if (attr && !(attr in n.attrs)) return false;
   if (attr && val !== undefined && n.attrs[attr] !== val) return false;
   return true;

@@ -1,6 +1,6 @@
 <?php
 /**
- * Signal & Noise: deferred cron verify for AUTO purges (verified-purge Tier-2 follow-up).
+ * Signal & Noise: deferred cron verify for AUTO purges.
  *
  * inc/purge-verify.php probes each cache-critical route inline, but only on a VERIFIED
  * (manual) purge, where the owner is watching and the bounded escalation latency is fine.
@@ -52,7 +52,7 @@ const SN_AUTO_PURGE_VERIFY_DELAY = 75;
  * WP identifies a scheduled event by md5(serialize($args)), so wp_next_scheduled() must
  * be queried WITH the epoch arg, and the replace must use wp_unschedule_hook() (drops
  * every instance of the hook regardless of args). wp_clear_scheduled_hook() would only
- * match the empty-args key and leave older-epoch events behind. (WP-REFERENCE section 2.3.)
+ * match the empty-args key and leave older-epoch events behind.
  *
  * @param int $epoch The render epoch this purge bumped to (the value stored in the report).
  * @return void

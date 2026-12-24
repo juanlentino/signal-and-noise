@@ -3,8 +3,8 @@
  * Standalone fixture tests for the /index whole-site dossier (C3, v10.7.0).
  *
  * inc/page-index-template.php registers a postless /index virtual route
- * (template_redirect short-circuit + template_include fallback + document
- * title); inc/page-index-render.php emits a full HTML document aggregating
+ * (template_redirect short-circuit + document title);
+ * inc/page-index-render.php emits a full HTML document aggregating
  * the site — Notes (post_type=post), Pages (post_type=page), and the
  * discography (sn_discography_entries filter) — reusing the brutalist
  * tabular row idiom. Like every postless route it MUST force HTTP 200.
@@ -23,6 +23,7 @@ ob_start(); // buffer in case any header()/output side effect runs.
 
 $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m\n"; } else { $fail++; echo "FAIL: $m\n"; } }
+set_error_handler( static function ( $no, $message ) { ok( false, 'PHP says: ' . $message ); return true; } );
 
 // ── WP primitive stubs ────────────────────────────────────────────────
 function add_action( $h, $cb, $p = 10, $a = 1 ) { return true; }
@@ -84,6 +85,7 @@ $at = static function ( $uri, $held = 0, $name = '' ) {
 ok( $at( '/index/' ) && $at( '/index/?from=footer' ), '/index is the dossier while the main query holds no entry' );
 ok( $at( '/index/?name=index', 0, 'index' ), '/index is the dossier when the query asks for its own slug' );
 ok( ! $at( '/index/?pagename=other', 40, 'other' ), '/index is not the dossier when the main query holds an entry' );
+ok( ! $at( '/index/?author=99', 99 ), 'nor when it names an author who does not exist' );
 $GLOBALS['__entry'] = (object) array( 'post_type' => 'attachment', 'post_name' => 'index' );
 ok( $at( '/index/', 40, 'index' ), 'an upload named index leaves /index to the dossier' );
 $GLOBALS['__entry'] = (object) array( 'post_type' => 'attachment', 'post_name' => 'other' );
@@ -143,7 +145,8 @@ ok( is_string( $css ) && '' !== $css, 'index.css exists + non-empty' );
 ok( strpos( $css, '.sn-index-row' ) !== false, 'index.css defines the .sn-index-row idiom' );
 ok( strpos( $css, '.sn-index-page' ) !== false, 'index.css is scoped under .sn-index-page' );
 ok( strpos( $css, '--wp--preset--color--' ) !== false, 'index.css uses theme preset color tokens (no bespoke palette)' );
-ok( preg_match( '/prefers-reduced-motion:\s*reduce/', $css ) === 1, 'index.css neutralizes its row transition under reduced motion' );
+$index_tpl = (string) file_get_contents( __DIR__ . '/../inc/page-index-template.php' );
+ok( 1 === preg_match( "/'sn-index',\s*get_theme_file_uri\( 'assets\/css\/index\.css' \),\s*array\( 'sn-components' \)/", $index_tpl ), 'index.css depends on sn-components' );
 
 // ── functions.php wires the module ────────────────────────────────────
 $fn = file_get_contents( __DIR__ . '/../functions.php' );

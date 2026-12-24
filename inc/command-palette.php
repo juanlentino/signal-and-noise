@@ -21,54 +21,26 @@ const SN_CMDK_ISLAND_ID = 'sn-cmdk-data';
 /**
  * Build the JS data island. Pure + testable.
  *
- * Recent notes come from a bounded publish-only WP_Query (8 items, no_found_rows);
- * pillars from the theme's own sn_theme_pillar_descriptors() (function_exists-
- * guarded so the palette degrades to search + recent when it is absent).
+ * Pillars come from the theme's own sn_theme_pillar_descriptors().
  *
  * v11.2.0: `notes` carries ALL published notes as {t,u} so the JS can rank
  * client-side with plain token arithmetic (no model ever ships to the reader's
  * browser — the site's standing commitment). Hard-clamped at 200 titles+URLs
  * (~3-4 KB inline at the current ~34-note corpus); date DESC so the JS gets a
- * stable recency tiebreak for equal scores.
+ * stable recency tiebreak for equal scores. `recent` is the start of that list:
+ * 8 notes unless the sn_palette_recent_count filter says otherwise.
  *
  * @return array{notesUrl:string, recent:array<int,array{t:string,u:string}>, pillars:array<int,array{t:string,u:string}>, notes:array<int,array{t:string,u:string}>}
  */
 function sn_cmdk_build_data() {
-	$recent = array();
-	$q      = new WP_Query( array(
-		'post_type'           => 'post',
-		'post_status'         => 'publish',
-		'posts_per_page'      => (int) apply_filters( 'sn_palette_recent_count', 8 ),
-		'orderby'             => 'date',
-		'order'               => 'DESC',
-		'no_found_rows'       => true,
-		'ignore_sticky_posts' => true,
-		// v11.4.6: protected posts never ride a bulk corpus surface. Only titles +
-		// permalinks are emitted here (WP treats both as public), so this closes no
-		// live leak — it states the convention at the query so a future change that
-		// starts emitting excerpts cannot silently widen it. CMA audit INFO-3.
-		'has_password'        => false,
-	) );
-	foreach ( $q->posts as $p ) {
-		$recent[] = array(
-			't' => html_entity_decode( get_the_title( $p ), ENT_QUOTES ),
-			'u' => get_permalink( $p ),
-		);
-	}
-	wp_reset_postdata();
-
 	$pillars = array();
-	if ( function_exists( 'sn_theme_pillar_descriptors' ) ) {
-		foreach ( sn_theme_pillar_descriptors() as $d ) {
-			$pillars[] = array(
-				// v11.4.6: decode like recent/notes. A pillar title that had been
-				// wptexturized would otherwise render its entity literally in the
-				// palette (the JS writes labels via textContent, so this was only
-				// ever cosmetic — never an injection). CMA audit 2026-08-05 INFO-1.
-				't' => html_entity_decode( (string) $d['title'], ENT_QUOTES ),
-				'u' => home_url( '/' . $d['slug'] . '/' ),
-			);
-		}
+	foreach ( sn_theme_pillar_descriptors() as $d ) {
+		$pillars[] = array(
+			// v11.4.6: decode like recent/notes. The script writes labels as plain
+			// text, so an encoded character in a title would show as its code.
+			't' => html_entity_decode( (string) $d['title'], ENT_QUOTES ),
+			'u' => home_url( '/' . $d['slug'] . '/' ),
+		);
 	}
 
 	// Full corpus for the JS ranker: every published note as {t,u}, bounded.
@@ -83,7 +55,7 @@ function sn_cmdk_build_data() {
 		'ignore_sticky_posts'    => true,
 		'update_post_meta_cache' => false,
 		'update_post_term_cache' => false,
-		'has_password'           => false, // v11.4.6: see the recent query above.
+		'has_password'           => false, // An entry with a password stays out of the list.
 	) );
 	foreach ( $nq->posts as $p ) {
 		$notes[] = array(
@@ -95,7 +67,7 @@ function sn_cmdk_build_data() {
 
 	return array(
 		'notesUrl' => home_url( '/notes/' ),
-		'recent'   => $recent,
+		'recent'   => array_slice( $notes, 0, (int) apply_filters( 'sn_palette_recent_count', 8 ) ),
 		'pillars'  => $pillars,
 		'notes'    => $notes,
 	);
@@ -127,7 +99,7 @@ function sn_cmdk_body_class( $classes ) {
 
 /**
  * Enqueue palette CSS + JS site-wide (no is_singular guard — palette is global).
- * The data island is injected before the deferred module via wp_add_inline_script.
+ * The list of notes and pillars is printed apart, at wp_footer (SN_CMDK_ISLAND_ID).
  * Skipped entirely when the palette is disabled (sn_palette_enabled=false).
  */
 function sn_cmdk_enqueue() {

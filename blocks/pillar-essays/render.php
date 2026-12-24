@@ -30,9 +30,6 @@
  * @since 10.47.0
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-if ( ! function_exists( 'sn_theme_pillar_descriptors' ) ) {
-	return;
-}
 $sn_pillars = sn_theme_pillar_descriptors();
 if ( ! is_array( $sn_pillars ) || array() === $sn_pillars ) {
 	return;
@@ -62,9 +59,6 @@ $sn_h_tag = 'h' . $sn_h_level;
 // independent readings of "is this a sub-pillar?" is how a header ends up
 // disagreeing with the rows underneath it.
 $sn_is_sub_fn = static function ( $designation ) {
-	if ( ! function_exists( 'sn_theme_pillar_designation_parts' ) ) {
-		return false;
-	}
 	$parts = sn_theme_pillar_designation_parts( $designation );
 	return is_array( $parts ) && $parts[1] > 0;
 };
@@ -123,10 +117,9 @@ $sn_heading_id = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'sn-pillars-h
 		$sn_row_class   = 'sn-notes-pillar' . ( $sn_is_sub ? ' sn-notes-pillar--sub' : '' );
 		// v11.4.6: home_url(), not a bare '/<slug>/'. Matches what the command
 		// palette already emits for the same pillar, and a root-relative href
-		// resolves outside the install on a subdirectory setup. CMA audit
-		// 2026-08-05 INFO-2.
+		// resolves outside the install on a subdirectory setup.
 		$sn_href        = home_url( '/' . $sn_slug . '/' );
-		$sn_time        = function_exists( 'sn_notes_reading_time_for_slug' ) ? sn_notes_reading_time_for_slug( $sn_slug ) : '';
+		$sn_time        = sn_notes_reading_time_for_slug( $sn_slug );
 		?>
 
 		<?php if ( $sn_compact ) : ?>

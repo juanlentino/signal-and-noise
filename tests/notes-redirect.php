@@ -26,7 +26,8 @@ if ( ! function_exists( 'add_action' ) ) {
 	}
 }
 if ( ! function_exists( 'add_filter' ) ) {
-	function add_filter() {
+	function add_filter( $hook, $callback ) {
+		$GLOBALS['__filters'][ $hook ] = $callback;
 		return true;
 	}
 }
@@ -57,13 +58,15 @@ function wp_unslash( $v ) { return $v; }
 $GLOBALS['__is_page'] = false; // The Notes page is the posts page, where core says false.
 function is_page( $slug = '' ) { return $GLOBALS['__is_page']; }
 function get_queried_object_id() { return $GLOBALS['__held']; }
-$GLOBALS['__entry'] = null; // That object's type and slug, for the cases that turn on them.
-function get_queried_object() { return $GLOBALS['__entry']; }
+$GLOBALS['__entry'] = null; // That object's type and slug, for the cases that turn on them. The Notes page is number 6.
+function get_queried_object() { return $GLOBALS['__entry'] ?? ( 6 === $GLOBALS['__held'] ? (object) array( 'post_type' => 'page', 'post_name' => 'notes' ) : null ); }
 function is_attachment() { return str_contains( $_SERVER['REQUEST_URI'], 'attachment' ); } // As in core, the query's word and not the entry's.
 function get_query_var( $var, $default = '' ) { return 'name' === $var ? $GLOBALS['__name'] : $default; }
 function get_page_by_path( $path ) { return 'notes' === $path ? (object) array( 'ID' => 6 ) : null; }
 
 require __DIR__ . '/../inc/page-notes-template.php';
+require __DIR__ . '/../inc/notes-index-helpers-paging.php';
+require __DIR__ . '/../inc/notes-index-helpers-search.php';
 
 $pass = 0; $fail = 0;
 function ok( $cond, $label ) {
@@ -71,6 +74,7 @@ function ok( $cond, $label ) {
 	if ( $cond ) { $pass++; echo "PASS: $label\n"; }
 	else { $fail++; echo "FAIL: $label\n"; }
 }
+set_error_handler( static function ( $no, $message ) { ok( false, 'PHP says: ' . $message ); return true; } );
 
 ok( sn_notes_search_redirect_target( '' ) === 'https://example.test/notes/', 'empty term -> bare /notes/' );
 ok( sn_notes_search_redirect_target( 'provenance' ) === 'https://example.test/notes/?s=provenance', 'term -> /notes/?s=term' );
@@ -135,7 +139,12 @@ ok( ! $at( $index, '/notes/?pagename=nothing', 0, 'nothing' ), '/notes is not th
 $GLOBALS['__is_page'] = true; // Core says so for any page with that slug or title, at any address.
 ok( ! $at( $index, '/about/notes/', 40 ), 'a page named notes at another address is not the list' );
 ok( $at( $index, '/notes/', 6 ), 'the Notes page is the list also where core calls it a page' );
+ok( $at( $index, '/?page_id=6', 6 ), 'and at an address that names it by its number' );
 $GLOBALS['__is_page'] = false;
+$GLOBALS['__entry']   = (object) array( 'term_id' => 6 );
+ok( ! $at( $index, '/notes/?name=&pagename=&cat=6', 6 ), 'a category with the number of the Notes page is not the list' );
+$GLOBALS['__entry']   = null;
+ok( ! $at( $index, '/notes/?author=99', 99 ) && ! $at( $tags, '/notes/tags/?author=99', 99 ), 'an author who does not exist is neither the list nor the glossary' );
 ok( $at( $tags, '/notes/tags/', 0, 'tags' ), '/notes/tags is the glossary' );
 ok( ! $at( $tags, '/notes/tags/?pagename=other', 40, 'other' ), '/notes/tags is not the glossary when the main query holds an entry' );
 $GLOBALS['__entry'] = (object) array( 'post_type' => 'attachment', 'post_name' => 'tags' );
@@ -153,6 +162,13 @@ ok( 1 === preg_match( "/if \\( '' !== \\\$sn_idx && sn_notes_holds_own_query\\(\
 // A slug outside ASCII travels percent-encoded, and the path keeps it.
 ok( ! $at( $index, '/notes/%E9%9F%B3%E6%A5%BD/', 40, 'x' ) && ! $at( $index, '/notes/%E9%9F%B3%E6%A5%BD/', 0 ), 'a note with a Japanese slug is not /notes' );
 ok( ! $at( $tags, '/notes/tags%D0%BC/', 0 ), 'a slug that starts with "tags" and goes on in Cyrillic is not /notes/tags' );
+
+// A search view tells search engines not to list it; the plugin prints the list this filter returns.
+$robots = $GLOBALS['__filters']['sn_seo_robots_directives'];
+ok( array( 'index' ) === $robots( array( 'index' ) ), 'without a search the robots directives stay as they come' );
+$_GET['s'] = 'music';
+ok( in_array( 'noindex', $robots( array( 'max-snippet:-1' ) ), true ), 'a search view gets noindex' );
+unset( $_GET['s'] );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

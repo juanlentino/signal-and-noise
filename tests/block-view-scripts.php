@@ -23,10 +23,9 @@
  *
  * Group 3 is the pin that goes red against the unfixed code: fired as a
  * single note, no `wp_enqueue_scripts` callback enqueues any of the three
- * handles any more. Two controls keep that reading honest: a sibling
- * singular-gated handle IS enqueued on the same request (the harness sees
- * enqueues), and the /contact enqueue of the shared alias handle, which the
- * issue keeps (that page is not a block), still fires.
+ * handles any more, and none does on /contact. A control keeps that reading
+ * honest: a sibling singular-gated handle IS enqueued on the same request (the
+ * harness sees enqueues).
  *
  * Group 4 pins the template shape the reach reading rests on: core enqueues
  * a view script whenever the block renders, before and regardless of what
@@ -161,7 +160,7 @@ ok( array( 'wp-a11y' ) === ( $GLOBALS['__reg_js']['sn-copy']['deps'] ?? null ), 
 
 $GLOBALS['__singular'] = false; $GLOBALS['__page'] = 'contact'; $GLOBALS['__enq_js'] = array();
 fire( 'wp_enqueue_scripts' );
-ok( isset( $GLOBALS['__enq_js']['sn-contact-aliases'] ), 'control: the /contact enqueue of sn-contact-aliases stays (that page is not a block; the shared handle means the two paths can never double-load)' );
+ok( ! isset( $GLOBALS['__enq_js']['sn-contact-aliases'] ), 'on /contact no gate enqueues sn-contact-aliases ([sn_email] does, where it renders: tests/contact-email.php)' );
 ok( ! isset( $GLOBALS['__enq_js']['sn-note-share'] ) && ! isset( $GLOBALS['__enq_js']['sn-dark-mode-toggle'] ), 'on /contact neither of the other two handles is enqueued by a gate' );
 
 $GLOBALS['__singular'] = false; $GLOBALS['__page'] = ''; $GLOBALS['__enq_js'] = array();

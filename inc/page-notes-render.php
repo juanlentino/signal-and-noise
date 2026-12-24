@@ -2,28 +2,15 @@
 /**
  * Signal & Noise — /notes full PHP renderer.
  *
- * Included via the `template_include` short-circuit in
- * inc/page-notes-template.php. Renders the entire HTML document for
- * the /notes index page from scratch, bypassing WordPress block-
- * template resolution entirely.
+ * Included by the `template_redirect` hook in inc/page-notes-template.php for
+ * /notes, its search and the tag archives. It prints the whole HTML document:
+ * WordPress does not pick a block template for these views.
  *
- * Layout direction: "Industrial Catalog" — the page is presented as
- * a directory listing for the brand. Tabular note rows in mono with
- * a date+meta column pulled left like a magazine spec line, a
- * terminal-status RSS footer with a blinking cursor. Stays inside
- * the existing brutalist white/asphalt/blood vocabulary but adds
- * editorial precision. (The numbered pillar-essay rail left this
- * index in v10.47.0: it is now the owner-placeable
- * signal-noise/pillar-essays block, see blocks/pillar-essays/.)
- *
- * Design tokens (from theme.json):
- *   void     #ffffff   page background
- *   asphalt  #f5f5f5   subtle card background
- *   concrete #d9d9d9   hairline borders
- *   rust     #666666   secondary text
- *   bone     #000000   primary text
- *   blood    #e00404   accent (rail, hover, cursor, links)
- *   signal   #ff4c47   secondary accent (hover shift)
+ * Layout direction: "Industrial Catalog". The page is a directory listing: note
+ * rows in mono, with the date and meta column on the left like a magazine spec
+ * line. The colors are the theme.json palette. (The numbered pillar-essay rail
+ * is the signal-noise/pillar-essays block, blocks/pillar-essays/, which the
+ * owner places.)
  *
  * @package SignalNoise
  * @since 7.0.x
@@ -33,14 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 // The pure helpers this renderer calls (sn_notes_query_posts,
-// sn_notes_search_term, sn_notes_hero_stats, …) live in
-// inc/notes-index-helpers.php (v10.49.0 extraction; always loaded via
-// functions.php BEFORE the template router pulls this file in), and
-// sn_notes_reading_time_for_slug() in inc/notes-reading-time.php
-// (v10.42.2, available to REST/MCP). This file is now RENDER PATH ONLY:
-// including it emits the full /notes HTML document — the old mid-file
-// SN_NOTES_RENDER_TEST early return is retired; fixtures require the
-// helpers module directly.
+// sn_notes_search_term, sn_notes_hero_stats, …) are loaded by
+// inc/notes-index-helpers.php. This file is RENDER PATH ONLY: including it
+// prints the full document, so the tests require the helpers module instead.
 
 // ── BEGIN PAGE OUTPUT ──────────────────────────────────────────
 $query = sn_notes_query_posts();
@@ -77,7 +59,7 @@ if ( $sn_start_here_id > 0 ) {
 // The router only short-circuits a tag archive for a REAL term, so force
 // HTTP 200 here — even a valid-but-empty tag archive should be 200, not the
 // 404 WP may have committed before template_redirect.
-if ( $sn_tag && function_exists( 'status_header' ) ) {
+if ( $sn_tag ) {
 	status_header( 200 );
 }
 
@@ -92,11 +74,7 @@ if ( $sn_tag && function_exists( 'status_header' ) ) {
 // right, etc. Output buffer captures the markup; WP's style-engine
 // receives the side effects.
 //
-// (Historical note: through v9.7.0 the header also carried a core/search
-// block whose script-module enqueue made this pre-render doubly load-
-// bearing. v9.8.0 removed that block — search now lives in the /notes
-// archive below, not the header — so the pre-render is now justified by
-// the block-layout CSS alone. The pass MUST still run BEFORE wp_head().)
+// This pass MUST run BEFORE wp_head().
 ob_start();
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- do_blocks() output is trusted rendered block HTML (the theme's own header template part); escaping it would corrupt the markup. Captured here only to register block-layout styles before wp_head().
 echo do_blocks( '<!-- wp:template-part {"slug":"header","area":"header"} /-->' );
@@ -107,23 +85,14 @@ ob_start();
 echo do_blocks( '<!-- wp:template-part {"slug":"footer","area":"footer"} /-->' );
 $sn_footer_html = ob_get_clean();
 
-// OWNER SLOT (v12.19.0). /notes is the one page whose body never rendered:
-// sn_notes_owns_request() short-circuits template_include to this file, so
-// the Notes Page's post_content was inert — measured empty (post 1489,
-// word_count 0), which is why turning it on is a no-op until the owner puts
-// something there.
-//
-// It renders into the hero's RIGHT COLUMN, which is where the room is: that
-// column runs ~100px shorter than the left one and its copy is capped well
-// inside its width, so a block placed here costs the page nothing until it
-// exceeds the left column's height. That is the whole reason this slot is
-// here and not between the hero and the index, where anything placed adds
-// its full height to every row below it.
+// OWNER SLOT: the Notes Page's own content, printed at the top of the hero's
+// side column. On a wide screen a block there adds no height until that column
+// is taller than the one beside it; between the hero and the index it would
+// push every row down.
 //
 // Pre-rendered with the header and footer for the same reason they are: a
-// block registered from block.json enqueues its stylesheet WHEN IT RENDERS,
-// and rendering inside <main> would queue that file after wp_head() has
-// already printed. The pass MUST run BEFORE wp_head().
+// block's stylesheet is queued WHEN IT RENDERS, so this pass MUST run BEFORE
+// wp_head().
 $sn_slot_html = '';
 $sn_slot_page = get_page_by_path( 'notes' );
 // Printed while the page is published and has no password.
@@ -143,12 +112,9 @@ if ( $sn_slot_page && 'publish' === $sn_slot_page->post_status && '' === $sn_slo
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php
-// The document <title> is emitted by core's _wp_render_title_tag() during
-// wp_head() below — inc/setup.php registers add_theme_support( 'title-tag' )
-// (added for the TSF cutover, v8.5.5), and the value comes from the
-// pre_get_document_title filter in inc/page-notes-template.php. Before v9.5.1
-// this renderer ALSO echoed a manual <title> here (a leftover from before
-// title-tag support existed), which produced a DUPLICATE <title> on /notes.
+// Core prints the <title> in wp_head(), with the text of the
+// pre_get_document_title filter in inc/page-notes-template.php. Do not print
+// one here: the page would have two.
 wp_head();
 ?>
 </head>
@@ -167,19 +133,17 @@ echo $sn_header_html;
 <main class="sn-notes-page" id="wp--skip-link--target">
 
 	<header class="sn-notes-hero">
-		<?php // v11.4.4 resume-treatment: eyebrow is a kicker spanning the
-		      // grid; dek reads under the title; the side column carries the
-		      // subscribe line with the corpus meta as its closing stamp. ?>
+		<?php // The eyebrow is a kicker across the grid and the dek reads under the
+		      // title. The side column holds the owner slot and the feed line; the
+		      // corpus figures are in the index header below. ?>
 		<p class="sn-notes-eyebrow"><?php if ( $sn_tag ) : ?>Topic &middot; <?php echo esc_html( $sn_tag_name ); ?><?php else : ?>Index &middot; <?php echo esc_html( wp_date( 'Y' ) ); ?><?php endif; ?></p>
 		<div class="sn-notes-hero-title">
 			<h1 class="sn-notes-headline">Notes.</h1>
 			<?php
 			// A tag archive that carries its own description says THAT; every
-			// other view keeps the corpus dek. Without this, all 23 tag
-			// archives repeat one identical sentence — the thin-content shape
-			// the contentless-page rule warns about. A tag with no description
-			// written yet falls back rather than inventing one.
-			$sn_tag_desc = function_exists( 'sn_notes_tag_description' ) ? sn_notes_tag_description() : '';
+			// other view keeps the corpus dek, and so does a tag with no
+			// description written yet.
+			$sn_tag_desc = sn_notes_tag_description();
 			?>
 			<?php if ( '' !== $sn_tag_desc ) : ?>
 			<p class="sn-notes-dek"><?php echo esc_html( $sn_tag_desc ); ?></p>
@@ -196,22 +160,10 @@ echo $sn_header_html;
 			// missing page removes the link rather than serving a 404.
 			$sn_start_here_page = sn_notes_start_here_page_id();
 			?>
-			<?php // v12.18.0: a wayfinding ROW, because "All tags" used to sit at the
-			      // tail of the corpus meta stamp below — inside `if ( ! $sn_filtered )`.
-			      // That made the ONLY site-wide route to /notes/tags/ disappear on
-			      // every tag archive and search view, so the reader who had just
-			      // clicked a tag was the one reader who could not reach the tag index.
-			      //
-			      // The suppression is right for the figures it was written for:
-			      // "59 entries" and "Last updated" describe the CORPUS and would
-			      // mislabel a filtered result set. A corpus-wide navigation link
-			      // carries no such claim. The link inherited a visibility rule
-			      // written for the numbers beside it, purely by sitting in their <p>.
-			      //
-			      // This is the argument the Start Here link already made two lines
-			      // up — rendered unconditionally because wayfinding matters most to
-			      // someone who landed mid-corpus — so the two now share a row.
-			      // Still deliberately NOT in the top nav: seven entries already, and
+			<?php // The wayfinding row shows on every view, tag archives and searches too:
+			      // a reader who has just opened a tag is the one who wants the tag
+			      // index. (The corpus figures below are left out there, because they
+			      // would not describe that list.) Deliberately NOT in the header menu:
 			      // a secondary index does not rank beside Home and About. ?>
 			<div class="sn-notes-wayfinding">
 				<?php if ( $sn_start_here_page ) : ?>
@@ -234,71 +186,19 @@ echo $sn_header_html;
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $sn_slot_html is trusted do_blocks() output captured above; must not be re-escaped.
 			echo $sn_slot_html;
 			?>
-			<?php // v12.13.1: the two feed addresses, direct. This linked to
-			      // /notes/subscribe/, a 241-word page whose deliverable was one
-			      // URL and whose second half re-listed the index below it. The
-			      // page is gone; a reader now reaches the feed in one click
-			      // instead of two. Email went with it: it was never a link, it
-			      // was a paragraph naming two third-party bridges, and naming
-			      // vendors here reads wrong beside the rest of the page.
+			<?php // The two feed addresses. Both come from their accessors, never a literal:
+			      // inc/feed-subscribe-page.php and inc/feed-json.php each hold one. The
+			      // old /notes/subscribe/ page redirects to this index.
 			      //
-			      // v12.14.0: the reader names come back. The retired page carried
-			      // them ("NetNewsWire, Reeder, Feedbin and others") and I dropped
-			      // them with it, generalising an argument that was only ever about
-			      // the EMAIL bridges — those are a service you sign into, and
-			      // naming them here reads like an endorsement. A feed reader is
-			      // different: it is the thing that makes "RSS" mean anything, and
-			      // "whatever reader you already use" strands anyone who has none.
-			      // Plain text, not links, exactly as the retired page had them:
-			      // apps a visitor installs, not destinations to send them to.
-			      // "among others" is deliberate — this is a claim about
-			      // third-party software that can age, and the hedge is what keeps
-			      // it from becoming wrong if one of the three drops JSON Feed.
-			      //
-			      // Both URLs come from their ACCESSORS, never a literal: the
-			      // retired page's own suite pinned exactly that, and this hero
-			      // is now the second reader of both facts. Two copies of a feed
-			      // path is two things to keep in step. ?>
+			      // The reader names are plain text, not links: this page sends no one to
+			      // them. "among others" is deliberate: other people's software changes. ?>
 			<p class="sn-notes-subscribe">
 				Every note lands in whatever reader you already use, the day it goes up:
-				<a href="<?php echo esc_url( function_exists( 'sn_subscribe_feed_url' ) ? sn_subscribe_feed_url() : home_url( '/notes/feed/' ) ); ?>">RSS</a> or <a href="<?php echo esc_url( function_exists( 'sn_feed_json_pretty_url' ) ? sn_feed_json_pretty_url() : home_url( '/feed/json/' ) ); ?>">JSON Feed</a>. No reader yet? NetNewsWire, Reeder and Feedbin read both, among others.<span class="sn-notes-cursor" aria-hidden="true"></span>
+				<a href="<?php echo esc_url( sn_subscribe_feed_url() ); ?>">RSS</a> or <a href="<?php echo esc_url( sn_feed_json_pretty_url() ); ?>">JSON Feed</a>. No reader yet? NetNewsWire, Reeder and Feedbin read both, among others.<span class="sn-notes-cursor" aria-hidden="true"></span>
 			</p>
 			<p class="sn-notes-subscribe-privacy">Nothing is sent to me, and nothing about you is collected: a reader fetches the file the same way a browser fetches a page.</p>
-			<?php // The one sentence worth carrying over from that page. On a site
-			      // arguing about what gets recorded about people, how the feed
-			      // behaves is the point, not a footnote.
-			      //
-			      // v12.19.0 folded this into the paragraph above as a <span> to
-			      // reclaim ~25px, because two paragraphs each round their last line
-			      // up to a whole line box. v12.20.2 puts it back.
-			      //
-			      // The 25px was borrowed to hold the notes at +0 when the pillar
-			      // rail moved into this column, and holding that number was never
-			      // worth what it cost: the merge turned two paragraphs with air
-			      // between them into one five-line wall of 12px grey text, sitting
-			      // directly under a bordered rail, in the column that used to be
-			      // the quiet one. The owner read it as crowded, and it was.
-			      //
-			      // A paragraph break is not decoration here. This sentence is a
-			      // claim about what the site does NOT collect, on a site whose
-			      // subject is what gets recorded about people. It earns its own
-			      // block. ?>
-			<?php // v12.20.2: the corpus stamp MOVED to the index section header
-			      // below, where the corpus it describes actually is.
-			      //
-			      // It was the third unrelated job in this column — the
-			      // programme (editorial), the feed address (utility) and a
-			      // statistic — all rendering in the same small grey mono. That
-			      // is not density, it is undifferentiated density: hierarchy
-			      // within each block and none between them. Removing a job is
-			      // what fixed the crowding; compressing the survivors, which is
-			      // what earlier attempts did, only ever bought pixels and cost
-			      // rhythm.
-			      //
-			      // It also had somewhere better to be: "40 entries" restated
-			      // the "40" already printed in the index header 200px down.
-			      // Moving it resolves a duplicate rather than relocating one.
-			      // The ! $sn_filtered guard travels with it. ?>
+			<?php // The line above is its own paragraph on purpose: on a site about what
+			      // gets recorded about people, how the feed behaves is the point. ?>
 		</div>
 	</header>
 
@@ -325,13 +225,9 @@ echo $sn_header_html;
 				<a class="sn-notes-section-clear" href="<?php echo esc_url( home_url( '/notes/' ) ); ?>">All notes</a>
 			<?php else : ?>
 				<p class="sn-notes-section-label" id="sn-index-heading">Notes: Index</p>
-				<?php // v12.20.2: the corpus stamp lives here now, beside the count it
-				      // was restating. Two corpus facts in one place, next to the
-				      // corpus. The last-updated half is conditional on the date
-				      // resolving, exactly as it was in the hero, and the whole
-				      // stamp inherits this branch's ! $sn_filtered guard: on a tag
-				      // or search view these figures would describe a filtered set
-				      // and mislabel the corpus. ?>
+				<?php // The corpus figures: the number of notes and the newest note's date.
+				      // Only in this branch, the unfiltered index: on a tag or search view
+				      // they would not describe the list shown. ?>
 				<span class="sn-notes-section-count"><?php
 					echo esc_html( sprintf( '%02d', (int) $entry_count ) );
 					if ( $latest_date ) {
@@ -368,20 +264,8 @@ echo $sn_header_html;
 			wp_reset_postdata();
 
 			$sn_row_args = array( 'show_type' => (bool) $sn_searching );
-			// v12.13.0: $sn_searching, NOT $sn_filtered. The rule below is about
-			// RELEVANCE ORDER, and only search has one — a tag archive is
-			// ordered by date, exactly like browse, so the calendar IS its
-			// structure and the spine belongs on it. Grouping tags with search
-			// here was the same conflation the query builder carried (see
-			// inc/notes-index-helpers.php): a reason that fits search applied to
-			// a set it does not describe.
-			//
-			// Invisible today by design: sn_notes_year_spine_is_useful() draws
-			// nothing while the corpus spans one year, so this changes no pixel
-			// until 2027 — and then a tag archive folds prior years the way the
-			// index already does, which is what keeps it browsable as it grows.
-			// $sn_filtered still governs the hero corpus stats and Start Here,
-			// where "search OR tag" remains the right distinction.
+			// $sn_searching, NOT $sn_filtered: a tag archive is ordered by date, like
+			// the index, so it keeps the year spine.
 			if ( $sn_searching ) {
 				// Search stays flat: a result set is ordered by relevance to the
 				// query, and folding it by year would impose a spine on a list

@@ -37,8 +37,6 @@ if ( ! function_exists( 'apply_filters' ) ) {
 if ( ! function_exists( 'wp_json_encode' ) ) {
 	function wp_json_encode( $d, $flags = 0 ) { return json_encode( $d, $flags ); }
 }
-if ( ! function_exists( 'get_the_ID' ) ) { function get_the_ID() { return $GLOBALS['__post_id'] ?? 42; } }
-$GLOBALS['__post_id'] = 42;
 // wp_footer callbacks are captured: the config island is printed from one.
 $GLOBALS['__footer'] = array();
 if ( ! function_exists( 'add_action' ) ) {
@@ -102,17 +100,7 @@ $island = json_decode( $m[1] ?? '', true );
 ok( is_array( $island ), 'island body is valid JSON' );
 ok( strpos( $foot, 'window.SN_BEACON' ) === false, 'island does not assign window.SN_BEACON (not executable)' );
 ok( '/_sn/px' === ( $island['endpoint'] ?? null ), 'endpoint is the worker route /_sn/px' );
-ok( array_key_exists( 'k', (array) $island ), 'island carries the site token field k' );
-ok( 42 === ( $island['id'] ?? null ), 'island carries id:42' );
-
-// Zero id (archives/home/404 where get_the_ID() returns 0) — island still emitted with id:0.
-$GLOBALS['__post_id'] = 0;
-reset_state();
-sn_beacon_enqueue();
-$foot0 = footer_html();
-ok( strpos( $foot0, 'id="sn-beacon-data"' ) !== false, 'island still emitted when id=0' );
-ok( strpos( $foot0, '"id":0' ) !== false, 'island carries id:0 (not false)' );
-$GLOBALS['__post_id'] = 42;
+ok( array( 'endpoint', 'k' ) === array_keys( (array) $island ), 'island carries the endpoint and the site token field k, the two that sn-beacon.js reads' );
 
 // JSON_HEX_TAG: a value carrying "</script>" cannot close the island.
 reset_state();

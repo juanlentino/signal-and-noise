@@ -21,9 +21,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string
  */
 function sn_essay_signal_path_html( $page_id ) {
-	if ( ! function_exists( 'sn_theme_pillar_descriptors' ) || ! function_exists( 'sn_theme_pillar_sort' ) ) {
-		return '';
-	}
 	$page = get_post( (int) $page_id );
 	if ( ! $page ) {
 		return '';

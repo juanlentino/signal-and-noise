@@ -20,9 +20,9 @@
  * elements are selected by their new classes rather than their old inline
  * styles, so the two runs stay comparable across the mechanism change.
  *
- * WHAT IT CANNOT SEE. templates/page-notes.html is a fallback that renders only
- * if inc/page-notes-render.php is missing from disk, so its 17 sites never
- * appear here. That is expected; verify those at source level.
+ * WHAT IT CANNOT SEE. WordPress does not use templates/page-notes.html while
+ * Notes is the Posts page, so its sites never appear here. That is expected;
+ * verify those at source level.
  *
  * Usage: paste the IIFE below, save output as before.json / after.json, diff.
  *

@@ -44,9 +44,8 @@ function sn_notes_pagination_add_args( $term = '' ) {
 
 /**
  * Corpus-level hero stats for the /notes archive header: total entry count and
- * the newest note's date. Extracted (and kept above the SN_NOTES_RENDER_TEST
- * guard) so it's unit-testable, and so the count is the CORPUS total rather than
- * the current page's slice.
+ * the newest note's date. Its own function so that a test can check it, and so
+ * that the count is the CORPUS total, not the current page's slice.
  *
  * - count: $query->found_posts — the whole result set, NOT $query->post_count
  *   (only this page's ≤per_page slice, which mis-read "N entries" on page 2+,
@@ -54,7 +53,7 @@ function sn_notes_pagination_add_args( $term = '' ) {
  * - latest_date: the newest note's date. The query is date-DESC, so on page 1
  *   posts[0] IS the newest (free). On page 2+ posts[0] is this page's first row,
  *   not the corpus newest, so the "Last updated" line is suppressed rather than
- *   show a wrong date. (The hero renders in browse mode only.)
+ *   show a wrong date. (/notes prints both figures in browse mode only.)
  *
  * @param WP_Query $query The notes archive query.
  * @return array{count:int,latest_date:string}

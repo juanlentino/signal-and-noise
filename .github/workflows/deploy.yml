@@ -38,7 +38,8 @@ name: Deploy to Cloudways
 # targets it, and a restored .git would just be deleted again). Here, .git may be
 # Cloudways' own git integration — the mechanism this replaces. Wiping it would
 # burn the old fallback before the new one has ever run against the live server.
-# Keep it: harmless if absent, a second fallback if present.
+# Keep it: harmless if absent, and a second fallback until the next update from
+# wp-admin, which replaces the whole theme folder.
 on:
   workflow_dispatch:
 

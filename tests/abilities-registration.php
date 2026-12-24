@@ -121,7 +121,10 @@ $GLOBALS['__test_global_settings'] = array(
 	),
 );
 if ( ! function_exists( 'wp_get_global_settings' ) ) {
-	function wp_get_global_settings() { return $GLOBALS['__test_global_settings']; }
+	function wp_get_global_settings() {
+		$settings = $GLOBALS['__test_global_settings'];
+		return $settings instanceof Throwable ? throw $settings : $settings;
+	}
 }
 
 // Theme metadata.
@@ -1102,6 +1105,8 @@ ha_reset();
 $GLOBALS['__test_global_settings'] = array(
 	'color'      => array(
 		'palette' => array(
+			// One of WordPress's own defaults: every real site hands them over too.
+			array( 'slug' => 'vivid-red', 'color' => '#cf2e2e', 'name' => 'Vivid red' ),
 			array( 'slug' => 'void',  'color' => '#ffffff', 'name' => 'Void' ),
 			array( 'slug' => 'bone',  'color' => '#000000', 'name' => 'Bone' ),
 			array( 'slug' => 'blood', 'color' => '#e00404', 'name' => 'Blood' ),
@@ -1143,6 +1148,25 @@ ha_eq( 72, $result['overall_score'],                'overall_score parsed' );
 ha_eq( 3,  count( $result['findings'] ),            '3 findings returned' );
 ha_eq( 'voice', $result['findings'][0]['dimension'], 'first finding dimension preserved' );
 ha_true( false !== strpos( $GLOBALS['__test_ai_last_system'], 'brutalist' ), 'system uses brand voice constant' );
+ha_true( false !== strpos( $GLOBALS['__test_ai_last_prompt'], "Brand palette slugs: void,bone,blood\n" ), 'the prompt lists the color names of theme.json, and no others' );
+
+// A failed token read, as an error or as an exception, is the answer: without
+// the palette there is nothing to compare with, so the AI is not asked.
+$seeded = $GLOBALS['__test_global_settings'];
+$asked  = $GLOBALS['__test_ai_call_count'];
+$GLOBALS['__test_global_settings'] = array();
+$hollow = call_user_func( $ability['execute_callback'], array( 'content' => $sample_content ) );
+ha_eq( 'design_tokens_empty', is_wp_error( $hollow ) ? $hollow->code : 'no error', 'no palette to read → the token error is the answer' );
+$GLOBALS['__test_global_settings'] = new RuntimeException( 'unreadable theme.json' );
+$thrown = 'nothing';
+try {
+	call_user_func( $ability['execute_callback'], array( 'content' => $sample_content ) );
+} catch ( RuntimeException $e ) {
+	$thrown = $e->getMessage();
+}
+ha_eq( 'unreadable theme.json', $thrown, 'an exception in the token read reaches the caller of the callback' );
+ha_eq( $asked, $GLOBALS['__test_ai_call_count'], 'the AI is not asked without a palette' );
+$GLOBALS['__test_global_settings'] = $seeded;
 
 // Markdown-fenced JSON.
 $GLOBALS['__test_ai_response'] = "```json\n" . wp_json_encode( array(

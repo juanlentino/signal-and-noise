@@ -1,11 +1,11 @@
 // assets/js/note-share.js wires the [sn_note_share] row (inc/post-share.php:
 // a visible COPY LINK button and a SHARE button that ships `hidden`, each
 // carrying data-sn-share-url and data-sn-share-title). Pinned: COPY writes the
-// copy permalink to the clipboard (or the textarea + execCommand fallback),
-// swaps its label to COPIED or COPY FAILED and back after 1.6 s, and says so
-// through core's wp.a11y.speak() (2026-11-10), since a label swap on the
-// focused button is not reliably announced. SHARE is revealed and calls navigator.share only where
-// the Web Share API exists; elsewhere it stays hidden. Drives the REAL file.
+// copy permalink to the clipboard, swaps its label to COPIED or COPY FAILED
+// (refused, or no Clipboard API) and back after 1.6 s, and says so through
+// core's wp.a11y.speak() (2026-11-10), since a label swap on the focused button
+// is not reliably announced. SHARE is revealed and calls navigator.share only
+// where the Web Share API exists; elsewhere it stays hidden. Drives the REAL file.
 const { test, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
@@ -19,19 +19,17 @@ const NATIVE_URL = 'https://juanlentino.com/notes/a-note/?utm_source=share&utm_m
 function el(tag, attrs = {}) {
   const classes = new Set();
   return {
-    tagName: tag, attrs: { ...attrs }, children: [], style: {}, listeners: {}, hidden: false, textContent: '',
+    tagName: tag, attrs: { ...attrs }, children: [], listeners: {}, hidden: false, textContent: '',
     classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) },
     getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; },
     setAttribute(k, v) { this.attrs[k] = String(v); },
     appendChild(c) { this.children.push(c); return c; },
-    removeChild(c) { this.children = this.children.filter((x) => x !== c); },
     addEventListener(type, cb) { this.listeners[type] = cb; },
-    select() { this.selected = true; },
   };
 }
 
 // The row exactly as sn_note_share_shortcode() prints it.
-function page({ clipboard = 'ok', execCommand = true, share = null, url = true, helper = true, a11y = true } = {}) {
+function page({ clipboard = 'ok', share = null, url = true, helper = true, a11y = true } = {}) {
   const copy = el('BUTTON', url ? { 'data-sn-share-url': COPY_URL, 'data-sn-share-title': 'A note' } : {});
   copy.textContent = 'COPY LINK';
   const native = el('BUTTON', { 'data-sn-share-url': NATIVE_URL, 'data-sn-share-title': 'A note' });
@@ -39,14 +37,10 @@ function page({ clipboard = 'ok', execCommand = true, share = null, url = true, 
   native.hidden = true;
   const row = el('DIV');
   row.querySelector = (sel) => ({ '.sn-note-share__copy': copy, '.sn-note-share__native': native })[sel] || null;
-  const body = el('BODY');
-  const log = { writes: [], shares: [], exec: [], spoken: [] };
+  const log = { writes: [], shares: [], spoken: [] };
   const document = {
-    readyState: 'complete', body,
     querySelectorAll: (sel) => (sel === '.sn-note-share' ? [row] : []),
     createElement: (tag) => el(tag.toUpperCase()),
-    // Like a browser, execCommand copies the SELECTION: no select(), nothing copied.
-    execCommand: (cmd) => { const ta = body.children[0]; log.exec.push([cmd, ta && ta.value]); return execCommand && !!(ta && ta.selected); },
   };
   const navigator = {};
   const ctl = { clipboard };
@@ -64,7 +58,7 @@ function page({ clipboard = 'ok', execCommand = true, share = null, url = true, 
   // sn-copy.js (the shared clipboard helper, 2026-10-31) first, as the script declares.
   if (helper) vm.runInNewContext(readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'sn-copy.js'), 'utf8'), ctx);
   vm.runInNewContext(SRC, ctx);
-  return { copy, native, row, body, log, ctl };
+  return { copy, native, row, log, ctl };
 }
 
 const flush = () => new Promise((r) => setImmediate(r));
@@ -101,18 +95,14 @@ test('a refused clipboard shows COPY FAILED, announces it, and reverts', () => w
   assert.equal(p.copy.textContent, 'COPY LINK');
 }));
 
-test('without the Clipboard API it copies through a transient textarea', () => withTimers(async () => {
-  const ok = page({ clipboard: null });
-  ok.copy.listeners.click();
+test('without the Clipboard API (plain http) it shows COPY FAILED, announces it, and reverts', () => withTimers(async () => {
+  const p = page({ clipboard: null });
+  p.copy.listeners.click();
   await flush();
-  assert.deepEqual(ok.log.exec, [['copy', COPY_URL]]);
-  assert.equal(ok.body.children.length, 0, 'the textarea is removed again');
-  assert.equal(ok.copy.textContent, 'COPIED');
-
-  const refused = page({ clipboard: null, execCommand: false });
-  refused.copy.listeners.click();
-  await flush();
-  assert.equal(refused.copy.textContent, 'COPY FAILED');
+  assert.equal(p.copy.textContent, 'COPY FAILED');
+  assert.deepEqual(p.log.spoken, [['Copy failed', undefined]]);
+  mock.timers.tick(1600);
+  assert.equal(p.copy.textContent, 'COPY LINK');
 }));
 
 test('a second copy inside the window restarts the 1.6 s', () => withTimers(async () => {
@@ -182,7 +172,6 @@ function citePage({ clipboard = 'ok', helper = true } = {}) {
   row.querySelectorAll = (sel) => (sel === '.sn-note-cite__copy' ? [apa, bib] : []);
   const log = { writes: [] };
   const document = {
-    readyState: 'complete', body: el('BODY'),
     querySelectorAll: (sel) => (sel === '.sn-note-cite' ? [row] : []),
     createElement: (tag) => el(tag.toUpperCase()),
   };
@@ -252,14 +241,11 @@ test('a stale page without core\'s wp-a11y still copies and swaps the label, and
 }));
 
 // 2026-10-31: the formats line's Print is drawn here, so it never ships dead.
-function formatsPage({ print = true, readyState = 'complete' } = {}) {
+function formatsPage({ print = true } = {}) {
   const line = el('P');
   line.className = 'sn-note-formats';
   const calls = [];
-  const ready = [];
   const document = {
-    readyState, body: el('BODY'),
-    addEventListener: (type, cb) => { if (type === 'DOMContentLoaded') ready.push(cb); },
     querySelectorAll: (sel) => (sel === '.sn-note-formats' ? [line] : []),
     createElement: (tag) => el(tag.toUpperCase()),
   };
@@ -268,7 +254,7 @@ function formatsPage({ print = true, readyState = 'complete' } = {}) {
   const ctx = { window, document, navigator: {}, setTimeout, clearTimeout };
   vm.runInNewContext(readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'sn-copy.js'), 'utf8'), ctx);
   vm.runInNewContext(SRC, ctx);
-  return { line, calls, ready };
+  return { line, calls };
 }
 
 test('formats: Print is drawn after a hidden dot and prints the page', () => {
@@ -285,11 +271,4 @@ test('formats: Print is drawn after a hidden dot and prints the page', () => {
 test('formats: no window.print, no Print button', () => {
   const p = formatsPage({ print: false });
   assert.equal(p.line.children.length, 0);
-});
-
-test('formats: loaded as the page loads (the live path), Print is drawn once on DOMContentLoaded', () => {
-  const p = formatsPage({ readyState: 'loading' });
-  assert.equal(p.line.children.length, 0, 'nothing before the document is parsed');
-  p.ready.forEach((cb) => cb());
-  assert.equal(p.line.children.filter((c) => c.tagName === 'BUTTON').length, 1);
 });

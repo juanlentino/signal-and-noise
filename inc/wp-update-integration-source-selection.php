@@ -48,10 +48,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return bool
  */
 function sn_gh_theme_source_is_ours( $source ) {
-	if ( ! function_exists( 'get_file_data' ) ) {
-		return false;
-	}
-
 	$style = trailingslashit( (string) $source ) . 'style.css';
 	if ( ! is_readable( $style ) ) {
 		return false;

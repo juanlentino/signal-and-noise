@@ -152,12 +152,3 @@
 .sn-disco-credits:focus-visible {
 	color: var(--wp--preset--color--blood);
 }
-.sn-disco-empty {
-	padding: 3rem 0;
-	text-align: center;
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.78rem, 12px);
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	color: var(--wp--preset--color--rust);
-}

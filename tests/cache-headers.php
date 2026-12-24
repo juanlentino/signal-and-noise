@@ -9,7 +9,7 @@
  * already set a Cache-Control), and an unlisted feed or a search left header-less
  * gets no-cache plus an edge no-store; a listed feed trades no-cache for the short
  * lifetime but keeps a no-store; a later nocache_headers() or error status
- * takes the edge header back. Source pins: the three machine files call
+ * takes the edge header back. Source pins: four machine files call
  * the sender, and the hook sits at template_redirect priority 100.
  *
  * Run: php tests/cache-headers.php
@@ -132,7 +132,7 @@ ok( array( array( 'template_redirect', 'sn_edge_cache_template_redirect', 100 ) 
 $notes_src = (string) file_get_contents( __DIR__ . '/../inc/page-notes-template.php' );
 $notes_at  = strpos( $notes_src, 'sn_edge_cache_template_redirect();' );
 ok( false !== $notes_at && $notes_at < strrpos( $notes_src, 'include $render;' ), '/notes renders at priority 0 and exits, so its handler runs the policy before the include' );
-foreach ( array( 'llms-txt.php' => 'sn_llms_txt_send', 'agents-manifest.php' => 'sn_agents_send', 'opensearch.php' => 'sn_opensearch_send' ) as $file => $fn ) {
+foreach ( array( 'llms-txt.php' => 'sn_llms_txt_send', 'agents-manifest.php' => 'sn_agents_send', 'gpc-json.php' => 'sn_gpc_json_send', 'opensearch.php' => 'sn_opensearch_send' ) as $file => $fn ) {
 	$src  = (string) file_get_contents( __DIR__ . '/../inc/' . $file );
 	$body = (string) substr( $src, (int) strpos( $src, 'function ' . $fn . '(' ) );
 	$body = (string) substr( $body, 0, (int) strpos( $body, "\n}\n" ) );

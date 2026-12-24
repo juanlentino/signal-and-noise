@@ -25,9 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // dossier would serve its body under a 404 and crawlers would ignore it.
 // Placed before the test guard so the suite
 // can assert it without executing the full document.
-if ( function_exists( 'status_header' ) ) {
-	status_header( 200 );
-}
+status_header( 200 );
 
 /**
  * Build marker — surfaces as an HTML comment so the deployed version of this
@@ -50,10 +48,8 @@ function sn_index_notes_query() {
 		'order'               => 'DESC',
 		'no_found_rows'       => true,
 		'ignore_sticky_posts' => true,
-		// v11.4.6 symmetry (#331): every other index surface (notes index,
-		// feeds, llms.txt, the JSON twin) excludes password-protected
-		// entries; /index must too, or a protected note's row (and its
-		// placeholder excerpt) leaks here instead.
+		// v11.4.6 (#331): entries with a password are left out, as on /notes and in
+		// the JSON feed and llms.txt.
 		'has_password'        => false,
 	) );
 }

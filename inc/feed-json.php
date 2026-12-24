@@ -2,9 +2,9 @@
 /**
  * Signal & Noise — JSON Feed 1.1 for the Notes corpus.
  *
- * Registered via add_feed('json',…). ?feed=json resolves immediately (no flush —
- * 'feed' is a core public query var). The pretty /feed/json/ path needs a rewrite
- * rule that only materializes on the PLUGIN's next flush; the theme must NOT flush.
+ * Registered via add_feed('json',…). ?feed=json works at once, because 'feed' is
+ * a core public query var. The pretty /feed/json/ path also needs a rewrite rule,
+ * which WordPress writes when the rules are flushed with this feed registered.
  *
  * @package SignalNoise
  * @since 9.11.0
@@ -27,9 +27,8 @@ function sn_feed_json_slug() {
  * The MACHINE URL — <head> autodiscovery and the feed's own feed_url.
  *
  * Deliberately the query form: 'feed' is a core public query var, so this
- * resolves on every install immediately. The pretty path below only exists
- * after the PLUGIN's next rewrite flush (the theme must never flush), so a
- * cold deploy would 404 on it (JF-1). A reader that autodiscovers must never
+ * resolves on every install immediately. The pretty path below is a 404 until
+ * its rewrite rule has been written. A reader that autodiscovers must never
  * meet that window.
  *
  * @since 12.2.0
@@ -40,11 +39,10 @@ function sn_feed_json_url() {
 }
 
 /**
- * The HUMAN URL — what /notes/subscribe/ shows someone to copy into a reader.
+ * The HUMAN URL: the JSON Feed link on /notes (inc/page-notes-render.php).
  *
- * Pretty, because a person reads and retypes it. Safe here and nowhere else:
- * the subscribe page is a human destination, not an autodiscovery target, and
- * the rewrite rule is long since flushed on the live site.
+ * Pretty, because a person reads it and copies it into a reader. It needs the
+ * rewrite rule, so autodiscovery uses the query form above.
  *
  * @since 12.2.0
  * @return string
@@ -72,9 +70,8 @@ function sn_feed_json_query_args() {
 	return array(
 		'post_type'           => 'post',
 		'post_status'         => 'publish',
-		// The raw the_content render below bypasses post_password_required();
-		// protected posts must never reach the public feed (content-json.php
-		// gates the same way; the OG-card leak was this exact trap class).
+		// Only entries without a password: the raw the_content render below does
+		// not ask for one (inc/content-json.php checks the same).
 		'has_password'        => false,
 		'posts_per_page'      => (int) apply_filters( 'sn_json_feed_items', 20 ),
 		'orderby'             => 'date',
@@ -98,7 +95,7 @@ function sn_feed_json_authors() {
 		'name' => get_bloginfo( 'name' ),
 		'url'  => home_url( '/about/' ),
 	);
-	$icon = function_exists( 'get_site_icon_url' ) ? (string) get_site_icon_url( 512 ) : '';
+	$icon = (string) get_site_icon_url( 512 );
 	if ( '' !== $icon ) {
 		$author['avatar'] = $icon;
 	}
@@ -125,9 +122,7 @@ function sn_feed_json_render( $is_comment_feed = false, $feed = 'json' ) {
 		'title'         => get_bloginfo( 'name' ),
 		'home_page_url' => home_url( '/notes/' ),
 		// Advertise the query-arg path: it resolves on every install. The pretty
-		// /feed/json/ only works after the PLUGIN's next rewrite flush (the theme
-		// must not flush), so a self-referential /feed/json/ would 404 on a cold
-		// deploy (JF-1). ?feed=json is always live.
+		// /feed/json/ is a 404 until its rewrite rule has been written.
 		'feed_url'      => sn_feed_json_url(),
 		'description'   => get_bloginfo( 'description' ),
 		'language'      => get_bloginfo( 'language' ),
@@ -144,8 +139,8 @@ function sn_feed_json_render( $is_comment_feed = false, $feed = 'json' ) {
  * Build one JSON Feed item. Pure + testable. Raw values — wp_json_encode escapes.
  */
 function sn_feed_json_build_item( $post ) {
-	// Defense in depth behind the has_password query exclusion: a filtered
-	// query args array must still never leak a protected post's content.
+	// The query already leaves out entries with a password. Checked here too, so
+	// that none is in the public feed if a filter changes the query.
 	if ( '' !== (string) ( $post->post_password ?? '' ) ) {
 		return null;
 	}
@@ -156,7 +151,7 @@ function sn_feed_json_build_item( $post ) {
 	foreach ( (array) get_the_category( $post->ID ) as $cat ) {
 		$tags[] = $cat->name;
 	}
-	$post_tags = function_exists( 'get_the_tags' ) ? get_the_tags( $post->ID ) : false;
+	$post_tags = get_the_tags( $post->ID );
 	if ( is_array( $post_tags ) ) {
 		foreach ( $post_tags as $tag ) {
 			$tags[] = $tag->name;
@@ -213,7 +208,7 @@ function sn_feed_json_build_item( $post ) {
 	// omitted when the plugin is absent or reports none (mirrors
 	// inc/feed-enrichment.php's >= 1 gate). An item without a uid gets NO
 	// extension key at all.
-	$uid = function_exists( 'sn_theme_note_uid' ) ? sn_theme_note_uid( $post->ID ) : '';
+	$uid = sn_theme_note_uid( $post->ID );
 	if ( '' !== $uid ) {
 		$ext = array(
 			'note_uid'   => $uid,

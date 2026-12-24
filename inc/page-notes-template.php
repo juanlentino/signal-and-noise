@@ -2,39 +2,17 @@
 /**
  * Signal & Noise — /notes page, PHP-authoritative full render.
  *
- * Why this exists: across THREE incidents (2026-04, 2026-05, 2026-05)
- * the /notes page rendered stale content despite the canonical
- * version being correct in `main`. Each incident had a different
- * proximate cause (deploy silently skipping the file, broken self-
- * heal corrupting it, stale `wp_template` DB row surviving the one-
- * shot migration), but the common surface was WordPress's block-
- * template resolution chain — file ↔ DB ↔ object cache ↔ registry —
- * which has too many layers that can drift independently and too
- * many ways to silently render stale content.
+ * WHY /notes IS PRINTED BY PHP: WordPress can answer a block template from a
+ * saved database copy or from a cache, and more than once this page showed old
+ * content while the theme's own file was right. So a `template_redirect` hook
+ * here prints a render file and exits, and WordPress picks no template:
+ *   - /notes, its search and the tag archives: inc/page-notes-render.php
+ *   - /notes/tags/: inc/page-notes-tags-render.php
  *
- * This module pulls /notes off that chain entirely. We hook
- * `template_include` and short-circuit to a custom render file in
- * `inc/page-notes-render.php`. WP's normal block-template resolution
- * never runs for this page when our hook fires. Front-end rendering
- * is driven from PHP.
+ * If the render file is missing, the hook does not exit, and WordPress picks
+ * the template itself (templates/home.html while Notes is the Posts page).
  *
- * Defense layers:
- *   1. PHP renderer in inc/page-notes-render.php (PRIMARY) — the
- *      canonical source of truth; what users actually see.
- *   2. templates/page-notes.html (FALLBACK) — kept on disk with the
- *      correct two-card content. Used by WP normally if our
- *      template_include hook fails to resolve (e.g., the render
- *      file is missing post-deploy). Better to render from a stale-
- *      but-correct file than to 404.
- *   3. admin_init wp_template DB sweep — clears any stale Site
- *      Editor save that would otherwise win in get_block_templates()
- *      results.
- *
- * Trade-off: /notes is no longer practically editable via Site
- * Editor — the canonical layout lives in inc/page-notes-render.php.
- * Given the incident history, this is the right call: the page
- * hasn't been customized via Site Editor in practice, and removing
- * the surface eliminates the failure mode entirely.
+ * The cost: the Site Editor does not change the layout of these pages.
  *
  * @package SignalNoise
  * @since 7.0.x
@@ -63,7 +41,7 @@ function sn_route_holds_own_query( $slug, $page_id = 0 ) {
 	if ( 0 === $held || ( 'attachment' === ( $entry->post_type ?? '' ) && $slug === ( $entry->post_name ?? '' ) ) ) {
 		return in_array( get_query_var( 'name' ), array( '', $slug ), true );
 	}
-	return $held === (int) $page_id;
+	return $held === (int) $page_id && 'page' === ( $entry->post_type ?? '' );
 }
 
 /**
@@ -94,7 +72,7 @@ function sn_notes_holds_own_query() {
  * queried object (sn_notes_holds_own_query()).
  */
 function sn_notes_is_index_request() {
-	if ( function_exists( 'is_page' ) && is_page( 'notes' ) ) {
+	if ( is_page( 'notes' ) ) {
 		return sn_notes_holds_own_query();
 	}
 	// URL-path fallback. Strip query string + trailing slash, compare
@@ -111,28 +89,17 @@ function sn_notes_is_index_request() {
 /**
  * Detect a tag-archive request (/tag/{slug}/).
  *
- * CORRECTED in v12.15.0: this said the archives live at /notes/tag/{slug}/,
- * "under the /notes permalink front". They do not — the `/notes/%postname%/`
- * structure does NOT carry onto the tag base, and /notes/tag/{slug}/ 404s for
- * a live tag. The canonical path is /tag/{slug}/, which is what the site emits
- * and what the retired-tag map in this file matches. The comment was wrong for
- * its whole life; nothing was built on it, which is the only reason it stayed
- * harmless. is_tag() identifies the route either way, so no code changes.
+ * is_tag() alone is not enough: the request must resolve to a REAL term. An
+ * unknown slug resolves to none, so WordPress keeps its 404.
  *
- * The gate also requires a REAL queried term:
- * a non-existent tag slug resolves to no term (WP sets the 404), so we
- * never short-circuit it — and never force a bogus tag to HTTP 200.
- *
- * When true, the same template_include short-circuit that owns /notes
- * renders the catalog with a tag filter (inc/page-notes-render.php),
- * keeping one styling source of truth instead of the generic index.html
- * fallback.
+ * When true, the `template_redirect` hook that prints /notes prints the same
+ * page with a tag filter (inc/page-notes-render.php).
  */
 function sn_notes_is_tag_request() {
 	if ( ! function_exists( 'is_tag' ) || ! is_tag() ) {
 		return false;
 	}
-	$obj = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+	$obj = get_queried_object();
 	return (bool) ( $obj && isset( $obj->term_id ) && (int) $obj->term_id > 0 );
 }
 
@@ -179,10 +146,6 @@ function sn_notes_is_tags_request() {
 /**
  * Which render file owns this request.
  *
- * One resolver so the template_redirect short-circuit and the template_include
- * belt-and-suspenders can never disagree about which file to include — the
- * same reason sn_notes_owns_request() is shared with the enqueue.
- *
  * @since 12.15.0
  * @return string Absolute path, or '' when no file exists.
  */
@@ -202,8 +165,7 @@ function sn_notes_render_file() {
  * WP_Dependencies silently drops any handle whose dependency is unregistered
  * (no <link>, only a _doing_it_wrong). In combined mode inc/assets-frontend.php
  * registers `sn-components` as an alias resolving to `sn-styles`; declaring the
- * dependency is what opts this stylesheet into that. Five sibling modules
- * vanished in combined mode in v10.21.6-.8 for exactly this reason.
+ * dependency is what opts this stylesheet into that.
  *
  * @since 12.4.1
  * @return void
@@ -222,51 +184,9 @@ function sn_notes_enqueue() {
 add_action( 'wp_enqueue_scripts', 'sn_notes_enqueue', 30 );
 
 /**
- * PRIMARY override: short-circuit on `template_redirect`, render
- * the PHP file directly, and exit. This sidesteps the entire WP
- * template-include pipeline so nothing downstream can cache, mask,
- * or otherwise interfere with what we render.
- *
- * Priority 0 (very early) so we beat anything else hooked here.
- * After our `include`, exit — WP would otherwise fall through to
- * its own template loader after this action runs.
- *
- * Fallback: if the render file is missing on disk for any reason,
- * we don't exit — we let WP's normal template resolution run and
- * (eventually) load templates/page-notes.html as a safety net.
- */
-/**
- * A tag archive has no page 2 any more — send its old paginated URLs home.
- *
- * v12.13.0 made a tag return every matching note in one response (a tag is a
- * bounded, curated set; only search is unbounded). That leaves the paginated
- * URLs behind: WP's MAIN query still parses `paged`, still uses the site
- * posts_per_page, and still believes /tag/provenance/page/2/ exists — so it
- * would answer 200 while the renderer, which ignores `paged` now, served page
- * ONE's content there. A duplicate of the archive, at a URL Google has already
- * crawled, carrying a self-canonical that asserts it is the original.
- *
- * That is a defect this release would have INTRODUCED, so it is fixed in the
- * same release rather than left for the crawl data to surface in a fortnight.
- *
- * 301, not 302: these URLs are gone permanently, and the whole point is to hand
- * their accumulated signal to the archive rather than split it.
- *
- * SEARCH IS EXCLUDED. A tag archive with ?s= still paginates (sn_notes_query_posts
- * keeps sn_notes_per_page() whenever a term is present), so redirecting those
- * would strand a reader on page 1 of their own search. The guard reads the same
- * term the query builder reads, so the two cannot drift apart.
- *
- * Priority 0, beside the renderer's own hook, and BEFORE it: the render exits,
- * so anything after it never runs.
- */
-/**
- * PURE: where a paginated tag URL should go, or '' to leave it alone.
- *
- * Extracted so the DECISION is testable. tests/notes-redirect.php stubs
- * add_action() to a no-op — hooks never register there — so a closure carrying
- * this logic could not be exercised at all, and the one guard that matters most
- * (a searched tag still pages) would have shipped unverified.
+ * PURE: where a paginated tag URL should go, or '' to leave it alone. Its own
+ * function, not part of the hook below, so that tests/notes-redirect.php can
+ * call it.
  *
  * @param bool   $is_tag    Whether this is a tag archive request.
  * @param string $term      The active search term ('' when not searching).
@@ -294,10 +214,9 @@ function sn_notes_paged_tag_target( $is_tag, $term, $paged, $term_link ) {
 /**
  * PURE: where a paginated /notes index URL should go, or '' to leave it.
  *
- * 14.4.3: browse mode returns the whole corpus in one page (v11.10.0), so the
- * index has no page 2. /notes/?paged=2 served the full list again under its
- * own canonical and a "Page 2" title, and /notes/page/2/ served an empty 200.
- * Both are one page. A search still paginates, so a term leaves it alone.
+ * The index prints every note on one page, so it has no page 2: /notes/?paged=2
+ * and /notes/page/2/ both go to /notes/. A search still has pages, so a search
+ * term leaves the URL alone.
  *
  * @param string $path  Request path (no query string).
  * @param string $term  The active search term ('' when not searching).
@@ -315,6 +234,14 @@ function sn_notes_paged_index_target( $path, $term, $paged ) {
 	return ( '/notes' === $path && (int) $paged >= 2 ) ? '/notes/' : '';
 }
 
+/**
+ * Send page 2 and later of the index and of a tag archive to page 1 (301): each
+ * prints its whole list on one page. A search still has pages, so a request
+ * with a search term is left alone. A tag's page number past the end is already
+ * WordPress's 404 and stays one.
+ *
+ * Priority 0, and BEFORE the hook below, which exits.
+ */
 add_action( 'template_redirect', function() {
 	if ( is_admin() || is_feed() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 		return;
@@ -349,6 +276,11 @@ add_action( 'template_redirect', function() {
 	exit;
 }, 0 );
 
+/**
+ * Print the /notes page, its search, a tag archive or the tag index, and exit:
+ * without the exit WordPress would load its own template after this hook. The
+ * top of this file says why, and what happens when the render file is missing.
+ */
 add_action( 'template_redirect', function() {
 	// #313: /notes/?feed=rss2 resolves to the notes Page; core has already
 	// sent the feed Content-Type, so the HTML index must not print under it.
@@ -376,29 +308,10 @@ add_action( 'template_redirect', function() {
 	}
 	// This handler exits before priority 100, where the edge cache headers
 	// hook; run the same policy here or /notes never carries them.
-	if ( function_exists( 'sn_edge_cache_template_redirect' ) ) {
-		sn_edge_cache_template_redirect();
-	}
+	sn_edge_cache_template_redirect();
 	include $render;
 	exit;
 }, 0 );
-
-/**
- * Belt-and-suspenders: also hook `template_include` (priority 999)
- * for any code path that calls into WP's template loader without
- * going through `template_redirect` first. Same render file, same
- * outcome.
- */
-add_filter( 'template_include', function( $template ) {
-	if ( is_feed() ) {
-		return $template;
-	}
-	if ( ! sn_notes_owns_request() ) {
-		return $template;
-	}
-	$render = sn_notes_render_file();
-	return '' !== $render ? $render : $template;
-}, 999 );
 
 /**
  * Build the /notes index document title: "Notes — Site", plus "— Page N" for
@@ -433,24 +346,15 @@ function sn_notes_index_title() {
  */
 function sn_notes_tag_title() {
 	$site = get_bloginfo( 'name' );
-	$obj  = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+	$obj  = get_queried_object();
 	$name = ( $obj && isset( $obj->name ) ) ? $obj->name : '';
 	$base = $name ? 'Notes — ' . $name : 'Notes';
 	return $site ? $base . ' — ' . $site : $base;
 }
 
 /**
- * Set the document `<title>` for the /notes index page.
- *
- * Why this is needed: when our `template_redirect` short-circuit
- * fires, WordPress's normal title-resolution path can produce
- * unexpected output (the URL, an empty string, or the site name
- * with no page-specific prefix) because the request may not have
- * resolved to the `notes` Page object cleanly — same routing
- * ambiguity that made `is_page('notes')` unreliable. Filtering
- * `pre_get_document_title` short-circuits WP's resolver and
- * returns a title we control, formatted to match the rest of
- * the site (`Page Title — Site Name`).
+ * Set the document `<title>` of the /notes routes: the page's name, then the
+ * site's. `pre_get_document_title` answers before WordPress builds its own.
  */
 add_filter( 'pre_get_document_title', function( $title ) {
 	if ( sn_notes_is_index_request() ) {
@@ -488,17 +392,10 @@ function sn_notes_search_redirect_target( $term ) {
 	return $url;
 }
 
-// v10.51.1: search-mode renders are noindexed. This answers the PLUGIN's
-// sn_seo_robots_directives seam (plugin v9.88.0). Since plugin 2026.10.64 the
-// plugin feeds that list into core's wp_robots (it no longer removes it), so
-// this seam still lands in the one robots tag core prints. v10.51.0
-// hooked wp_robots and was live-verified inert; the pure logic in
-// sn_notes_search_robots() (tests/notes-index-helpers.php) was always correct,
-// only its wiring was wrong. Cross-package listener #9.
+// Search views are noindexed: sn_notes_search_robots() adds the directive. The
+// plugin passes its list of robots directives through this filter and hands the
+// result to the robots tag that core prints.
 add_filter( 'sn_seo_robots_directives', function( $directives ) {
-	if ( ! function_exists( 'sn_notes_search_term' ) || ! function_exists( 'sn_notes_search_robots' ) ) {
-		return $directives;
-	}
 	return sn_notes_search_robots( (array) $directives, sn_notes_search_term() );
 } );
 
@@ -526,40 +423,3 @@ add_action( 'template_redirect', function() {
 	wp_safe_redirect( sn_notes_search_redirect_target( get_search_query( false ) ), 302 );
 	exit;
 }, 1 );
-
-/**
- * Auto-purge wp_template DB rows for `page-notes` on every admin
- * pageview. The template file has been removed and the renderer
- * is now PHP-authoritative, but a row in the DB could still exist
- * from a Site Editor save in the past. Clearing it keeps
- * `get_block_templates()` results clean for any other code path
- * that queries them, and prevents the row from re-appearing in the
- * Site Editor UI. Cheap query — keyed lookup on post_type +
- * post_name. No-op when no row matches.
- */
-add_action( 'admin_init', function() {
-	if ( ! current_user_can( 'manage_options' ) ) {
-		return;
-	}
-	if ( ! post_type_exists( 'wp_template' ) ) {
-		return;
-	}
-	$ids = get_posts( array(
-		'post_type'      => 'wp_template',
-		'post_status'    => 'any',
-		'name'           => 'page-notes',
-		'posts_per_page' => -1,
-		'fields'         => 'ids',
-		'no_found_rows'  => true,
-		'tax_query'      => array(
-			array(
-				'taxonomy' => 'wp_theme',
-				'field'    => 'name',
-				'terms'    => 'signal-and-noise',
-			),
-		),
-	) );
-	foreach ( $ids as $id ) {
-		wp_delete_post( (int) $id, true );
-	}
-} );

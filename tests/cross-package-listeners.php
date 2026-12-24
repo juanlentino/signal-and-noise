@@ -256,6 +256,8 @@ if ( ! function_exists( 'esc_html' ) ) {
 if ( ! function_exists( 'esc_html__' ) ) {
 	function esc_html__( $s, $d = 'default' ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 }
+require_once __DIR__ . '/../inc/lang-toggle.php';
+require_once __DIR__ . '/../inc/lang-chrome.php';
 require_once __DIR__ . '/../inc/discography-render.php';
 require_once __DIR__ . '/../inc/music-featured-render.php';
 

@@ -26,9 +26,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string
  */
 function sn_search_404_html( $html, $action ) {
-	if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
-		return $html;
-	}
 	$tags = new WP_HTML_Tag_Processor( (string) $html );
 	while ( $tags->next_tag() ) {
 		$tag = $tags->get_tag();

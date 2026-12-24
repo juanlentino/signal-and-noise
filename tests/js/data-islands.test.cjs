@@ -40,14 +40,14 @@ function runBeacon(islands, globalCfg, other) {
 }
 
 test('beacon: reads the #sn-beacon-data island and sends to its endpoint', () => {
-  const r = runBeacon({ 'sn-beacon-data': '{"endpoint":"/_sn/island","k":"k","id":7}' });
+  const r = runBeacon({ 'sn-beacon-data': '{"endpoint":"/_sn/island","k":"k"}' });
   assert.ok(r.sent.length > 0);
   assert.equal(r.sent[0], '/_sn/island');
 });
 
 test('beacon: exposes the parsed config as window.SN_BEACON with event()', () => {
-  const r = runBeacon({ 'sn-beacon-data': '{"endpoint":"/_sn/px","k":"k","id":7}' });
-  assert.equal(r.win.SN_BEACON.id, 7);
+  const r = runBeacon({ 'sn-beacon-data': '{"endpoint":"/_sn/px","k":"k"}' });
+  assert.equal(r.win.SN_BEACON.endpoint, '/_sn/px');
   assert.equal(typeof r.win.SN_BEACON.event, 'function');
 });
 
