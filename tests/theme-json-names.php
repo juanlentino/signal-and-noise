@@ -5,7 +5,8 @@
  * A rule that reads a name theme.json does not set has no value. A name under
  * settings.custom that no rule reads changes nothing. Text that stands on the
  * accent reads the two names made for it, so a look can set that pair. The two
- * names go together: one of them beside another color is a pair nobody set.
+ * names go together: one of them beside another color is a pair nobody set, and
+ * so is a fill that names no text color. The play button carries a drawn mark.
  * Where the fill is the only sign of focus it is the accent itself, with the
  * color of the page on it: contrast-baseline measures that pair in every look.
  * A hover fill never covers it. A rule that gives a part of the page a palette
@@ -77,6 +78,7 @@ foreach ( $files as $file ) {
 		$where = basename( $file ) . ' ' . trim( $rule[1] );
 		$fills = preg_match( '/background(?:-color)?:([^;]+)/', $rule[2], $fill ) && ( ACCENT === color_name( $fill[1] ) || in_array( color_name( $fill[1] ), ON_ACCENT, true ) );
 		$ink   = preg_match( '/(?<![\w-])color:([^;]+)/', $rule[2], $ink ) ? $ink[1] : '';
+		$mark  = preg_match( '/sn-disco-play-circle|sn-disco-track__play(:hover|:focus-visible|\.is-playing)/', $rule[1] );
 		$focus = (string) current( preg_grep( '/:focus-visible$/', array_map( 'trim', explode( ',', $rule[1] ) ) ) );
 		if ( $fills && '' !== $focus && preg_match( '/outline:\s*(none|0)/', $rule[2] ) && ! preg_match( '/' . preg_quote( $focus, '/' ) . '\s*\{[^}]*outline:\s*[1-9]/', $text ) ) {
 			++$bare;
@@ -86,7 +88,7 @@ foreach ( $files as $file ) {
 				$over = trim( $other[1] );
 				if ( str_contains( $over, $hover ) && $over !== $hover && ! str_contains( $over, ':not(:focus-visible)' ) && str_contains( $other[2], 'background' ) ) { $bad_focus[] = basename( $file ) . " $over"; }
 			}
-		} elseif ( isset( $fill[1] ) && '' !== $ink && wrong_pair( $fill[1], $ink ) ) {
+		} elseif ( isset( $fill[1] ) && ( '' !== $ink || ( ! $mark && ACCENT !== color_name( $fill[1] ) ) ) && wrong_pair( $fill[1], $ink ) ) {
 			$on_accent[] = $where;
 		}
 		if ( preg_match( '/--wp--preset--color--\w+:/', $rule[2] ) && ! str_starts_with( trim( $rule[1] ), ':root' ) ) {
@@ -96,7 +98,7 @@ foreach ( $files as $file ) {
 			}
 		}
 		// The play and pause marks are drawn with borders, so they have no text color to read.
-		if ( preg_match( '/sn-disco-play-circle|sn-disco-track__play(:hover|:focus-visible|\.is-playing)/', $rule[1] ) && str_contains( $rule[2], 'color--' ) && ! str_contains( $rule[2], 'outline: 2px' ) ) {
+		if ( $mark && str_contains( $rule[2], 'color--' ) && ! str_contains( $rule[2], 'outline: 2px' ) ) {
 			$marks[] = $where;
 			$want    = ON_ACCENT[ (int) (bool) preg_match( '/::after|__icon/', $rule[1] ) ];
 			preg_match_all( '/--wp--([\w-]+)/', $rule[2], $colors );
