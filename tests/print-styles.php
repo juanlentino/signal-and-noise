@@ -160,7 +160,7 @@ ok( strpos( $print_css, '.sn-footer' ) !== false, '#318: .sn-footer still hides 
 $no_comments  = static fn( $css ) => (string) preg_replace( '#/\*.*?\*/#s', '', $css );
 $critical_css = $no_comments( (string) file_get_contents( __DIR__ . '/../assets/css/critical.css' ) );
 ok( 1 === substr_count( $critical_css, ':root[data-theme="dark"]' ) && 1 === preg_match( '/@media screen\s*\{\s*:root\[data-theme="dark"\]\s*\{[^{}]*--wp--preset--color--bone:[^{}]*\}\s*\}/', $critical_css ), '#319: the palette of the dark switch applies on screen only' );
-ok( ! str_contains( $no_comments( $print_css ), '--wp--preset--color--bone:' ), '#319: print.css sets no palette of its own' );
+ok( 0 === preg_match( '/--wp--preset--color--[a-z-]+\s*:/', $no_comments( $print_css ) ), '#319: print.css sets no palette of its own' );
 
 // ── DISCOGRAPHY ENQUEUE (v9.13.0): /music-page-scoped lazy-embed JS ──
 function reset_scripts() {

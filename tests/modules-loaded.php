@@ -34,6 +34,9 @@ $named = $loaded;
 foreach ( $files as $file ) {
 	$named = array_merge( $named, php_paths( (string) file_get_contents( $file ) ) );
 }
+// A module names a neighbor by its file name alone.
+$gone = array_filter( $named, static fn( $path ) => ! str_contains( ltrim( $path, '/' ), '/' ) && ! is_file( "$root/inc/" . ltrim( $path, '/' ) ) );
+ok( array() === $gone, 'each neighbor that a module names exists ' . implode( ', ', $gone ) );
 $orphans = array_diff( array_map( 'basename', $files ), array_map( 'basename', $named ) );
 ok( array() === $orphans, 'functions.php or another module loads each of the ' . count( $files ) . ' files in inc/ ' . implode( ', ', $orphans ) );
 

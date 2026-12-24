@@ -166,7 +166,7 @@ function wp_register_style( $h, $src, $deps = array(), $ver = false ) { $GLOBALS
 function wp_add_inline_style( $h, $css ) { $GLOBALS['__styles'][ $h ]['css'][] = $css; return true; }
 function wp_print_styles( $h = '' ) { $GLOBALS['__printed'][] = $h; echo '<style id="' . $h . '-inline-css">' . "\n" . implode( "\n", $GLOBALS['__styles'][ $h ]['css'] ?? array() ) . "\n</style>\n"; return array( $h ); }
 
-// ── 2. theme-color meta (inc/assets-frontend.php) ──
+// ── 2. theme-color meta ──
 require __DIR__ . '/../inc/asset-combine.php';
 require __DIR__ . '/../inc/assets-frontend.php';
 

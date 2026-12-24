@@ -4,7 +4,7 @@
  * Brutalist/white-first, preset tokens only. Clones the /uses dossier idiom
  * (Bebas section heads with a hairline rule, mono counts, hairline-separated
  * rows, blood on hover) scoped under .sn-now-page so it stays decoupled.
- * Loaded only on the /now route. 11px type floor honored; base.css turns
+ * Loaded only on the /now route. 11px type floor honored; critical.css turns
  * the row transition off under prefers-reduced-motion: reduce.
  */
 

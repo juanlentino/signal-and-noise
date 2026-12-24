@@ -200,6 +200,10 @@ ok( 1 === preg_match( '/\.sn-hero-inner\s*\{[^}]*max-width:\s*var\(--wp--custom-
 $hc = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( "$root/assets/css/critical.css" ) );
 ok( 1 === preg_match( '/\.sn-hero-inner > \.sn-hero-subtitle\s*\{[^}]*margin-top:\s*var\(--wp--custom--air--xs\)\s*!important/', $hc ), 'hero: headline to subtitle is air--xs' );
 ok( 1 === preg_match( '/\.sn-hero-inner > \.sn-hero-accent\s*\{[^}]*margin:\s*var\(--wp--custom--air--sm\) 0\s*!important/', $hc ), 'hero: the line has air--sm above and below' );
+// In the block editor the line's HTML block sits in boxes of the editor's own, so
+// the child selector above does not reach it there. The line's own rule does.
+$lay = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( "$root/assets/css/layout.css" ) );
+ok( 1 === preg_match( '/(?:^|\})\s*\.sn-hero-accent\s*\{[^}]*margin:\s*var\(--wp--custom--air--sm\) 0;/', $lay ), 'hero: the line has the same space in the block editor' );
 
 echo "Result: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

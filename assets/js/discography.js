@@ -7,9 +7,9 @@
  * still work, all releases visible):
  *
  *   1. Role filter — the controls rail ships chips (.sn-disco-chip[data-role]).
- *      Clicking one shows only the cards whose data-roles contains that role
- *      and updates the live count ([data-disco-count]). The stylesheet hides a
- *      year section left with no visible card. "All" (data-role="*") resets.
+ *      Clicking one shows only the cards whose data-roles contains that role,
+ *      hides a year section left with no visible card and updates the live
+ *      count ([data-disco-count]). "All" (data-role="*") resets.
  *
  *   2. Click-to-play — the server emits ZERO Spotify iframes (N live embeds
  *      would wreck the page). Each playable cover is a button
@@ -98,6 +98,7 @@
 			return;
 		}
 		var cards = document.querySelectorAll( '.sn-disco-card' );
+		var years = document.querySelectorAll( '.sn-disco-year' );
 		var countEl = document.querySelector( '[data-disco-count]' );
 
 		function apply( role ) {
@@ -109,6 +110,9 @@
 				if ( ok ) {
 					shown++;
 				}
+			}
+			for ( var y = 0; y < years.length; y++ ) {
+				years[ y ].style.display = years[ y ].querySelector( '.sn-disco-card:not(.is-hidden)' ) ? '' : 'none';
 			}
 			if ( countEl ) {
 				countEl.textContent = String( shown );

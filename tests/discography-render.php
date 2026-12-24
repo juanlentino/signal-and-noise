@@ -141,17 +141,9 @@ ok( stripos( $html, '<iframe' ) === false, 'NO eager iframe in server markup' );
 ok( strpos( $html, 'Unlinked' ) !== false, 'unmatched album still rendered' );
 ok( substr_count( $html, 'role="button"' ) === 2, 'only the 2 playable cards are buttons (unmatched is not)' );
 
-// The filter script hides cards (.is-hidden); the stylesheet hides a year left
-// with no visible card. Each rule stands alone: a browser without :has() drops
-// the whole rule it is in, and must still hide the cards.
+// The filter script marks a card .is-hidden; the stylesheet hides it.
 $grid_css = (string) file_get_contents( __DIR__ . '/../assets/css/components-09-discography-grid.css' );
-$hiders   = array(
-	'.sn-disco-card.is-hidden' => 'a filtered card',
-	'.sn-disco-year:not(:has(.sn-disco-card:not(.is-hidden)))' => 'a year with no visible card',
-);
-foreach ( $hiders as $sel => $what ) {
-	ok( 1 === preg_match( '~[}/]\s*' . preg_quote( $sel, '~' ) . '\s*\{\s*display:\s*none;\s*\}~', $grid_css ), "css: $what is hidden by a rule of its own" );
-}
+ok( 1 === preg_match( '/\.sn-disco-card\.is-hidden\s*\{\s*display:\s*none;\s*\}/', $grid_css ), 'css: a filtered card is hidden' );
 
 // ── ESCAPING ──────────────────────────────────────────────────────────
 $GLOBALS['__test_filters']['sn_discography_entries'] = array( function () {

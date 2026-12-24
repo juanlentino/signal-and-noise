@@ -65,9 +65,15 @@ function get_theme_file_path( $file ) {
 function get_page_by_path( $path ) {
 	return (object) array( 'ID' => 6 );
 }
-function get_queried_object() { return (object) array( 'post_type' => 'page', 'post_name' => 'notes' ); }
+function get_queried_object() {
+	return empty( $GLOBALS['__no_entry'] ) ? (object) array( 'post_type' => 'page', 'post_name' => 'notes' ) : null;
+}
 function get_queried_object_id() {
-	return 6;
+	return empty( $GLOBALS['__no_entry'] ) ? 6 : 0;
+}
+class WP_Query { public $is_404 = true; }
+function status_header( $code ) {
+	$GLOBALS['__status'] = $code;
 }
 function home_url( $path = '' ) {
 	return 'https://example.test' . $path;
@@ -107,6 +113,13 @@ ok( prints_the_index(), 'control: the plain /notes request is routed to the note
 
 $GLOBALS['__is_feed'] = true;
 ok( ! prints_the_index(), '/notes/?feed=rss2 is left to the feed template (#313)' );
+
+// WordPress has no entry for /notes/tags/ and has answered 404 by then.
+$GLOBALS['__is_feed']   = false;
+$GLOBALS['__no_entry']  = true;
+$GLOBALS['wp_query']    = new WP_Query();
+$_SERVER['REQUEST_URI'] = '/notes/tags/';
+ok( prints_the_index() && 200 === ( $GLOBALS['__status'] ?? null ) && false === $GLOBALS['wp_query']->is_404, '/notes/tags/ prints the tag index with status 200' );
 
 // And the is_feed() bail comes first in the closure, by text.
 $src = (string) file_get_contents( __DIR__ . '/../inc/page-notes-template.php' );

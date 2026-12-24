@@ -35,7 +35,10 @@ function sn_theme_ability_ai_validate_brand_alignment( $input ) {
 	}
 	// `resolved` also holds WordPress's default colors. The brand's are the ones
 	// theme.json declares.
-	$brand_colors    = array_intersect_key( $tokens['colors']['resolved'], $tokens['colors']['palettes']['root']['colors'] );
+	$brand_colors = array_intersect_key( $tokens['colors']['resolved'], $tokens['colors']['palettes']['root']['colors'] ?? array() );
+	if ( ! $brand_colors ) {
+		return new WP_Error( 'design_tokens_empty', 'The palette of theme.json could not be read.', array( 'status' => 500 ) );
+	}
 	$palette_summary = implode( ',', array_keys( $brand_colors ) );
 
 	$system = SN_THEME_BRAND_VOICE_SYSTEM . "\n\nYou MUST return ONLY valid JSON of shape "

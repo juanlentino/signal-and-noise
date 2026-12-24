@@ -1,8 +1,9 @@
 <?php
 /**
- * Guard: base.css turns every transition and animation off under
+ * Guard: critical.css turns every transition and animation off under
  * prefers-reduced-motion: reduce with `none !important`, and the shared and
- * page stylesheets do not repeat it. A declaration that is
+ * page stylesheets do not repeat it. That file is printed inside the page, so
+ * the rule holds also when a stylesheet does not load. A declaration that is
  * itself !important and more specific outranks that reset, so every such
  * declaration must carry its own `none !important` counterpart inside a
  * reduce block for the same selector (Codex on #514: the open mobile menu's
@@ -12,8 +13,8 @@
 if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) { http_response_code( 404 ); exit; }
 $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m\n"; } else { $fail++; echo "FAIL: $m\n"; } }
-$base = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( dirname( __DIR__ ) . '/assets/css/base.css' ) );
-ok( 1 === preg_match( '/@media \(prefers-reduced-motion: reduce\) \{\s*\*,\s*\*::before,\s*\*::after \{\s*animation: none !important;\s*transition: none !important;\s*\}/', $base ), 'base.css turns both off on every element and on its ::before and ::after' );
+$crit = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( dirname( __DIR__ ) . '/assets/css/critical.css' ) );
+ok( 1 === preg_match( '/@media \(prefers-reduced-motion: reduce\) \{(?:[^{}]*\{[^{}]*\})*\s*\*,\s*\*::before,\s*\*::after \{\s*animation: none !important;\s*transition: none !important;\s*\}/', $crit ), 'critical.css turns both off on every element and on its ::before and ::after' );
 $checked = 0;
 foreach ( glob( dirname( __DIR__ ) . '/assets/css/*.css' ) as $f ) {
 	$css  = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( $f ) );

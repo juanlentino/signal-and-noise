@@ -4,7 +4,7 @@
  * Brutalist/white-first, preset tokens only. Reuses the /index dossier idiom
  * (Bebas section heads with a hairline rule, mono counts, hairline-separated
  * rows, blood on hover) scoped under .sn-uses-page so it stays decoupled.
- * Loaded only on the /uses route. 11px type floor honored; base.css turns
+ * Loaded only on the /about/uses route. 11px type floor honored; critical.css turns
  * the single row transition off under prefers-reduced-motion: reduce.
  *
  * @since theme v10.10.0

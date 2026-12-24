@@ -8,11 +8,9 @@
  *
  * Scraper protection is intact: the contiguous user@domain string AND the
  * "mailto:" only ever exist in the live DOM after this script runs — never in
- * the served HTML source. A non-JS bulk harvester (and Cloudflare's edge email
- * scan) sees only the split base64 attributes + the "[at]/[dot]" span, so an
- * email regex over the source gets nothing. Without JS the fallback stays
- * readable (just not clickable). The residual JS-executing scraper is handled
- * downstream by the Proton aliases + Cloudflare obfuscation (kept enabled).
+ * the served HTML source. A program that reads the source sees the split base64
+ * attributes and the "[at]/[dot]" span. Without JS the fallback stays readable
+ * (just not clickable).
  *
  * Enqueued wherever [sn_email] renders (inc/contact-email.php) and by the
  * note-reply block; footer + deferred.

@@ -61,8 +61,12 @@ test('the footer button that opened the palette gets focus back, also when a cli
   assert.equal(p.document.activeElement, p.document.body, 'nothing focused');
   p.trigger.handlers.click[0]();
   assert.equal(p.find('sn-cmdk').open, true);
+  assert.equal(p.trigger.focusOptions.preventScroll, true, 'the page does not move under the click');
   p.key('Escape');
   assert.equal(p.document.activeElement, p.trigger);
+  p.trigger.handlers.click[0]();
+  p.trigger.handlers.click[0]();
+  assert.equal(p.find('sn-cmdk').open, false, 'a second click closes it');
 });
 
 // Both scripts in ONE document (review of #620).

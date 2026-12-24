@@ -6,7 +6,7 @@
  * skills table. Clones the /now + /uses idiom (Bebas heads, mono labels,
  * hairline rows, blood on hover) with preset tokens only, scoped under
  * sn-resume-* classes carried by the Page content. Loaded only on /resume.
- * 11px type floor honored; base.css turns motion off under
+ * 11px type floor honored; critical.css turns motion off under
  * prefers-reduced-motion: reduce.
  */
 

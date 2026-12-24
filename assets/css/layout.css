@@ -46,6 +46,9 @@
 	width: 120px;
 	height: 3px;
 	background-color: var(--wp--preset--color--blood);
+	/* For the block editor: its own boxes keep the hero's child selector in
+	   critical.css from reaching the line. On the site that rule decides. */
+	margin: var(--wp--custom--air--sm) 0;
 }
 
 /* The accent's step in the hero entrance. The title, the subtitle and the

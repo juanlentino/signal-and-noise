@@ -24,7 +24,7 @@ function page(...files) {
       getAttribute(k) { return this.attributes[k] || null; },
       removeAttribute(k) { delete this.attributes[k]; },
       addEventListener(type, fn) { (this.handlers[type] ||= []).push(fn); },
-      focus() { if (!inert(this)) document.activeElement = this; }, scrollIntoView() {},
+      focus(options) { if (!inert(this)) { document.activeElement = this; this.focusOptions = options; } }, scrollIntoView() {},
       showModal() { this.opener = document.activeElement; this.open = true; this.modalCalls++; top.push(this); },
       close() {
         if (!this.open) return;

@@ -153,11 +153,20 @@ html {
 	overflow-x: hidden;
 }
 
-/* Smooth scrolling is motion, so the override sits here, after the rule
-   (tests/critical-reduced-motion.php). */
+/* A reduced-motion setting is an instruction (/maturity/a11y-maturity). One
+   rule turns the motion of every sheet off. It is printed inside the page, so
+   it holds also when a stylesheet does not load; a block stylesheet can load
+   without this file, so it carries its own. Smooth scrolling is motion too: its
+   override sits after the rule it answers (tests/critical-reduced-motion.php). */
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
 	}
 }
 
@@ -959,8 +968,9 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	text-align: center !important;
 	transition: color 0.2s ease !important;
 }
-/* An !important transition outranks base.css's reduced-motion reset (same
-   importance, higher specificity), so it carries its own (Codex on #514). */
+/* An !important transition outranks the reduced-motion rule near the top of
+   this file (same importance, higher specificity), so it carries its own
+   (Codex on #514). */
 @media (prefers-reduced-motion: reduce) {
 	.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a {
 		transition: none !important;

@@ -98,8 +98,7 @@ foreach ( $motion_files as $file ) {
 		$selectors = array_map( 'trim', explode( ',', $r['sel'] ) );
 		// resets inside reduce — hard resets, AND soften counterparts: a
 		// reduce-context rule that REDEFINES the transition to something
-		// non-vestibular (e.g. .sn-logo-img keeps its opacity fade while
-		// dropping width/height) guards the base declaration just as well.
+		// non-vestibular guards the base declaration just as well.
 		if ( 'reduce' === $ctx ) {
 			$is_reset  = preg_match( '/(animation(-name)?\s*:\s*none|transition\s*:\s*none|animation-duration\s*:\s*0|transition-duration\s*:\s*0)/', $decl );
 			$is_soften = ! $is_reset && preg_match( '/(?<![-a-z])transition[^:]*:\s*([^;]+)/', $decl, $sm ) && ! preg_match( $VESTIBULAR, $sm[1] );
@@ -147,7 +146,7 @@ ok( array() === $unpaired, 'every vestibular motion site is guarded (OPTIN or RE
 
 // A block stylesheet travels on its own (the editor canvas, a page without
 // the combined sheet), so each of its motion sites carries its own guard in
-// the same file rather than leaning on base.css's global reset. 2026.10:
+// the same file rather than leaning on critical.css's global reset. 2026.10:
 // the pillar CTA arrow was the one that leaned.
 $block_leaning = array();
 foreach ( $sites as $s ) {

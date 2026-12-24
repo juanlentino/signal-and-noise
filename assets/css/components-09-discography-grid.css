@@ -12,11 +12,6 @@
 .sn-disco-card.is-hidden {
 	display: none;
 }
-/* A year with no visible card. A rule of its own: a browser without :has()
-   drops the whole rule, and must still hide the cards. */
-.sn-disco-year:not(:has(.sn-disco-card:not(.is-hidden))) {
-	display: none;
-}
 @media (hover: hover) {
 	.sn-disco-card:hover {
 		transform: translateY(-5px);

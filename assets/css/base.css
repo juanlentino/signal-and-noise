@@ -4,9 +4,9 @@
    ============================================
 
    Global resets, focus rings, keyframes, and the custom scrollbar.
-   The film grain, the scanline, the selection colors, smooth scrolling
-   and the skip link are in critical.css, printed inline on every page
-   that loads this sheet.
+   The film grain, the scanline, the selection colors, smooth scrolling,
+   the reduced-motion rule and the skip link are in critical.css, printed
+   inline on every page that loads this sheet.
    No component or layout rules here — those live in layout.css and
    the component layer (components-*.css).
 
@@ -25,21 +25,6 @@ html {
 	   breathing room. --sn-chrome-top carries the per-breakpoint value, so
 	   this one line replaces the three it used to take. */
 	scroll-padding-top: calc(var(--sn-chrome-top) + 16px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-	/* A reduced-motion setting is an instruction (/maturity/a11y-maturity).
-	   The plugin's motion scan counted 44 declared transitions and
-	   animations with no counterpart, most of them hover fades, a few real
-	   movement (the roadmap fold, the pillar CTA arrow). One reset covers
-	   every sheet on the page; everyone else keeps every fade. A block
-	   stylesheet can load without this one, so it carries its own. */
-	*,
-	*::before,
-	*::after {
-		animation: none !important;
-		transition: none !important;
-	}
 }
 
 /* SIGNAL ACQUIRED (2026.10). Arriving by a link that points INTO a page:

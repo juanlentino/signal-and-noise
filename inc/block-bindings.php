@@ -48,6 +48,4 @@ function sn_register_site_field_binding() {
 	);
 }
 
-if ( ! defined( 'SN_BINDINGS_TEST' ) || ! SN_BINDINGS_TEST ) {
-	add_action( 'init', 'sn_register_site_field_binding' );
-}
+add_action( 'init', 'sn_register_site_field_binding' );
