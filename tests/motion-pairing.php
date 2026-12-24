@@ -84,7 +84,7 @@ function snm_ctx( $media ) {
 
 $VESTIBULAR = '/\b(transform|translate|scale|rotate|top|left|right|bottom|inset|width|height|max-height|margin|padding|flex-basis|grid-template|all)\b/';
 
-$sites = array(); $resets = array(); $exempt = 0; $kf_defined = 0;
+$sites = array(); $resets = array(); $exempt = 0; $kf_defined = 0; $unreached = array();
 // 2026.10 (theme audit P3-10): block stylesheets too. The scan read only
 // assets/css/*.css, so the one unguarded transition in the theme (the pillar
 // CTA arrow, blocks/pillar-essays/style.css) sat outside it.
@@ -106,6 +106,11 @@ foreach ( $motion_files as $file ) {
 				foreach ( $selectors as $s ) { $resets[] = array( 'sel' => $s, 'kind' => $is_reset ? 'reset' : 'soften' ); }
 			}
 			continue;
+		}
+		// The rule in critical.css reaches elements, ::before and ::after. Motion on
+		// any other pseudo-element, a fade included, has to be opted into.
+		if ( 'none' === $ctx && preg_match( '/(?<![-a-z])(animation|transition)[^:]*:\s*+(?!none)/', $decl ) ) {
+			foreach ( preg_grep( '/::(?!before|after)[a-z]/', $selectors ) as $s ) { $unreached[] = "$short :: $s"; }
 		}
 		// motion declarations
 		if ( preg_match( '/(?<![-a-z])animation(-name)?\s*:\s*(?!none)/', $decl ) ) {
@@ -143,6 +148,8 @@ echo "Group: assertions\n";
 ok( count( $sites ) >= 8, 'the scan SEES motion — ' . count( $sites ) . ' guarded-or-not sites inventoried (floor 8 guards a scan that silently matches nothing)' );
 ok( $kf_defined >= 8, $kf_defined . ' @keyframes definitions seen (floor 8 — same silent-scan guard; 9 real today, comments that SAY @keyframes are stripped first)' );
 ok( array() === $unpaired, 'every vestibular motion site is guarded (OPTIN or RESET)' . ( $unpaired ? ' — UNPAIRED: ' . implode( '; ', array_slice( $unpaired, 0, 6 ) ) : '' ) );
+
+ok( array() === $unreached, 'motion on a pseudo-element that the rule in critical.css does not reach is opted into' . ( $unreached ? ', but not: ' . implode( '; ', $unreached ) : '' ) );
 
 // A block stylesheet travels on its own (the editor canvas, a page without
 // the combined sheet), so each of its motion sites carries its own guard in

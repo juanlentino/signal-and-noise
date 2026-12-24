@@ -1009,13 +1009,16 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 }
 
 /* Quiet fold (2026.10): opening a collapsed month fades its rows in over
-   120ms, opacity only. The global reduced-motion reset makes it instant. */
-.sn-notes-month::details-content {
-	opacity: 0;
-	transition: opacity 0.12s linear, content-visibility 0.12s allow-discrete;
-}
-.sn-notes-month[open]::details-content {
-	opacity: 1;
+   120ms, opacity only. The rule in critical.css does not reach this
+   pseudo-element, so the fade is opted into. */
+@media (prefers-reduced-motion: no-preference) {
+	.sn-notes-month::details-content {
+		opacity: 0;
+		transition: opacity 0.12s linear, content-visibility 0.12s allow-discrete;
+	}
+	.sn-notes-month[open]::details-content {
+		opacity: 1;
+	}
 }
 
 /* Search hits (2026.10): the matched term was not highlighted at all; it now

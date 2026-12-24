@@ -115,7 +115,7 @@ itself.
 | `tests/front-end-css-inverts.php` | no stylesheet paints a hardcoded colour |
 | `tests/forced-colors.php` | forced-colors / Windows High Contrast behaviour |
 | `tests/links-in-dim-text.php` | links inside dimmed text (gray paragraphs, sidenotes, the resume rail) are underlined at rest, not marked by color alone (WCAG 1.4.1) |
-| `assets/css/critical.css` reduced-motion rule | under `prefers-reduced-motion: reduce`, every animation and transition is off, pseudo-elements included |
+| `assets/css/critical.css` reduced-motion rule | under `prefers-reduced-motion: reduce`, the animations and transitions of elements, `::before` and `::after` are off |
 | `.github/workflows/contrast.yml` | **the rendered site**: on every push to main, daily at 06:41 UTC and on demand, `tools/contrast-ci.mjs` reads the sitemap's pages, its two newest notes and one tag archive, loads `tools/contrast-computed.js` into each with Playwright, and fails on text below AA or on a link in running text that is neither underlined nor 3:1 against its surrounding text (WCAG 1.4.1). It skips what it cannot measure: text over background images or gradients, pseudo-element, canvas and SVG text, single-character text, `aria-hidden` subtrees, and pages behind a login (the header of `tools/contrast-computed.js` lists them). A run that reaches measurement ends with a `contrast-summary` notice, which the plugin's Health report reads |
 
 ## What the source checks cannot see
@@ -162,7 +162,7 @@ What theme 2026.10.11 added, and how each piece stays usable.
 - **Current page** in the header nav is `aria-current="page"` and a drawn underline, so it is never color alone. HOME is marked on the home page too (`tests/nav-current.php`).
 - **Decoration stays out of the accessibility tree.** The tuning dial is `aria-hidden`. The home pulse and the 404 test card are pseudo-elements with no text, and the 404 digits are `aria-hidden`. The print colophon is hidden on screen and labeled "Printed record" on paper.
 
-**Motion.** Every new animation runs only under `prefers-reduced-motion: no-preference`. Under `reduce` nothing animates: the rule in `critical.css`, printed inside each page that loads the shared styles, covers what is on a page, `article.css` turns off the change from page to page, and the theme switch swaps the colors without its fade. Pinned by `tests/motion-pairing.php`, `tests/view-transitions.php` and `tests/js/theme-toggle.test.cjs`.
+**Motion.** Every new animation runs only under `prefers-reduced-motion: no-preference`. Under `reduce`, the rules in `critical.css`, printed inside each page that loads the shared styles, turn off the animations and transitions of elements, `::before` and `::after`; `article.css` turns off the change from page to page; the theme switch swaps the colors without its fade; and a month on the notes list opens without its fade. Pinned by `tests/motion-pairing.php`, `tests/reduced-motion-important.php`, `tests/view-transitions.php` and `tests/js/theme-toggle.test.cjs`.
 
 | piece | motion | under reduce |
 |---|---|---|
