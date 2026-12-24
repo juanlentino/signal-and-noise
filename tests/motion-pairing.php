@@ -110,7 +110,7 @@ foreach ( $motion_files as $file ) {
 		// The rule in critical.css reaches elements, ::before and ::after. Motion on
 		// any other pseudo-element, a fade included, has to be opted into.
 		if ( 'none' === $ctx && preg_match( '/(?<![-a-z])(animation|transition)[^:]*:\s*+(?!none)/', $decl ) ) {
-			foreach ( preg_grep( '/::(?!before|after)[a-z]/', $selectors ) as $s ) { $unreached[] = "$short :: $s"; }
+			foreach ( preg_grep( '/::(?!before|after)[-a-z]/', $selectors ) as $s ) { $unreached[] = "$short :: $s"; }
 		}
 		// motion declarations
 		if ( preg_match( '/(?<![-a-z])animation(-name)?\s*:\s*(?!none)/', $decl ) ) {

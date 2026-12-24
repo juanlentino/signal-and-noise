@@ -21,13 +21,15 @@ img.sn-img-invert,
 img.sn-img-dim {
 	transition: filter 0.2s ease;
 }
-:root[data-theme="dark"] .sn-img-invert img,
-:root[data-theme="dark"] img.sn-img-invert {
-	filter: invert(1) hue-rotate(180deg);
-}
-:root[data-theme="dark"] .sn-img-dim img,
-:root[data-theme="dark"] img.sn-img-dim {
-	filter: brightness(0.82);
+@media screen {
+	:root[data-theme="dark"] .sn-img-invert img,
+	:root[data-theme="dark"] img.sn-img-invert {
+		filter: invert(1) hue-rotate(180deg);
+	}
+	:root[data-theme="dark"] .sn-img-dim img,
+	:root[data-theme="dark"] img.sn-img-dim {
+		filter: brightness(0.82);
+	}
 }
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme="light"]) .sn-img-invert img,
@@ -65,9 +67,10 @@ img.sn-img-dim {
    whether the document contains it. Re-verify in a browser after any change
    to this selector.
 
-   DARK ONLY, deliberately. Light mode measures fine today and is left
-   exactly as authored. currentColor (65 declarations) already follows
-   the cascade and is untouched.
+   DARK ONLY, deliberately, and on screen only for the reader's own choice,
+   so a figure prints in its light colors. Light mode is left as authored,
+   apart from white text (the first rule below). currentColor (65
+   declarations) already follows the cascade and is untouched.
 
    ONLY literals that actually FAIL on the dark ground are remapped, and
    tests/svg-figure-dark-remap.php enforces that in both directions. The
@@ -76,41 +79,51 @@ img.sn-img-dim {
    earlier draft that mapped them to `concrete` drove them to 1.7:1 --
    a regression the guard caught before it shipped. #888 (5.6:1) and
    #16a34a (6.0:1) are excluded for the same reason. */
-/* ink — figure titles and body labels; #222 measures 1.2:1 on the dark ground */
-:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#000"],
-:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#222"] {
-	fill: var(--wp--preset--color--bone);
-}
-:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#000"],
-:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#222"] {
-	stroke: var(--wp--preset--color--bone);
-}
-/* secondary ink — axis captions and series labels, 2.7:1 and 3.4:1 */
-:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#555"],
-:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#666"] {
-	fill: var(--wp--preset--color--rust);
-}
-:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#555"],
-:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#666"] {
-	stroke: var(--wp--preset--color--rust);
-}
-/* local surfaces — the white discs and boxes these figures paint under their own dark text; they MUST follow the ground or the remapped ink lands white-on-white */
-:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#fff"],
-:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="white"] {
+/* White text on a filled badge. A drawing's own class for its rows colors the
+   label too, because a rule beats a presentation attribute, and the label then
+   has the color of its badge. It takes the ground color: white in light. */
+.sn-note-single .entry-content svg text[fill="#fff"],
+.sn-note-single .entry-content svg text[fill="white"] {
 	fill: var(--wp--preset--color--void);
 }
-:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#fff"],
-:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="white"] {
-	stroke: var(--wp--preset--color--void);
-}
-/* alert red — the detection/failure series, 4.1:1 and 3.9:1 */
-:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#dc2626"],
-:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#e00404"] {
-	fill: var(--wp--preset--color--blood);
-}
-:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#dc2626"],
-:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#e00404"] {
-	stroke: var(--wp--preset--color--blood);
+
+@media screen {
+	/* ink — figure titles and body labels; #222 measures 1.2:1 on the dark ground */
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#000"],
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#222"] {
+		fill: var(--wp--preset--color--bone);
+	}
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#000"],
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#222"] {
+		stroke: var(--wp--preset--color--bone);
+	}
+	/* secondary ink — axis captions and series labels, 2.7:1 and 3.4:1 */
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#555"],
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#666"] {
+		fill: var(--wp--preset--color--rust);
+	}
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#555"],
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#666"] {
+		stroke: var(--wp--preset--color--rust);
+	}
+	/* local surfaces — the white discs and boxes these figures paint under their own dark text; they MUST follow the ground or the remapped ink lands white-on-white */
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#fff"],
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="white"] {
+		fill: var(--wp--preset--color--void);
+	}
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#fff"],
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="white"] {
+		stroke: var(--wp--preset--color--void);
+	}
+	/* alert red — the detection/failure series, 4.1:1 and 3.9:1 */
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#dc2626"],
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#e00404"] {
+		fill: var(--wp--preset--color--blood);
+	}
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#dc2626"],
+	:root[data-theme="dark"] .sn-note-single .entry-content svg [stroke="#e00404"] {
+		stroke: var(--wp--preset--color--blood);
+	}
 }
 
 @media (prefers-color-scheme: dark) {

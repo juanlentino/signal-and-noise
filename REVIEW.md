@@ -11,8 +11,8 @@ and the wrong result a reader gets. Say how sure you are.
    no error, no empty box, at most a plain fallback.
 2. **Every reader.** All of it works by keyboard, with a visible focus and with
    Escape where something opens. Controls have names. Text has a contrast of at
-   least 4.5 to 1 in every palette. The page does not scroll sideways at 320
-   pixels.
+   least 4.5 to 1, large text 3 to 1, in every palette. The page does not scroll
+   sideways at 320 pixels.
 3. **Three palettes, one set of tokens.** Colors come from the custom properties
    and hold in the default, the high-contrast and the dark palette. The dark
    palette a reader chooses applies on screen only, so pages print in light
