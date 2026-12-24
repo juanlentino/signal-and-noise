@@ -8,6 +8,8 @@
  * names go together: one of them beside another color is a pair nobody set.
  * Where the fill is the only sign of focus it is the accent itself, with the
  * color of the page on it: contrast-baseline measures that pair in every look.
+ * A rule that gives a part of the page a palette of its own sets the names that
+ * take their value from that palette as well.
  *
  * Run: php tests/theme-json-names.php
  */
@@ -61,7 +63,8 @@ foreach ( array( 'assets', 'blocks', 'inc', 'parts', 'patterns', 'styles', 'temp
 	}
 }
 
-$read = array(); $on_accent = array(); $bare = 0; $bad_focus = array(); $marks = array(); $bad_marks = array();
+$read = array(); $on_accent = array(); $bare = 0; $bad_focus = array(); $marks = array(); $bad_marks = array(); $scopes = 0; $bad_scopes = array();
+$from_palette = array_map( 'color_name', $set['custom']['color'] );
 foreach ( $files as $file ) {
 	$text = (string) file_get_contents( $file );
 	if ( str_ends_with( $file, '.css' ) ) { $text = (string) preg_replace( '#/\*.*?\*/#s', '', $text ); }
@@ -80,6 +83,12 @@ foreach ( $files as $file ) {
 			if ( array( ACCENT, 'preset--color--void' ) !== array( color_name( $fill[1] ), color_name( $ink ) ) ) { $bad_focus[] = $where; }
 		} elseif ( isset( $fill[1] ) && '' !== $ink && wrong_pair( $fill[1], $ink ) ) {
 			$on_accent[] = $where;
+		}
+		if ( preg_match( '/--wp--preset--color--\w+:/', $rule[2] ) && ! str_starts_with( trim( $rule[1] ), ':root' ) ) {
+			++$scopes;
+			foreach ( $from_palette as $name => $color ) {
+				if ( str_contains( $rule[2], "--wp--$color:" ) && ! str_contains( $rule[2], "--wp--custom--color--$name:" ) ) { $bad_scopes[] = "$where: $name"; }
+			}
 		}
 		// The play and pause marks are drawn with borders, so they have no text color to read.
 		if ( preg_match( '/sn-disco-play-circle|sn-disco-track__play(:hover|:focus-visible|\.is-playing)/', $rule[1] ) && str_contains( $rule[2], 'color--' ) && ! str_contains( $rule[2], 'outline: 2px' ) ) {
@@ -103,6 +112,7 @@ ok( array() === $unread, 'every name of settings.custom is read' . ( $unread ? '
 ok( array() === preg_grep( '/[A-Z]/', array_keys( $set['custom']['color'] ) ), 'colors of settings.custom are spelled as in the variable, so the Styles screen can show which palette color they are' );
 ok( array() === $on_accent, 'text on the accent reads custom--color--accent-fill and custom--color--accent-fill-text' . ( $on_accent ? ', not here:' . "\n  " . implode( "\n  ", $on_accent ) : '' ) );
 ok( $bare > 0 && array() === $bad_focus, "$bare controls show focus by their fill alone, and it is the accent itself" . ( $bad_focus ? ', not here:' . "\n  " . implode( "\n  ", $bad_focus ) : '' ) );
+ok( $scopes > 0 && array() === $bad_scopes, "$scopes rule gives a part of the page its own palette, and the names of settings.custom that read it" . ( $bad_scopes ? ', not here:' . "\n  " . implode( "\n  ", $bad_scopes ) : '' ) );
 ok( 7 === count( $marks ) && array() === $bad_marks, count( $marks ) . ' rules draw the play and pause marks, each in the fill or in the text made for it' . ( $bad_marks ? ', not here:' . "\n  " . implode( "\n  ", $bad_marks ) : '' ) );
 
 echo "\nResult: $pass passed, $fail failed.\n";
