@@ -16,6 +16,7 @@ tests/            export-ignore
 .github/          export-ignore
 docs/             export-ignore
 CHANGELOG.md      export-ignore
+REVIEW.md         export-ignore
 composer.json     export-ignore
 phpstan-bootstrap.php export-ignore
 phpstan.neon          export-ignore
