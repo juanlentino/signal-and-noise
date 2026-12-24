@@ -63,7 +63,7 @@ function sn_asset_ver( $relative_path ) {
  * SAFETY CONTRACT: assets/css/critical.css is theme-owned, ships in the
  * repo, and MUST never be programmatically rewritten by user-influenced
  * input. The file's rules are echoed as they are into <style>, without its
- * notes (sn_css_minify(), about 21 KB less in every page); any
+ * notes (sn_css_minify(), about 21 KB less in a page); any
  * future module that programmatically writes to critical.css would
  * inject straight into <head> on every front-end pageview. If such a
  * module is ever added, it must sanitize inputs at the WRITE site, not

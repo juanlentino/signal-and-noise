@@ -156,7 +156,7 @@ ok( 0 === preg_match( '/(^|[,\s])footer\.wp-block-template-part\b/m', $print_css
 ok( strpos( $print_css, '.sn-footer' ) !== false, '#318: .sn-footer still hides the real site footer' );
 
 // #319: the site's dark switch is an attribute, which a print keeps. Its palette
-// applies on screen only, so every page prints in the light one.
+// applies on screen only, so a page prints in the light one.
 $no_comments  = static fn( $css ) => (string) preg_replace( '#/\*.*?\*/#s', '', $css );
 $critical_css = $no_comments( (string) file_get_contents( __DIR__ . '/../assets/css/critical.css' ) );
 ok( 1 === substr_count( $critical_css, ':root[data-theme="dark"]' ) && 1 === preg_match( '/@media screen\s*\{\s*:root\[data-theme="dark"\]\s*\{[^{}]*--wp--preset--color--bone:[^{}]*\}\s*\}/', $critical_css ), '#319: the palette of the dark switch applies on screen only' );
