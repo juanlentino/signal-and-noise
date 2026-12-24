@@ -139,6 +139,7 @@
 				{ "slug": "eyebrow-lg", "size": "0.85rem", "name": "Eyebrow Large", "fluid": false },
 				{ "slug": "prose", "size": "1rem", "name": "Prose" },
 				{ "slug": "caption", "size": "0.9rem", "name": "Caption" },
+				{ "slug": "reading", "size": "0.9rem", "name": "Reading text", "fluid": false },
 				{ "slug": "display-sm", "size": "2.5rem", "name": "Display Small", "fluid": { "min": "1.8rem", "max": "2.5rem" } },
 				{ "slug": "display-md", "size": "2.8rem", "name": "Display Medium", "fluid": { "min": "2rem", "max": "2.8rem" } },
 				{ "slug": "display-lg", "size": "5rem", "name": "Display Large", "fluid": { "min": "2.5rem", "max": "5rem" } },

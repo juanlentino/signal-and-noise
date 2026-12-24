@@ -460,10 +460,9 @@
    zebra. Strokes are currentColor so both palettes follow. The figure is
    core's overflow-x:auto scroll box; with the partial's 30rem min-width a
    phone scrolls the table inside it and the page never moves. */
-/* Prose size, not the figure's larger inherited base (16.8px measured
-   against 14.4px prose on a note). */
+/* The size of the reading text, not the figure's larger inherited base. */
 .wp-block-table.is-style-sn-table {
-	font-size: max(0.9rem, 11px);
+	font-size: max(var(--wp--preset--font-size--reading), 11px);
 }
 
 .wp-block-table.is-style-sn-table th,

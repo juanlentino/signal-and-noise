@@ -107,7 +107,7 @@
 /* Ensure prose body text inside a Note never falls below the 11px floor. */
 .sn-note-single .wp-block-post-content p,
 .sn-note-single .wp-block-post-content li {
-	font-size: max(0.9rem, 11px);
+	font-size: max(var(--wp--preset--font-size--reading), 11px);
 	line-height: var(--wp--custom--line-height--normal);
 }
 

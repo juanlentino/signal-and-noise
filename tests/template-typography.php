@@ -118,7 +118,10 @@ foreach ( array(
 // whose size is a BARE LENGTH at or above 0.875rem (14px) must NOT opt out.
 // Below the floor WordPress skips fluid anyway, so opting out there is honest
 // and keeps the value verbatim. Clamps are never fluidised either way.
-foreach ( $sizes as $slug => $fs ) {
+//
+// The reading text of the notes stands apart. Its rules never scaled, so it may
+// keep one size on every screen.
+foreach ( array_diff_key( $sizes, array( 'reading' => 0 ) ) as $slug => $fs ) {
 	$size = (string) ( $fs['size'] ?? '' );
 	if ( ! preg_match( '/^([0-9.]+)rem$/', $size, $mm ) ) {
 		continue; // a clamp() or other function: fluid does not touch it
@@ -130,6 +133,13 @@ foreach ( $sizes as $slug => $fs ) {
 	} else {
 		ok( true, "preset '$slug' ($size = {$px}px) is below the fluid floor — opting out is inert" );
 	}
+}
+
+// The reading text takes its size from theme.json, and a comparison table takes
+// the size of the text around it. The 11px floor stays in the rule.
+foreach ( array( 'components-04-notes.css' => '.sn-note-single .wp-block-post-content li', 'article.css' => '.wp-block-table.is-style-sn-table' ) as $sheet => $sel ) {
+	ok( 1 === preg_match( '/' . preg_quote( $sel, '/' ) . '\s*\{[^}]*font-size:\s*max\(var\(--wp--preset--font-size--reading\), 11px\);/', (string) file_get_contents( "$theme_root/assets/css/$sheet" ) ),
+		"$sel reads the size 'reading'" );
 }
 
 // 6. The six pre-existing slugs are KEPT. Theme CSS references small, medium
