@@ -9,8 +9,9 @@
  * so is a fill that names no text color. The play button carries a drawn mark.
  * Where the fill is the only sign of focus it is the accent itself, with the
  * color of the page on it: contrast-baseline measures that pair in every look.
- * A hover fill never covers it: it stands before the focus rule. A rule that gives a part of the page a palette
- * of its own sets the names that take their value from that palette as well.
+ * A hover fill never covers it: it stands before the focus rule or leaves focus
+ * out. A rule that gives a part of the page a palette of its own sets the names
+ * that take their value from that palette as well, with two different accents.
  *
  * Run: php tests/theme-json-names.php
  */
