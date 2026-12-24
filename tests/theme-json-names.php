@@ -9,7 +9,7 @@
  * so is a fill that names no text color. The play button carries a drawn mark.
  * Where the fill is the only sign of focus it is the accent itself, with the
  * color of the page on it: contrast-baseline measures that pair in every look.
- * A hover fill never covers it. A rule that gives a part of the page a palette
+ * A hover fill never covers it: it stands before the focus rule. A rule that gives a part of the page a palette
  * of its own sets the names that take their value from that palette as well.
  *
  * Run: php tests/theme-json-names.php
@@ -86,7 +86,7 @@ foreach ( $files as $file ) {
 			$hover = str_replace( ':focus-visible', ':hover', $focus );
 			foreach ( $rules as $other ) {
 				$over = trim( $other[1] );
-				if ( str_contains( $over, $hover ) && $over !== $hover && ! str_contains( $over, ':not(:focus-visible)' ) && str_contains( $other[2], 'background' ) ) { $bad_focus[] = basename( $file ) . " $over"; }
+				if ( str_contains( $over, $hover ) && ( $over !== $hover || strpos( $text, $other[0] ) > strpos( $text, $rule[0] ) ) && ! str_contains( $over, ':not(:focus-visible)' ) && str_contains( $other[2], 'background' ) ) { $bad_focus[] = basename( $file ) . " $over"; }
 			}
 		} elseif ( isset( $fill[1] ) && ( '' !== $ink || ( ! $mark && ACCENT !== color_name( $fill[1] ) ) ) && wrong_pair( $fill[1], $ink ) ) {
 			$on_accent[] = $where;
