@@ -99,3 +99,15 @@ test('a choice is persisted and read back', async () => {
   const g = await fixture({ stored: 'dark' });
   assert.equal(g.s.state.isDark, true, 'a stored dark choice is dark on a light OS');
 });
+
+test('the colors fade only for a reader who has not asked for less motion', async () => {
+  for (const reduced of [false, true]) {
+    const f = await fixture();
+    let fades = 0;
+    global.document.startViewTransition = (apply) => { fades++; apply(); };
+    global.window.matchMedia = (query) => (query.includes('color-scheme') ? f.mq : { matches: reduced && query.includes('prefers-reduced-motion: reduce') });
+    f.s.actions.toggle();
+    assert.equal(fades, reduced ? 0 : 1);
+    assert.equal(f.attributes['data-theme'], 'dark', 'the choice applies either way');
+  }
+});
