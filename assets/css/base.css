@@ -258,7 +258,7 @@ summary:focus-visible {
    There is deliberately no @view-transition rule in this file. The opt-in, the
    persistent-shell names (.sn-header/.sn-footer/main) and the reduced-motion
    guard all live together in assets/css/article.css, which despite its name is
-   enqueued on every page and lands LAST in the combined cascade — so its
+   one of the shared styles and lands LAST in the combined cascade — so its
    declaration is the one in effect.
 
    This block used to carry a second @view-transition opt-in, added at v11.9.2,

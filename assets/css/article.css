@@ -39,7 +39,7 @@
  * changing, change it HERE; do not add a rule elsewhere and rely on which
  * file loads last.
  *
- * Despite the filename this file is enqueued on EVERY page
+ * Despite the filename this file is one of the shared styles
  * (inc/assets-frontend.php), which is what makes a cross-document transition
  * possible at all: both the outgoing and incoming document need the opt-in.
  * ─────────────────────────────────────────────────────────────────── */

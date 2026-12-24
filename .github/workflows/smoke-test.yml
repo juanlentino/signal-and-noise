@@ -280,7 +280,7 @@ jobs:
               echo "::warning::Combined stylesheet: edge block (HTTP ${O_CODE}); inconclusive."
               warn=1
             else
-              echo "::error::Combined stylesheet: the sheet every page links answered HTTP ${O_CODE} (${ctype:-no content type}, ${O_BYTES} B): pages render unstyled."
+              echo "::error::Combined stylesheet: the shared sheet answered HTTP ${O_CODE} (${ctype:-no content type}, ${O_BYTES} B): pages render unstyled."
               echo "Result: FAIL"
               fail=1
             fi
