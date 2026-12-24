@@ -177,6 +177,11 @@ $on_surface = array(
 	'.sn-kbdn-title'                                  => array( array( 'from' => '.sn-kbdn-panel' ) ),
 	'.sn-kbdn-list dd'                                => array( array( 'from' => '.sn-kbdn-panel' ) ),
 	'.sn-kbdn-toggle'                                 => array( array( 'from' => '.sn-kbdn-panel' ) ), // 2026.10: the 2.1.4 off switch's label sits on the panel
+	// The play mark of a track stands on the button, which each state fills.
+	'@media (hover: hover) .sn-disco-track__play:hover .sn-disco-track__icon'
+		=> array( array( 'from' => '@media (hover: hover) .sn-disco-track__play:hover' ) ),
+	'.sn-disco-track__play:focus-visible .sn-disco-track__icon'
+		=> array( array( 'from' => '.sn-disco-track__play:focus-visible, .sn-disco-track__play.is-playing' ) ),
 );
 
 $skip_ink = array( 'currentcolor', 'inherit', 'transparent', 'unset', 'initial', 'revert' );
@@ -372,7 +377,7 @@ function sn_fecc_nontext_audit( $file, $palettes, $on_surface, $root, $local ) {
 			foreach ( $surfaces as $surface ) {
 				if ( is_array( $surface ) && isset( $surface['from'] ) ) {
 					$resolved = sn_fecc_bg_of_selector( $rules, $surface['from'] );
-					if ( null === $resolved ) { continue; }
+					if ( null === $resolved ) { $out['unresolved'][] = "$rel :: $flat :: $prop stands on `{$surface['from']}`, which paints nothing"; continue; }
 					$surface = $resolved;
 				}
 				foreach ( $palettes as $id => $tokens ) {
