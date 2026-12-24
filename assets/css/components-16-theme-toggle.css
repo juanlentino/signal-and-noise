@@ -55,10 +55,12 @@
 		color: var(--wp--custom--color--accent-fill-text);
 	}
 }
+/* The fill is the only sign of focus here, so it is the accent itself: every
+   look keeps that readable on the page. The fill above can be any color. */
 .sn-theme-toggle:focus-visible {
-	background: var(--wp--custom--color--accent-fill);
-	border-color: var(--wp--custom--color--accent-fill);
-	color: var(--wp--custom--color--accent-fill-text);
+	background: var(--wp--preset--color--blood);
+	border-color: var(--wp--preset--color--blood);
+	color: var(--wp--preset--color--void);
 	outline: none;
 }
 .sn-theme-toggle[hidden] {

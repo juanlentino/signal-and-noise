@@ -6,6 +6,8 @@
  * settings.custom that no rule reads changes nothing. Text that stands on the
  * accent reads the two names made for it, so a look can set that pair. The two
  * names go together: one of them beside another color is a pair nobody set.
+ * Where the fill is the only sign of focus it is the accent itself, with the
+ * color of the page on it: contrast-baseline measures that pair in every look.
  *
  * Run: php tests/theme-json-names.php
  */
@@ -59,7 +61,7 @@ foreach ( array( 'assets', 'blocks', 'inc', 'parts', 'patterns', 'styles', 'temp
 	}
 }
 
-$read = array(); $on_accent = array(); $marks = array(); $bad_marks = array();
+$read = array(); $on_accent = array(); $bare = 0; $bad_focus = array(); $marks = array(); $bad_marks = array();
 foreach ( $files as $file ) {
 	$text = (string) file_get_contents( $file );
 	if ( str_ends_with( $file, '.css' ) ) { $text = (string) preg_replace( '#/\*.*?\*/#s', '', $text ); }
@@ -70,7 +72,13 @@ foreach ( $files as $file ) {
 	preg_match_all( '/([^{};]+)\{([^{}]*)\}/', $text, $rules, PREG_SET_ORDER );
 	foreach ( str_ends_with( $file, '.css' ) ? $rules : array() as $rule ) {
 		$where = basename( $file ) . ' ' . trim( $rule[1] );
-		if ( preg_match( '/background(?:-color)?:([^;]+)/', $rule[2], $fill ) && preg_match( '/(?<![\w-])color:([^;]+)/', $rule[2], $ink ) && wrong_pair( $fill[1], $ink[1] ) ) {
+		$fills = preg_match( '/background(?:-color)?:([^;]+)/', $rule[2], $fill ) && ( ACCENT === color_name( $fill[1] ) || in_array( color_name( $fill[1] ), ON_ACCENT, true ) );
+		$ink   = preg_match( '/(?<![\w-])color:([^;]+)/', $rule[2], $ink ) ? $ink[1] : '';
+		$focus = (string) current( preg_grep( '/:focus-visible$/', array_map( 'trim', explode( ',', $rule[1] ) ) ) );
+		if ( $fills && '' !== $focus && preg_match( '/outline:\s*(none|0)/', $rule[2] ) && ! preg_match( '/' . preg_quote( $focus, '/' ) . '\s*\{[^}]*outline:\s*[1-9]/', $text ) ) {
+			++$bare;
+			if ( array( ACCENT, 'preset--color--void' ) !== array( color_name( $fill[1] ), color_name( $ink ) ) ) { $bad_focus[] = $where; }
+		} elseif ( isset( $fill[1] ) && '' !== $ink && wrong_pair( $fill[1], $ink ) ) {
 			$on_accent[] = $where;
 		}
 		// The play and pause marks are drawn with borders, so they have no text color to read.
@@ -94,6 +102,7 @@ $unread = array_diff( $custom, array_keys( $read ) );
 ok( array() === $unread, 'every name of settings.custom is read' . ( $unread ? ': not ' . implode( ', ', $unread ) : '' ) );
 ok( array() === preg_grep( '/[A-Z]/', array_keys( $set['custom']['color'] ) ), 'colors of settings.custom are spelled as in the variable, so the Styles screen can show which palette color they are' );
 ok( array() === $on_accent, 'text on the accent reads custom--color--accent-fill and custom--color--accent-fill-text' . ( $on_accent ? ', not here:' . "\n  " . implode( "\n  ", $on_accent ) : '' ) );
+ok( $bare > 0 && array() === $bad_focus, "$bare controls show focus by their fill alone, and it is the accent itself" . ( $bad_focus ? ', not here:' . "\n  " . implode( "\n  ", $bad_focus ) : '' ) );
 ok( 7 === count( $marks ) && array() === $bad_marks, count( $marks ) . ' rules draw the play and pause marks, each in the fill or in the text made for it' . ( $bad_marks ? ', not here:' . "\n  " . implode( "\n  ", $bad_marks ) : '' ) );
 
 echo "\nResult: $pass passed, $fail failed.\n";
