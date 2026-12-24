@@ -96,6 +96,8 @@ foreach ( $files as $file ) {
 			foreach ( $from_palette as $name => $color ) {
 				if ( str_contains( $rule[2], "--wp--$color:" ) && ! str_contains( $rule[2], "--wp--custom--color--$name:" ) ) { $bad_scopes[] = "$where: $name"; }
 			}
+			preg_match_all( '/--wp--custom--color--accent-fill(?:-text)?:\s*([^;]+)/', $rule[2], $two );
+			if ( count( $two[1] ) !== count( array_unique( $two[1] ) ) ) { $bad_scopes[] = "$where: the fill and its text have one color"; }
 		}
 		// The play and pause marks are drawn with borders, so they have no text color to read.
 		if ( $mark && str_contains( $rule[2], 'color--' ) && ! str_contains( $rule[2], 'outline: 2px' ) ) {
