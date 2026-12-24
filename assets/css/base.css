@@ -10,9 +10,9 @@
    No component or layout rules here — those live in layout.css and
    the component layer (components-*.css).
 
-   Fonts: Bebas Neue + DM Mono are declared in inc/assets-frontend.php
-   (inline critical) and theme.json (fontFace). Do NOT add @font-face
-   here — this file is enqueued with relative URLs that break if inlined.
+   Fonts: theme.json declares them (fontFamilies, fontFace). Do NOT add
+   @font-face here: this file is enqueued with relative URLs that break
+   if inlined.
    ============================================ */
 
 /* ============================================

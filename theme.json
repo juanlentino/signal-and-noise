@@ -176,6 +176,9 @@
 			"wideSize": "1600px"
 		},
 		"custom": {
+			"fontFamily": {
+				"brand": "'Bebas Neue', Impact, sans-serif"
+			},
 			"lineHeight": {
 				"tight": 1.1,
 				"normal": 1.7,

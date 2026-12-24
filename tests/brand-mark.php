@@ -54,7 +54,19 @@ ok( 3 === count( $heights ), 'the wordmark box has one explicit height at every 
 ok( empty( $widths ), 'no fixed pixel width: the name sets its own width' );
 $crit = (string) file_get_contents( $root . '/assets/css/critical.css' );
 $wm   = preg_match( '/\.sn-wordmark\s*\{([^}]*)\}/s', $crit, $wb ) ? $wb[1] : '';
-ok( str_contains( $wm, 'font-family: var(--wp--preset--font-family--heading)' ), 'the wordmark is set in the heading face, Bebas Neue (docs/BRAND.md: never substitute)' );
+// The name keeps its font when a redesign changes the heading font: it reads a name of
+// its own, and that name holds the font docs/BRAND.md gives the wordmark. A look's list
+// of fonts takes the place of theme.json's list, so each list has to load the font file.
+$first = static fn( $stack ) => trim( strtok( (string) $stack, ',' ), " '\"" );
+$fonts = static fn( $file ) => json_decode( (string) file_get_contents( $file ), true )['settings']['typography']['fontFamilies'] ?? null;
+$brand = $first( json_decode( (string) file_get_contents( $root . '/theme.json' ), true )['settings']['custom']['fontFamily']['brand'] ?? '' );
+preg_match( '/^Wordmark: ([^,]+),/m', (string) file_get_contents( $root . '/docs/BRAND.md' ), $doc );
+ok( str_contains( $wm, 'font-family: var(--wp--custom--font-family--brand)' ), 'the wordmark reads the brand font, not the heading font' );
+ok( '' !== $brand && $brand === ( $doc[1] ?? null ), "the brand font in theme.json is the wordmark's font in docs/BRAND.md ($brand)" );
+foreach ( array_filter( array_merge( array( $root . '/theme.json' ), glob( $root . '/styles/{,*/}*.json', GLOB_BRACE ) ), $fonts ) as $file ) {
+	$loads = array_filter( $fonts( $file ), static fn( $row ) => $brand === $first( $row['fontFamily'] ) && ! empty( $row['fontFace'] ) );
+	ok( array() !== $loads, basename( $file ) . " loads the brand font: one row of its fontFamilies is $brand with its files" );
+}
 ok( 1 === preg_match( '/text-transform:\s*uppercase/', $wm ) && 1 === preg_match( '/white-space:\s*nowrap/', $wm ), 'uppercase, on one line' );
 $fs = preg_match( '/font-size:\s*clamp\(\s*([0-9.]+)rem\s*,\s*[0-9.]+vw\s*,\s*([0-9.]+)rem\s*\)/', $wm, $fz ) ? array( (float) $fz[1] * 16, (float) $fz[2] * 16 ) : null;
 ok( null !== $fs && $fs[0] >= 32 && $fs[1] <= 2.5 * $fs[0], 'the size is one clamp() with a 32px floor that keeps max within 2.5x min (zoom, WCAG 1.4.4): ' . ( $fs ? "{$fs[0]}-{$fs[1]}px" : 'none' ) );

@@ -63,7 +63,7 @@
 	border-top: 2px solid var(--wp--preset--color--bone);
 }
 .sn-resume-chips li {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
@@ -94,7 +94,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	padding: clamp(1.25rem, 3vw, 2rem) 0; /* not a step: clamp(1.25rem, 3vw, 2rem) is its own value; the nearest air step, air--sm, would move it 4px */
 }
 .sn-resume-stat-n {
-	font-family: 'Bebas Neue', Impact, sans-serif;
+	font-family: var(--wp--preset--font-family--heading);
 	font-weight: 400;
 	font-size: clamp(2.75rem, 6vw, 4.5rem); /* not a step: clamp(2.75rem, 6vw, 4.5rem) is its own value; the nearest type token, font-size--page-section-label, would move it 40px */
 	line-height: 0.9;
@@ -103,7 +103,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	margin: 0;
 }
 .sn-resume-stat-l {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
@@ -113,7 +113,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 
 /* ── Experience rows ──────────────────────────────────────────────────── */
 .sn-resume-rail {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
@@ -134,7 +134,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	}
 }
 .sn-resume-role {
-	font-family: 'Bebas Neue', Impact, sans-serif;
+	font-family: var(--wp--preset--font-family--heading);
 	font-weight: 400;
 	font-size: clamp(1.5rem, 3vw, 2rem); /* not a step: clamp(1.5rem, 3vw, 2rem) is its own value; the nearest type token, font-size--page-section-label, would move it 2px */
 	letter-spacing: 0.02em;
@@ -143,7 +143,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	margin: 0 0 0.35rem;
 }
 .sn-resume-title {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.95rem;
 	font-weight: 500;
 	letter-spacing: 0.08em;
@@ -201,7 +201,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	align-items: baseline;
 	gap: 1rem;
 	padding: var(--wp--custom--air--xxs) 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
 	text-transform: uppercase;
@@ -227,7 +227,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	margin-bottom: var(--wp--custom--air--xs);
 }
 .sn-resume-fold-co {
-	font-family: 'Bebas Neue', Impact, sans-serif;
+	font-family: var(--wp--preset--font-family--heading);
 	font-weight: 400;
 	font-size: 1.35rem;
 	letter-spacing: 0.02em;
@@ -250,7 +250,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	}
 }
 .sn-resume-pub-meta {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
@@ -258,7 +258,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	margin: 0 0 0.5rem;
 }
 .sn-resume-pub-title {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: 1rem;
 	font-weight: 500;
 	line-height: 1.5;
@@ -305,7 +305,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	border-top: 2px solid var(--wp--preset--color--bone);
 }
 .sn-resume-skills td:first-child {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
@@ -338,7 +338,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	color: var(--wp--preset--color--bone);
 	border: 1px solid var(--wp--preset--color--bone);
 	border-radius: 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
@@ -404,7 +404,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
    when /resume became one résumé (2026-11-12), in their old load order. */
 /* The hero opens with its headline and subhead over the summary. */
 .sn-resume-headline {
-	font-family: 'Bebas Neue', Impact, sans-serif;
+	font-family: var(--wp--preset--font-family--heading);
 	font-weight: 400;
 	font-size: clamp(1.75rem, 3.5vw, 2.6rem); /* not a step: between the role heads and the section h2s */
 	letter-spacing: 0.02em;
@@ -418,7 +418,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	text-box: normal;
 }
 .sn-resume-tagline {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
@@ -433,7 +433,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	margin-left: 0.4em;
 	padding: 0.3em 0.45em; /* about 24px tall: a target, not only a mark */
 	border: 1px solid color-mix( in srgb, var(--wp--preset--color--rust) 50%, transparent );
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	font-weight: 400;
 	letter-spacing: 0.12em;
@@ -493,7 +493,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 
 /* The formats line at the résumé's end speaks in the caption's tier. */
 .sn-resume-formats {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
 	text-transform: uppercase;

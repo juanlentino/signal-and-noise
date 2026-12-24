@@ -15,7 +15,7 @@
 }
 .sn-note-share__label,
 .sn-note-cite__label {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	font-weight: 500;
 	letter-spacing: 0.18em;
@@ -26,7 +26,7 @@
 .sn-note-share__copy,
 .sn-note-share__native,
 .sn-note-cite__copy {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	font-weight: 500;
 	letter-spacing: 0.14em;
@@ -78,7 +78,7 @@
 .sn-note-cite__text {
 	flex: 1 1 24rem;
 	min-width: 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	line-height: 1.6;
 	letter-spacing: 0.02em;
@@ -110,7 +110,7 @@
    the button read as text links, underlined, blood on hover and focus. */
 .sn-note-formats {
 	margin-top: var(--wp--custom--air--sm);
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.75rem, 12px);
 	color: var(--wp--preset--color--rust);
 }
@@ -160,7 +160,7 @@
 	margin-top: clamp(0.75rem, 1.5vw, 1.25rem); /* not a step: clamp(0.75rem, 1.5vw, 1.25rem) is its own value; the nearest air step, air--xxs, would move it 2px */
 }
 .sn-note-reply__label {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	font-weight: 500;
 	letter-spacing: 0.18em;
@@ -169,7 +169,7 @@
 	margin-right: 0.25rem;
 }
 .sn-note-reply .sn-email {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.06em;
 	color: var(--wp--preset--color--bone);

@@ -13,7 +13,7 @@
 	display: flex;
 	align-items: center;
 	gap: 0.6rem;
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.2em;
 	text-transform: uppercase;
@@ -48,7 +48,7 @@
 	align-items: center;
 	gap: 0.55rem;
 	margin: 1.2rem 0 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.72rem, 11px);
 	letter-spacing: 0.18em;
 	text-transform: uppercase;

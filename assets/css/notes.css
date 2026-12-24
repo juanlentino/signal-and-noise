@@ -86,7 +86,7 @@
 .sn-notes-eyebrow,
 .sn-notes-meta,
 .sn-notes-section-label {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
 	text-transform: uppercase;
@@ -98,7 +98,7 @@
 	margin-bottom: 1rem;
 }
 .sn-notes-headline {
-	font-family: 'Bebas Neue', Impact, sans-serif;
+	font-family: var(--wp--preset--font-family--heading);
 	font-weight: 400;
 	/* v11.4.1: unified site-wide title scale (owner audit — "some titles
 	   are even larger than others"); was clamp(4rem, 14vw, 11rem). */
@@ -136,7 +136,7 @@
 	margin: 0;
 }
 .sn-notes-all-tags a {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.8rem, 13px);
 	letter-spacing: 0.16em;
 	text-transform: uppercase;
@@ -175,7 +175,7 @@
 	display: inline-flex;
 	align-items: baseline;
 	gap: 0.55em;
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.8rem, 13px);
 	letter-spacing: 0.16em;
 	text-transform: uppercase;
@@ -243,7 +243,7 @@
 	color: var(--wp--preset--color--rust);
 }
 .sn-notes-section-count {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
 	text-transform: uppercase;
@@ -292,7 +292,7 @@
 }
 
 .sn-notes-row-spec {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.6875rem; /* 11px floor */
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
@@ -328,7 +328,7 @@
    signals only — never traffic or decay, which would publish per-note
    performance and turn a reading list into a leaderboard. */
 .sn-notes-row-meta {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.6875rem;
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
@@ -379,7 +379,7 @@
 	min-width: 0;
 }
 .sn-notes-row-title {
-	font-family: 'Bebas Neue', Impact, sans-serif;
+	font-family: var(--wp--preset--font-family--heading);
 	font-weight: 400;
 	/* Was clamp(1.5rem, 2.4vw, 2rem). The titles are aphorisms that read as a
 	   manifesto in sequence, so they stay the loudest thing in the row — but a
@@ -532,7 +532,7 @@
    mute: an extra opacity .75 took the dark palette to 4.25:1, 2026-10-06). Aligned to
    the date column so the eye reads it as part of the ledger's left margin. */
 .sn-notes-month-band {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.6875rem;
 	letter-spacing: 0.16em;
 	text-transform: uppercase;
@@ -592,7 +592,7 @@ details.sn-notes-month > summary:focus-visible .sn-notes-month-band {
 	display: flex;
 	align-items: baseline;
 	gap: 0.75rem;
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.6875rem;
 	letter-spacing: 0.16em;
 	text-transform: uppercase;
@@ -629,7 +629,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
    the global components-04-notes.css .sn-notes-empty (specificity 0,2,0 > 0,1,0),
    not by source order alone. */
 .sn-notes-page .sn-notes-empty {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.85rem;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
@@ -659,7 +659,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	border: 0;
 	background: transparent;
 	padding: 0.65rem 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.9rem, 12px);
 	letter-spacing: 0.04em;
 	color: var(--wp--preset--color--bone);
@@ -701,7 +701,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	justify-content: center;
 	cursor: pointer;
 	color: var(--wp--preset--color--bone);
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: 1.15rem;
 	line-height: 1;
 	transition: color 0.2s ease, transform 0.2s ease;
@@ -720,7 +720,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 
 /* Clear link replaces the count in the section header during search. */
 .sn-notes-section-clear {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
 	text-transform: uppercase;
@@ -740,7 +740,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 
 /* Result-count line under the search header. */
 .sn-notes-search-summary {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
 	text-transform: uppercase;
@@ -762,7 +762,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
    stays on the entry-count meta line, which is still a beat. */
 .sn-notes-subscribe {
 	margin: 1.25rem 0 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.75rem, 12px);
 	letter-spacing: 0.01em;
 	line-height: 1.6;
@@ -882,7 +882,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	align-items: center;
 	justify-content: center;
 	margin-top: clamp(2rem, 5vw, 3.5rem); /* not a step: clamp(2rem, 5vw, 3.5rem) is its own value; the nearest air step, air--xl, would move it 8px */
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.8rem, 12px);
 	letter-spacing: 0.1em;
 }
@@ -927,7 +927,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 }
 .sn-tags-group-title {
 	margin: 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
 	text-transform: uppercase;
@@ -936,7 +936,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 }
 .sn-tags-group-dek {
 	margin: 0.5rem 0 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.75rem, 12px);
 	line-height: 1.6;
 	color: var(--wp--preset--color--rust);
@@ -960,7 +960,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	color: inherit;
 }
 .sn-tags-term {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.75rem, 12px);
 	letter-spacing: 0.18em;
 	text-transform: uppercase;
@@ -968,7 +968,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	transition: color 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .sn-tags-desc {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.75rem, 12px);
 	line-height: 1.6;
 	color: var(--wp--preset--color--rust);

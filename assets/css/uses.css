@@ -23,7 +23,7 @@
 	margin-bottom: var(--wp--custom--air--lg);
 }
 .sn-uses-eyebrow {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
 	text-transform: uppercase;
@@ -31,7 +31,7 @@
 	margin: 0 0 1rem;
 }
 .sn-uses-headline {
-	font-family: 'Bebas Neue', Impact, sans-serif;
+	font-family: var(--wp--preset--font-family--heading);
 	font-weight: 400;
 	font-size: var(--wp--custom--font-size--page-headline);
 	line-height: 0.95;
@@ -47,7 +47,7 @@
 	margin: 1rem 0 0.5rem;
 }
 .sn-uses-meta {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
@@ -73,7 +73,7 @@
 	gap: 0.4rem;
 }
 .sn-uses-section-label {
-	font-family: 'Bebas Neue', Impact, sans-serif;
+	font-family: var(--wp--preset--font-family--heading);
 	font-weight: 400;
 	font-size: var(--wp--custom--font-size--page-section-label);
 	line-height: 0.95;
@@ -83,7 +83,7 @@
 	margin: 0;
 }
 .sn-uses-section-count {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.75rem, 12px);
 	letter-spacing: 0.12em;
 	color: var(--wp--preset--color--rust);
@@ -112,13 +112,13 @@
 	}
 }
 .sn-uses-item-name {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: var(--wp--custom--font-size--page-item);
 	line-height: 1.4;
 	color: var(--wp--preset--color--bone);
 }
 .sn-uses-item-note {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.72rem, 11px);
 	letter-spacing: 0.08em;
 	text-transform: uppercase;

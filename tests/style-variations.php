@@ -145,6 +145,22 @@ foreach ( $variations as $file => $expected_title ) {
 	);
 }
 
+// ─── A look that sets a list sets all of it ────────────────────────────
+// WordPress puts a look's list in the place of theme.json's list. A slug the look leaves
+// out has no value for the rules and the saved blocks that read it.
+echo "\nTest: a look's lists hold every slug of theme.json\n";
+$missing = array();
+foreach ( glob( __DIR__ . '/../styles/{,*/}*.json', GLOB_BRACE ) as $path ) {
+	$look = json_decode( (string) file_get_contents( $path ), true )['settings'] ?? array();
+	foreach ( array( 'palette' => 'color', 'fontFamilies' => 'typography', 'fontSizes' => 'typography', 'spacingSizes' => 'spacing' ) as $list => $group ) {
+		$root_slugs = array_column( $root_json['settings'][ $group ][ $list ], 'slug' );
+		foreach ( isset( $look[ $group ][ $list ] ) ? array_diff( $root_slugs, array_column( $look[ $group ][ $list ], 'slug' ) ) : array() as $slug ) {
+			$missing[] = basename( $path ) . ": $list has no \"$slug\"";
+		}
+	}
+}
+ha_eq( array(), $missing, 'colors, fonts, sizes and spacing: no slug is left out' );
+
 // ─── Removed variations stay removed ───────────────────────────────────
 // A vestigial variation is not inert: WordPress offers every file in
 // /styles in the FSE switcher, so an unmaintained one is a palette any
