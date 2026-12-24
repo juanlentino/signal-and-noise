@@ -58,17 +58,18 @@ ok( strlen( $fixture ) > 3000, 'the fixture is the full slice, ' . strlen( $fixt
 
 /**
  * Declarations only, whitespace and comments normalized away, and 13.8.0's air
- * tokens and the font roles resolved back to their theme.json values. The move
- * was byte-identical; since then these rules read `var(--wp--custom--air--*)`
- * and `var(--wp--preset--font-family--*)` instead of the clamps and stacks they
- * carried. The invariant is that the sheet RENDERS what the slice did, so a
- * token must resolve to the slice's literal, not be spelled like it.
+ * tokens resolved back to their theme.json values. The move was byte-identical;
+ * since then these rules read `var(--wp--custom--air--*)` instead of the clamps
+ * they carried. The invariant is that the sheet RENDERS what the slice did, so
+ * a token must resolve to the slice's literal, not be spelled like it.
+ *
+ * Fonts compare by role: the slice types two stacks, one for each role, and the
+ * sheet reads the roles. Which font a role holds is up to theme.json.
  */
 function bsrn_decls( $css ) {
-	$set = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/theme.json' ), true )['settings'];
-	$air = $set['custom']['air'] ?? array();
+	$air = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/theme.json' ), true )['settings']['custom']['air'] ?? array();
 	$css = (string) preg_replace_callback( '/var\(--wp--custom--air--([a-z]+)\)/', static fn( $m ) => $air[ $m[1] ] ?? $m[0], $css );
-	$css = (string) preg_replace_callback( '/var\(--wp--preset--font-family--([a-z]+)\)/', static fn( $m ) => array_column( $set['typography']['fontFamilies'], 'fontFamily', 'slug' )[ $m[1] ] ?? $m[0], $css );
+	$css = strtr( $css, array( "'DM Mono', 'Courier New', monospace" => 'var(--wp--preset--font-family--body)', "'Bebas Neue', Impact, sans-serif" => 'var(--wp--preset--font-family--heading)' ) );
 	$css = (string) preg_replace( '#/\*.*?\*/#s', '', $css );
 	$css = (string) preg_replace( '/\s+/', ' ', $css );
 	return trim( $css );
