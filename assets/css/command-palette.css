@@ -185,11 +185,13 @@
 	color: var(--sn-panel-ink-dim);
 }
 
+/* The selected row stands on the accent fill, so it takes the text made for it.
+   Its two texts have colors of their own, so they take it by name. */
 .sn-cmdk-option.is-active {
 	background: var(--wp--custom--color--accent-fill);
+	color: var(--wp--custom--color--accent-fill-text);
 }
 
-/* The selected row stands on the accent fill, so it takes the text made for it. */
 .sn-cmdk-option.is-active .sn-cmdk-option__label,
 .sn-cmdk-option.is-active .sn-cmdk-option__sub {
 	color: var(--wp--custom--color--accent-fill-text);
