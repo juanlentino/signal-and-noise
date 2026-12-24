@@ -17,20 +17,6 @@
 	<div style="height:var(--wp--preset--spacing--40)" aria-hidden="true" class="wp-block-spacer"></div>
 	<!-- /wp:spacer -->
 
-	<!-- PILLAR ESSAY CARDS — both long-form companion essays surfaced
-	     directly on /notes so visitors see the canonical work without
-	     needing to click through to /provenance first. Asphalt+concrete
-	     panel treatment matches the rest of the theme vocabulary
-	     (.sn-provenance-panel etc.). Subtitles are deliberately punchy
-	     claims rather than the academic SSRN subtitles; the CTAs link
-	     to the on-site long-forms (`/provenance/over-detection/` and
-	     `/provenance/as-substrate/`), not to SSRN — readers who want
-	     the formal paper can click through from the long-form. Read-
-	     time eyebrows use the [sn_reading_time slug="..."] shortcode
-	     so the figure stays in sync with the cached value on each
-	     long-form's post — single source of truth across /provenance,
-	     /notes, and the byline of each essay. -->
-
 	<!-- wp:group {"className":"sn-pillar-card","style":{"spacing":{"padding":{"top":"var:preset|spacing|40","right":"var:preset|spacing|40","bottom":"var:preset|spacing|40","left":"var:preset|spacing|40"},"margin":{"bottom":"var:preset|spacing|30"}},"border":{"color":"var:preset|color|concrete","width":"1px"}},"backgroundColor":"void","layout":{"type":"constrained"}} -->
 	<div class="wp-block-group sn-pillar-card has-border-color has-void-background-color has-background" style="border-color:var(--wp--preset--color--concrete);border-width:1px;margin-bottom:var(--wp--preset--spacing--30);padding-top:var(--wp--preset--spacing--40);padding-right:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--40);padding-left:var(--wp--preset--spacing--40)">
 
@@ -97,11 +83,6 @@
 
 				<!-- wp:post-title {"level":2,"isLink":true,"className":"font-display sn-note-card-title","style":{"typography":{"fontSize":"var(--wp--preset--font-size--display-sm)"},"elements":{"link":{"color":{"text":"var:preset|color|bone"},":hover":{"color":{"text":"var:preset|color|blood"}}}},"spacing":{"margin":{"top":"0","bottom":"var:preset|spacing|10"}}}} /-->
 
-				<!-- Excerpts on /notes render in full — manual deks written in the
-				     editor are shown verbatim; auto-fallback excerpts are capped at
-				     55 words (WP default) so they read as a complete thought rather
-				     than a teaser. Single-Note pages render the full body via
-				     wp:post-content and are unaffected. -->
 				<!-- wp:post-excerpt {"moreText":"","showMoreOnNewLine":false,"excerptLength":55,"className":"sn-note-card-excerpt","style":{"typography":{"fontSize":"var(--wp--preset--font-size--caption)","lineHeight":"var(--wp--custom--line-height--snug)"},"spacing":{"margin":{"top":"0","bottom":"0"}}},"textColor":"rust"} /-->
 
 			</div>
@@ -120,9 +101,6 @@
 
 	<!-- wp:post-content {"layout":{"type":"constrained"}} /-->
 
-	<!-- RSS FOOTER — hairline separator + caption-size, muted line.
-	     The "RSS" word is the only link and points at the Notes-category
-	     feed that WordPress generates automatically. -->
 	<!-- wp:separator {"backgroundColor":"concrete","className":"is-style-wide"} -->
 	<hr class="wp-block-separator has-text-color has-concrete-color has-alpha-channel-opacity has-concrete-background-color has-background is-style-wide"/>
 	<!-- /wp:separator -->

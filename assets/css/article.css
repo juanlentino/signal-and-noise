@@ -1006,13 +1006,6 @@
 		border-color: var(--wp--preset--color--blood);
 	}
 }
-/* Hide the reading-time slot if it is ever empty, so it takes no flex gap. The
-   slot is core's post-time-to-read block (parts/post-frontmatter.html), which
-   prints at least one minute. */
-.sn-post-frontmatter__rt:empty {
-	display: none;
-}
-
 @media (max-width: 600px) {
 	.sn-post-frontmatter {
 		gap: 0.35rem;

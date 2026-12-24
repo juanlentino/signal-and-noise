@@ -18,13 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Resolve the pillar anchor HTML for a post. Its one caller, the shortcode
- * below, passes no $post_id, so today it is always the current post.
+ * The pillar anchor of the current post.
  *
- * @param int $post_id Post to resolve for; 0 = the current global post.
  * @return string Anchor HTML, or '' when the post has no pillar tag.
  */
-function sn_post_pillar_html( $post_id = 0 ) {
+function sn_post_pillar_html() {
 	$pillar_map = array(
 		'provenance' => array(
 			'label' => 'PROVENANCE',
@@ -33,7 +31,7 @@ function sn_post_pillar_html( $post_id = 0 ) {
 		// Add additional pillars here as their essay URLs are published.
 	);
 
-	$post = $post_id ? get_post( $post_id ) : get_post();
+	$post = get_post();
 	if ( ! $post ) {
 		return '';
 	}
