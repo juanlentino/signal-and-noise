@@ -69,14 +69,15 @@
 	background: var(--wp--preset--color--bone);
 	color: var(--wp--preset--color--void);
 }
-/* The fill is the only sign of focus, so it is the accent itself, as on the toggle. */
+/* The fill is the only sign of focus, so it is the accent itself, as on the
+   toggle, also while the pointer is on the link. */
 .sn-lang-switch__seg:focus-visible {
 	background: var(--wp--preset--color--blood);
 	color: var(--wp--preset--color--void);
 	outline: none;
 }
 @media (hover: hover) {
-	a.sn-lang-switch__seg:hover {
+	a.sn-lang-switch__seg:hover:not(:focus-visible) {
 		background: var(--wp--custom--color--accent-fill);
 		color: var(--wp--custom--color--accent-fill-text);
 	}

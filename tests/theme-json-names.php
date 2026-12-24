@@ -8,8 +8,8 @@
  * names go together: one of them beside another color is a pair nobody set.
  * Where the fill is the only sign of focus it is the accent itself, with the
  * color of the page on it: contrast-baseline measures that pair in every look.
- * A rule that gives a part of the page a palette of its own sets the names that
- * take their value from that palette as well.
+ * A hover fill never covers it. A rule that gives a part of the page a palette
+ * of its own sets the names that take their value from that palette as well.
  *
  * Run: php tests/theme-json-names.php
  */
@@ -81,6 +81,11 @@ foreach ( $files as $file ) {
 		if ( $fills && '' !== $focus && preg_match( '/outline:\s*(none|0)/', $rule[2] ) && ! preg_match( '/' . preg_quote( $focus, '/' ) . '\s*\{[^}]*outline:\s*[1-9]/', $text ) ) {
 			++$bare;
 			if ( array( ACCENT, 'preset--color--void' ) !== array( color_name( $fill[1] ), color_name( $ink ) ) ) { $bad_focus[] = $where; }
+			$hover = str_replace( ':focus-visible', ':hover', $focus );
+			foreach ( $rules as $other ) {
+				$over = trim( $other[1] );
+				if ( str_contains( $over, $hover ) && $over !== $hover && ! str_contains( $over, ':not(:focus-visible)' ) && str_contains( $other[2], 'background' ) ) { $bad_focus[] = basename( $file ) . " $over"; }
+			}
 		} elseif ( isset( $fill[1] ) && '' !== $ink && wrong_pair( $fill[1], $ink ) ) {
 			$on_accent[] = $where;
 		}
