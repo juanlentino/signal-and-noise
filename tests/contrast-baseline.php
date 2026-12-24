@@ -600,7 +600,17 @@ foreach ( array( 'hover', 'focus-visible' ) as $state ) {
 	cb_gte( (int) ( null !== $block && strpos( $block, 'background: var(--wp--custom--color--accent-fill)' ) !== false ), 1,
 		"and stands on the accent fill" );
 }
+// The button takes its colors from theme.json, and a look can give it others.
+$button_of = static fn( $file ) => json_decode( (string) file_get_contents( __DIR__ . "/../$file" ), true )['styles']['elements']['button'] ?? array();
+$sources   = sn_theme_all_palettes();
 foreach ( snt_test_looks() as $label => $pal ) {
+	$button = array_replace_recursive( $button_of( 'theme.json' ), $button_of( $sources[ strtok( $label, ' ' ) ]['source'] ) );
+	$hover  = array_map(
+		static fn( $color ) => preg_match( '/^var\(--wp--(?:preset|custom)--color--([\w-]+)\)$/', $color, $m ) ? ( $pal[ $m[1] ] ?? '' ) : snt_test_norm_hex( $color ),
+		array_merge( $button['color'], $button[':hover']['color'] ?? array() )
+	);
+	$hover  = preg_grep( '/^[0-9a-f]{6}$/', array( $hover['text'], $hover['background'] ) );
+	cb_gte( 2 === count( $hover ) ? snt_test_contrast_ratio( ...$hover ) : 0, 4.5, "a button on hover: $label" );
 	$pair = preg_grep( '/^[0-9a-f]{6}$/', array( $pal['accent-fill-text'] ?? '', $pal['accent-fill'] ?? '' ) );
 	cb_gte( 2 === count( $pair ) ? snt_test_contrast_ratio( ...$pair ) : 0, 4.5, "the text on the accent fill: $label" );
 }

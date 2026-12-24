@@ -4,7 +4,8 @@
  *
  * A rule that reads a name theme.json does not set has no value. A name under
  * settings.custom that no rule reads changes nothing. Text that stands on the
- * accent reads the two names made for it, so a look can set that pair.
+ * accent reads the two names made for it, so a look can set that pair. The two
+ * names go together: one of them beside another color is a pair nobody set.
  *
  * Run: php tests/theme-json-names.php
  */
@@ -22,6 +23,27 @@ function custom_names( array $set, $prefix = 'custom' ) {
 	return $names;
 }
 
+/** The color a value reads: custom--color--accent-fill. A plain color stays as written. */
+function color_name( $value ) {
+	return preg_match( '/^var\(\s*--wp--([\w-]+)/', trim( (string) $value ), $m ) ? $m[1] : trim( (string) $value );
+}
+
+const ON_ACCENT = array( 'custom--color--accent-fill', 'custom--color--accent-fill-text' );
+const ACCENT    = 'preset--color--blood';
+
+/** True where a fill and its text touch the accent and are not the two names made for that. */
+function wrong_pair( $fill, $text ) {
+	$pair = array( color_name( $fill ), color_name( $text ) );
+	return ON_ACCENT !== $pair && ( ACCENT === $pair[0] || array_intersect( ON_ACCENT, $pair ) );
+}
+
+/** Every place in the styles of theme.json or of a look that fills with one color and writes on it. */
+function wrong_pairs_of_json( array $node, $path ) {
+	$bad = isset( $node['color']['background'] ) && wrong_pair( $node['color']['background'], $node['color']['text'] ?? '' ) ? array( $path ) : array();
+	foreach ( array_filter( $node, 'is_array' ) as $key => $child ) { $bad = array_merge( $bad, wrong_pairs_of_json( $child, "$path $key" ) ); }
+	return $bad;
+}
+
 $root   = dirname( __DIR__ );
 $set    = json_decode( (string) file_get_contents( "$root/theme.json" ), true )['settings'];
 $custom = custom_names( $set['custom'] );
@@ -37,7 +59,7 @@ foreach ( array( 'assets', 'blocks', 'inc', 'parts', 'patterns', 'styles', 'temp
 	}
 }
 
-$read = array(); $on_accent = array();
+$read = array(); $on_accent = array(); $marks = array(); $bad_marks = array();
 foreach ( $files as $file ) {
 	$text = (string) file_get_contents( $file );
 	if ( str_ends_with( $file, '.css' ) ) { $text = (string) preg_replace( '#/\*.*?\*/#s', '', $text ); }
@@ -47,9 +69,20 @@ foreach ( $files as $file ) {
 
 	preg_match_all( '/([^{};]+)\{([^{}]*)\}/', $text, $rules, PREG_SET_ORDER );
 	foreach ( str_ends_with( $file, '.css' ) ? $rules : array() as $rule ) {
-		if ( preg_match( '/background(-color)?:\s*var\(--wp--preset--color--blood\)/', $rule[2] ) && preg_match( '/(?<![\w-])color:/', $rule[2] ) ) {
-			$on_accent[] = basename( $file ) . ' ' . trim( $rule[1] );
+		$where = basename( $file ) . ' ' . trim( $rule[1] );
+		if ( preg_match( '/background(?:-color)?:([^;]+)/', $rule[2], $fill ) && preg_match( '/(?<![\w-])color:([^;]+)/', $rule[2], $ink ) && wrong_pair( $fill[1], $ink[1] ) ) {
+			$on_accent[] = $where;
 		}
+		// The play and pause marks are drawn with borders, so they have no text color to read.
+		if ( preg_match( '/sn-disco-play-circle|sn-disco-track__play(:hover|:focus-visible|\.is-playing)/', $rule[1] ) && str_contains( $rule[2], 'color--' ) && ! str_contains( $rule[2], 'outline: 2px' ) ) {
+			$marks[] = $where;
+			$want    = ON_ACCENT[ (int) (bool) preg_match( '/::after|__icon/', $rule[1] ) ];
+			preg_match_all( '/--wp--([\w-]+)/', $rule[2], $colors );
+			if ( array( $want ) !== array_values( array_unique( $colors[1] ) ) ) { $bad_marks[] = $where; }
+		}
+	}
+	if ( 'theme.json' === basename( $file ) || str_starts_with( $file, "$root/styles/" ) ) {
+		$on_accent = array_merge( $on_accent, wrong_pairs_of_json( json_decode( $text, true )['styles'] ?? array(), basename( $file ) ) );
 	}
 }
 $read = array_filter( $read, static fn( $name ) => 1 === preg_match( '/^(custom|preset--(color|font-family|font-size|spacing))--/', $name ), ARRAY_FILTER_USE_KEY );
@@ -61,6 +94,7 @@ $unread = array_diff( $custom, array_keys( $read ) );
 ok( array() === $unread, 'every name of settings.custom is read' . ( $unread ? ': not ' . implode( ', ', $unread ) : '' ) );
 ok( array() === preg_grep( '/[A-Z]/', array_keys( $set['custom']['color'] ) ), 'colors of settings.custom are spelled as in the variable, so the Styles screen can show which palette color they are' );
 ok( array() === $on_accent, 'text on the accent reads custom--color--accent-fill and custom--color--accent-fill-text' . ( $on_accent ? ', not here:' . "\n  " . implode( "\n  ", $on_accent ) : '' ) );
+ok( 7 === count( $marks ) && array() === $bad_marks, count( $marks ) . ' rules draw the play and pause marks, each in the fill or in the text made for it' . ( $bad_marks ? ', not here:' . "\n  " . implode( "\n  ", $bad_marks ) : '' ) );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
