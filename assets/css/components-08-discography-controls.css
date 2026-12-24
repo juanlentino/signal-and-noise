@@ -87,9 +87,9 @@ body:has(.sn-disco-controls) {
 	}
 }
 .sn-disco-chip.is-active {
-	color: var(--wp--preset--color--void);
-	background-color: var(--wp--preset--color--blood);
-	border-color: var(--wp--preset--color--blood);
+	color: var(--wp--custom--color--accent-fill-text);
+	background-color: var(--wp--custom--color--accent-fill);
+	border-color: var(--wp--custom--color--accent-fill);
 }
 
 /* B2: per-role count badge ("MIXING · 6"). Dimmed (rust) when idle; follows the

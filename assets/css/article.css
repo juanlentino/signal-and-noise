@@ -1001,9 +1001,9 @@
 }
 @media (hover: hover) {
 	.sn-post-frontmatter__pillar:hover {
-		color: var(--wp--preset--color--void);
-		background: var(--wp--preset--color--blood);
-		border-color: var(--wp--preset--color--blood);
+		color: var(--wp--custom--color--accent-fill-text);
+		background: var(--wp--custom--color--accent-fill);
+		border-color: var(--wp--custom--color--accent-fill);
 	}
 }
 @media (max-width: 600px) {

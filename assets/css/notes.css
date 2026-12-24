@@ -185,15 +185,16 @@
 	border: 1px solid var(--wp--preset--color--blood);
 	transition: background-color 150ms ease, color 150ms ease;
 }
+/* The second color of each var() serves a stored page without the two names. */
 .sn-notes-start-here a:focus-visible {
-	background-color: var(--wp--preset--color--blood);
-	color: var(--wp--preset--color--void);
+	background-color: var(--wp--custom--color--accent-fill, var(--wp--preset--color--blood));
+	color: var(--wp--custom--color--accent-fill-text, var(--wp--preset--color--void));
 }
 
 @media (hover: hover) {
 	.sn-notes-start-here a:hover {
-		background-color: var(--wp--preset--color--blood);
-		color: var(--wp--preset--color--void);
+		background-color: var(--wp--custom--color--accent-fill, var(--wp--preset--color--blood));
+		color: var(--wp--custom--color--accent-fill-text, var(--wp--preset--color--void));
 	}
 }
 .sn-notes-start-here-arrow {

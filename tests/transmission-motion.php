@@ -78,7 +78,7 @@ $arrived_re = '(?::is\(h2, h3, h4\)\[id\]\[data-sn-arrived\]::before,\s*)?';
 $b = $read( 'base.css' );
 ok( 1 === preg_match( '/(^|[\s}])::target-text\s*\{([^}]*)\}/', $b, $m ), '5: text fragments get the house highlight' );
 $tt = isset( $m[2] ) ? $m[2] : '';
-ok( false !== strpos( $tt, 'var(--wp--preset--color--blood)' ) && false !== strpos( $tt, 'var(--wp--preset--color--void)' ), '5: the highlight is blood with void ink, from tokens (the ::selection pair)' );
+ok( false !== strpos( $tt, 'var(--wp--custom--color--accent-fill)' ) && false !== strpos( $tt, 'var(--wp--custom--color--accent-fill-text)' ), '5: the highlight is the accent fill with the text made for it (the ::selection pair)' );
 ok( 0 === preg_match( '/#[0-9a-f]{3,8}\b|rgba?\(/i', $tt ), '5: no literal colors in the highlight (both palettes)' );
 ok( 1 === preg_match( '/(^|[\s}]):is\(h2, h3, h4\)\[id\]:target::before\s*\{([^}]*)\}/', $b, $h ), '5: a heading reached by #fragment gets a rule' );
 $hd = isset( $h[2] ) ? $h[2] : '';

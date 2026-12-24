@@ -233,8 +233,8 @@ ha_true(
 
 $selection = sv_block( $css, '::selection', '}' );
 ha_true(
-	false !== strpos( $selection, 'var(--wp--preset--color--' ),
-	'::selection uses palette vars'
+	false !== strpos( $selection, 'background: var(--wp--custom--color--accent-fill)' ) && false !== strpos( $selection, 'color: var(--wp--custom--color--accent-fill-text)' ),
+	'::selection is the accent fill and the text made for it'
 );
 ha_true(
 	false === strpos( $selection, '#' ),

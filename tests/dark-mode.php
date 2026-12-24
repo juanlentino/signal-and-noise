@@ -425,33 +425,12 @@ foreach ( $schemes as $name => $decls ) {
 }
 
 // And no panel descendant may draw its text from the PAGE palette. `void` and
-// `asphalt` are page colours; on a panel they mean nothing.
+// `asphalt` are page colours; on a panel they mean nothing. The selected row
+// and the key caps stand on the accent fill and read the text made for it.
 foreach ( array( 'assets/css/command-palette.css', 'assets/css/keyboard-nav.css' ) as $rel ) {
 	$css = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( $root . '/' . $rel ) );
 	$bad = array();
 	foreach ( explode( '}', $css ) as $chunk ) {
-		// Text sitting on a nested BLOOD surface legitimately keeps --void:
-		// there the page palette IS the right source, and void-on-blood is
-		// 5.01:1 light / 6.01:1 dark (asserted in tests/contrast-baseline.php).
-		// Listed explicitly rather than pattern-matched, because the background
-		// is often declared in a DIFFERENT rule from the colour — the selector
-		// alone cannot tell you what it is sitting on.
-		$on_blood = array(
-			'.sn-cmdk-option.is-active',   // the selected row is blood-filled
-			'.sn-cmdk-trigger:hover',      // fills blood on hover
-			'.sn-cmdk-trigger:focus-visible',
-			'.sn-kbdn-list kbd',           // blood-filled key cap
-		);
-		$skip = false;
-		foreach ( $on_blood as $sel_on_blood ) {
-			if ( strpos( $chunk, $sel_on_blood ) !== false ) {
-				$skip = true;
-				break;
-			}
-		}
-		if ( $skip || strpos( $chunk, 'background: var(--wp--preset--color--blood)' ) !== false ) {
-			continue;
-		}
 		if ( preg_match( '/(?<!-)\bcolor:\s*var\(--wp--preset--color--(void|asphalt)\)/', $chunk, $m ) ) {
 			$sel = trim( substr( $chunk, 0, (int) strpos( $chunk, '{' ) ) );
 			$bad[] = substr( str_replace( "\n", ' ', $sel ), -46 ) . ' -> ' . $m[1];

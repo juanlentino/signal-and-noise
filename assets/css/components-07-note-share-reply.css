@@ -60,9 +60,9 @@
 }
 .sn-note-share__copy.is-copied,
 .sn-note-cite__copy.is-copied {
-	color: var(--wp--preset--color--void);
-	background-color: var(--wp--preset--color--blood);
-	border-color: var(--wp--preset--color--blood);
+	color: var(--wp--custom--color--accent-fill-text);
+	background-color: var(--wp--custom--color--accent-fill);
+	border-color: var(--wp--custom--color--accent-fill);
 }
 .sn-note-share__native[hidden] {
 	display: none;

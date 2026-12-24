@@ -145,6 +145,26 @@ function snt_test_all_palettes() {
 	return $cache;
 }
 
+/**
+ * Every look on its light side and on its dark side, with the names of
+ * settings.custom.color beside the palette. Dark mode replaces the palette of
+ * a look. The names stay the look's own.
+ *
+ * @return array<string, array<string,string>> label => (name => normalised hex)
+ */
+function snt_test_looks() {
+	require_once __DIR__ . '/lib/custom-colors.php';
+	snt_test_all_palettes(); // Loads the readers of inc/palettes.php.
+	$looks = array();
+	foreach ( array_diff_key( sn_theme_all_palettes(), array( 'dark' => 0 ) ) as $id => $meta ) {
+		foreach ( array( 'light' => array(), 'dark' => sn_theme_dark_palette() ) as $side => $dark ) {
+			$colors                 = array_merge( $meta['colors'], $dark );
+			$looks[ "$id in $side" ] = array_map( 'snt_test_norm_hex', $colors + sn_custom_colors( $meta['source'], $colors ) );
+		}
+	}
+	return $looks;
+}
+
 // ─── Load palette from theme.json ──────────────────────────────────
 
 $theme_json_path = __DIR__ . '/../theme.json';
@@ -420,7 +440,7 @@ if ( empty( $css_files ) ) {
 		if ( ! $is_plain( $r['sel'] ) ) {
 			continue;
 		}
-		if ( ! preg_match( '/background(-color)?:\s*var\(--wp--preset--color--([a-z0-9-]+)\)/', $r['body'], $bg ) ) {
+		if ( ! preg_match( '/background(-color)?:\s*var\(--wp--(?:preset|custom)--color--([a-z0-9-]+)[,)]/', $r['body'], $bg ) ) {
 			continue;
 		}
 		foreach ( explode( ',', $r['sel'] ) as $one ) {
@@ -431,7 +451,7 @@ if ( empty( $css_files ) ) {
 		}
 	}
 
-	$palettes = snt_test_all_palettes();
+	$palettes = snt_test_looks();
 	echo '  palettes evaluated: ' . implode( ', ', array_keys( $palettes ) ) . "\n";
 	echo '  resting-state surfaces: ' . count( $surfaces ) . "\n";
 
@@ -445,12 +465,12 @@ if ( empty( $css_files ) ) {
 		if ( ! $is_plain( $r['sel'] ) ) {
 			continue;
 		}
-		if ( ! preg_match( '/(?<![a-z-])color:\s*var\(--wp--preset--color--([a-z0-9-]+)\)/', $r['body'], $c ) ) {
+		if ( ! preg_match( '/(?<![a-z-])color:\s*var\(--wp--(?:preset|custom)--color--([a-z0-9-]+)[,)]/', $r['body'], $c ) ) {
 			continue;
 		}
 
 		$bg_slug = null;
-		if ( preg_match( '/background(-color)?:\s*var\(--wp--preset--color--([a-z0-9-]+)\)/', $r['body'], $own ) ) {
+		if ( preg_match( '/background(-color)?:\s*var\(--wp--(?:preset|custom)--color--([a-z0-9-]+)[,)]/', $r['body'], $own ) ) {
 			$bg_slug = $own[2];
 		} else {
 			foreach ( $surfaces as $surface => $slug ) {
@@ -552,30 +572,14 @@ if ( empty( $signal_text_uses ) ) {
 	echo "        Use bone for a link hover. If signal genuinely must be text, the token is wrong, not this test.\n";
 }
 
-/* ── The command-palette trigger's HOVER pair (added after v11.7.1) ────────
- * v11.7.1 FIXED this pair — bone on blood was 4.19:1 at 11.2px — but shipped it
- * unpinned, and the note above says why: this suite models RESTING pairings on
- * purpose, because an earlier cut that stripped `:hover` to match more promptly
- * paired a hover background with a resting text colour. That reasoning is right
- * and it left a live fix with nothing holding it: revert `void` to `bone` today
- * and every test still passes.
- *
- * So this pins the ONE hover pair by name rather than teaching the scanner to
- * model state generally. Narrow on purpose — it asserts what the stylesheet
- * DECLARES for that selector, and checks the resulting pair under every palette
- * the theme can present, which is this file's own standing rule. */
-echo "\nGroup: the command-palette trigger inverts to VOID on hover, never bone\n";
+/* ── The accent fill and the text that stands on it ───────────────────────
+ * theme.json names the two (settings.custom.color), and a look can set them.
+ * Test 7 reads resting states only, so the pair is measured here for every
+ * look. The command-palette trigger is pinned by name: it takes the pair on
+ * hover and on focus, in 11px text. */
+echo "\nGroup: the text on the accent fill clears AA in every look\n";
 $cmdk = (string) file_get_contents( __DIR__ . '/../assets/css/command-palette.css' );
-// v12.0.1: the hover and focus-visible halves were SPLIT — :hover moved behind
-// @media (hover: hover) because iOS keeps a tap's hover state until the next tap
-// elsewhere, and :focus-visible stayed outside the guard as the keyboard path.
-//
-// The original assertion pinned the combined SELECTOR LIST, so the split broke
-// it while the property it exists to guard was untouched. Re-pinned to the
-// invariant instead: BOTH states must land void-on-blood, wherever they are
-// written. The old form would have to be rewritten again the next time the rule
-// moves; this one survives the move and still fails if the colour regresses to
-// the 4.19:1 bone-on-blood pair v11.7.1 replaced.
+// Hover sits behind @media (hover: hover) and focus does not, so each state is looked up on its own.
 foreach ( array( 'hover', 'focus-visible' ) as $state ) {
 	$block = null;
 	$at    = 0;
@@ -591,22 +595,14 @@ foreach ( array( 'hover', 'focus-visible' ) as $state ) {
 		}
 		$at += 20;
 	}
-	cb_gte( (int) ( null !== $block && strpos( $block, 'color: var(--wp--preset--color--void)' ) !== false ), 1,
-		":$state declares the label --void, never bone" );
-	cb_gte( (int) ( null !== $block && strpos( $block, 'background: var(--wp--preset--color--blood)' ) !== false ), 1,
-		":$state puts it on a --blood surface" );
+	cb_gte( (int) ( null !== $block && strpos( $block, 'color: var(--wp--custom--color--accent-fill-text)' ) !== false ), 1,
+		"the trigger on $state takes the text made for the fill" );
+	cb_gte( (int) ( null !== $block && strpos( $block, 'background: var(--wp--custom--color--accent-fill)' ) !== false ), 1,
+		"and stands on the accent fill" );
 }
-foreach ( snt_test_all_palettes() as $label => $pal ) {
-	$r = snt_test_contrast_ratio( $pal['void'], $pal['blood'] );
-	cb_gte( $r, 4.5, sprintf( 'void on blood under %s', $label ) );
-}
-$bone_on_blood = snt_test_contrast_ratio( $colors['bone'], $colors['blood'] );
-if ( $bone_on_blood < 4.5 ) {
-	++$pass;
-	printf( "  PASS: documented — the pair v11.7.1 replaced really was %.2f:1\n", $bone_on_blood );
-} else {
-	++$fail;
-	echo "  FAIL: bone-on-blood no longer fails — the palette moved and this pin is meaningless\n";
+foreach ( snt_test_looks() as $label => $pal ) {
+	$pair = preg_grep( '/^[0-9a-f]{6}$/', array( $pal['accent-fill-text'] ?? '', $pal['accent-fill'] ?? '' ) );
+	cb_gte( 2 === count( $pair ) ? snt_test_contrast_ratio( ...$pair ) : 0, 4.5, "the text on the accent fill: $label" );
 }
 
 echo "\nResult: $pass passed, $fail failed.\n";

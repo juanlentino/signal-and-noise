@@ -89,16 +89,16 @@
 }
 @media (hover: hover) {
 	.sn-disco-track__play:hover {
-		background: var(--wp--preset--color--blood);
-		border-color: var(--wp--preset--color--blood);
+		background: var(--wp--custom--color--accent-fill);
+		border-color: var(--wp--custom--color--accent-fill);
 		outline: none;
 	}
 }
 
 .sn-disco-track__play:focus-visible,
 .sn-disco-track__play.is-playing {
-	background: var(--wp--preset--color--blood);
-	border-color: var(--wp--preset--color--blood);
+	background: var(--wp--custom--color--accent-fill);
+	border-color: var(--wp--custom--color--accent-fill);
 	outline: none;
 }
 .sn-disco-track__play:focus-visible {
@@ -122,12 +122,12 @@
 }
 @media (hover: hover) {
 	.sn-disco-track__play:hover .sn-disco-track__icon {
-		border-left-color: var(--wp--preset--color--void);
+		border-left-color: var(--wp--custom--color--accent-fill-text);
 	}
 }
 
 .sn-disco-track__play:focus-visible .sn-disco-track__icon {
-	border-left-color: var(--wp--preset--color--void);
+	border-left-color: var(--wp--custom--color--accent-fill-text);
 }
 /* playing → two pause bars (white on blood) */
 .sn-disco-track__play.is-playing .sn-disco-track__icon {
@@ -135,8 +135,8 @@
 	height: 11px;
 	border: 0;
 	margin-left: 0;
-	border-left: 3px solid var(--wp--preset--color--void);
-	border-right: 3px solid var(--wp--preset--color--void);
+	border-left: 3px solid var(--wp--custom--color--accent-fill-text);
+	border-right: 3px solid var(--wp--custom--color--accent-fill-text);
 }
 .sn-disco-track__noplay::before {
 	content: '';

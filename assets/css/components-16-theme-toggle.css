@@ -38,10 +38,8 @@
 	transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
-/* void, not bone — the same pairing note as .sn-cmdk-trigger. On hover the
-   background IS blood, and bone-on-blood is 4.19:1, under the 4.5 floor at
-   this size. void on blood is 5.01:1 under the light palettes and 6.01:1
-   under dark, and matches theme.json's own text-on-blood convention. */
+/* The accent fill and the text on it, the same pair as on .sn-cmdk-trigger:
+   5.01:1 in light, 6.01:1 in dark. */
 /* HOVER IS GUARDED FOR TOUCH. On iOS a tap applies :hover and KEEPS it until
    you tap somewhere else, so an unguarded hover state does not read as feedback
    — it reads as the control's resting appearance. The theme toggle showed this
@@ -52,15 +50,15 @@
    must work on every device. */
 @media (hover: hover) {
 	.sn-theme-toggle:hover {
-		background: var(--wp--preset--color--blood);
-		border-color: var(--wp--preset--color--blood);
-		color: var(--wp--preset--color--void);
+		background: var(--wp--custom--color--accent-fill);
+		border-color: var(--wp--custom--color--accent-fill);
+		color: var(--wp--custom--color--accent-fill-text);
 	}
 }
 .sn-theme-toggle:focus-visible {
-	background: var(--wp--preset--color--blood);
-	border-color: var(--wp--preset--color--blood);
-	color: var(--wp--preset--color--void);
+	background: var(--wp--custom--color--accent-fill);
+	border-color: var(--wp--custom--color--accent-fill);
+	color: var(--wp--custom--color--accent-fill-text);
 	outline: none;
 }
 .sn-theme-toggle[hidden] {

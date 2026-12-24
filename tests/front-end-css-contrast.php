@@ -41,6 +41,7 @@ echo "every ink/surface pair clears AA in every palette this theme serves\n\n";
 
 $root = realpath( __DIR__ . '/..' );
 require_once __DIR__ . '/lib/sn-print-media.php';
+require_once __DIR__ . '/lib/custom-colors.php';
 
 // ── colour maths (WCAG 2.x) ────────────────────────────────────────────────
 function sn_fecc_rgb( $v ) {
@@ -74,7 +75,7 @@ function sn_fecc_resolve( $value, $tokens, $depth = 0 ) {
 	if ( $depth > 6 ) { return null; }
 	if ( preg_match( '/^var\(\s*(--[a-zA-Z0-9-]+)\s*(?:,\s*(.*))?\)$/s', $value, $m ) ) {
 		$name = $m[1];
-		$slug = preg_replace( '/^--wp--preset--color--/', '', $name );
+		$slug = preg_replace( '/^--wp--(preset|custom)--color--/', '', $name );
 		if ( isset( $tokens[ $slug ] ) ) { return sn_fecc_resolve( $tokens[ $slug ], $tokens, $depth + 1 ); }
 		if ( isset( $tokens[ $name ] ) ) { return sn_fecc_resolve( $tokens[ $name ], $tokens, $depth + 1 ); }
 		return isset( $m[2] ) && '' !== trim( $m[2] ) ? sn_fecc_resolve( $m[2], $tokens, $depth + 1 ) : null;
@@ -157,6 +158,10 @@ foreach ( sn_fecc_rules( $crit ) as $rule ) {
 	}
 }
 ok( 7 === $dark_found, "`dark` reads $dark_found colour overrides from critical.css (expects all 7)" );
+// The names of settings.custom.color stand beside the seven slugs: a rule reads either kind.
+foreach ( array( 'root' => 'theme.json', 'high-contrast' => 'styles/high-contrast.json', 'dark' => 'theme.json' ) as $id => $look ) {
+	$palettes[ $id ] += sn_custom_colors( $look, $palettes[ $id ] );
+}
 ok( '#0a0a0a' === ( $palettes['dark']['void'] ?? '' ) && '#ffffff' === ( $palettes['root']['void'] ?? '' ), 'the palettes really differ — dark void is #0a0a0a, light is #ffffff (guard: three identical palettes would pass vacuously)' );
 
 // ── surfaces that are NOT the page ground ──────────────────────────────────

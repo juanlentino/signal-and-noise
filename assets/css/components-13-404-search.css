@@ -48,15 +48,15 @@
 }
 @media (hover: hover) {
 	.sn-404-search__submit:hover {
-		color: var(--wp--preset--color--void);
-		background: var(--wp--preset--color--blood);
-		border-color: var(--wp--preset--color--blood);
+		color: var(--wp--custom--color--accent-fill-text);
+		background: var(--wp--custom--color--accent-fill);
+		border-color: var(--wp--custom--color--accent-fill);
 	}
 }
 
 .sn-404-search__submit:focus-visible {
-	color: var(--wp--preset--color--void);
-	background: var(--wp--preset--color--blood);
-	border-color: var(--wp--preset--color--blood);
+	color: var(--wp--custom--color--accent-fill-text);
+	background: var(--wp--custom--color--accent-fill);
+	border-color: var(--wp--custom--color--accent-fill);
 }
 

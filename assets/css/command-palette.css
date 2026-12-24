@@ -30,27 +30,24 @@
 	cursor: pointer;
 }
 
-/* void, not bone. The resting trigger is bone-on-transparent, so a scan that
-   reads declarations sees bone-on-transparent and passes it — I dismissed this
-   pair as a false positive on exactly that reasoning. The rendered tier
-   measured it in the state that matters: on hover the background IS blood, and
-   bone on blood is 4.19:1, under the 4.5 floor at 11px. void on blood is
-   5.01:1 and matches theme.json's own text-on-blood convention. */
+/* The accent fill and the text on it are a pair in theme.json
+   (settings.custom.color), 5.01:1 today. The ink on that fill is 4.19:1,
+   under the 4.5 floor for 11px text. */
 /* v12.0.1: hover split out and guarded for touch — see the note on
    .sn-theme-toggle in components-16-theme-toggle.css. These two sit shoulder to shoulder in the
    footer bar and are styled identically, so they have to behave identically:
    guarding one and not the other would make the pair disagree on a phone. */
 @media (hover: hover) {
 	.sn-cmdk-trigger:hover {
-		background: var(--wp--preset--color--blood);
-		border-color: var(--wp--preset--color--blood);
-		color: var(--wp--preset--color--void);
+		background: var(--wp--custom--color--accent-fill);
+		border-color: var(--wp--custom--color--accent-fill);
+		color: var(--wp--custom--color--accent-fill-text);
 	}
 }
 .sn-cmdk-trigger:focus-visible {
-	background: var(--wp--preset--color--blood);
-	border-color: var(--wp--preset--color--blood);
-	color: var(--wp--preset--color--void);
+	background: var(--wp--custom--color--accent-fill);
+	border-color: var(--wp--custom--color--accent-fill);
+	color: var(--wp--custom--color--accent-fill-text);
 	outline: none;
 }
 
@@ -189,16 +186,13 @@
 }
 
 .sn-cmdk-option.is-active {
-	background: var(--wp--preset--color--blood);
+	background: var(--wp--custom--color--accent-fill);
 }
 
-/* void, not bone: this is the SELECTED row, so it is the one that most has to
-   be readable, and bone-on-blood is 4.19:1 — under the 4.5 AA floor. void on
-   blood is 5.01:1 and matches theme.json's own text-on-blood convention
-   (elements.button:hover). */
+/* The selected row stands on the accent fill, so it takes the text made for it. */
 .sn-cmdk-option.is-active .sn-cmdk-option__label,
 .sn-cmdk-option.is-active .sn-cmdk-option__sub {
-	color: var(--wp--preset--color--void);
+	color: var(--wp--custom--color--accent-fill-text);
 }
 
 /* Open animation only when motion is welcome; overlay still appears instantly

@@ -177,8 +177,8 @@ body {
 }
 
 ::selection {
-	background: var(--wp--preset--color--blood);
-	color: var(--wp--preset--color--void);
+	background: var(--wp--custom--color--accent-fill);
+	color: var(--wp--custom--color--accent-fill-text);
 }
 
 /* --- Film Grain Overlay --- */

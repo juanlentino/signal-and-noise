@@ -66,10 +66,10 @@
 	width: 58px;
 	height: 58px;
 	border-radius: 50%;
-	background: var(--wp--preset--color--blood);
+	background: var(--wp--custom--color--accent-fill);
 	/* The fill was already the token; the halo was still the light-mode literal,
 	   so in dark this circle turned #ff4c47 and kept a #e00404 shadow. */
-	box-shadow: 0 6px 22px color-mix( in srgb, var(--wp--preset--color--blood) 40%, transparent );
+	box-shadow: 0 6px 22px color-mix( in srgb, var(--wp--custom--color--accent-fill) 40%, transparent );
 }
 .sn-disco-play-circle::after {
 	content: "";
@@ -77,7 +77,7 @@
 	top: 50%;
 	left: 53%;
 	transform: translate(-50%, -50%);
-	border-left: 17px solid var(--wp--preset--color--void);
+	border-left: 17px solid var(--wp--custom--color--accent-fill-text);
 	border-top: 10px solid transparent;
 	border-bottom: 10px solid transparent;
 }

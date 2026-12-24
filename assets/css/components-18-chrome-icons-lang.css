@@ -70,14 +70,14 @@
 	color: var(--wp--preset--color--void);
 }
 .sn-lang-switch__seg:focus-visible {
-	background: var(--wp--preset--color--blood);
-	color: var(--wp--preset--color--void);
+	background: var(--wp--custom--color--accent-fill);
+	color: var(--wp--custom--color--accent-fill-text);
 	outline: none;
 }
 @media (hover: hover) {
 	a.sn-lang-switch__seg:hover {
-		background: var(--wp--preset--color--blood);
-		color: var(--wp--preset--color--void);
+		background: var(--wp--custom--color--accent-fill);
+		color: var(--wp--custom--color--accent-fill-text);
 	}
 }
 

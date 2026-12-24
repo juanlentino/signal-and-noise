@@ -210,8 +210,8 @@
 	text-transform: uppercase;
 	letter-spacing: 0.14em;
 	font-size: max(0.7rem, 11px);
-	color: var(--wp--preset--color--void);
-	background: var(--wp--preset--color--blood);
+	color: var(--wp--custom--color--accent-fill-text);
+	background: var(--wp--custom--color--accent-fill);
 	pointer-events: none;
 }
 .sn-section-link[data-sn-state="copied"]::after {
