@@ -130,7 +130,23 @@ ok( false === strpos( $css_rules, '.wp-block-html' ), 'no RULE scopes to .wp-blo
 ok( false !== strpos( $css, '.wp-block-html' ), 'and the comment still explains why, so the reason survives the next reader' );
 ok( false !== strpos( $css, '.sn-note-single .entry-content svg' ), 'it scopes to .sn-note-single .entry-content svg, the container wp:post-content actually renders' );
 
-/* ── light mode is deliberately untouched ── */
+/* ── white text in a drawing. A drawing brings its own classes, and a class that
+ *    colors its rows also colors a white label on a filled badge, because a rule
+ *    beats a presentation attribute: the label takes the color of its badge. This
+ *    rule gives it the ground color, which is white in both light palettes. ── */
+ok( 1 === preg_match( '/\}\s*\.sn-note-single \.entry-content svg text\[fill="#fff"\],\s*\.sn-note-single \.entry-content svg text\[fill="white"\]\s*\{\s*fill:\s*var\(--wp--preset--color--void\);\s*\}/', $css_rules ), 'white text in a drawing takes the ground color, outside any dark condition' );
+foreach ( array( 'theme.json', 'styles/high-contrast.json' ) as $file ) {
+	$void = array_column( json_decode( (string) file_get_contents( "$root/$file" ), true )['settings']['color']['palette'] ?? array(), 'color', 'slug' )['void'] ?? '';
+	ok( '#ffffff' === strtolower( $void ), "$file: the ground color is white, so a white label stays white (got '$void')" );
+}
+
+/* ── on paper the figures keep their light colors: what the dark switch changes
+ *    stands inside a plain `@media screen { }`, as the palette does ── */
+$figures = preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( $root . '/assets/css/components-17-dark-figures.css' ) );
+$print   = (string) preg_replace( '/@media\s+screen\s*(\{(?:[^{}]++|(?1))*\})/', '', $figures );
+ok( false !== strpos( $figures, '[data-theme="dark"]' ) && false === strpos( $print, '[data-theme="dark"]' ), 'every rule of the dark switch for figures and images applies on screen only' );
+
+/* ── light mode keeps every other literal as authored ── */
 ok( 0 === preg_match( '/(?<!\w)\.sn-note-single\s+\.entry-content\s+svg\s+\[(?:fill|stroke)=/', preg_replace( '/:root(\[data-theme="dark"\]|:not\(\[data-theme="light"\]\))[^{]*\{[^}]*\}/s', '', $css ) ), 'no UNSCOPED .sn-note-single .entry-content svg remap exists — light mode renders exactly as authored' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
