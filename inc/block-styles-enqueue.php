@@ -59,3 +59,24 @@ function sn_register_block_styles() {
 	wp_enqueue_block_style( 'signal-noise/cited-by', $related );
 }
 add_action( 'init', 'sn_register_block_styles' );
+
+/**
+ * Print the theme's block sheets as short as its other styles.
+ *
+ * Core inlines a small block sheet from its file as it is, notes included
+ * (wp_maybe_inline_styles(), priority 1 in both places). This runs right after
+ * and shortens the sheets that came from this theme. Core keeps the address of
+ * an inlined sheet in `inlined_src`.
+ *
+ * @return void
+ */
+function sn_shorten_inlined_block_styles() {
+	$theme = get_theme_file_uri() . '/';
+	foreach ( wp_styles()->registered as $style ) {
+		if ( false === $style->src && str_starts_with( $style->extra['inlined_src'] ?? '', $theme ) ) {
+			$style->extra['after'] = array_map( 'sn_css_minify', $style->extra['after'] );
+		}
+	}
+}
+add_action( 'wp_head', 'sn_shorten_inlined_block_styles', 2 );
+add_action( 'wp_footer', 'sn_shorten_inlined_block_styles', 2 );

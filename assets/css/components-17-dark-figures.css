@@ -87,6 +87,31 @@ img.sn-img-dim {
 	fill: var(--wp--preset--color--void);
 }
 
+/* High contrast mode paints the page in the system's colors but leaves those of
+   a drawing. Inside one, the palette is the system's whatever the reader chose
+   here, and so are the literals that only the dark rules below give a palette
+   color. */
+@media (forced-colors: active) {
+	.sn-note-single .entry-content svg {
+		--wp--preset--color--void: Canvas;
+		--wp--preset--color--bone: CanvasText;
+		--wp--preset--color--rust: CanvasText;
+		--wp--preset--color--blood: CanvasText;
+	}
+	.sn-note-single .entry-content svg :is([fill="#000"], [fill="#222"], [fill="#555"], [fill="#666"]) {
+		fill: CanvasText;
+	}
+	.sn-note-single .entry-content svg :is([stroke="#000"], [stroke="#222"], [stroke="#555"], [stroke="#666"]) {
+		stroke: CanvasText;
+	}
+	.sn-note-single .entry-content svg :is([fill="#fff"], [fill="white"]) {
+		fill: Canvas;
+	}
+	.sn-note-single .entry-content svg :is([stroke="#fff"], [stroke="white"]) {
+		stroke: Canvas;
+	}
+}
+
 @media screen {
 	/* ink — figure titles and body labels; #222 measures 1.2:1 on the dark ground */
 	:root[data-theme="dark"] .sn-note-single .entry-content svg [fill="#000"],

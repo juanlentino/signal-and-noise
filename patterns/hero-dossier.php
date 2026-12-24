@@ -7,12 +7,6 @@
  * Keywords: hero, dossier, page header, intro
  * Block Types: core/post-content
  * Viewport Width: 1200
- *
- * Extracted in v7.5.0 from page-about.html, page-resume.html,
- * page-music.html, page-services.html, page-404.html. Same five
- * sites had near-identical eyebrow + giant H1 + body + meta blocks
- * with only the strings differing — replacing with this pattern
- * dedupes the layout while leaving the content per-page.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

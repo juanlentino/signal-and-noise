@@ -1,35 +1,12 @@
 <!-- wp:group {"className":"sn-footer","style":{"spacing":{"padding":{"top":"var:preset|spacing|20","bottom":"var:preset|spacing|20","left":"var:preset|spacing|60","right":"var:preset|spacing|60"}}},"backgroundColor":"void","layout":{"type":"flex","justifyContent":"space-between","verticalAlignment":"center","flexWrap":"wrap"}} -->
 <div class="wp-block-group sn-footer has-void-background-color has-background" style="padding-top:var(--wp--preset--spacing--20);padding-right:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--20);padding-left:var(--wp--preset--spacing--60)">
 
-	<!-- v12.0.1: `iconColorValue` removed. WordPress's social-links block
-	     stores BOTH the slug and its RESOLVED HEX, and renders the hex as an
-	     inline style — so the icons were pinned to #666666 and could not
-	     follow the palette into dark, where `rust` is #9e9e9e. The slug alone
-	     resolves through the custom property. A CSS backstop in
-	     components-18-chrome-icons-lang.css carries !important in case the editor re-serialises
-	     the value on a future save. -->
 	<!-- wp:social-links {"iconColor":"rust","size":"has-normal-icon-size","className":"is-style-logos-only","style":{"spacing":{"blockGap":{"left":"var:preset|spacing|30"}}},"layout":{"type":"flex","justifyContent":"left"}} -->
 	<ul class="wp-block-social-links has-normal-icon-size has-icon-color is-style-logos-only">
 		<!-- wp:social-link {"url":"https://open.spotify.com/intl-es/artist/2R3HjldxV2PpYp9DQwMPq0","service":"spotify"} /-->
 		<!-- wp:social-link {"url":"https://www.linkedin.com/in/juanlentino/","service":"linkedin"} /-->
 		<!-- wp:social-link {"url":"https://www.instagram.com/juan_lentino/","service":"instagram"} /-->
 		<!-- wp:social-link {"url":"https://x.com/juan_lentino","service":"x"} /-->
-		<!-- The "feed" service is built into Gutenberg core — same inline SVG
-		     and same .wp-block-social-link-anchor styling as the other icons,
-		     so the 44x44 touch target and #666666→hover come for free. The
-		     "label" attr renders into a screen-reader-text span ("Subscribe
-		     via RSS") which is functionally equivalent to aria-label for
-		     assistive tech. URL points at the Notes feed (canonical
-		     subscription surface for this site, matching the link pattern
-		     in the bottom of page-notes.html).
-
-		     The path-relative URL works because inc/frontend-filters.php
-		     installs a render_block_data filter that swaps any path-relative
-		     core/social-link URL for home_url($path) before WP core's
-		     render callback runs. Without that filter, WP core's
-		     render_block_core_social_link() would prepend "https://" to
-		     this URL and produce the broken "https:///notes/feed/" (empty
-		     host). See the filter's docblock for the upstream-bug detail. -->
 		<!-- wp:social-link {"url":"/notes/feed/","service":"feed","label":"Subscribe via RSS"} /-->
 	</ul>
 	<!-- /wp:social-links -->
@@ -37,39 +14,12 @@
 	<!-- wp:group {"className":"sn-footer__meta","style":{"spacing":{"blockGap":"var:preset|spacing|20"}},"layout":{"type":"flex","justifyContent":"right","verticalAlignment":"center","flexWrap":"wrap"}} -->
 	<div class="wp-block-group sn-footer__meta">
 
-		<!-- v9.11.3: command-palette trigger. Lives in the footer bar (was a
-		     position:fixed overlay that collided with the colophon). ⌘K/Ctrl-K/"/"
-		     open it globally; assets/js/command-palette.js binds it by class.
-		     No aria-controls — the #sn-cmdk dialog is built lazily on first open,
-		     so a server-rendered IDREF would dangle (CMD-1); aria-haspopup="dialog"
-		     conveys that it opens a dialog. -->
 		<!-- wp:html -->
 		<button type="button" class="sn-cmdk-trigger" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K /"><span class="sn-cmdk-trigger-label">Search</span><kbd class="sn-cmdk-hint" aria-hidden="true">&#8984;K</kbd></button>
 		<!-- /wp:html -->
 
-		<!-- v12.0.1: theme toggle. Belongs HERE, not in the header.
-		     The header group is layout:flex justifyContent:space-between with
-		     exactly two children — identity left, navigation right — so a third
-		     child does not join a cluster, it becomes a third distribution point
-		     and lands stranded in the middle of the gap. That is what v12.0.0
-		     shipped.
-		     This bar is already the site's preferences strip (search, Now,
-		     accessibility, colophon, stats, privacy) and it is fixed on desktop,
-		     so the control is always reachable. It sits beside .sn-cmdk-trigger
-		     rather than inside .sn-footer__meta-nav because both are BUTTONS —
-		     the nav holds links, and a state control with aria-pressed is not
-		     navigation. -->
 		<!-- wp:signal-noise/theme-toggle /-->
 
-		<!-- The meta-nav: five icon links (Now, Accessibility, Colophon, Stats,
-		     Privacy) with middot separators. v10.21.2 drew the icons (owner
-		     request, icons instead of text), v10.41.0 added the shield, v11.5.0
-		     the bars. It rode a wp:html block because the paragraph block strips
-		     SVG from rich text; since #388 it is the meta-nav PHP-only block, so
-		     the List View names it and it moves as one unit. The markup, the
-		     glyph notes and the colour notes live in blocks/meta-nav/render.php;
-		     the rendered output is the wp:html block's, byte for byte
-		     (tests/footer-meta-nav.php pins the capture). -->
 		<!-- wp:signal-noise/meta-nav /-->
 
 		<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"signal-noise/site-field","args":{"key":"copyright"}}}},"style":{"typography":{"fontSize":"var(--wp--custom--font-size--micro)"},"spacing":{"margin":{"top":"0","bottom":"0"}}},"textColor":"rust"} -->

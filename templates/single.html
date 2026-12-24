@@ -3,10 +3,6 @@
 <!-- wp:group {"tagName":"main","className":"sn-note-single","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|70","left":"var:preset|spacing|40","right":"var:preset|spacing|40"}}},"layout":{"type":"constrained"}} -->
 <main class="wp-block-group sn-note-single" style="padding-top:var(--wp--preset--spacing--60);padding-right:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--70);padding-left:var(--wp--preset--spacing--40)">
 
-	<!-- v9.3.0: post-frontmatter template part (parts/post-frontmatter.html).
-	     Renders DATE / READ TIME / TAGS / PILLAR as a spec-row above the
-	     post title. Mirrors the catalog's .sn-notes-row-spec vocabulary.
-	     Replaces the v8.x .sn-note-meta group that had only date+reading-time. -->
 	<!-- wp:template-part {"slug":"post-frontmatter"} /-->
 
 	<!-- wp:post-title {"level":1,"className":"font-display sn-note-title","style":{"typography":{"fontSize":"var(--wp--preset--font-size--display-lg)"},"spacing":{"margin":{"bottom":"var:preset|spacing|30"}}}} /-->
@@ -21,31 +17,14 @@
 
 	<!-- wp:post-content {"layout":{"type":"constrained"}} /-->
 
-	<!-- v9.2.0: post-closing template part (parts/post-closing.html).
-	     Renders tags + chronologically-next post link. Auto-applied to
-	     every /notes post. Pre-existing pillar-link + back-link footer
-	     remains below. -->
 	<!-- wp:template-part {"slug":"post-closing","tagName":"footer"} /-->
 
-	<!-- v11.9.0: Reading-path footer (the PLUGIN's sn_reading_path,
-	     signal-and-noise-tools v11.3.0, ML pipeline #10). Placed ABOVE
-	     Related: "where am I in this argument" outranks "what else is
-	     near it". Core resolves the shortcode in this template; it
-	     renders nothing until the plugin provides it (inc/setup.php)
-	     AND the note sits on a chain — an empty slot in both cases. -->
 	<!-- wp:shortcode -->
 	[sn_reading_path]
 	<!-- /wp:shortcode -->
 
-	<!-- v9.10.0: Related Notes footer (inc/related-notes.php). Shared-tag
-	     heuristic with recency backfill; placed as a PHP-only block since
-	     v13.1.0 (inc/blocks-php-only.php). The sn_related_notes shortcode
-	     and its render_block bridge remain, for post content only. -->
 	<!-- wp:signal-noise/related-notes /-->
 
-	<!-- v10.21.0: Cited-by footer (inc/cited-by.php). Reverse of related
-	     notes: published Notes whose body links to this one. Same shortcode
-	     + render_block bridge convention; empty renders no chrome. -->
 	<!-- wp:signal-noise/cited-by /-->
 
 	<!-- wp:spacer {"height":"var:preset|spacing|50"} -->
@@ -56,7 +35,6 @@
 	<hr class="wp-block-separator has-text-color has-concrete-color has-alpha-channel-opacity has-concrete-background-color has-background is-style-wide"/>
 	<!-- /wp:separator -->
 
-	<!-- PILLAR LINK — surfaces /provenance from every Note's footer -->
 	<!-- wp:paragraph {"align":"left","className":"sn-note-pillar-link","style":{"typography":{"fontSize":"var(--wp--preset--font-size--eyebrow-lg)","letterSpacing":"var(--wp--custom--letter-spacing--wide)","textTransform":"uppercase"},"spacing":{"padding":{"top":"var:preset|spacing|30"},"margin":{"bottom":"var:preset|spacing|10"}}},"fontFamily":"heading"} -->
 	<p class="has-text-align-left sn-note-pillar-link has-heading-font-family" style="padding-top:var(--wp--preset--spacing--30);margin-bottom:var(--wp--preset--spacing--10);font-size:var(--wp--preset--font-size--eyebrow-lg);letter-spacing:var(--wp--custom--letter-spacing--wide);text-transform:uppercase"><a href="/provenance/over-detection/" data-sn-goal="note_pillar">Start with the pillar →</a></p>
 	<!-- /wp:paragraph -->

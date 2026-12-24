@@ -4,7 +4,7 @@ Frozen history. New cuts are appended here by `tools/cut-release.sh`; the root
 [CHANGELOG.md](../../CHANGELOG.md) carries only `## [Unreleased]` plus the
 current release.
 
-This file holds every entry from v1.0.0 through v12.18.3. The CURRENT release is
+This file holds every entry from v1.0.0 on. The CURRENT release is
 not here — it lives in the root file until the next cut moves it down, so no
 section ever exists in both places.
 
