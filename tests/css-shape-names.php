@@ -20,7 +20,8 @@
  * captions and the Signal quote type their own, and they are counted below.
  * Stored pages: a sheet that a page links by itself can meet a page stored before
  * these names. It sets each one it reads at :where(:root), below WordPress's :root,
- * to the value that page was made with. A new look leaves these values alone.
+ * to the value that page was made with, and no other name. A new look leaves these
+ * values alone.
  *
  * Print, forced colors and keyframes are not read here. Today's values are in
  * tests/look-of-today.php.
@@ -38,7 +39,7 @@ function screen_rules( $css ) {
 	$css = (string) preg_replace( '/@(?:media[^{]*(?:\bprint\b|forced-colors)|[\w-]*keyframes|page)[^{]*(\{(?:[^{}]|(?1))*\})/', '', $css );
 	preg_match_all( '/([^{};]+)\{([^{}]*)\}/', $css, $m, PREG_SET_ORDER );
 	return array_map( static function ( $r ) {
-		preg_match_all( '/(?<![\w-])([a-z-]+)\s*:\s*([^;]+)/', $r[2], $d );
+		preg_match_all( '/(?<![\w-])([\w-]+)\s*:\s*([^;]+)/', $r[2], $d );
 		return array( trim( (string) preg_replace( '/\s+/', ' ', $r[1] ) ), array_combine( $d[1], array_map( static fn( $v ) => trim( str_replace( '!important', '', $v ) ), $d[2] ) ) );
 	}, $m );
 }
@@ -83,13 +84,14 @@ const DOOR   = '/^\.sn-door-label$/'; // An h2, in the heading font of theme.jso
 
 $root  = dirname( __DIR__ );
 $files = array_diff( glob( "$root/{assets/css/,assets/css/blocks/,blocks/*/}*.css", GLOB_BRACE ), array( "$root/assets/css/print.css" ) );
-$rules = 0; $marks = array(); $no_corner = array(); $cases = 0; $wrong_case = array(); $own = array(); $unset = array();
+$rules = 0; $marks = array(); $no_corner = array(); $cases = 0; $wrong_case = array(); $own = array(); $unset = array(); $other = array();
 foreach ( $files as $file ) {
 	$name = basename( dirname( $file ) ) . '/' . basename( $file );
 	$css  = (string) file_get_contents( $file );
 	foreach ( screen_rules( $css ) as list( $sel, $d ) ) {
 		++$rules;
 		$where = "$name $sel";
+		if ( ':where(:root)' === $sel ) { foreach ( $d as $var => $value ) { if ( ( STORED[ str_replace( '--wp--custom--', '', $var ) ] ?? '' ) !== $value ) { $other[] = "$where { $var: $value }"; } } }
 		$font  = $d['font-family'] ?? '';
 		$head  = str_contains( $font, '--heading' ) || preg_match( DOOR, $sel );
 		foreach ( array( 'width', 'height', 'background-size' ) as $prop ) {
@@ -128,6 +130,7 @@ foreach ( TYPED as $kind => $most_of ) {
 }
 at_most( JSON, $json, 'values of this kind are typed in the styles of theme.json and the block styles' );
 none( $unset, count( LINKED ) . ' sheets that a page links by itself set the names of this kind for a stored page, each to its value of that time' );
+none( $other, 'the names set for a stored page are those of STORED, with their values' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

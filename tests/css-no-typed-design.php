@@ -5,8 +5,9 @@
  * that theme.json sets, so a new look needs no change here.
  *
  * Every .css file of the theme is read, with print, forced colors and every other
- * at-rule. A name that a stylesheet sets itself counts as its value. ALLOWED lists
- * what stays typed, how often, and why. One more or one less is red.
+ * at-rule. A name that a stylesheet sets itself counts as its value, and so does what
+ * stands after the comma in var(). ALLOWED lists what stays typed, how often, and why.
+ * One more or one less is red.
  *
  * Not read: sizes, spacing and widths (css-shape-names, air-scale and
  * layout-width-system), and the entrance animations, each made for one element.
@@ -64,7 +65,7 @@ function declarations( $css ) {
 
 /** The kind of design value that a declaration types itself, or an empty string. */
 function typed_kind( $prop, $value ) {
-	do { $value = (string) preg_replace( '/var\([^()]*\)/', 'NAME', $value, -1, $n ); } while ( $n );
+	do { $value = (string) preg_replace( array( '/var\(\s*--[\w-]+\s*\)/', '/var\(\s*--[\w-]+\s*,\s*([^()]*?)\s*\)/' ), array( 'NAME', '$1' ), $value, -1, $n ); } while ( $n );
 	$value = (string) preg_replace( '/max\(NAME, [\d.]+px\)/', 'NAME', $value ); // A floor under a name.
 	$plain = in_array( strtolower( $value ), array( 'inherit', 'none' ), true );
 	if ( preg_match( '/^font(-family)?$/', $prop ) ) { return $plain || preg_match( '/^([\d.]+pt )?NAME(, (sans-serif|monospace))?$/', $value ) ? '' : 'font'; }
@@ -89,7 +90,7 @@ $all = array(); $own = array();
 foreach ( $files as $file ) {
 	$all[ $file ] = declarations( (string) file_get_contents( $file ) );
 	foreach ( $all[ $file ] as list( , $prop, $value ) ) {
-		if ( preg_match( '/^--(?!wp--)/', $prop ) && 'color' !== typed_kind( $prop, $value ) ) { $own[ "var($prop)" ] = $value; } // A name of a stylesheet counts as its value.
+		if ( preg_match( '/^--(?!wp--)/', $prop ) && 'color' !== typed_kind( $prop, $value ) ) { $own[ $prop ] = $value; } // A name of a stylesheet counts as its value.
 	}
 }
 $read = 0; $typed = array(); $used = array_fill( 0, count( ALLOWED ), array() );
@@ -97,7 +98,8 @@ foreach ( $all as $file => $list ) {
 	foreach ( $list as list( $place, $prop, $value ) ) {
 		++$read;
 		if ( ':where(:root)' === $place && str_starts_with( $prop, '--wp--custom--' ) ) { continue; } // For stored pages: css-shape-names holds these values.
-		$kind = typed_kind( $prop, strtr( $value, $own ) );
+		$known = (string) preg_replace_callback( '/var\(\s*(--[\w-]+)\s*(?:,(?:[^()]|(\((?:[^()]|(?2))*\)))*)?\)/', static fn( $m ) => $own[ $m[1] ] ?? $m[0], $value );
+		$kind  = typed_kind( $prop, $value ) ?: typed_kind( $prop, $known );
 		if ( '' === $kind ) { continue; }
 		$place = substr( $file, strlen( $root ) + 1 ) . " $place";
 		foreach ( ALLOWED as $i => $one ) {
@@ -116,15 +118,15 @@ foreach ( ALLOWED as $i => list( $kind, $where, $count, $why ) ) {
 }
 
 $planted = array(
-	'font'     => array( 'font-family: Georgia, serif', 'font: 700 1rem/1.2 Arial' ),
+	'font'     => array( 'font-family: Georgia, serif', 'font: 700 1rem/1.2 Arial', 'font-family: var(--x, Georgia)' ),
 	'capitals' => array( 'text-transform: uppercase', 'text-transform: capitalize' ),
-	'line'     => array( 'border-top: 1px solid var(--x)', 'outline: 0.125rem solid currentColor', 'border-width: thick', 'border: max(var(--x), 2px) solid 3px' ),
+	'line'     => array( 'border-top: 1px solid var(--x)', 'outline: 0.125rem solid currentColor', 'border-width: thick', 'border: max(var(--x), 2px) solid 3px', 'border: var(--x, 1px) solid' ),
 	'corner'   => array( 'border-radius: 4px', 'border-radius: 0', 'border-top-left-radius: 1em' ),
-	'weight'   => array( 'font-weight: 500', 'font-weight: bold' ),
+	'weight'   => array( 'font-weight: 500', 'font-weight: bold', 'font-weight: var(--x, var(--y, 700))' ),
 	'shadow'   => array( 'box-shadow: 0 1px 3px var(--x)', 'filter: drop-shadow(0 0 2px var(--x))', 'text-shadow: 1px 1px var(--x)' ),
-	'color'    => array( 'color: #123', 'background: white', 'border-color: rgb(1 2 3)', '--x: hsl(1 2% 3%)', 'box-shadow: 0 0 2px rgba(0, 0, 0, 0.2)' ),
+	'color'    => array( 'color: #123', 'background: white', 'border-color: rgb(1 2 3)', '--x: hsl(1 2% 3%)', 'box-shadow: 0 0 2px rgba(0, 0, 0, 0.2)', 'color: var(--x, rgb(1 2 3))' ),
 	'time'     => array( 'transition: color 0.2s ease', 'transition-duration: 150ms' ),
-	''         => array( 'font-family: var(--x), monospace', 'border: 0', 'border: var(--x) solid transparent', 'border-radius: 50%', 'color: currentColor', 'transition: color var(--x) ease, top 0s', 'box-shadow: none', 'background: color-mix(in srgb, var(--x) 20%, transparent)' ),
+	''         => array( 'font-family: var(--x), monospace', 'font-weight: var(--x, var(--y))', 'color: var(--x, inherit)', 'border: 0', 'border: var(--x) solid transparent', 'border-radius: 50%', 'color: currentColor', 'transition: color var(--x) ease, top 0s', 'box-shadow: none', 'background: color-mix(in srgb, var(--x) 20%, transparent)' ),
 );
 foreach ( $planted as $kind => $list ) {
 	$seen = array_map( static fn( $d ) => typed_kind( ...array_slice( declarations( "@media (x) { a { $d } }" )[0], 1 ) ), $list );
