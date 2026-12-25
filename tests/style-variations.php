@@ -176,7 +176,8 @@ foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/
 ha_eq( array(), $bare, 'every line has a unit, also 0px' );
 
 // ─── The focus ring ────────────────────────────────────────────────────
-// Someone who uses the keyboard has only this ring to see where they are.
+// Someone who uses the keyboard has only this ring to see where they are. In px it
+// keeps its thickness when a reader makes the text smaller; in rem it would not.
 echo "\nTest: the focus ring of theme.json and of every look is 2px at least\n";
 $rings = array();
 foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/}*.json', GLOB_BRACE ) ) as $path ) {
