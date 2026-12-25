@@ -2,6 +2,7 @@
 /**
  * The look of today, in one place: the values of theme.json that give the site its
  * fonts and its shape. The other suites check rules and pass with any readable look.
+ * One more holds values: fluid-type-presets.php, for the sizes that grow with the screen.
  *
  * A red line here means the look changed. When that is wanted, change it here too.
  *
@@ -13,6 +14,7 @@ function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m
 
 $today = array(
 	'fontFamilies'  => array( 'heading' => "'Bebas Neue', Impact, sans-serif", 'body' => "'DM Mono', 'Courier New', monospace" ),
+	'fontSizes'     => array( 'eyebrow' => '0.75rem', 'eyebrow-lg' => '0.85rem', 'prose' => '1rem', 'caption' => '0.9rem', 'reading' => '0.9rem', 'nav' => '1.125rem', 'prose-lg' => '1.15rem' ),
 	'line'          => array( 'thin' => '1px', 'medium' => '2px', 'thick' => '3px' ),
 	'radius'        => array( 'control' => '0px', 'panel' => '0px', 'media' => '0px' ),
 	'text-case'     => array( 'label' => 'uppercase', 'heading' => 'uppercase' ),
@@ -28,7 +30,7 @@ $today = array(
 	),
 );
 $settings = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/theme.json' ), true )['settings'];
-$now_all  = array( 'fontFamilies' => array_column( $settings['typography']['fontFamilies'], 'fontFamily', 'slug' ) ) + $settings['custom'];
+$now_all  = array( 'fontFamilies' => array_column( $settings['typography']['fontFamilies'], 'fontFamily', 'slug' ), 'fontSizes' => array_column( $settings['typography']['fontSizes'], 'size', 'slug' ) ) + $settings['custom'];
 foreach ( $today as $group => $values ) {
 	foreach ( $values as $name => $value ) {
 		$now = $now_all[ $group ][ $name ] ?? null;

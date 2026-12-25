@@ -38,7 +38,7 @@ ok( is_array( $theme ), 'theme.json parses' );
 
 // The values of settings.custom are held in tests/look-of-today.php.
 
-// 5. New presets exist, carry fluid:false, and hold the exact authored value.
+// 5. New presets exist. Their sizes are held in tests/look-of-today.php.
 //    fluid:false is what makes adoption non-breaking. With fluid on, WordPress
 //    RE-DERIVES the value at generation time: measured on this very site,
 //    0.8rem became 13px and 1rem became clamp(14px … 20px). Adopting presets
@@ -47,12 +47,8 @@ $sizes = array();
 foreach ( $theme['settings']['typography']['fontSizes'] ?? array() as $fs ) {
 	$sizes[ $fs['slug'] ] = $fs;
 }
-foreach ( array(
-	'eyebrow' => '0.75rem', 'prose' => '1rem', 'eyebrow-lg' => '0.85rem',
-	'caption' => '0.9rem', 'nav' => '1.125rem', 'prose-lg' => '1.15rem',
-) as $slug => $size ) {
+foreach ( array( 'eyebrow', 'prose', 'eyebrow-lg', 'caption', 'nav', 'prose-lg' ) as $slug ) {
 	ok( isset( $sizes[ $slug ] ), "preset '$slug' exists" );
-	ok( ( $sizes[ $slug ]['size'] ?? '' ) === $size, "preset '$slug' size === $size" );
 }
 // The three display presets are core fluid { min, max } since #387 (the old
 // hand-written clamp() literals are the floor and cap here; the computed
