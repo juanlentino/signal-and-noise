@@ -95,7 +95,8 @@ foreach ( $looks as $label => $look ) {
 		ok( null !== $after && $after >= $min, sprintf( '%s: %s="%s" -> %s lands at %.1f:1, clearing %.1f', $label, $prop, $lit, $slug, (float) $after, $min ) );
 	}
 	// The green is not remapped, because it can be read as it is.
-	ok( svg_ratio( '#16a34a', $ground ) >= 4.5, "$label: #16a34a, which is not remapped, clears AA on the dark ground" );
+	$green = svg_ratio( '#16a34a', $ground );
+	ok( $green >= 4.5, "$label: #16a34a, which is not remapped, clears AA on the dark ground" . ( $green >= 4.5 ? '' : sprintf( ', but has %.2f:1 on %s. Choose a darker ground (settings.custom.color.dark.void)', $green, $ground ) ) );
 }
 
 /* ── documented exclusions ── */
