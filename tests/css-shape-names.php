@@ -93,10 +93,10 @@ foreach ( $files as $file ) {
 		$font  = $d['font-family'] ?? '';
 		$head  = str_contains( $font, '--heading' ) || preg_match( DOOR, $sel );
 		$round = '50%' === ( $d['border-radius'] ?? '' );
-		foreach ( preg_grep( '/^border(-(top|right|bottom|left|block|inline))?(-width)?$/', array_keys( $d ) ) as $prop ) {
+		foreach ( preg_grep( '/^border(-(top|right|bottom|left|(block|inline)(-(start|end))?))?(-width)?$/', array_keys( $d ) ) as $prop ) {
 			$lines += (int) str_contains( $d[ $prop ], '--wp--custom--line--' );
 			$typed  = (string) preg_replace( '/max\(var\([^)]*\), [\d.]+px\)|(?:var|color-mix)\((?:[^()]|\([^()]*\))*\)/', '', $d[ $prop ] );
-			if ( preg_match( '/[1-9][\d.]*(px|em|rem)/', $typed ) && ! $round && ! preg_match( DRAWN, $sel ) ) { $typed_lines[] = "$where { $prop: {$d[ $prop ]} }"; }
+			if ( preg_match( '/[1-9][\d.]*(px|em|rem)|\b(thin|medium|thick)\b/', $typed ) && ! $round && ! preg_match( DRAWN, $sel ) ) { $typed_lines[] = "$where { $prop: {$d[ $prop ]} }"; }
 		}
 		foreach ( array( 'width', 'height', 'background-size' ) as $prop ) {
 			if ( preg_match( '/(?<![\w.-])[1-3]px/', $d[ $prop ] ?? '' ) ) { $marks[] = "$where { $prop: {$d[ $prop ]} }"; }

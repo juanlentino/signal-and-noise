@@ -161,6 +161,20 @@ foreach ( glob( __DIR__ . '/../styles/{,*/}*.json', GLOB_BRACE ) as $path ) {
 }
 ha_eq( array(), $missing, 'colors, fonts, sizes and spacing: no slug is left out' );
 
+// ─── The values a look gives to a line ─────────────────────────────────
+// Some rules put the thickness of a line inside max() or calc(). A plain 0 or a word
+// like thin makes the whole declaration invalid there. The border of the keyboard help
+// panel is one of them, and it is the panel's only sign of focus.
+echo "\nTest: a line in theme.json or in a look is a number with its unit\n";
+$bare = array();
+foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/}*.json', GLOB_BRACE ) ) as $path ) {
+	$set = json_decode( (string) file_get_contents( $path ), true )['settings'] ?? array();
+	foreach ( $set['custom']['line'] ?? array() as $name => $value ) {
+		if ( ! preg_match( '/^[\d.]+[a-z]+$/', (string) $value ) ) { $bare[] = basename( $path ) . ": line.$name is \"$value\", no line is \"0px\""; }
+	}
+}
+ha_eq( array(), $bare, 'every line has a unit, also 0px' );
+
 // ─── Removed variations stay removed ───────────────────────────────────
 // A vestigial variation is not inert: WordPress offers every file in
 // /styles in the FSE switcher, so an unmaintained one is a palette any
