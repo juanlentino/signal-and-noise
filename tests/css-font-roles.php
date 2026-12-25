@@ -1,8 +1,8 @@
 <?php
 /**
  * Guard: a stylesheet never names a font. It reads a role from theme.json
- * (heading or body), so a change there reaches every rule. The styles of
- * theme.json and of every look read the same two roles.
+ * (heading, body or another row of fontFamilies), so a change there reaches
+ * every rule. The styles of theme.json and of every look read the same roles.
  *
  * Two places stand apart. The name in the header keeps a font of its own
  * (docs/BRAND.md) and is the only reader of `brand`. The printed resume is
@@ -25,6 +25,7 @@ function font_values( $css ) {
 $root  = dirname( __DIR__ );
 $theme = json_decode( (string) file_get_contents( "$root/theme.json" ), true )['settings'];
 $slugs = array_column( $theme['typography']['fontFamilies'], 'slug' );
+$role  = '(?:' . implode( '|', $slugs ) . ')';
 ok( array() === array_diff( array( 'heading', 'body' ), $slugs ) && ! empty( $theme['custom']['fontFamily']['brand'] ), 'theme.json sets the heading, body and brand fonts' );
 
 $files = glob( "$root/{,assets/css/,assets/css/blocks/,blocks/*/}*.css", GLOB_BRACE );
@@ -34,7 +35,7 @@ $roles = 0; $brand = array(); $typed = array();
 foreach ( $files as $file ) {
 	$name = substr( $file, strlen( $root ) + 1 );
 	foreach ( font_values( (string) file_get_contents( $file ) ) as $value ) {
-		if ( preg_match( '/^(?:[\d.]+pt )?var\(--wp--preset--font-family--(?:heading|body)\)(?:, (?:sans-serif|monospace))?$/', $value ) ) {
+		if ( preg_match( '/^(?:[\d.]+pt )?var\(--wp--preset--font-family--' . $role . '\)(?:, (?:sans-serif|monospace))?$/', $value ) ) {
 			++$roles;
 		} elseif ( 'var(--wp--custom--font-family--brand)' === $value ) {
 			$brand[] = $name;
@@ -43,15 +44,15 @@ foreach ( $files as $file ) {
 		}
 	}
 }
-ok( $roles > 100, "$roles font values read the heading or the body role" );
+ok( $roles > 100, "$roles font values read a role: " . implode( ', ', $slugs ) );
 ok( array() === $typed, 'no stylesheet names a font itself' . ( $typed ? ' (' . count( $typed ) . "):\n  " . implode( "\n  ", array_slice( $typed, 0, 12 ) ) : '' ) );
 $set = 0; $named = array();
 foreach ( array( "$root/theme.json", ...glob( "$root/styles/{,*/}*.json", GLOB_BRACE ) ) as $file ) {
 	$styles = json_decode( (string) file_get_contents( $file ), true )['styles'] ?? array();
-	array_walk_recursive( $styles, static function ( $value, $key ) use ( $file, &$set, &$named ) {
+	array_walk_recursive( $styles, static function ( $value, $key ) use ( $file, $role, &$set, &$named ) {
 		if ( 'fontFamily' !== $key ) { return; }
 		++$set;
-		if ( ! preg_match( '/^var(?:\(--wp--preset--font-family--(?:heading|body)\)|:preset\|font-family\|(?:heading|body))$/', $value ) ) { $named[] = basename( $file ) . ": $value"; }
+		if ( ! preg_match( '/^var(?:\(--wp--preset--font-family--' . $role . '\)|:preset\|font-family\|' . $role . ')$/', $value ) ) { $named[] = basename( $file ) . ": $value"; }
 	} );
 }
 ok( $set > 0 && array() === $named, "$set fonts in the styles of theme.json and the looks read a role" . ( $named ? ', not: ' . implode( ' | ', $named ) : '' ) );
