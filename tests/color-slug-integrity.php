@@ -55,7 +55,7 @@ foreach ( (array) glob( $theme_root . '/styles/*.json' ) as $variation ) {
 	foreach ( ( $var_json['settings']['color']['palette'] ?? array() ) as $entry ) {
 		$var_pal[] = $entry['slug'];
 	}
-	ok( $var_pal === $palette, basename( $variation ) . ' palette slugs match theme.json (single source of truth holds)' );
+	ok( $var_pal === $palette, basename( $variation ) . ' lists every color of the palette of theme.json, in the same order, so the contrast suites measure this look' );
 }
 
 // ── Collect every named-color reference in block markup ──
