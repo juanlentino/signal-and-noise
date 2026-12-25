@@ -604,8 +604,12 @@ foreach ( array( 'hover', 'focus-visible' ) as $state ) {
 // The button takes its colors from theme.json, and a look can give it others.
 $button_of = static fn( $file ) => json_decode( (string) file_get_contents( __DIR__ . "/../$file" ), true )['styles']['elements']['button'] ?? array();
 $sources   = sn_theme_all_palettes();
-// The panel in light, then in dark, as critical.css sets it.
-preg_match_all( '/--sn-panel:\s*([^;]+);/', (string) file_get_contents( __DIR__ . '/../assets/css/critical.css' ), $panels );
+// The panel, as critical.css sets it in each block.
+$crit   = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( __DIR__ . '/../assets/css/critical.css' ) );
+$panels = array();
+foreach ( array( 'light' => ':root {', 'dark' => ':root[data-theme="dark"] {' ) as $side => $block ) {
+	$panels[ $side ] = preg_match( '/' . preg_quote( $block, '/' ) . '[^}]*--sn-panel:\s*([^;]+);/', $crit, $m ) ? $m[1] : '';
+}
 foreach ( snt_test_looks() as $label => $pal ) {
 	$button = array_replace_recursive( $button_of( 'theme.json' ), $button_of( $sources[ substr( $label, 0, strrpos( $label, ' in ' ) ) ]['source'] ) );
 	$hover  = array_map(
@@ -616,7 +620,7 @@ foreach ( snt_test_looks() as $label => $pal ) {
 	cb_gte( 2 === count( $hover ) ? snt_test_contrast_ratio( ...$hover ) : 0, 4.5, "a button on hover: $label" );
 	$pair = preg_grep( '/^[0-9a-f]{6}$/', array( $pal['accent-fill-text'] ?? '', $pal['accent-fill'] ?? '' ) );
 	cb_gte( 2 === count( $pair ) ? snt_test_contrast_ratio( ...$pair ) : 0, 4.5, "the text on the accent fill: $label" );
-	$row = preg_grep( '/^[0-9a-f]{6}$/', array( $pal['accent-fill'] ?? '', snt_test_norm_hex( $panels[1][ (int) str_ends_with( $label, 'dark' ) ] ?? '' ) ) );
+	$row = preg_grep( '/^[0-9a-f]{6}$/', array( $pal['accent-fill'] ?? '', snt_test_norm_hex( $panels[ substr( $label, strrpos( $label, ' ' ) + 1 ) ] ) ) );
 	cb_gte( 2 === count( $row ) ? snt_test_contrast_ratio( ...$row ) : 0, 3.0, "the accent fill on the panel of the command palette, where it alone marks the selected row: $label" );
 }
 
