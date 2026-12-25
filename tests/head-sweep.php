@@ -172,6 +172,15 @@ require __DIR__ . '/../inc/assets-frontend.php';
 
 require_once __DIR__ . '/lib/wp-inline-script.php';
 snt_require_wp_inline_script();
+/** What the site serves: two grounds that stand in no file. */
+function wp_get_global_settings( $path ) {
+	return array(
+		'color/palette'     => array( 'theme' => array( array( 'slug' => 'void', 'color' => '#ffffff' ) ), 'custom' => array( array( 'slug' => 'void', 'color' => '#FAFBFC' ) ) ),
+		'custom/color/dark' => array( 'void' => '#0B0C0D' ),
+	)[ implode( '/', $path ) ];
+}
+require __DIR__ . '/../inc/abilities-diagnostics-design-tokens-helpers.php';
+require __DIR__ . '/../inc/palettes.php';
 require __DIR__ . '/../inc/dark-mode.php';
 
 // 2026-11-10: one @font-face source. Core prints theme.json's fontFace through
@@ -220,31 +229,13 @@ ok( strpos( $head1, 'favicon-32' ) === false && strpos( $head1, 'app-icon-180' )
 ok( strpos( $head1, 'favicon.svg' ) < strpos( $head1, 'favicon.ico' ), 'A4: the SVG icon is listed before the .ico fallback' );
 ok( 3 === preg_match_all( '/assets\/brand\/(?:favicon\.svg|favicon\.ico|apple-touch-icon\.png)\?ver=[^"]+/', $head1 ), 'A4: all three icon URLs carry ?ver= (a favicon cache is keyed on the URL and outlives page purges)' );
 
-// ── 3. Drift guard: each meta MUST equal the GROUND of its own palette ──
-// Pinned to the RELATIONSHIP, not to a literal. A hardcoded '#0a0a0a' here
-// would freeze today's value as correct and keep passing after the palette
-// moved — the failure mode this repo has hit before with a pinned URL.
-$theme_json = json_decode( (string) file_get_contents( realpath( __DIR__ . '/..' ) . '/theme.json' ), true );
-$light_ground = '';
-foreach ( ( $theme_json['settings']['color']['palette'] ?? array() ) as $c ) {
-	if ( 'void' === ( $c['slug'] ?? '' ) ) {
-		$light_ground = strtolower( $c['color'] );
-	}
-}
-ok( '' !== $light_ground, 'theme.json `void` slug resolves (the light ground)' );
-ok( strpos( $head1, 'content="' . $light_ground . '" media="(prefers-color-scheme: light)"' ) !== false,
-	'the light theme-color IS theme.json `void` — the page ground, not the accent' );
-
-// The dark ground comes from the shipped CSS, for the same reason.
-$crit = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( realpath( __DIR__ . '/..' ) . '/assets/css/critical.css' ) );
-$dark_ground = '';
-if ( preg_match( '/:root\[data-theme="dark"\]\s*\{[^}]*?--wp--preset--color--void\s*:\s*(#[0-9a-f]{3,6})/is', $crit, $m ) ) {
-	$dark_ground = strtolower( $m[1] );
-}
-ok( '' !== $dark_ground, 'the dark `void` token resolves from critical.css' );
-ok( strpos( $head1, 'content="' . $dark_ground . '" media="(prefers-color-scheme: dark)"' ) !== false,
-	'the dark theme-color IS the dark `void` token — browser chrome matches the page under it' );
-ok( $light_ground !== $dark_ground, 'the two grounds actually differ (a copy-paste slip would make both metas identical)' );
+// ── 3. Each meta is the GROUND the site serves on its side ──
+// The stub at the top serves two grounds that no file has: the light one as the
+// saved copy of a look, the dark one from settings.custom.color.dark.
+ok( strpos( $head1, 'content="#fafbfc" media="(prefers-color-scheme: light)"' ) !== false,
+	'the light theme-color is the served `void`, the saved copy before theme.json' );
+ok( strpos( $head1, 'content="#0b0c0d" media="(prefers-color-scheme: dark)"' ) !== false,
+	'the dark theme-color is settings.custom.color.dark.void' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

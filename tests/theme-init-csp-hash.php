@@ -37,6 +37,7 @@ require __DIR__ . '/lib/wp-inline-script.php';
 snt_require_wp_inline_script();
 
 $src = (string) file_get_contents( __DIR__ . '/../inc/dark-mode.php' );
+require __DIR__ . '/lib/served-settings.php';
 require __DIR__ . '/../inc/dark-mode.php';
 
 $head = '';

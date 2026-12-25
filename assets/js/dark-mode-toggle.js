@@ -27,14 +27,17 @@ import { store } from '@wordpress/interactivity';
 
 const KEY = 'sn-theme'; // Mirrors SN_THEME_STORAGE_KEY in inc/dark-mode.php.
 
-// Mirrors the two literals in inc/dark-mode.php's theme-color metas. Both
-// metas are media-gated on the OS scheme, not on data-theme — a reader who
-// toggles against their OS scheme would otherwise get browser chrome that
-// still followed the OS (#333). Updating BOTH metas' values to the chosen
+// The two colors that inc/dark-mode.php prints, read here before syncChrome()
+// writes over them. Both metas are media-gated on the OS scheme, not on
+// data-theme: a reader who toggles against their OS scheme would otherwise get
+// browser chrome that follows the OS. Updating BOTH metas' values to the chosen
 // theme (rather than adding a third, un-media'd meta) keeps the two-meta
 // shape tests/head-sweep.php pins exactly as it is. The favicon is not
 // touched: it is one SVG that inverts on the OS scheme by itself.
-const CHROME_COLOR = { dark: '#0a0a0a', light: '#ffffff' };
+const CHROME_COLOR = {};
+document.querySelectorAll( 'meta[name="theme-color"]' ).forEach( ( meta ) => {
+	CHROME_COLOR[ ( meta.getAttribute( 'media' ) || '' ).includes( 'dark' ) ? 'dark' : 'light' ] = meta.getAttribute( 'content' );
+} );
 
 /** Storage can throw (Safari private mode, disabled cookies). Never fatal. */
 function read() {

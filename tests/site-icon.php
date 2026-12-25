@@ -31,6 +31,7 @@ function get_site_icon_url( $size ) { return empty( $GLOBALS['__icon'] ) ? '' : 
 
 require_once __DIR__ . '/lib/wp-inline-script.php';
 snt_require_wp_inline_script();
+require __DIR__ . '/lib/served-settings.php';
 require __DIR__ . '/../inc/dark-mode.php';
 
 // core's wp_site_icon(), verbatim from wp-includes/general-template.php (7.1.4; identical in 7.2.0).
