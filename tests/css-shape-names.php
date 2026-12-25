@@ -52,7 +52,7 @@ function typed_in_json( array $node, $path ) {
 		if ( 'outline' === $key ) { continue; } // The focus ring.
 		if ( is_array( $value ) ) {
 			$typed = array_merge( $typed, typed_in_json( $value, "$path $key" ) );
-		} elseif ( in_array( $key, array( 'width', 'radius', 'textTransform', 'fontWeight', 'lineHeight', 'letterSpacing' ), true ) && '0' !== $value && ! preg_match( '/^var[(:]/', $value ) ) {
+		} elseif ( in_array( $key, array( 'width', 'radius', 'textTransform', 'fontWeight', 'lineHeight', 'letterSpacing' ), true ) && ( 'width' !== $key || '0' !== $value ) && ! preg_match( '/^var[(:]/', $value ) ) {
 			$typed[] = "$path { $key: $value }";
 		}
 	}
