@@ -203,7 +203,10 @@
 				"snug": 1.6,
 				"loose": 1.8,
 				"flat": 1,
-				"display": 1.02
+				"display": 1.02,
+				"headline": 0.95,
+				"title": 1.05,
+				"titleSmall": 1.15
 			},
 			"letterSpacing": {
 				"tight": "-0.02em",
@@ -211,7 +214,9 @@
 				"snug": "-0.01em",
 				"displayTight": "-0.03em",
 				"label": "0.14em",
-				"labelWide": "0.18em"
+				"labelWide": "0.18em",
+				"title": "-0.005em",
+				"titleWide": "0.02em"
 			},
 			"air": {
 				"xxs": "clamp(0.85rem, 1.6vw, 1.15rem)",

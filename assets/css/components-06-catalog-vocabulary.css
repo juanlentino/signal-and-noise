@@ -139,7 +139,7 @@
 	margin: 0;
 	font-size: clamp(1.35rem, 2.2vw, 1.75rem); /* not a step: clamp(1.35rem, 2.2vw, 1.75rem) is its own value, the /index row title's */
 	font-weight: var(--wp--custom--font-weight--heading);
-	line-height: 1.05;
+	line-height: var(--wp--custom--line-height--title);
 	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--wp--preset--color--bone);
 }
@@ -147,7 +147,7 @@
 	margin: 0;
 	max-width: 60ch;
 	font-size: 0.9rem;
-	line-height: 1.7;
+	line-height: var(--wp--custom--line-height--normal);
 	color: var(--wp--preset--color--rust);
 }
 
@@ -211,14 +211,14 @@
 .sn-side-title {
 	margin: 0.5rem 0;
 	font-size: clamp(2.75rem, 5.4vw, 5rem); /* not a step: the mid display size the two sides share */
-	line-height: 0.95;
+	line-height: var(--wp--custom--line-height--headline);
 	color: var(--wp--preset--color--bone);
 }
 .sn-side-line {
 	margin: 0 0 var(--wp--custom--air--xs);
 	max-width: 46ch;
 	font-size: 0.9rem;
-	line-height: 1.7;
+	line-height: var(--wp--custom--line-height--normal);
 	color: var(--wp--preset--color--rust);
 }
 .sn-tracks {
@@ -262,7 +262,7 @@
 		position: absolute;
 		inset-inline-end: 0;
 		top: 0.6rem;
-		line-height: 1.8;
+		line-height: var(--wp--custom--line-height--loose);
 	}
 }
 .sn-side-go {

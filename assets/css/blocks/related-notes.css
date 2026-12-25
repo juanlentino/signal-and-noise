@@ -123,8 +123,8 @@
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: clamp(1.35rem, 2vw, 1.75rem); /* not a step: clamp(1.35rem, 2vw, 1.75rem) is its own value; the nearest type token, font-size--page-section-label, would move it 9px */
-	line-height: 1.05;
-	letter-spacing: -0.005em;
+	line-height: var(--wp--custom--line-height--title);
+	letter-spacing: var(--wp--custom--letter-spacing--title);
 	margin: 0;
 }
 .sn-related-notes .sn-notes-row-title a,

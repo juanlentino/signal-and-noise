@@ -17,6 +17,8 @@
 	--wp--custom--font-weight--heading: 400;
 	--wp--custom--letter-spacing--label: 0.14em;
 	--wp--custom--letter-spacing--label-wide: 0.18em;
+	--wp--custom--letter-spacing--title-wide: 0.02em;
+	--wp--custom--line-height--headline: 0.95;
 }
 
 .sn-now-page {
@@ -39,8 +41,8 @@
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: var(--wp--custom--font-size--page-headline);
-	line-height: 0.95;
-	letter-spacing: -0.01em;
+	line-height: var(--wp--custom--line-height--headline);
+	letter-spacing: var(--wp--custom--letter-spacing--snug);
 	color: var(--wp--preset--color--bone);
 	margin: 0;
 }
@@ -84,8 +86,8 @@
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: var(--wp--custom--font-size--page-section-label);
-	line-height: 0.95;
-	letter-spacing: 0.02em;
+	line-height: var(--wp--custom--line-height--headline);
+	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
 	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--wp--preset--color--bone);
 	margin: 0;

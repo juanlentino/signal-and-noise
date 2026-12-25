@@ -375,7 +375,7 @@ p.has-rust-color a:not(.wp-element-button),
 	height: 64px;
 	font-family: var(--wp--custom--font-family--brand);
 	font-size: clamp(2rem, 10vw, 2.875rem); /* not a step: the wordmark's own size, 32px at 320 to 46px from 460 up; no air or page token is near it, pageHeadline is 48-112px */
-	line-height: 1;
+	line-height: var(--wp--custom--line-height--flat);
 	/* 0.04em, not the lockup's `wide` 0.15em: at wide the name cannot hold one
 	   header row on a phone at any readable size (docs/BRAND.md). */
 	letter-spacing: 0.04em;
@@ -688,7 +688,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 .sn-home-latest__t {
 	font-family: var(--wp--preset--font-family--heading);
 	font-size: 1.15rem;
-	letter-spacing: 0.02em;
+	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
 	color: var(--wp--preset--color--bone);
 }
 @media (hover: hover) {

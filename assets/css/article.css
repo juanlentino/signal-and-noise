@@ -285,7 +285,7 @@
 	top: 0;
 	/* line-height 1 keeps the 1.5rem numeral's baseline near the first
 	   text line's — the inherited 1.5 would push it ~0.4rem below. */
-	line-height: 1;
+	line-height: var(--wp--custom--line-height--flat);
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 1.5rem;
 	font-weight: 600;
@@ -557,8 +557,8 @@
 	font-family: var(--wp--preset--font-family--heading);
 	font-size: 1.5rem;
 	font-weight: var(--wp--custom--font-weight--heading);
-	letter-spacing: 0.02em;
-	line-height: 1.15;
+	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
+	line-height: var(--wp--custom--line-height--title-small);
 }
 
 @media (hover: hover) {

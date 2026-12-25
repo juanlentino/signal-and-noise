@@ -80,7 +80,7 @@
 	min-width: 0;
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
-	line-height: 1.6;
+	line-height: var(--wp--custom--line-height--snug);
 	letter-spacing: 0.02em;
 	overflow-wrap: anywhere;
 }

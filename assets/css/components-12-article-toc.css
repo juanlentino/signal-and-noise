@@ -168,7 +168,7 @@
 }
 @media (max-width: 480px) {
 	/* TOC: tighten + allow hyphenation so long headings don't overflow the ~240px rail. */
-	.sn-article-toc__list { line-height: 1.6; hyphens: auto; }
+	.sn-article-toc__list { line-height: var(--wp--custom--line-height--snug); hyphens: auto; }
 }
 
 
@@ -185,7 +185,7 @@
 	font-weight: var(--wp--custom--font-weight--medium);
 	letter-spacing: var(--wp--custom--letter-spacing--label);
 	text-transform: var(--wp--custom--text-case--label);
-	line-height: 1;
+	line-height: var(--wp--custom--line-height--flat);
 	vertical-align: middle;
 	min-width: 24px;
 	min-height: 24px;

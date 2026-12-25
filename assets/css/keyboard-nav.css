@@ -78,7 +78,7 @@
 	margin: 0 0 1rem;
 	font-family: var(--wp--preset--font-family--heading);
 	font-size: 1.4rem;
-	line-height: 1;
+	line-height: var(--wp--custom--line-height--flat);
 	letter-spacing: 0.04em;
 	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--sn-panel-ink);

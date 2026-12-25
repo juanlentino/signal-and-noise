@@ -107,8 +107,8 @@
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: clamp(1.4rem, 2.4vw, 1.9rem);
-	line-height: 1;
-	letter-spacing: -0.005em;
+	line-height: var(--wp--custom--line-height--flat);
+	letter-spacing: var(--wp--custom--letter-spacing--title);
 	margin: 0 0 0.65rem;
 	color: var(--wp--preset--color--bone);
 }
@@ -207,8 +207,8 @@
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: clamp(1.05rem, 1.5vw, 1.25rem);
-	line-height: 1.15;
-	letter-spacing: -0.005em;
+	line-height: var(--wp--custom--line-height--title-small);
+	letter-spacing: var(--wp--custom--letter-spacing--title);
 	margin: 0;
 	color: var(--wp--preset--color--bone);
 }

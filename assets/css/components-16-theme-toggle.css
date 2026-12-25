@@ -31,7 +31,7 @@
 	color: var(--wp--preset--color--bone);
 	font-family: var(--wp--preset--font-family--heading);
 	font-size: var(--wp--custom--font-size--micro);
-	line-height: 1;
+	line-height: var(--wp--custom--line-height--flat);
 	letter-spacing: 0.08em;
 	text-transform: var(--wp--custom--text-case--heading);
 	cursor: pointer;

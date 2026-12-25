@@ -19,6 +19,10 @@
 	--wp--custom--font-weight--heading: 400;
 	--wp--custom--letter-spacing--label: 0.14em;
 	--wp--custom--letter-spacing--label-wide: 0.18em;
+	--wp--custom--letter-spacing--title: -0.005em;
+	--wp--custom--letter-spacing--title-wide: 0.02em;
+	--wp--custom--line-height--headline: 0.95;
+	--wp--custom--line-height--title: 1.05;
 }
 
 .sn-index-page {
@@ -41,8 +45,8 @@
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: var(--wp--custom--font-size--page-headline);
-	line-height: 0.95;
-	letter-spacing: -0.01em;
+	line-height: var(--wp--custom--line-height--headline);
+	letter-spacing: var(--wp--custom--letter-spacing--snug);
 	color: var(--wp--preset--color--bone);
 	margin: 0;
 }
@@ -79,7 +83,7 @@
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: var(--wp--custom--font-size--page-section-label);
-	letter-spacing: 0.02em;
+	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
 	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--wp--preset--color--bone);
 	margin: 0;
@@ -134,8 +138,8 @@
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: clamp(1.35rem, 2.2vw, 1.75rem); /* not a step: clamp(1.35rem, 2.2vw, 1.75rem) is its own value; the nearest type token, font-size--page-section-label, would move it 8px */
-	line-height: 1.05;
-	letter-spacing: -0.005em;
+	line-height: var(--wp--custom--line-height--title);
+	letter-spacing: var(--wp--custom--letter-spacing--title);
 	margin: 0;
 }
 .sn-index-row-title a {
