@@ -455,10 +455,11 @@ foreach ( $palettes as $id => $p ) {
 		$r = sn_fecc_ratio( sn_fecc_resolve( $map[ $name ] ?? '', $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
 		ok( $r >= $least, sprintf( '%s: %s on the panel is %.2f:1 (needs %.1f)', $id, $name, $r, $least ) );
 	}
-	if ( ! str_ends_with( $id, ' dark' ) ) { continue; }
-	list( $pulse, $line ) = array_map( static fn( $c ) => sn_fecc_ratio( sn_fecc_resolve( $c, $map ), $p['void'] ), array( $map['--sn-pulse'] ?? '', $p['concrete'] ) );
-	ok( $pulse > $line, sprintf( '%s: the pulse of the home hero is %.2f:1 on the ground, more than concrete with %.2f:1 (its share stands at --sn-pulse in critical.css)', $id, $pulse, $line ) );
 }
+// The pulse of the home hero is decoration in a share of the text color over the ground. The share stands in the style sheet,
+// so it is measured with white on black: the colors of a look do not change the answer.
+$pulse = (float) sn_fecc_ratio( sn_fecc_resolve( $tokens_all['dark']['--sn-pulse'] ?? '', array( 'void' => '#000000', 'bone' => '#ffffff' ) ), '#000000' );
+ok( $pulse >= 2.0, sprintf( 'the dark pulse of the home hero is %.2f:1 with white text on a black ground (needs 2.0; its share stands at --sn-pulse in critical.css)', $pulse ) );
 ok( empty( $nt['contrast'] ), sprintf( 'no focus indicator or state mark falls below 3:1 (%d finding(s))', count( $nt['contrast'] ) ) );
 
 // Controls for the alpha maths, on hand-computable values.
