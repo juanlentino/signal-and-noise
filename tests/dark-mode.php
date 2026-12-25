@@ -425,7 +425,7 @@ foreach ( $schemes as $name => $decls ) {
 }
 
 // And no panel descendant may draw its text from the PAGE palette. `void` and
-// `asphalt` are page colours; on a panel they mean nothing. The selected row
+// `asphalt` are page colors; on a panel they mean nothing. The selected row
 // and the key caps stand on the accent fill and read the text made for it.
 foreach ( array( 'assets/css/command-palette.css', 'assets/css/keyboard-nav.css' ) as $rel ) {
 	$css = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( $root . '/' . $rel ) );

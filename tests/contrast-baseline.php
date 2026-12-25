@@ -150,7 +150,7 @@ function snt_test_all_palettes() {
  * settings.custom.color beside the palette. Dark mode replaces the palette of
  * a look. The names stay the look's own.
  *
- * @return array<string, array<string,string>> label => (name => normalised hex)
+ * @return array<string, array<string,string>> label => (name => normalized hex)
  */
 function snt_test_looks() {
 	require_once __DIR__ . '/lib/custom-colors.php';
