@@ -175,6 +175,21 @@ foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/
 }
 ha_eq( array(), $bare, 'every line has a unit, also 0px' );
 
+// ─── The size of small labels ──────────────────────────────────────────
+// Some rules read these sizes with no floor of their own, among them the command, theme
+// and language buttons. So the value itself is 11px at least, at 16px for 1rem.
+echo "\nTest: the label sizes of theme.json and of every look are 11px at least\n";
+$small = array();
+foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/}*.json', GLOB_BRACE ) ) as $path ) {
+	$set   = json_decode( (string) file_get_contents( $path ), true )['settings'] ?? array();
+	$sizes = array_column( $set['typography']['fontSizes'] ?? array(), 'size', 'slug' ) + ( $set['custom']['fontSize'] ?? array() );
+	foreach ( array_intersect_key( $sizes, array( 'micro' => 1, 'eyebrow' => 1, 'eyebrow-lg' => 1 ) ) as $name => $size ) {
+		$px = preg_match( '/^(?:clamp\()?([\d.]+)(px|rem)\b/', $size, $m ) ? (float) $m[1] * ( 'rem' === $m[2] ? 16 : 1 ) : 0;
+		if ( $px < 11 ) { $small[] = basename( $path ) . ": $name is $size"; }
+	}
+}
+ha_eq( array(), $small, 'micro, eyebrow and eyebrow-lg are 11px at least, written in px or rem' );
+
 // ─── Removed variations stay removed ───────────────────────────────────
 // A vestigial variation is not inert: WordPress offers every file in
 // /styles in the FSE switcher, so an unmaintained one is a palette any
