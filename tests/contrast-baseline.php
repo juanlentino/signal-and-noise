@@ -632,7 +632,8 @@ foreach ( snt_test_looks() as $label => $pal ) {
 	$pair = preg_grep( '/^[0-9a-f]{6}$/', array( $pal['accent-fill-text'] ?? '', $pal['accent-fill'] ?? '' ) );
 	cb_gte( 2 === count( $pair ) ? snt_test_contrast_ratio( ...$pair ) : 0, 4.5, "the text on the accent fill: $label" );
 	$row = preg_grep( '/^[0-9a-f]{6}$/', array( $pal['accent-fill'] ?? '', snt_test_norm_hex( $panels[ substr( $label, strrpos( $label, ' ' ) + 1 ) ] ) ) );
-	cb_gte( 2 === count( $row ) ? snt_test_contrast_ratio( ...$row ) : 0, 3.0, "the accent fill on the panel of the command palette, where it alone marks the selected row: $label" );
+	$row = 2 === count( $row ) ? snt_test_contrast_ratio( ...$row ) : 0;
+	cb_gte( $row, 3.0, "the accent fill on the panel of the command palette, where it alone marks the selected row: $label" . ( $row < 3.0 ? '. Give accent-fill a lighter color in settings.custom.color, with a text that reads on it, or change --sn-panel in assets/css/critical.css' : '' ) );
 }
 
 /* WordPress offers every .json file below styles/ as a look, in any folder,
