@@ -1,11 +1,10 @@
 <?php
 /**
  * Guard: the site uses a two-track width system. Every constrained-layout width
- * in every page template sits at exactly the reading track (760px) or the wide
- * track (1400px), and theme.json declares those two as the global contentSize /
- * wideSize. Single-column prose stays at the 760px reading measure; galleries,
- * card grids, credibility strips, timelines, multi-column media and the hero use
- * the 1400px wide track.
+ * in every page template sits at exactly the reading track or the wide track, and
+ * theme.json declares those two as the global contentSize / wideSize. Single-column
+ * prose stays at the reading track; galleries, card grids, credibility strips,
+ * timelines, multi-column media and the hero use the wide track.
  *
  * Fails if an ad-hoc width (the old 600/680/700/720/800/900/1000/1100 scatter)
  * creeps back in — the whole point of the system is that there are only two.
@@ -35,15 +34,15 @@ function ok( $c, $m ) {
 }
 
 $root         = __DIR__ . '/..';
-$reading      = '760px';
-$wide         = '1600px'; // 14.1.0: one wider shared page track (owner, 2026-09-22)
-$allowed      = array( $reading, $wide );
 
 // ── theme.json declares the two tracks ───────────────────────────────
-$tj     = json_decode( (string) file_get_contents( "$root/theme.json" ), true );
-$layout = $tj['settings']['layout'] ?? array();
-ok( ( $layout['contentSize'] ?? '' ) === $reading, "theme.json contentSize is the reading track ($reading)" );
-ok( ( $layout['wideSize'] ?? '' ) === $wide, "theme.json wideSize is the wide track ($wide)" );
+// Their values of today are in tests/look-of-today.php.
+$tj      = json_decode( (string) file_get_contents( "$root/theme.json" ), true );
+$layout  = $tj['settings']['layout'] ?? array();
+$reading = (string) ( $layout['contentSize'] ?? '' );
+$wide    = (string) ( $layout['wideSize'] ?? '' );
+$allowed = array( $reading, $wide );
+ok( (float) $reading > 0 && (float) $wide > (float) $reading, "theme.json has a reading track ($reading) and a wider one ($wide)" );
 
 // ── Every template contentSize override is on a track ────────────────
 $offenders = array();
@@ -132,7 +131,7 @@ $mw_pages = array(
 	'now.css'           => array( '.sn-now-page', 'var(--wp--custom--page-track)' ),
 	'index.css'         => array( '.sn-index-page', '60rem' ),
 	'accessibility.css' => array( '.sn-a11y-page', '60rem' ),
-	// The reading track (theme.json contentSize, pinned to 760px above), by its token.
+	// The reading track (theme.json contentSize), by its token.
 	'workflow.css'      => array( '.sn-workflow-page', 'var(--wp--style--global--content-size)' ),
 );
 foreach ( $mw_pages as $f => $pair ) {
@@ -170,18 +169,18 @@ ok( ! str_contains( $gpad, '--sn-gutter' ), "theme.json padPage has its own side
 $pcrit = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( "$root/assets/css/critical.css" ) );
 ok( 1 === preg_match( '/body\.page main \.entry-content > \.is-layout-constrained > :where\(:not\(\.alignleft\):not\(\.alignright\):not\(\.alignfull\)\)\s*\{\s*max-width:\s*var\(--wp--custom--page-track\)\s*!important;/', $pcrit ), 'critical.css lifts the editor-built pages\' own 1320px to the shared track, scoped to body.page' );
 ok( ! preg_match( '/body\.page[^{]*\{[^}]*margin-(left|right):\s*0/', $pcrit ), 'and never pins them left: core keeps centring them' );
-// custom.pageTrack widens the frame only where the screen can afford it: exactly the
-// old 1320px up to a 1720px screen (so every laptop keeps its margins), then growing
-// to wideSize. Evaluated here at real widths, not trusted as a string.
+// custom.pageTrack widens the frame only where the screen can afford it: one width
+// up to a certain screen (so every laptop keeps its margins), then growing to
+// wideSize. Evaluated here at real widths, not trusted as a string.
 $ptrack = (string) ( json_decode( (string) file_get_contents( "$root/theme.json" ), true )['settings']['custom']['pageTrack'] ?? '' );
 $pwide  = (float) $wide;
 $track_at = static function ( $vw ) use ( $ptrack, $pwide ) {
 	return preg_match( '/^max\((\d+)px, min\(var\(--wp--style--global--wide-size\), 100vw - (\d+)px\)\)$/', $ptrack, $m ) ? max( (float) $m[1], min( $pwide, $vw - (float) $m[2] ) ) : null;
 };
 ok( null !== $track_at( 1440 ), "custom.pageTrack has the expected shape ($ptrack)" );
-foreach ( array( 1024 => 1320, 1440 => 1320, 1720 => 1320, 1800 => 1400, 2000 => 1600, 2560 => 1600 ) as $vw => $want ) {
-	ok( $want === (int) $track_at( $vw ), "page track at a {$vw}px screen is {$want}px (got " . var_export( $track_at( $vw ), true ) . ')' );
-}
+$floor = (int) $track_at( 0 );
+ok( $floor === (int) $track_at( 1024 ) && $floor === (int) $track_at( 1440 ), "the page track is {$floor}px on a tablet and a laptop" );
+ok( max( $floor, (int) $pwide ) === (int) $track_at( 5000 ), 'and grows to wideSize on a large screen (' . var_export( $track_at( 5000 ), true ) . ')' );
 
 // 14.1.1: /resume uses the frame. The summary and the credentials box get a
 // real gutter (core's was 10.7px), and from 1440px each entry's bullets set in

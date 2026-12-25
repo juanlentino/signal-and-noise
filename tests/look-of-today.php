@@ -15,6 +15,7 @@ function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m
 $today = array(
 	'fontFamilies'  => array( 'heading' => "'Bebas Neue', Impact, sans-serif", 'body' => "'DM Mono', 'Courier New', monospace" ),
 	'fontSizes'     => array( 'eyebrow' => '0.75rem', 'eyebrow-lg' => '0.85rem', 'prose' => '1rem', 'caption' => '0.9rem', 'reading' => '0.9rem', 'nav' => '1.125rem', 'prose-lg' => '1.15rem' ),
+	'layout'        => array( 'contentSize' => '760px', 'wideSize' => '1600px', 'pageTrack' => 'max(1320px, min(var(--wp--style--global--wide-size), 100vw - 400px))' ),
 	'line'          => array( 'thin' => '1px', 'medium' => '2px', 'thick' => '3px' ),
 	'focus'         => array( 'ring' => '2px' ),
 	'motion'        => array( 'quick' => '0.15s', 'normal' => '0.2s', 'slow' => '0.3s', 'image' => '0.5s' ),
@@ -40,7 +41,7 @@ $today = array(
 	),
 );
 $settings = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/theme.json' ), true )['settings'];
-$now_all  = array( 'fontFamilies' => array_column( $settings['typography']['fontFamilies'], 'fontFamily', 'slug' ), 'fontSizes' => array_column( $settings['typography']['fontSizes'], 'size', 'slug' ) ) + $settings['custom'];
+$now_all  = array( 'fontFamilies' => array_column( $settings['typography']['fontFamilies'], 'fontFamily', 'slug' ), 'fontSizes' => array_column( $settings['typography']['fontSizes'], 'size', 'slug' ) ) + array( 'layout' => $settings['layout'] + array( 'pageTrack' => $settings['custom']['pageTrack'] ?? null ) ) + $settings['custom'];
 foreach ( $today as $group => $values ) {
 	foreach ( $values as $name => $value ) {
 		$now = $now_all[ $group ][ $name ] ?? null;
