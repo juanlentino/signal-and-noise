@@ -70,7 +70,7 @@ $doc = (string) file_get_contents( $root . '/docs/ACCESSIBILITY.md' );
 foreach ( $tables as $name => $table ) {
 	$there = str_contains( $doc, $table );
 	ok( $there, "the document has the table of `$name`" );
-	if ( ! $there ) { echo "\nPaste this table over the one of `$name` in docs/ACCESSIBILITY.md:\n\n$table\n"; }
+	if ( ! $there ) { echo "\nPaste this table into docs/ACCESSIBILITY.md, over the one of `$name` if there is one:\n\n$table\n"; }
 }
 ok( count( $tables ) * count( ROWS ) === preg_match_all( '/^\| `[a-z -]+` \| `[a-z]+` \| `[a-z]+` \| `#/m', $doc ), 'and no row of another palette' );
 
