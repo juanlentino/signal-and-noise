@@ -10,6 +10,8 @@
 /* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
 :where(:root) {
 	--wp--custom--line--medium: 2px;
+	--wp--custom--text-case--label: uppercase;
+	--wp--custom--text-case--heading: uppercase;
 }
 
 .sn-a11y-page {
@@ -24,7 +26,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	margin: 0 0 1rem;
 }
@@ -55,7 +57,7 @@
 	font-weight: 400;
 	font-size: var(--wp--custom--font-size--page-section-label);
 	letter-spacing: 0.02em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--wp--preset--color--bone);
 	padding-bottom: 0.6rem;
 	border-bottom: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);

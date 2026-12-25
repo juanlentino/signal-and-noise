@@ -61,7 +61,7 @@
 	line-height: 1;
 	margin-top: 0.35rem;
 	padding: 0.2rem 0.4rem;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 }
 
 /* v11.11.1 — the brow this filter CREATES on a page that had none

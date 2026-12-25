@@ -250,7 +250,7 @@ foreach ( $variations as $name => $expect ) {
 	}
 }
 
-// 9. The eyebrow pair carries the shared letter-spacing token and uppercase.
+// 9. The eyebrow pair carries the shared letter-spacing token and the case of a label.
 //    They share one token, so the 21 eyebrow sites cannot drift apart again.
 foreach ( array( 'eyebrow', 'eyebrow-lg' ) as $name ) {
 	$path = "$theme_root/styles/blocks/$name.json";
@@ -258,7 +258,7 @@ foreach ( array( 'eyebrow', 'eyebrow-lg' ) as $name ) {
 	$typo = $v['styles']['typography'] ?? array();
 	ok( ( $typo['letterSpacing'] ?? '' ) === 'var:custom|letter-spacing|wide',
 		"$name uses the shared letterSpacing.wide token" );
-	ok( ( $typo['textTransform'] ?? '' ) === 'uppercase', "$name is uppercase" );
+	ok( ( $typo['textTransform'] ?? '' ) === 'var:custom|text-case|label', "$name reads the case of a label" );
 }
 
 // 10. The four block styles the PHP module registered are partials now (#390).

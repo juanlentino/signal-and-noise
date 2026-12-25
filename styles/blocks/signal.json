@@ -46,7 +46,7 @@
 					"fontStyle": "normal",
 					"fontWeight": "400",
 					"fontSize": "max(0.75rem,11px)",
-					"textTransform": "uppercase",
+					"textTransform": "var:custom|text-case|label",
 					"letterSpacing": "0.08em"
 				},
 				"css": "display:block"

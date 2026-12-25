@@ -82,7 +82,7 @@ if ( is_array( $caption ) ) {
 	tje_ok( is_array( $ctypo ), 'caption.typography is an object' );
 	tje_eq( $ctypo['fontFamily'] ?? null, $mono_family, 'caption.typography.fontFamily is the mono (body) family' );
 	tje_eq( $ctypo['fontSize'] ?? null, $font_size, 'caption.typography.fontSize honours the 11px floor' );
-	tje_eq( $ctypo['textTransform'] ?? null, 'uppercase', 'caption.typography.textTransform is uppercase' );
+	tje_eq( $ctypo['textTransform'] ?? null, 'var(--wp--custom--text-case--label)', 'caption.typography.textTransform reads the case of a label' );
 	tje_ok(
 		isset( $ctypo['letterSpacing'] ) && '' !== (string) $ctypo['letterSpacing'],
 		'caption.typography.letterSpacing is tracked (non-empty)'
@@ -99,7 +99,7 @@ if ( is_array( $cite ) ) {
 	tje_ok( is_array( $ctypo ), 'cite.typography is an object' );
 	tje_eq( $ctypo['fontFamily'] ?? null, $mono_family, 'cite.typography.fontFamily is the mono (body) family' );
 	tje_eq( $ctypo['fontSize'] ?? null, $font_size, 'cite.typography.fontSize honours the 11px floor' );
-	tje_eq( $ctypo['textTransform'] ?? null, 'uppercase', 'cite.typography.textTransform is uppercase' );
+	tje_eq( $ctypo['textTransform'] ?? null, 'var(--wp--custom--text-case--label)', 'cite.typography.textTransform reads the case of a label' );
 	tje_ok(
 		isset( $ctypo['letterSpacing'] ) && '' !== (string) $ctypo['letterSpacing'],
 		'cite.typography.letterSpacing is tracked (non-empty)'

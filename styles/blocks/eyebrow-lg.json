@@ -8,7 +8,7 @@
 		"typography": {
 			"fontSize": "var:preset|font-size|eyebrow-lg",
 			"letterSpacing": "var:custom|letter-spacing|wide",
-			"textTransform": "uppercase"
+			"textTransform": "var:custom|text-case|label"
 		}
 	}
 }

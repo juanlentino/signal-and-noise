@@ -16,7 +16,7 @@
  * the stylesheet and the renderers together.
  *
  * The register is DERIVED, never listed: any rule combining
- * `text-transform: uppercase` with `letter-spacing >= 0.1em` is a label. A new
+ * the case of a label (theme.json, `text-case.label`) with `letter-spacing >= 0.1em` is a label. A new
  * label class joins automatically; a class that stops being one drops out.
  *
  * KNOWN LIMITS, stated so a future reader does not over-trust this:
@@ -65,7 +65,7 @@ $renderers = array(
 $label = array();
 if ( preg_match_all( '#([^{}]+)\{([^{}]*)\}#', $css, $rules, PREG_SET_ORDER ) ) {
 	foreach ( $rules as $r ) {
-		if ( false === strpos( $r[2], 'text-transform' ) || false === strpos( $r[2], 'uppercase' ) ) {
+		if ( false === strpos( $r[2], 'text-transform: var(--wp--custom--text-case--label)' ) ) {
 			continue;
 		}
 		if ( ! preg_match( '#letter-spacing:\s*([0-9.]+)em#', $r[2], $ls ) || (float) $ls[1] < 0.1 ) {

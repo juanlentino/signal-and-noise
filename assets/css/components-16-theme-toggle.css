@@ -33,7 +33,7 @@
 	font-size: 0.7rem;
 	line-height: 1;
 	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--heading);
 	cursor: pointer;
 	transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }

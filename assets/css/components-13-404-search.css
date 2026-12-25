@@ -41,7 +41,7 @@
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
 	background: transparent;
 	font-family: var(--wp--preset--font-family--heading), sans-serif;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--heading);
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
 	color: var(--wp--preset--color--bone);
 	cursor: pointer;

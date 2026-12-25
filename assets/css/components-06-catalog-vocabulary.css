@@ -28,7 +28,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	margin-top: 0;
 	margin-bottom: 1rem;
@@ -79,7 +79,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin-top: var(--wp--custom--air--xs);
 	margin-bottom: 0;
@@ -99,7 +99,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	/* Inside a grid container — margins don't affect grid placement,
 	   so this is safe without the inline-margin caveat above. */
@@ -140,7 +140,7 @@
 	font-size: clamp(1.35rem, 2.2vw, 1.75rem); /* not a step: clamp(1.35rem, 2.2vw, 1.75rem) is its own value, the /index row title's */
 	font-weight: 400;
 	line-height: 1.05;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--wp--preset--color--bone);
 }
 .sn-door-line {
@@ -205,7 +205,7 @@
 	margin: 0;
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.3em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 }
 .sn-side-title {

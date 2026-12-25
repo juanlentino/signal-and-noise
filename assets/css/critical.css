@@ -283,7 +283,7 @@ p.has-rust-color a:not(.wp-element-button),
 	font-size: 0.85rem;
 	line-height: normal;
 	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--heading);
 	text-decoration: none;
 	outline: 2px solid var(--wp--preset--color--blood);
 	outline-offset: 2px;
@@ -678,7 +678,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.75rem;
 	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	text-decoration: none;
 }
@@ -959,7 +959,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	font-size: 2.4rem !important;
 	font-family: var(--wp--preset--font-family--heading) !important;
 	letter-spacing: 0.04em !important;
-	text-transform: uppercase !important;
+	text-transform: var(--wp--custom--text-case--heading) !important;
 	padding: 0.6rem 0 !important;
 	color: var(--wp--preset--color--bone) !important;
 	text-decoration: none !important;

@@ -14,6 +14,7 @@ function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m
 $today = array(
 	'fontFamilies'  => array( 'heading' => "'Bebas Neue', Impact, sans-serif", 'body' => "'DM Mono', 'Courier New', monospace" ),
 	'line'          => array( 'thin' => '1px', 'medium' => '2px', 'thick' => '3px' ),
+	'text-case'     => array( 'label' => 'uppercase', 'heading' => 'uppercase' ),
 	'lineHeight'    => array( 'tight' => 1.1, 'normal' => 1.7, 'snug' => 1.6, 'loose' => 1.8, 'flat' => 1, 'display' => 1.02 ),
 	'letterSpacing' => array( 'tight' => '-0.02em', 'wide' => '0.15em', 'snug' => '-0.01em', 'displayTight' => '-0.03em' ),
 	'fontSize'      => array(

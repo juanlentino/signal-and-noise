@@ -67,7 +67,7 @@
 .sn-404-suggestions__label {
 	margin: 0 0 0.5rem;
 	font-family: var(--wp--preset--font-family--heading), sans-serif;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--heading);
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
 	font-size: var(--wp--preset--font-size--small);
 	color: var(--wp--preset--color--rust);
@@ -100,7 +100,7 @@
 	font-family: var(--wp--preset--font-family--body), monospace;
 	font-size: max(0.68rem, 11px);
 	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }
 .sn-404-suggestions .sn-notes-row-date {

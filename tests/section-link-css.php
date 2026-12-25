@@ -14,7 +14,7 @@ ok( 1 === preg_match( '/min-width:\s*24px/', $rule ) && 1 === preg_match( '/min-
 ok( 1 === preg_match( '/-webkit-user-select:\s*none/', $rule ) && 1 === preg_match( '/(?<!-)user-select:\s*none/', $rule ), 'never copied with the heading, in Safari too (it reads only the prefixed property)' );
 ok( 1 === preg_match( '/position:\s*relative/', $rule ), 'the anchor for its state label' );
 ok( 1 === preg_match( '/\.sn-section-link\[data-sn-state\]::after\s*\{[^}]*position:\s*absolute[^}]*\}/', $css ), 'the state label is out of flow, so the heading never reflows on a copy' );
-ok( 1 === preg_match( '/\.sn-section-link\[data-sn-state\]::after\s*\{[^}]*text-transform:\s*uppercase[^}]*\}/', $css ) && false !== strpos( $css, '[data-sn-state="copied"]::after' ) && false !== strpos( $css, '[data-sn-state="failed"]::after' ), 'COPIED and COPY FAILED, in the label type' );
+ok( 1 === preg_match( '/\.sn-section-link\[data-sn-state\]::after\s*\{[^}]*text-transform:\s*var\(--wp--custom--text-case--label\)[^}]*\}/', $css ) && false !== strpos( $css, '[data-sn-state="copied"]::after' ) && false !== strpos( $css, '[data-sn-state="failed"]::after' ), 'COPIED and COPY FAILED, in the label type' );
 ok( 1 === preg_match( '/\.sn-section-link:focus-visible\s*\{[^}]*(?<![-\w])color:\s*var\(--wp--preset--color--blood\)[^}]*border-color:\s*var\(--wp--preset--color--blood\)/', $css ), 'a designed focus state: blood text and border' );
 ok( 1 === preg_match( '/@media \(hover: hover\)\s*\{\s*\.sn-section-link:hover/', $css ), 'hover only where there is hover (no sticky state on touch)' );
 $label = preg_match( '/\.sn-section-link\[data-sn-state\]::after\s*\{([^}]*)\}/', $css, $lm ) ? $lm[1] : '';

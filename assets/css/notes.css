@@ -7,6 +7,7 @@
 /* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
 :where(:root) {
 	--wp--custom--line--thin: 1px;
+	--wp--custom--text-case--label: uppercase;
 }
 
 /* The site's fixed `.sn-footer` (z-index 9990, ~76px desktop /
@@ -94,7 +95,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0;
 }
@@ -144,7 +145,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.8rem, 13px);
 	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	text-decoration: none;
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
@@ -183,7 +184,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.8rem, 13px);
 	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	text-decoration: none;
 	padding: 0.7rem 1.1rem;
@@ -252,7 +253,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }
 
@@ -301,7 +302,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.6875rem; /* 11px floor */
 	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	display: flex;
 	flex-wrap: wrap;
@@ -337,7 +338,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.6875rem;
 	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	display: flex;
 	flex-wrap: wrap;
@@ -541,7 +542,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.6875rem;
 	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	display: flex;
 	align-items: baseline;
@@ -601,7 +602,7 @@ details.sn-notes-month > summary:focus-visible .sn-notes-month-band {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.6875rem;
 	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding-bottom: 0.5rem;
@@ -638,7 +639,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.85rem;
 	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	padding: 2rem 0;
 }
@@ -692,7 +693,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 }
 .sn-notes-search input[type="search"]::placeholder {
 	color: var(--wp--preset--color--rust);
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	letter-spacing: 0.16em;
 	font-size: 0.78em;
 }
@@ -729,7 +730,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	text-decoration: none;
 	transition: color 0.2s ease;
@@ -749,7 +750,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0 0 clamp(1.25rem, 2.5vw, 1.75rem); /* not a step: clamp(1.25rem, 2.5vw, 1.75rem) is its own value; the nearest air step, air--xs, would move it 5px */
 }
@@ -936,7 +937,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	font-weight: 400;
 	color: var(--wp--preset--color--blood);
 }
@@ -969,7 +970,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.75rem, 12px);
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 	transition: color 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }

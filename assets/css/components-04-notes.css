@@ -89,7 +89,7 @@
 .sn-next-essay__dir {
 	font-size: var(--wp--preset--font-size--eyebrow-lg);
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 }
 
 .sn-next-essay__title {

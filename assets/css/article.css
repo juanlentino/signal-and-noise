@@ -152,7 +152,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	margin: 0;
 	color: var(--wp--preset--color--rust);
 }
@@ -207,7 +207,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	margin: 0 0 0.75rem 0;
 	color: var(--wp--preset--color--rust);
 }
@@ -246,7 +246,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	margin: 0 0 1.5rem 0;
 	color: var(--wp--preset--color--rust);
 }
@@ -346,7 +346,7 @@
 .sn-checklist__label {
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	margin: 0 0 1.25rem 0;
 	color: currentColor;
 }
@@ -402,7 +402,7 @@
 	font-size: max(0.75rem, 11px);
 	font-weight: 600;
 	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	font-variant-numeric: tabular-nums;
 	margin-bottom: 0.15rem;
 }
@@ -484,7 +484,7 @@
 	font-size: max(0.7rem, 11px);
 	font-weight: 600;
 	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 }
 
 /* The figure is focusable and named (inc/table-header-scope.php) so a keyboard
@@ -506,7 +506,7 @@
 	margin-top: 0.75rem;
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	text-align: left;
 }
 
@@ -541,7 +541,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0 0 0.3rem 0;
 }
@@ -812,7 +812,7 @@
 	font-size: 0.85rem;
 	font-weight: 500;
 	letter-spacing: 0.04em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	margin-bottom: 0.35rem;
 }
 .sn-link-preview__summary {
@@ -824,7 +824,7 @@
 	display: block;
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }
 
@@ -932,7 +932,7 @@
 .sn-post-frontmatter > * {
 	font-size: max(var(--wp--preset--font-size--eyebrow), 11px);
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 }
 .sn-post-frontmatter__date {
 	font-weight: 500;
@@ -1098,7 +1098,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: var(--wp--preset--font-size--eyebrow);
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 }
 
 /* ── Diagram labels: muted by rust, not opacity (2026-10-06) ─────────────

@@ -14,6 +14,7 @@
 :where(:root) {
 	--wp--custom--line--thin: 1px;
 	--wp--custom--line--medium: 2px;
+	--wp--custom--text-case--label: uppercase;
 }
 
 /* ── Widths belong to the Page content, NOT this sheet ────────────────────
@@ -72,7 +73,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding: 0.55rem 0;
@@ -112,7 +113,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0.4rem 0 0;
 }
@@ -122,7 +123,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	line-height: 1.8;
 	font-variant-numeric: tabular-nums;
 	color: var(--wp--preset--color--rust);
@@ -153,7 +154,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	font-size: 0.95rem;
 	font-weight: 500;
 	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 	margin: 1.25rem 0 0.75rem;
 }
@@ -210,7 +211,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 	transition: color 0.15s ease;
 }
@@ -259,7 +260,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0 0 0.5rem;
 }
@@ -314,7 +315,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	white-space: nowrap;
 	width: 15rem;
@@ -347,7 +348,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	padding: 0.55rem 1.1rem;
 	transition: color 0.15s ease, border-color 0.15s ease;
 }
@@ -426,7 +427,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0.6rem 0 0;
 }
@@ -501,7 +502,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }
 .sn-resume-formats a {

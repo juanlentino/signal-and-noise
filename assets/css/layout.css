@@ -164,7 +164,7 @@ main.wp-block-group {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 11px;
 	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 	background: var(--wp--preset--color--void);
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);

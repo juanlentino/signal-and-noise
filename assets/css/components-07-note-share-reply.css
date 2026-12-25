@@ -19,7 +19,7 @@
 	font-size: max(0.7rem, 11px);
 	font-weight: 500;
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin-right: 0.25rem;
 }
@@ -30,7 +30,7 @@
 	font-size: max(0.7rem, 11px);
 	font-weight: 500;
 	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 	background: transparent;
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
@@ -118,7 +118,7 @@
 	font-size: max(0.7rem, 11px);
 	font-weight: 500;
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	margin-right: 0.5rem;
 }
 .sn-note-formats a,
@@ -164,7 +164,7 @@
 	font-size: max(0.7rem, 11px);
 	font-weight: 500;
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin-right: 0.25rem;
 }

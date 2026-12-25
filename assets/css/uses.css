@@ -14,6 +14,8 @@
 :where(:root) {
 	--wp--custom--line--thin: 1px;
 	--wp--custom--line--medium: 2px;
+	--wp--custom--text-case--label: uppercase;
+	--wp--custom--text-case--heading: uppercase;
 }
 
 .sn-uses-page {
@@ -31,7 +33,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	margin: 0 0 1rem;
 }
@@ -55,7 +57,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0;
 }
@@ -83,7 +85,7 @@
 	font-size: var(--wp--custom--font-size--page-section-label);
 	line-height: 0.95;
 	letter-spacing: 0.02em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--wp--preset--color--bone);
 	margin: 0;
 }
@@ -126,7 +128,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.72rem, 11px);
 	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }
 

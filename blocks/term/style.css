@@ -44,7 +44,7 @@
 	font-size: max(0.75rem, 11px);
 	font-weight: 600;
 	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 }
 
 .sn-term dd {

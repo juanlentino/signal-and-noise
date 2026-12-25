@@ -49,7 +49,7 @@
 				"typography": {
 					"fontStyle": "normal",
 					"fontSize": "max(0.7rem,11px)",
-					"textTransform": "uppercase",
+					"textTransform": "var:custom|text-case|label",
 					"letterSpacing": "0.08em"
 				},
 				"css": "display:block"

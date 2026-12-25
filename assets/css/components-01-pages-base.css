@@ -143,7 +143,7 @@
 	background: var(--wp--preset--color--bone);
 	color: var(--wp--preset--color--void);
 	font-family: var(--wp--preset--font-family--heading);
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--heading);
 	letter-spacing: 0.15em;
 	border-radius: 0;
 	padding: 0.9rem 2rem;

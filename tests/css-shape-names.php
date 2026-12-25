@@ -4,6 +4,8 @@
  *
  * Lines: a border reads settings.custom.line. A mark drawn with borders keeps its
  * own numbers: the play and pause marks, the dots and rings, the test card.
+ * Capitals: text in the heading font reads text-case.heading, other text reads
+ * text-case.label. The wordmark is the brand's own and stays in capitals.
  * Stored pages: a sheet that a page links by itself can meet a page stored before
  * these names. It sets each one it reads at :where(:root), below WordPress's :root.
  *
@@ -30,22 +32,30 @@ function screen_rules( $css ) {
 
 const DRAWN  = '/sn-disco-play-circle|sn-disco-track__icon|sn-theme-toggle__dot|sn-404-digits/';
 const LINKED = array( 'accessibility', 'index', 'keyboard-nav', 'notes', 'now', 'resume', 'uses', 'workflow' );
-const SHAPE  = 'line--(?:thin|medium|thick)';
+const SHAPE  = 'line--(?:thin|medium|thick)|text-case--(?:label|heading)';
+const DOOR   = '/^\.sn-door-label$/'; // An h2, in the heading font of theme.json.
 
 $root  = dirname( __DIR__ );
 $files = array_diff( glob( "$root/{assets/css/,assets/css/blocks/,blocks/*/}*.css", GLOB_BRACE ), array( "$root/assets/css/print.css" ) );
-$rules = 0; $lines = 0; $typed_lines = array(); $unset = array();
+$rules = 0; $lines = 0; $typed_lines = array(); $cases = 0; $wrong_case = array(); $unset = array();
 foreach ( $files as $file ) {
 	$name = basename( dirname( $file ) ) . '/' . basename( $file );
 	$css  = (string) file_get_contents( $file );
 	foreach ( screen_rules( $css ) as list( $sel, $d ) ) {
 		++$rules;
 		$where = "$name $sel";
+		$font  = $d['font-family'] ?? '';
+		$head  = str_contains( $font, '--heading' ) || preg_match( DOOR, $sel );
 		$round = '50%' === ( $d['border-radius'] ?? '' );
 		foreach ( preg_grep( '/^border(-(top|right|bottom|left|block|inline))?(-width)?$/', array_keys( $d ) ) as $prop ) {
 			$lines += (int) str_contains( $d[ $prop ], '--wp--custom--line--' );
 			$typed  = (string) preg_replace( '/max\(var\([^)]*\), [\d.]+px\)|(?:var|color-mix)\((?:[^()]|\([^()]*\))*\)/', '', $d[ $prop ] );
 			if ( preg_match( '/[1-9][\d.]*(px|em|rem)/', $typed ) && ! $round && ! preg_match( DRAWN, $sel ) ) { $typed_lines[] = "$where { $prop: {$d[ $prop ]} }"; }
+		}
+		$case = $d['text-transform'] ?? 'none';
+		if ( ! in_array( $case, array( 'none', 'lowercase' ), true ) && ! str_contains( $font, '--brand' ) ) {
+			++$cases;
+			if ( 'var(--wp--custom--text-case--' . ( $head ? 'heading' : 'label' ) . ')' !== $case ) { $wrong_case[] = "$where { text-transform: $case }"; }
 		}
 	}
 	if ( in_array( basename( $file, '.css' ), LINKED, true ) ) {
@@ -56,6 +66,7 @@ foreach ( $files as $file ) {
 }
 ok( $rules > 800, count( $files ) . " stylesheets, $rules rules read" );
 none( $typed_lines, "$lines borders read a line of theme.json" );
+none( $wrong_case, "$cases rules read the case of a heading in the heading font, and of a label elsewhere" );
 none( $unset, count( LINKED ) . ' sheets that a page links by itself set the names of this kind for a stored page' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
