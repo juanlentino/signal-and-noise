@@ -23,7 +23,7 @@
 	background: transparent;
 	color: var(--wp--preset--color--bone);
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 0.7rem;
+	font-size: var(--wp--custom--font-size--micro);
 	line-height: 1;
 	letter-spacing: 0.08em;
 	text-transform: var(--wp--custom--text-case--heading);

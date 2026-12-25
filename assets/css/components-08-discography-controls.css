@@ -49,7 +49,7 @@ body:has(.sn-disco-controls) {
 }
 .sn-disco-count {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.75rem, 12px);
+	font-size: max(var(--wp--preset--font-size--eyebrow), 12px);
 	letter-spacing: 0.16em;
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
@@ -67,8 +67,8 @@ body:has(.sn-disco-controls) {
 }
 .sn-disco-chip {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 	background: transparent;
@@ -130,8 +130,8 @@ body:has(.sn-disco-controls) {
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-disco-year__count {
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }

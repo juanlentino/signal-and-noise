@@ -16,6 +16,8 @@
 	--wp--custom--line--medium: 2px;
 	--wp--custom--text-case--label: uppercase;
 	--wp--custom--text-case--heading: uppercase;
+	--wp--custom--letter-spacing--label: 0.14em;
+	--wp--custom--letter-spacing--label-wide: 0.18em;
 }
 
 .sn-uses-page {
@@ -31,8 +33,8 @@
 }
 .sn-uses-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	margin: 0 0 1rem;
@@ -55,8 +57,8 @@
 }
 .sn-uses-meta {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0;

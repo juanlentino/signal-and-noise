@@ -26,8 +26,8 @@
    centering intact. */
 .sn-catalog-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	margin-top: 0;
@@ -77,8 +77,8 @@
 
 .sn-catalog-meta {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin-top: var(--wp--custom--air--xs);
@@ -97,8 +97,8 @@
 .sn-catalog-section-label,
 .sn-catalog-section-count {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	/* Inside a grid container — margins don't affect grid placement,
@@ -203,7 +203,7 @@
 }
 .sn-side-key {
 	margin: 0;
-	font-size: max(0.7rem, 11px);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
 	letter-spacing: 0.3em;
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);

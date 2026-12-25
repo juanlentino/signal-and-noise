@@ -150,7 +150,7 @@
 .wp-block-pullquote.is-style-pull-quote cite {
 	display: block; /* a cite is inline; the attribution line is a block */
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
 	letter-spacing: 0.1em;
 	text-transform: var(--wp--custom--text-case--label);
 	margin: 0;
@@ -205,7 +205,7 @@
 
 .sn-compare__label {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
 	letter-spacing: 0.12em;
 	text-transform: var(--wp--custom--text-case--label);
 	margin: 0 0 0.75rem 0;
@@ -244,7 +244,7 @@
 
 .sn-steps__label {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
 	letter-spacing: 0.12em;
 	text-transform: var(--wp--custom--text-case--label);
 	margin: 0 0 1.5rem 0;
@@ -344,7 +344,7 @@
 
 .sn-timeline__label,
 .sn-checklist__label {
-	font-size: max(0.7rem, 11px);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
 	letter-spacing: 0.12em;
 	text-transform: var(--wp--custom--text-case--label);
 	margin: 0 0 1.25rem 0;
@@ -399,7 +399,7 @@
    a glance which kind of sequence it is. */
 .sn-timeline__list li strong {
 	display: block;
-	font-size: max(0.75rem, 11px);
+	font-size: max(var(--wp--preset--font-size--eyebrow), 11px);
 	font-weight: 600;
 	letter-spacing: 0.12em;
 	text-transform: var(--wp--custom--text-case--label);
@@ -481,7 +481,7 @@
 
 .wp-block-table.is-style-sn-table thead th {
 	border-bottom: var(--wp--custom--line--thin) solid currentColor;
-	font-size: max(0.7rem, 11px);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
 	font-weight: 600;
 	letter-spacing: 0.12em;
 	text-transform: var(--wp--custom--text-case--label);
@@ -504,7 +504,7 @@
 	position: sticky;
 	left: 0;
 	margin-top: 0.75rem;
-	font-size: max(0.7rem, 11px);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
 	letter-spacing: 0.12em;
 	text-transform: var(--wp--custom--text-case--label);
 	text-align: left;
@@ -539,7 +539,7 @@
 .sn-post-closing__next-label,
 .sn-post-closing__prev-label {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
 	letter-spacing: 0.12em;
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
@@ -809,7 +809,7 @@
 }
 .sn-link-preview__title {
 	display: block;
-	font-size: 0.85rem;
+	font-size: var(--wp--preset--font-size--eyebrow-lg);
 	font-weight: 500;
 	letter-spacing: 0.04em;
 	text-transform: var(--wp--custom--text-case--label);
@@ -822,8 +822,8 @@
 }
 .sn-link-preview__meta {
 	display: block;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }

@@ -71,7 +71,13 @@ function bsrn_decls( $css ) {
 	$css = (string) preg_replace_callback( '/var\(--wp--custom--air--([a-z]+)\)/', static fn( $m ) => $air[ $m[1] ] ?? $m[0], $css );
 	$css = strtr( $css, array( "'DM Mono', 'Courier New', monospace" => 'var(--wp--preset--font-family--body)', "'Bebas Neue', Impact, sans-serif" => 'var(--wp--preset--font-family--heading)' ) );
 	$css = (string) preg_replace( '#/\*.*?\*/#s', '', $css );
-	$css = strtr( $css, array( 'var(--wp--custom--line--thin)' => '1px', 'var(--wp--custom--text-case--label)' => 'uppercase' ) );
+	$css = strtr( $css, array(
+		'var(--wp--custom--line--thin)'                 => '1px',
+		'var(--wp--custom--text-case--label)'           => 'uppercase',
+		'var(--wp--custom--font-size--micro)'           => '0.7rem',
+		'var(--wp--custom--letter-spacing--label)'      => '0.14em',
+		'var(--wp--custom--letter-spacing--label-wide)' => '0.18em',
+	) );
 	$css = (string) preg_replace( '/\s+/', ' ', $css );
 	return trim( $css );
 }

@@ -8,6 +8,7 @@
 :where(:root) {
 	--wp--custom--line--thin: 1px;
 	--wp--custom--text-case--label: uppercase;
+	--wp--custom--letter-spacing--label-wide: 0.18em;
 }
 
 /* The site's fixed `.sn-footer` (z-index 9990, ~76px desktop /
@@ -93,8 +94,8 @@
 .sn-notes-meta,
 .sn-notes-section-label {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0;
@@ -251,8 +252,8 @@
 }
 .sn-notes-section-count {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }
@@ -637,7 +638,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
    not by source order alone. */
 .sn-notes-page .sn-notes-empty {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.85rem;
+	font-size: var(--wp--preset--font-size--eyebrow-lg);
 	letter-spacing: 0.1em;
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
@@ -728,8 +729,8 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 /* Clear link replaces the count in the section header during search. */
 .sn-notes-section-clear {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	text-decoration: none;
@@ -748,8 +749,8 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 /* Result-count line under the search header. */
 .sn-notes-search-summary {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0 0 clamp(1.25rem, 2.5vw, 1.75rem); /* not a step: clamp(1.25rem, 2.5vw, 1.75rem) is its own value; the nearest air step, air--xs, would move it 5px */
@@ -935,8 +936,8 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 .sn-tags-group-title {
 	margin: 0;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	font-weight: 400;
 	color: var(--wp--preset--color--blood);
@@ -968,8 +969,8 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 }
 .sn-tags-term {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.75rem, 12px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--preset--font-size--eyebrow), 12px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 	transition: color 150ms cubic-bezier(0.16, 1, 0.3, 1);

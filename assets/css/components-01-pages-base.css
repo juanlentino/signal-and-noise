@@ -144,7 +144,7 @@
 	color: var(--wp--preset--color--void);
 	font-family: var(--wp--preset--font-family--heading);
 	text-transform: var(--wp--custom--text-case--heading);
-	letter-spacing: 0.15em;
+	letter-spacing: var(--wp--custom--letter-spacing--wide);
 	border-radius: 0;
 	padding: 0.9rem 2rem;
 	transition: background-color 0.3s ease, color 0.3s ease; /* was `all` — narrowed v12.8.0 */

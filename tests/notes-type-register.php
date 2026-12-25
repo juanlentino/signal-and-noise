@@ -16,8 +16,9 @@
  * the stylesheet and the renderers together.
  *
  * The register is DERIVED, never listed: any rule combining
- * the case of a label (theme.json, `text-case.label`) with `letter-spacing >= 0.1em` is a label. A new
- * label class joins automatically; a class that stops being one drops out.
+ * the case of a label with the letter spacing of a label (the names of
+ * theme.json, or a typed `letter-spacing >= 0.1em`) is a label. A new label
+ * class joins automatically; a class that stops being one drops out.
  *
  * KNOWN LIMITS, stated so a future reader does not over-trust this:
  * - PHP blocks are stripped, so interpolated text is not counted. The word
@@ -68,7 +69,8 @@ if ( preg_match_all( '#([^{}]+)\{([^{}]*)\}#', $css, $rules, PREG_SET_ORDER ) ) 
 		if ( false === strpos( $r[2], 'text-transform: var(--wp--custom--text-case--label)' ) ) {
 			continue;
 		}
-		if ( ! preg_match( '#letter-spacing:\s*([0-9.]+)em#', $r[2], $ls ) || (float) $ls[1] < 0.1 ) {
+		$named = preg_match( '#letter-spacing: var\(--wp--custom--letter-spacing--(label|label-wide|wide)\)#', $r[2] );
+		if ( ! $named && ( ! preg_match( '#letter-spacing:\s*([0-9.]+)em#', $r[2], $ls ) || (float) $ls[1] < 0.1 ) ) {
 			continue;
 		}
 		foreach ( explode( ',', $r[1] ) as $part ) {

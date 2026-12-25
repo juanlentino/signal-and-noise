@@ -32,9 +32,9 @@
 .sn-related-notes__label,
 .sn-cited-by__label {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
 	font-weight: 500;
-	letter-spacing: 0.18em;
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0 0 var(--wp--custom--air--xs);
@@ -82,8 +82,8 @@
 .sn-related-notes .sn-notes-row-spec,
 .sn-cited-by .sn-notes-row-spec {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	display: flex;

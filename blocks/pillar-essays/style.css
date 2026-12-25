@@ -25,16 +25,16 @@
 }
 .sn-notes-pillars-section .sn-notes-section-label {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0;
 }
 .sn-notes-pillars-section .sn-notes-section-count {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }
@@ -97,8 +97,8 @@
 }
 .sn-notes-pillar-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.7rem;
-	letter-spacing: 0.18em;
+	font-size: var(--wp--custom--font-size--micro);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	margin: 0 0 0.5rem;
@@ -121,8 +121,8 @@
 }
 .sn-notes-pillar-cta {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.75rem, 11px);
-	letter-spacing: 0.18em;
+	font-size: max(var(--wp--preset--font-size--eyebrow), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 	text-decoration: none;

@@ -90,13 +90,13 @@
 .sn-provenance-caption-label {
 	font-family: var(--wp--preset--font-family--heading);
 	font-size: 1rem;
-	letter-spacing: 0.15em;
+	letter-spacing: var(--wp--custom--letter-spacing--wide);
 	text-transform: var(--wp--custom--text-case--heading);
 }
 
 .sn-provenance-caption-sub {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.75rem, 11px);
+	font-size: max(var(--wp--preset--font-size--eyebrow), 11px);
 	letter-spacing: 0.1em;
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
