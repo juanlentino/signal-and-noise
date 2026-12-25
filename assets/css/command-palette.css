@@ -31,8 +31,8 @@
 }
 
 /* The accent fill and the text on it are a pair in theme.json
-   (settings.custom.color), 5.01:1 today. The ink on that fill is 4.19:1,
-   under the 4.5 floor for 11px text. */
+   (settings.custom.color). tests/contrast-baseline.php measures it in every
+   look: at least 4.5:1. The ink of the page on that fill is not measured. */
 /* v12.0.1: hover split out and guarded for touch — see the note on
    .sn-theme-toggle in components-16-theme-toggle.css. These two sit shoulder to shoulder in the
    footer bar and are styled identically, so they have to behave identically:
