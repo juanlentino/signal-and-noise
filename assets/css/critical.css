@@ -49,15 +49,17 @@
 	   modal and the skip link all did exactly that.
 
 	   An overlay's job is to sit ABOVE the page, not to be the opposite
-	   of it. So in dark these become a raised dark surface, not white. */
-	--sn-panel: #000000;
-	--sn-panel-ink: #ffffff;
-	/* Secondary text ON a panel. Was `asphalt`, which is near-white on a black
-	   panel and #171717 on a #161616 one — invisible in dark. Panel ink has to
-	   come from the panel's own scale, never from the page palette. */
-	--sn-panel-ink-dim: #e0e0e0;
-	--sn-panel-edge: #ffffff;
-	--sn-panel-shadow: #ffffff;
+	   of it. So in dark these become a raised dark surface, not white.
+
+	   Each one is worked out from the ground (void) and the text color (bone)
+	   of its side, so a look that changes the two changes these as well. */
+	--sn-panel: var(--wp--preset--color--bone);
+	--sn-panel-ink: var(--wp--preset--color--void);
+	/* Secondary text ON a panel. Panel ink comes from the panel's own scale,
+	   never from another color of the page palette. */
+	--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--void) 87.8%, var(--wp--preset--color--bone));
+	--sn-panel-edge: var(--wp--preset--color--void);
+	--sn-panel-shadow: var(--wp--preset--color--void);
 
 	/* Backdrop behind third-party embeds whose own chrome is always dark
 	   (Spotify). DELIBERATELY IDENTICAL IN BOTH SCHEMES — it is matching
@@ -67,11 +69,11 @@
 	   the theme squares off on purpose. */
 	--sn-embed-backdrop: #000000;
 
-	/* The scanline is drawn as a BLACK striping gradient. Black stripes on a
+	/* The scanline is a striping gradient in the text color. Black stripes on a
 	   black page are nothing at all, so dark mode would have quietly dropped
 	   the second of the theme's two textures — the same way the grain would
 	   have gone had its blend mode not flipped. */
-	--sn-scanline: rgba(0, 0, 0, 0.04);
+	--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 4%, transparent);
 
 	/* Page chrome: the fixed header's footprint (--sn-chrome-top, the body
 	   offset: header plus a gap) and the fixed utility bar's (--sn-chrome-
@@ -106,16 +108,16 @@
 @media screen {
 	:root[data-theme="dark"] {
 		color-scheme: dark;
-		--sn-scanline: rgba(255, 255, 255, 0.05);
-		--sn-panel: #161616;
-		--sn-panel-ink: #ffffff;
-		--sn-panel-ink-dim: #a3a3a3;
-		--sn-panel-edge: #3a3a3a;
+		--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 5%, transparent);
+		--sn-panel: color-mix(in srgb, var(--wp--preset--color--bone) 4.9%, var(--wp--preset--color--void));
+		--sn-panel-ink: var(--wp--preset--color--bone);
+		--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--bone) 62.4%, var(--wp--preset--color--void));
+		--sn-panel-edge: color-mix(in srgb, var(--wp--preset--color--bone) 19.6%, var(--wp--preset--color--void));
 		--sn-panel-shadow: #000000;
 		--wp--preset--color--void: var(--wp--custom--color--dark--void);
 		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
 		--wp--preset--color--concrete: var(--wp--custom--color--dark--concrete);
-		--sn-pulse: #565656;
+		--sn-pulse: color-mix(in srgb, var(--wp--preset--color--bone) 31%, var(--wp--preset--color--void));
 		--wp--preset--color--rust: var(--wp--custom--color--dark--rust);
 		--wp--preset--color--bone: var(--wp--custom--color--dark--bone);
 		--wp--preset--color--blood: var(--wp--custom--color--dark--blood);
@@ -127,16 +129,16 @@
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme="light"]) {
 		color-scheme: dark;
-		--sn-scanline: rgba(255, 255, 255, 0.05);
-		--sn-panel: #161616;
-		--sn-panel-ink: #ffffff;
-		--sn-panel-ink-dim: #a3a3a3;
-		--sn-panel-edge: #3a3a3a;
+		--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 5%, transparent);
+		--sn-panel: color-mix(in srgb, var(--wp--preset--color--bone) 4.9%, var(--wp--preset--color--void));
+		--sn-panel-ink: var(--wp--preset--color--bone);
+		--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--bone) 62.4%, var(--wp--preset--color--void));
+		--sn-panel-edge: color-mix(in srgb, var(--wp--preset--color--bone) 19.6%, var(--wp--preset--color--void));
 		--sn-panel-shadow: #000000;
 		--wp--preset--color--void: var(--wp--custom--color--dark--void);
 		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
 		--wp--preset--color--concrete: var(--wp--custom--color--dark--concrete);
-		--sn-pulse: #565656;
+		--sn-pulse: color-mix(in srgb, var(--wp--preset--color--bone) 31%, var(--wp--preset--color--void));
 		--wp--preset--color--rust: var(--wp--custom--color--dark--rust);
 		--wp--preset--color--bone: var(--wp--custom--color--dark--bone);
 		--wp--preset--color--blood: var(--wp--custom--color--dark--blood);
@@ -573,9 +575,8 @@ body.page main .entry-content > .is-layout-constrained > :where(:not(.alignleft)
    (54px desktop, 64px tablet, 48px phone), so on no viewport can it reach the
    buttons, and it is absolute, so the hero's flex column never moves. Left and
    right match the hero column. Light mode draws it in concrete. Dark mode's
-   concrete (#383838) is only 1.69:1 on void, so --sn-pulse lifts it to
-   #565656 (2.70:1), the same weight light mode has (#9e9e9e on white,
-   2.68:1). It writes itself in once, left to right, in sixteen steps, for
+   concrete is fainter on its ground, so --sn-pulse lifts it to the weight
+   light mode has. It writes itself in once, left to right, in sixteen steps, for
    readers who have not asked for less motion; forced colors drop it. */
 .sn-hero::after {
 	position: absolute;

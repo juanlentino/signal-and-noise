@@ -34,7 +34,7 @@ const ALLOWED = array(
 	array( 'weight', '/ strong| mark$|\.current$|::before$|_title$| dt$| th$/', 11, 'bold and plain words inside the text, not a heading or a label' ),
 	array( 'weight', '/sn-provenance-eyebrow|sn-resume-receipt|sn-tags-group-title/', 3, 'plain weight where the text around it may be bold' ),
 	array( 'shadow', '/ \.sn-disco-controls$/', 1, 'it covers a gap in the color of the page, it is no shadow' ),
-	array( 'color', '/^assets\/css\/critical\.css .*:root/', 21, 'the dark side, the pop-ups and the scan lines set their colors here' ),
+	array( 'color', '/^assets\/css\/critical\.css .*:root/', 3, 'black behind a third-party player, whose card is black on both sides, and black for the shadow of a panel on the dark side (two blocks), darker than any mix of its ground and its text' ),
 	array( 'color', PAPER, 10, 'paper is black on white' ),
 	array( 'color', '/sn-music-featured__player$/', 1, 'a mask: only its opacity counts' ),
 	array( 'color', '/^assets\/css\/components-20-essay\.css iframe/', 1, 'gray words in a picture, which cannot read a name' ),
