@@ -1,18 +1,18 @@
 /* Fixture for tests/front-end-css-contrast.php. NOT enqueued anywhere.
-   Rule 1 is a ROLE error: `asphalt` is a page GROUND, so as ink it is
-   near-white on white in light and #171717 on #0a0a0a in dark. Every value is
-   a token, so the literal sweep passes it — that is the point.
+   Rules 1 and 3 use a fifth of the text color over the ground. That is too weak
+   for text and for a focus ring in every look, light and dark.
+   Rule 1 is text in that color on the page. Every value is a token, so the
+   literal sweep passes it.
    Rule 2 draws `void` on the page, which IS void: 1.00:1. Text is never
    deliberately invisible, so that must class as UNMAPPED (the assumption is
    wrong) rather than as a contrast bug. */
-.sn-fx-role-error{color:var(--wp--preset--color--asphalt);background:var(--wp--preset--color--void)}
+.sn-fx-weak-text{color:color-mix(in srgb, var(--wp--preset--color--bone) 20%, var(--wp--preset--color--void));background:var(--wp--preset--color--void)}
 .sn-fx-unmapped{color:var(--wp--preset--color--void)}
 
 /* Non-text fixtures.
-   Rule 3 is a focus ring that fails 1.4.11: `concrete` on the page ground is
-   1.41 / 2.68 / 1.69:1 across the three palettes. An OUTLINE is drawn outside
-   the element, so it meets the ancestor ground — not the element's own fill.
+   Rule 3 is a focus ring that fails 1.4.11. An OUTLINE is drawn outside
+   the element, so it meets the ancestor ground, not the element's own fill.
    Rule 4 sets background AND border-color to the same token: that is fill, not
    a boundary, and must be counted as skipped rather than reported. */
-.sn-fx-weak-focus:focus-visible{outline:2px solid var(--wp--preset--color--concrete)}
+.sn-fx-weak-focus:focus-visible{outline:2px solid color-mix(in srgb, var(--wp--preset--color--bone) 20%, var(--wp--preset--color--void))}
 .sn-fx-solid-chip:hover{background:var(--wp--preset--color--blood);border-color:var(--wp--preset--color--blood)}

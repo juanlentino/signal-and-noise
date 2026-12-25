@@ -486,10 +486,10 @@ ok( 2 === count( $rl ) && false !== strpos( $rl[0][0], 'min-width' ), 'the parse
 $cp = sn_fecc_rules( (string) file_get_contents( $root . '/assets/css/command-palette.css' ) );
 ok( null !== sn_fecc_bg_of_selector( $cp, '.sn-cmdk-panel' ), 'a mapped ground resolves from the CSS (not copied into the map)' );
 ok( null === sn_fecc_bg_of_selector( $cp, '.sn-not-a-selector' ), 'and a selector that paints nothing resolves to NULL, reported rather than skipped' );
-// Drive the real auditor on a planted role error: panel ink on the PAGE.
+// Drive the real auditor on planted text that is too weak for the page.
 $fx = $root . '/tests/fixtures/theme-contrast-probe.css';
 $probe = sn_fecc_audit( $fx, $palettes, $on_surface, $skip_ink, $root, $tokens_all );
-ok( $looks === count( $probe['contrast'] ), 'NEGATIVE CONTROL: a planted role error is caught once per palette (' . count( $probe['contrast'] ) . ')' );
+ok( $looks === count( $probe['contrast'] ), 'NEGATIVE CONTROL: planted weak text is caught once per palette (' . count( $probe['contrast'] ) . ')' );
 ok( $looks === count( $probe['unmapped'] ), 'NEGATIVE CONTROL: an ink identical to its assumed ground is classed UNMAPPED, not CONTRAST — once per palette (' . count( $probe['unmapped'] ) . ')' );
 ok( array() === array_filter( $probe['contrast'], function ( $l ) { return false !== strpos( $l, 'sn-fx-unmapped' ); } ), 'and the UNMAPPED rule never leaks into the CONTRAST class, which would send someone to change a colour that was never wrong' );
 
