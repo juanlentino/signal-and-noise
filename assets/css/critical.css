@@ -188,7 +188,7 @@ body::before {
 	inset: 0;
 	z-index: 9999;
 	pointer-events: none;
-	opacity: 0.035;
+	opacity: var(--wp--custom--texture--grain);
 	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
 	background-repeat: repeat;
 	background-size: 200px 200px;
@@ -198,7 +198,7 @@ body::before {
 /* Noise floor (2026.10): the grain is at full strength at the top of the page
    and settles to half over the first screen of reading, so the signal gets
    cleaner the further in you are. filter: opacity() multiplies whatever opacity
-   a breakpoint sets (0.035 here, 0.015 on phones) instead of overwriting it.
+   a breakpoint sets (theme.json custom.texture) instead of overwriting it.
    Scroll timelines only, and only for readers who have not asked for less
    motion; everyone else keeps the static grain. */
 @supports (animation-timeline: scroll()) {
@@ -231,7 +231,7 @@ body::after {
 	inset: 0;
 	z-index: 9998;
 	pointer-events: none;
-	opacity: 0.01;
+	opacity: var(--wp--custom--texture--scanlines);
 	background: repeating-linear-gradient(
 		0deg,
 		transparent,
@@ -732,7 +732,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 		animation-delay: 0.1s !important;
 	}
 	body::before {
-		opacity: 0.015;
+		opacity: var(--wp--custom--texture--grain-phone);
 	}
 	body::after {
 		display: none;

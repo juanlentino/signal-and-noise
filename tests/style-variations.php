@@ -185,6 +185,18 @@ foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/
 }
 ha_eq( array(), $rings, 'the ring is written in px, 2px at least' );
 
+// ─── The two textures ──────────────────────────────────────────────────
+// They lie over the whole page, text included. A value that is no number counts as 1
+// in the browser, and the page is gone.
+echo "\nTest: the textures of theme.json and of every look stay faint\n";
+$strong = array();
+foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/}*.json', GLOB_BRACE ) ) as $path ) {
+	foreach ( json_decode( (string) file_get_contents( $path ), true )['settings']['custom']['texture'] ?? array() as $name => $value ) {
+		if ( ! is_numeric( $value ) || $value < 0 || $value > 0.1 ) { $strong[] = basename( $path ) . ": texture.$name is $value"; }
+	}
+}
+ha_eq( array(), $strong, 'each strength is a number from 0 (no texture) to 0.1' );
+
 // ─── The size of small labels ──────────────────────────────────────────
 // Some rules read these sizes with no floor of their own, among them the command, theme
 // and language buttons. So the value itself is 11px at least, at 16px for 1rem.

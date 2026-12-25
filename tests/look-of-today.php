@@ -25,6 +25,7 @@ $today = array(
 		'button' => '0 4px 20px color-mix(in srgb, var(--wp--custom--color--accent-fill) 20%, transparent)',
 		'play'   => '0 6px 22px color-mix(in srgb, var(--wp--custom--color--accent-fill) 40%, transparent)',
 	),
+	'texture'       => array( 'grain' => '0.035', 'grainPhone' => '0.015', 'scanlines' => '0.01' ),
 	'text-case'     => array( 'label' => 'uppercase', 'heading' => 'uppercase' ),
 	'font-weight'   => array( 'heading' => '400', 'medium' => '500' ),
 	'lineHeight'    => array( 'tight' => 1.1, 'normal' => 1.7, 'snug' => 1.6, 'loose' => 1.8, 'flat' => 1, 'display' => 1.02, 'headline' => 0.95, 'title' => 1.05, 'titleSmall' => 1.15 ),

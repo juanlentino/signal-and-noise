@@ -209,6 +209,11 @@
 				"button": "0 4px 20px color-mix(in srgb, var(--wp--custom--color--accent-fill) 20%, transparent)",
 				"play": "0 6px 22px color-mix(in srgb, var(--wp--custom--color--accent-fill) 40%, transparent)"
 			},
+			"texture": {
+				"grain": "0.035",
+				"grainPhone": "0.015",
+				"scanlines": "0.01"
+			},
 			"text-case": {
 				"label": "uppercase",
 				"heading": "uppercase"
