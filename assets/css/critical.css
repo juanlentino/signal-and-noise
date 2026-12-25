@@ -81,8 +81,11 @@
 	   four files, which is how 13.7.0's hero fix reached the vh line and not
 	   the dvh one. tests/critical-deferred-parity.php Group 2 pins that every
 	   consumer reads the variable. */
-	--sn-chrome-top: 118px;
-	--sn-chrome-bottom: 90px;
+	/* On a wide screen both bars take their padding above and below from a
+	   spacing step (parts/header.html, parts/footer.html). The plain numbers
+	   hold for the steps in the brackets. A new step moves the room with the bar. */
+	--sn-chrome-top: calc(118px + 2 * (var(--wp--preset--spacing--40) - 1rem));
+	--sn-chrome-bottom: calc(90px + 2 * (var(--wp--preset--spacing--20) - 0.44rem));
 
 	/* The page gutter: where the header's mark starts, and so where every
 	   left-aligned text page starts under it (owner, 2026-09-22: the text

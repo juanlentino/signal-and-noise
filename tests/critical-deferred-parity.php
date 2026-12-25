@@ -132,13 +132,13 @@ if ( preg_match_all( '/@media\s*\(max-width:\s*(\d+)px\)\s*\{/', $crit_nc, $mq, 
 	}
 }
 $want_def = array(
-	'base' => array( '--sn-chrome-top', '--sn-chrome-bottom' ), // desktop: 118 / 90
+	'base' => array( '--sn-chrome-top', '--sn-chrome-bottom' ), // desktop: 118 / 90 with the spacing steps of today
 	'781'  => array( '--sn-chrome-top' ),                        // tablet top: 80 (bottom stays 90)
 	'480'  => array( '--sn-chrome-top', '--sn-chrome-bottom' ),  // phone: 78 / 70
 );
 foreach ( $want_def as $bp => $vars ) {
 	foreach ( $vars as $v ) {
-		ok( 1 === preg_match( '/:root\s*\{[^}]*' . preg_quote( $v, '/' ) . ':\s*\d+px/s', $ctxs[ $bp ] ?? '' ), "critical.css [$bp] defines $v on :root" );
+		ok( 1 === preg_match( '/:root\s*\{[^}]*' . preg_quote( $v, '/' ) . ':\s*(?:\d+px|calc\(\d+px )/s', $ctxs[ $bp ] ?? '' ), "critical.css [$bp] defines $v on :root" );
 	}
 }
 

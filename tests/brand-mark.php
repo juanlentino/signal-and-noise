@@ -100,8 +100,21 @@ $mark = (int) ( $mh[1] ?? 0 );
 ok( 64 === $mark, "desktop wordmark box is 64px, the old mark's height, so the header does not move (got {$mark})" );
 $header_h = 2 * $vpad + 2 * $clear + $mark;
 // 13.8.0: the body offset is --sn-chrome-top; its first definition is the base :root.
-preg_match( '/--sn-chrome-top:\s*(\d+)px/', $crit, $bp );
-ok( isset( $bp[1] ) && (int) $bp[1] === (int) round( $header_h + 14 ), sprintf( 'the desktop body offset --sn-chrome-top (%s) = header %.0f + 14px gap', $bp[1] ?? '?', $header_h ) );
+/** The px of a room for a bar: a plain number, or a number plus twice the change of the step that pads the bar. */
+function bm_room( $value, $slug, $step ) {
+	if ( preg_match( '/^(\d+)px$/', $value, $m ) ) { return (float) $m[1]; }
+	$own = '/^calc\((\d+)px \+ 2 \* \(var\(--wp--preset--spacing--' . $slug . '\) - ([\d.]+)rem\)\)$/';
+	return preg_match( $own, $value, $m ) ? $m[1] + 2 * ( $step - (float) $m[2] ) * 16 : 0;
+}
+preg_match( '/--sn-chrome-top:\s*([^;]+);/', $crit, $bp );
+$room = bm_room( $bp[1] ?? '', $vp[1] ?? '', $vpad / $rem );
+ok( (int) round( $room ) === (int) round( $header_h + 14 ), sprintf( 'the desktop body offset --sn-chrome-top (%.0f) = header %.0f + 14px gap', $room, $header_h ) );
+$bigger = bm_room( $bp[1] ?? '', $vp[1] ?? '', $vpad / $rem + 1 );
+ok( (int) round( $bigger ) === (int) round( $header_h + 2 * $rem + 14 ), sprintf( 'with that step 1rem larger the gap is the same (%.0f for a header of %.0f)', $bigger, $header_h + 2 * $rem ) );
+$foot = preg_match( '/"padding":\{"top":"var:preset\|spacing\|(\d+)"/', (string) file_get_contents( $root . '/parts/footer.html' ), $fp ) ? $fp[1] : '';
+preg_match( '/--sn-chrome-bottom:\s*([^;]+);/', $crit, $bb );
+$steps = array_map( static fn( $more ) => bm_room( $bb[1] ?? '', $foot, ( $tj_sp[ $foot ] ?? 0 ) + $more ), array( 0, 1 ) );
+ok( $steps[0] >= 44 + 2 * ( $tj_sp[ $foot ] ?? 0 ) * $rem && 2.0 * $rem === round( $steps[1] - $steps[0], 3 ), sprintf( 'the room of the bottom bar (%.0f) holds its 44px icons and its padding, and follows the step of that padding', $steps[0] ) );
 $base = (string) file_get_contents( $root . '/assets/css/base.css' );
 ok( 1 === preg_match( '/scroll-padding-top:\s*calc\(var\(--sn-chrome-top\)\s*\+\s*16px\)/', $base ), 'scroll-padding-top stays 16px past the body offset (it reads the variable)' );
 
@@ -133,7 +146,7 @@ foreach ( array( 'base', '781', '480' ) as $bp ) {
 		$chunk = (string) preg_replace( '/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/s', '', $chunk );
 	}
 	$bmark = preg_match( '/\.sn-wordmark\s*\{[^}]*height:\s*(\d+)px/s', $chunk, $mm ) ? (int) $mm[1] : null;
-	$bpad  = preg_match( '/:root\s*\{[^}]*--sn-chrome-top:\s*(\d+)px/s', $chunk, $pp ) ? (int) $pp[1] : null;
+	$bpad  = preg_match( '/:root\s*\{[^}]*--sn-chrome-top:\s*([^;]+);/s', $chunk, $pp ) ? (int) round( bm_room( $pp[1], $vp[1] ?? '', $vpad / $rem ) ) : null;
 	$bv    = preg_match( '/\.sn-header[^{]*\{[^}]*padding-top:\s*([0-9.]+)rem\s*!important/s', $chunk, $vv ) ? (float) $vv[1] * $rem : $vpad;
 	if ( null === $bmark || null === $bpad ) {
 		continue;
