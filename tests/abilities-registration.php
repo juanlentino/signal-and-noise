@@ -514,10 +514,13 @@ ha_true( function_exists( 'sn_theme_register_abilities' ), 'sn_theme_register_ab
 sn_theme_register_abilities();
 ha_true( count( $GLOBALS['__test_registered_abilities'] ) >= 1, 'at least one ability registered (populated incrementally in Tasks 3-14)' );
 
-echo "\nTest: brand-voice constants defined\n";
-ha_true( defined( 'SN_THEME_BRAND_VOICE_SYSTEM' ), 'SN_THEME_BRAND_VOICE_SYSTEM defined' );
+echo "\nTest: brand-voice texts defined\n";
 ha_true( defined( 'SN_THEME_NOTES_VOICE_SYSTEM' ), 'SN_THEME_NOTES_VOICE_SYSTEM defined' );
-ha_true( strlen( SN_THEME_BRAND_VOICE_SYSTEM ) > 200, 'brand voice constant has substantive content' );
+ha_true( strlen( sn_theme_brand_voice_system() ) > 200, 'the brand voice has substantive content' );
+$served = $GLOBALS['__test_global_settings'];
+$GLOBALS['__test_global_settings'] = array( 'color' => array( 'palette' => array( 'theme' => array( array( 'slug' => 'blood', 'color' => '#111111' ) ), 'custom' => array( array( 'slug' => 'blood', 'color' => '#123456' ) ) ) ) );
+ha_true( str_contains( sn_theme_brand_voice_system(), '(#123456)' ), 'the brand voice names the accent the site serves, a saved copy included' );
+$GLOBALS['__test_global_settings'] = $served;
 ha_true( strlen( SN_THEME_NOTES_VOICE_SYSTEM ) > 200, 'notes voice constant has substantive content' );
 
 // --- Per-ability test blocks added in Tasks 3-14 ----------------------

@@ -9,7 +9,7 @@
  *
  * Architecture:
  *   - inc/abilities-helpers.php          — Shared constants
- *     (SN_THEME_BRAND_VOICE_SYSTEM, SN_THEME_NOTES_VOICE_SYSTEM), AI
+ *     (sn_theme_brand_voice_system(), SN_THEME_NOTES_VOICE_SYSTEM), AI
  *     helpers (sn_theme_ai_helper_available, sn_theme_ai_unavailable_error,
  *     sn_theme_parse_ai_json), pillar descriptors, and the named permission
  *     callables (sn_theme_perm_read, sn_theme_perm_edit_posts,

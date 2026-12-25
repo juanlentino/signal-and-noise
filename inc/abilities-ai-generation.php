@@ -14,7 +14,7 @@
  *
  * Cross-file dependencies (these are why the helpers + content + diagnostics
  * files must be required BEFORE this one in the orchestrator):
- *   - SN_THEME_BRAND_VOICE_SYSTEM, SN_THEME_NOTES_VOICE_SYSTEM constants
+ *   - sn_theme_brand_voice_system(), SN_THEME_NOTES_VOICE_SYSTEM
  *     from inc/abilities-helpers.php
  *   - sn_theme_ai_helper_available(), sn_theme_ai_unavailable_error(),
  *     sn_theme_parse_ai_json() from inc/abilities-helpers.php

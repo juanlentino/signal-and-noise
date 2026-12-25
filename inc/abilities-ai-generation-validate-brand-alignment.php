@@ -41,7 +41,7 @@ function sn_theme_ability_ai_validate_brand_alignment( $input ) {
 	}
 	$palette_summary = implode( ',', array_keys( $brand_colors ) );
 
-	$system = SN_THEME_BRAND_VOICE_SYSTEM . "\n\nYou MUST return ONLY valid JSON of shape "
+	$system = sn_theme_brand_voice_system() . "\n\nYou MUST return ONLY valid JSON of shape "
 		. '{"overall_score": 0-100, "findings": [{"dimension": "voice|tone|vocabulary|palette_fit|structure", "verdict": "aligned|drift|off-brand", "note": "..."}]}'
 		. ' No prose, no markdown.';
 
