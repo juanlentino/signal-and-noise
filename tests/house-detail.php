@@ -196,12 +196,11 @@ echo "\nGroup 10: the essay breakout grid holds every section label in one gutte
 // and left a loose section (label and heading straight in the content, as
 // Section 6 of /provenance/over-detection is) at the column edge. The post
 // content is now the grid: a margin lane, the reading column, a right lane.
-// The column gives up the width of the margin lane, and the right lane gives way,
-// so a wide content width or large text does not leave the screen.
+// The column gives up the width of the margin lane, so no content width moves its
+// text off the screen.
 $comp2 = $css( 'components.css' );
 ok( false === strpos( $comp2, 'body:not(:has(.wp-block-post-content > p.has-blood-color' ), 'the stand-down guard is gone: a loose section joins the lane instead' );
-ok( 1 === preg_match( '/main:has\(> \.wp-block-post-content > \.sn-provenance-section\)\s*\{[^}]*grid-template-columns:[^;]*\[margin-start\] ([\d.]+)rem ([\d.]+)rem \[content-start\] min\(var\(--wp--style--global--content-size\), 100% - ([\d.]+)rem\) \[content-end\] minmax\(0, [\d.]+rem\) minmax\(0, [\d.]+rem\) \[margin-end\]/', $comp2, $lane ) && $lane[1] + $lane[2] == $lane[3], 'the essay main is a named-line grid: the reading column leaves room for the margin lane, and the right lane gives way' );
-ok( 1 === preg_match( '/\.wp-block-post-content > \.sn-provenance-section\s*\{[^}]*grid-template-columns: subgrid;/', $comp2 ), 'a section takes the lanes of that grid' );
+ok( 1 === preg_match( '/main:has\(> \.wp-block-post-content > \.sn-provenance-section\)\s*\{[^}]*grid-template-columns:[^;]*\[margin-start\] ([\d.]+)rem ([\d.]+)rem \[content-start\] min\(var\(--wp--style--global--content-size\), 100% - ([\d.]+)rem\)/', $comp2, $lane ) && $lane[1] + $lane[2] == $lane[3], 'the essay main is a named-line grid: the reading column leaves room for the margin lane' );
 ok( false !== strpos( $comp2, '> .wp-block-post-content { display: contents; }' ), 'the signed element is unboxed, not rewritten, so the tracklist can join its grid' );
 ok( false !== strpos( $comp2, '> .sn-essay-tracklist { order: 1; }' ) && false !== strpos( $comp2, '> .sn-provenance-hero ~ * { order: 2; }' ), 'the tracklist shows between the title and Section 1 (owner, 2026-10-17)' );
 ok( false !== strpos( $comp2, 'reading-flow: grid-order' ), 'tab order follows what is seen where the browser supports it' );

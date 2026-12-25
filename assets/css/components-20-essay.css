@@ -43,12 +43,12 @@
 /* Essay breakout (2026.10): the essay's <main> is the grid, with named lines:
    a margin lane, the reading column (the content width of Styles > Layout), and a
    right lane (the lanes open at 1200px; below that every line sits on the column).
-   The column leaves room for the margin lane, and the right lane is the first to
-   give way, so a wide column or large text stays on the screen. The post-content
-   element is unboxed (display: contents) so its children and the tracklist, which is
-   emitted outside the signed element, share one grid: the tracklist shows
-   between the title and Section 1 although its markup comes first, and
-   reading-flow keeps the tab order on what is seen where supported. Every
+   The column leaves room for the margin lane, so its text stays on the screen with
+   any content width. The post-content element is unboxed (display: contents) so
+   its children and the tracklist, which is emitted outside the signed element,
+   share one grid: the tracklist shows between the title and Section 1 although its
+   markup comes first, and reading-flow keeps the tab order on what is seen where
+   supported. Every
    "Section N" label sits in the margin lane and holds while its section
    scrolls, wrapped in a section group or loose in the content (a label
    followed by a heading, as Section 6 of /provenance/over-detection is). Grid
@@ -74,9 +74,9 @@ main:has(> .wp-block-post-content > .sn-provenance-hero) > .wp-block-post-conten
 main:has(> .wp-block-post-content > .sn-provenance-section) > .wp-block-post-content ~ * { order: 3; }
 @media (min-width: 1200px) {
 	main:has(> .wp-block-post-content > .sn-provenance-section) {
-		grid-template-columns: [full-start] minmax(0, 1fr) [margin-start] 9rem 2rem [content-start] min(var(--wp--style--global--content-size), 100% - 11rem) [content-end] minmax(0, 2rem) minmax(0, 9rem) [margin-end] minmax(0, 1fr) [full-end];
+		grid-template-columns: [full-start] minmax(0, 1fr) [margin-start] 9rem 2rem [content-start] min(var(--wp--style--global--content-size), 100% - 11rem) [content-end] 2rem 9rem [margin-end] minmax(0, 1fr) [full-end];
 	}
-	.wp-block-post-content > .sn-provenance-section { display: grid !important; grid-template-columns: 9rem 2rem minmax(0, 1fr) 2rem 9rem; grid-template-columns: subgrid; }
+	.wp-block-post-content > .sn-provenance-section { display: grid !important; grid-template-columns: 9rem 2rem minmax(0, 1fr) 2rem 9rem; }
 	.wp-block-post-content > .sn-provenance-section > * { grid-column: 3; max-width: none !important; margin-left: 0 !important; } /* not a track: the section's own grid sets the column */
 	.wp-block-post-content > .sn-provenance-section > .sn-provenance-section-eyebrow,
 	.wp-block-post-content > p.has-blood-color:has(+ h2.wp-block-heading) {
