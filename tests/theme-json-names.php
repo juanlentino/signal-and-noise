@@ -12,6 +12,7 @@
  * A hover fill never covers it: it stands before the focus rule or leaves focus
  * out. A rule that gives a part of the page a palette of its own sets the names
  * that take their value from that palette as well, with two different accents.
+ * Words, lines and focus rings read the accent itself: a look may set a pale fill.
  *
  * Run: php tests/theme-json-names.php
  */
@@ -53,6 +54,14 @@ function wrong_pairs_of_json( array $node, $path ) {
 	return $bad;
 }
 
+/** Every place in the styles of theme.json or of a look that writes or outlines with the fill. */
+function fill_as_ink( array $node, $path ) {
+	$inks = array_map( 'color_name', array( $node['color']['text'] ?? '', $node['outline']['color'] ?? '' ) );
+	$bad  = in_array( ON_ACCENT[0], $inks, true ) ? array( $path ) : array();
+	foreach ( array_filter( $node, 'is_array' ) as $key => $child ) { $bad = array_merge( $bad, fill_as_ink( $child, "$path $key" ) ); }
+	return $bad;
+}
+
 $root   = dirname( __DIR__ );
 $set    = json_decode( (string) file_get_contents( "$root/theme.json" ), true )['settings'];
 $custom = custom_names( $set['custom'] );
@@ -68,7 +77,7 @@ foreach ( array( 'assets', 'blocks', 'inc', 'parts', 'patterns', 'styles', 'temp
 	}
 }
 
-$read = array(); $on_accent = array(); $bare = 0; $bad_focus = array(); $marks = array(); $bad_marks = array(); $scopes = 0; $bad_scopes = array();
+$read = array(); $on_accent = array(); $as_ink = array(); $bare = 0; $bad_focus = array(); $marks = array(); $bad_marks = array(); $scopes = 0; $bad_scopes = array();
 $from_palette = array_map( 'color_name', $set['custom']['color'] );
 foreach ( $files as $file ) {
 	$text = (string) file_get_contents( $file );
@@ -83,6 +92,7 @@ foreach ( $files as $file ) {
 		$fills = preg_match( '/background(?:-color)?:([^;]+)/', $rule[2], $fill ) && ( ACCENT === color_name( $fill[1] ) || in_array( color_name( $fill[1] ), ON_ACCENT, true ) );
 		$ink   = preg_match( '/(?<![\w-])color:([^;]+)/', $rule[2], $ink ) ? $ink[1] : '';
 		$mark  = preg_match( '/sn-disco-play-circle|sn-disco-track__play(:hover|:focus-visible|\.is-playing)/', $rule[1] );
+		if ( preg_match( '/(?<![\w-])(?:color|outline(?:-color)?|text-decoration(?:-color)?|fill|stroke):[^;]*--accent-fill(?![\w-])/', $rule[2] ) ) { $as_ink[] = $where; }
 		$focus = (string) current( preg_grep( '/:focus-visible$/', array_map( 'trim', explode( ',', $rule[1] ) ) ) );
 		if ( $fills && '' !== $focus && preg_match( '/outline:\s*(none|0)/', $rule[2] ) && ! preg_match( '/' . preg_quote( $focus, '/' ) . '\s*\{[^}]*outline:\s*[1-9]/', $text ) ) {
 			++$bare;
@@ -112,7 +122,9 @@ foreach ( $files as $file ) {
 		}
 	}
 	if ( 'theme.json' === basename( $file ) || str_starts_with( $file, "$root/styles/" ) ) {
-		$on_accent = array_merge( $on_accent, wrong_pairs_of_json( json_decode( $text, true )['styles'] ?? array(), basename( $file ) ) );
+		$styles    = json_decode( $text, true )['styles'] ?? array();
+		$on_accent = array_merge( $on_accent, wrong_pairs_of_json( $styles, basename( $file ) ) );
+		$as_ink    = array_merge( $as_ink, fill_as_ink( $styles, basename( $file ) ) );
 	}
 }
 $read = array_filter( $read, static fn( $name ) => 1 === preg_match( '/^(custom|preset--(color|font-family|font-size|spacing))--/', $name ), ARRAY_FILTER_USE_KEY );
@@ -124,6 +136,7 @@ $unread = array_diff( $custom, array_keys( $read ) );
 ok( array() === $unread, 'every name of settings.custom is read' . ( $unread ? ': not ' . implode( ', ', $unread ) : '' ) );
 ok( array() === preg_grep( '/[A-Z]/', array_keys( $set['custom']['color'] ) ), 'colors of settings.custom are spelled as in the variable, so the Styles screen can show which palette color they are' );
 ok( array() === $on_accent, 'text on the accent reads custom--color--accent-fill and custom--color--accent-fill-text' . ( $on_accent ? ', not here:' . "\n  " . implode( "\n  ", $on_accent ) : '' ) );
+ok( array() === $as_ink, 'words, lines and focus rings read the accent itself (blood), not its fill' . ( $as_ink ? ', not here:' . "\n  " . implode( "\n  ", $as_ink ) : '' ) );
 ok( $bare > 0 && array() === $bad_focus, "$bare controls show focus by their fill alone, and it is the accent itself" . ( $bad_focus ? ', not here:' . "\n  " . implode( "\n  ", $bad_focus ) : '' ) );
 ok( $scopes > 0 && array() === $bad_scopes, "$scopes rule gives a part of the page its own palette, and the names of settings.custom that read it" . ( $bad_scopes ? ', not here:' . "\n  " . implode( "\n  ", $bad_scopes ) : '' ) );
 ok( 7 === count( $marks ) && array() === $bad_marks, count( $marks ) . ' rules draw the play and pause marks, each in the fill or in the text made for it' . ( $bad_marks ? ', not here:' . "\n  " . implode( "\n  ", $bad_marks ) : '' ) );

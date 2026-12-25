@@ -38,8 +38,8 @@
 	transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
-/* The accent fill and the text on it, the same pair as on .sn-cmdk-trigger:
-   5.01:1 in light, 6.01:1 in dark. */
+/* The accent fill and the text on it, the same pair as on .sn-cmdk-trigger.
+   tests/contrast-baseline.php measures it in every look. */
 /* HOVER IS GUARDED FOR TOUCH. On iOS a tap applies :hover and KEEPS it until
    you tap somewhere else, so an unguarded hover state does not read as feedback
    — it reads as the control's resting appearance. The theme toggle showed this
