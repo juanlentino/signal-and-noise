@@ -42,7 +42,8 @@ $layout  = $tj['settings']['layout'] ?? array();
 $reading = (string) ( $layout['contentSize'] ?? '' );
 $wide    = (string) ( $layout['wideSize'] ?? '' );
 $allowed = array( $reading, $wide );
-ok( (float) $reading > 0 && (float) $wide > (float) $reading, "theme.json has a reading track ($reading) and a wider one ($wide)" );
+$px      = static fn( $v ) => (float) $v * ( str_ends_with( $v, 'em' ) ? 16 : 1 );
+ok( $px( $reading ) > 0 && $px( $wide ) > $px( $reading ), "theme.json has a reading track ($reading) and a wider one ($wide)" );
 
 // ── Every template contentSize override is on a track ────────────────
 $offenders = array();
@@ -66,9 +67,10 @@ ok( empty( $offenders ), 'every template contentSize is on a track' . ( $offende
 // now lives in the Page post_content (moved by the pages-to-CMS flip), not in the
 // template file, so the bare frame carries no contentSize override to check.
 // front-page moved the same way (14.3.0): its hero is the front-page Page's
-// content, and patterns/home-hero.php (the empty-Page fallback) carries the track.
+// content, and patterns/home-hero.php (the empty-Page fallback) carries a width of its own.
 $html = (string) file_get_contents( "$root/patterns/home-hero.php" );
-ok( strpos( $html, '"contentSize":"' . $wide . '"' ) !== false, "the home hero carries the wide track ($wide)" );
+$hero = preg_match( '/"contentSize":"([^"]+)"/', $html, $m ) ? $m[1] : '';
+ok( $px( $hero ) > $px( $reading ), "the home hero is wider than the reading track ($hero); critical.css holds it to the page track" );
 
 // ── Prose pages keep a readable measure (no width wider than the wide
 //    track, and the text-forward pages never exceed the reading track) ─
@@ -173,7 +175,7 @@ ok( ! preg_match( '/body\.page[^{]*\{[^}]*margin-(left|right):\s*0/', $pcrit ), 
 // up to a certain screen (so every laptop keeps its margins), then growing to
 // wideSize. Evaluated here at real widths, not trusted as a string.
 $ptrack = (string) ( json_decode( (string) file_get_contents( "$root/theme.json" ), true )['settings']['custom']['pageTrack'] ?? '' );
-$pwide  = (float) $wide;
+$pwide  = $px( $wide );
 $track_at = static function ( $vw ) use ( $ptrack, $pwide ) {
 	return preg_match( '/^max\((\d+)px, min\(var\(--wp--style--global--wide-size\), 100vw - (\d+)px\)\)$/', $ptrack, $m ) ? max( (float) $m[1], min( $pwide, $vw - (float) $m[2] ) ) : null;
 };

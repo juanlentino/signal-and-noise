@@ -84,9 +84,14 @@ $rem  = 16;
 // The block padding is READ from parts/header.html and resolved through theme.json's
 // spacing scale, never written here as a number: 13.7.1 changed it (0.44rem to 1rem)
 // and a literal would have pinned the old header as correct.
+/** A step of the scale in rem on a 1280px screen: one length, or a clamp() of three. */
+function bm_rem( $size ) {
+	$one = static fn( $sum ) => array_sum( array_map( static fn( $t ) => (float) $t * ( str_contains( $t, 'vw' ) ? 0.8 : ( str_contains( $t, 'px' ) ? 1 / 16 : 1 ) ), explode( '+', $sum ) ) );
+	return preg_match( '/^clamp\(([^,()]+),([^,()]+),([^,()]+)\)$/', $size, $m ) ? max( $one( $m[1] ), min( $one( $m[2] ), $one( $m[3] ) ) ) : $one( $size );
+}
 $tj_sp  = array();
 foreach ( (array) ( json_decode( (string) file_get_contents( $root . '/theme.json' ), true )['settings']['spacing']['spacingSizes'] ?? array() ) as $sz ) {
-	$tj_sp[ (string) $sz['slug'] ] = (float) $sz['size'];
+	$tj_sp[ (string) $sz['slug'] ] = bm_rem( (string) $sz['size'] );
 }
 $hdr_part = (string) file_get_contents( $root . '/parts/header.html' );
 preg_match( '/"padding":\{"top":"var:preset\|spacing\|(\d+)"/', $hdr_part, $vp );

@@ -5,8 +5,8 @@
  * that theme.json sets, so a new look needs no change here.
  *
  * Every .css file of the theme is read, with print, forced colors and every other
- * at-rule. ALLOWED lists what stays typed, how often, and why. One more or one less
- * is red, so the list says what is there.
+ * at-rule. A name that a stylesheet sets itself counts as its value. ALLOWED lists
+ * what stays typed, how often, and why. One more or one less is red.
  *
  * Not read: sizes, spacing and widths (css-shape-names, air-scale and
  * layout-width-system), and the entrance animations, each made for one element.
@@ -28,7 +28,7 @@ const ALLOWED = array(
 	array( 'line', '/__dot|li::(before|after)$|__no::before|has-blood-color::before|runout::before|404-digits::before/', 8, 'dots and rings: small drawings' ),
 	array( 'line', '/sn-disco-play-circle::after|sn-disco-track__icon/', 6, 'the play and pause marks are drawn with borders' ),
 	array( 'line', '/ a[:, ]|__updated-link| mark$/', 10, 'the underline tells a link or a found word from the text around it, so no look takes it away' ),
-	array( 'corner', '/spotify|sn-music-featured__player$/', 2, 'the player of Spotify has a corner of its own' ),
+	array( 'corner', '/spotify|sn-music-featured__player$/', 3, 'the player of Spotify has a corner of its own' ),
 	array( 'weight', PAPER, 2, 'paper has a look of its own' ),
 	array( 'weight', '/ strong| mark$|\.current$|::before$|_title$| dt$| th$/', 11, 'bold and plain words inside the text, not a heading or a label' ),
 	array( 'weight', '/sn-provenance-eyebrow|sn-resume-receipt|sn-tags-group-title/', 3, 'plain weight where the text around it may be bold' ),
@@ -85,12 +85,19 @@ foreach ( array( 'assets', 'blocks' ) as $dir ) {
 		if ( str_ends_with( (string) $file, '.css' ) ) { $files[] = (string) $file; }
 	}
 }
-$read = 0; $typed = array(); $used = array_fill( 0, count( ALLOWED ), array() );
+$all = array(); $own = array();
 foreach ( $files as $file ) {
-	foreach ( declarations( (string) file_get_contents( $file ) ) as list( $place, $prop, $value ) ) {
+	$all[ $file ] = declarations( (string) file_get_contents( $file ) );
+	foreach ( $all[ $file ] as list( , $prop, $value ) ) {
+		if ( preg_match( '/^--(?!wp--)/', $prop ) && 'color' !== typed_kind( $prop, $value ) ) { $own[ "var($prop)" ] = $value; } // A name of a stylesheet counts as its value.
+	}
+}
+$read = 0; $typed = array(); $used = array_fill( 0, count( ALLOWED ), array() );
+foreach ( $all as $file => $list ) {
+	foreach ( $list as list( $place, $prop, $value ) ) {
 		++$read;
-		if ( ':where(:root)' === $place && str_starts_with( $prop, '--wp--' ) ) { continue; } // For stored pages: css-shape-names holds these values.
-		$kind = typed_kind( $prop, $value );
+		if ( ':where(:root)' === $place && str_starts_with( $prop, '--wp--custom--' ) ) { continue; } // For stored pages: css-shape-names holds these values.
+		$kind = typed_kind( $prop, strtr( $value, $own ) );
 		if ( '' === $kind ) { continue; }
 		$place = substr( $file, strlen( $root ) + 1 ) . " $place";
 		foreach ( ALLOWED as $i => $one ) {
