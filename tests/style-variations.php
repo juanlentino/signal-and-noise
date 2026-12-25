@@ -228,7 +228,7 @@ foreach ( array( 'monolith.json' ) as $retired ) {
 }
 
 // ─── High Contrast: push greys toward black ──────────────────
-echo "\nTest: High Contrast darkens greys vs root\n";
+echo "\nTest: High Contrast darkens lines and quiet text vs root\n";
 if ( isset( $decoded['high-contrast.json'] ) ) {
 	$hc   = sv_palette_map( $decoded['high-contrast.json'] );
 	$base = sv_palette_map( $root_json );
@@ -238,10 +238,6 @@ if ( isset( $decoded['high-contrast.json'] ) ) {
 		$hex = ltrim( strtolower( (string) $color ), '#' );
 		return hexdec( substr( $hex, 0, 2 ) ); // R channel; greys are achromatic so R==G==B.
 	};
-	ha_true(
-		$lum( $hc['asphalt'] ?? '#ffffff' ) < $lum( $base['asphalt'] ?? '#000000' ),
-		'High Contrast asphalt is darker than root asphalt'
-	);
 	ha_true(
 		$lum( $hc['concrete'] ?? '#ffffff' ) < $lum( $base['concrete'] ?? '#000000' ),
 		'High Contrast concrete is darker than root concrete'

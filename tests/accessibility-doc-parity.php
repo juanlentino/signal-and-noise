@@ -87,7 +87,8 @@ ok( in_array( 'tests/accessibility-doc-parity.php', $named, true ), 'the doc nam
 echo "\nGroup: negative controls\n";
 ok( abs( adp_ratio( '#000000', '#ffffff' ) - 21.0 ) < 0.01, 'the maths agrees with the spec boundary: 21:1' );
 ok( 'PASS' === adp_verdict( 4.5 ) && 'large-only' === adp_verdict( 3.0 ) && 'FAIL' === adp_verdict( 2.99 ), 'the verdict rule sits exactly on the AA and large-text boundaries' );
-ok( ! str_contains( preg_replace( '/\*\*21\.00 : 1\*\*/', '**99.00 : 1**', $doc, 1 ), $tables['root'] ), 'a changed ratio in the document is found' );
+$wrong = preg_replace( '/\*\*[\d.]+ : 1\*\*/', '**99.00 : 1**', $tables['root'], 1 );
+ok( ! str_contains( str_replace( $tables['root'], $wrong, $doc ), $tables['root'] ), 'a changed ratio in the document is found' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
