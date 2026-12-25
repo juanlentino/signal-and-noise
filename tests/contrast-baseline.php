@@ -576,7 +576,8 @@ if ( empty( $signal_text_uses ) ) {
  * theme.json names the two (settings.custom.color), and a look can set them.
  * Test 7 reads resting states only, so the pair is measured here for every
  * look. The command-palette trigger is pinned by name: it takes the pair on
- * hover and on focus, in 11px text. */
+ * hover and on focus, in 11px text. The selected row of the palette is marked
+ * by the fill alone, so the fill is measured on the panel too. */
 echo "\nGroup: the text on the accent fill clears AA in every look\n";
 $cmdk = (string) file_get_contents( __DIR__ . '/../assets/css/command-palette.css' );
 // Hover sits behind @media (hover: hover) and focus does not, so each state is looked up on its own.
@@ -603,6 +604,8 @@ foreach ( array( 'hover', 'focus-visible' ) as $state ) {
 // The button takes its colors from theme.json, and a look can give it others.
 $button_of = static fn( $file ) => json_decode( (string) file_get_contents( __DIR__ . "/../$file" ), true )['styles']['elements']['button'] ?? array();
 $sources   = sn_theme_all_palettes();
+// The panel in light, then in dark, as critical.css sets it.
+preg_match_all( '/--sn-panel:\s*([^;]+);/', (string) file_get_contents( __DIR__ . '/../assets/css/critical.css' ), $panels );
 foreach ( snt_test_looks() as $label => $pal ) {
 	$button = array_replace_recursive( $button_of( 'theme.json' ), $button_of( $sources[ strtok( $label, ' ' ) ]['source'] ) );
 	$hover  = array_map(
@@ -613,6 +616,8 @@ foreach ( snt_test_looks() as $label => $pal ) {
 	cb_gte( 2 === count( $hover ) ? snt_test_contrast_ratio( ...$hover ) : 0, 4.5, "a button on hover: $label" );
 	$pair = preg_grep( '/^[0-9a-f]{6}$/', array( $pal['accent-fill-text'] ?? '', $pal['accent-fill'] ?? '' ) );
 	cb_gte( 2 === count( $pair ) ? snt_test_contrast_ratio( ...$pair ) : 0, 4.5, "the text on the accent fill: $label" );
+	$row = preg_grep( '/^[0-9a-f]{6}$/', array( $pal['accent-fill'] ?? '', snt_test_norm_hex( $panels[1][ (int) str_ends_with( $label, 'dark' ) ] ?? '' ) ) );
+	cb_gte( 2 === count( $row ) ? snt_test_contrast_ratio( ...$row ) : 0, 3.0, "the accent fill on the panel of the command palette, where it alone marks the selected row: $label" );
 }
 
 echo "\nResult: $pass passed, $fail failed.\n";
