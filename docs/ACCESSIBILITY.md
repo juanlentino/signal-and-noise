@@ -97,7 +97,7 @@ a page that it samples.
 
 | check | what it covers |
 |---|---|
-| `tests/accessibility-doc-parity.php` | **this document** — every table worked out from `theme.json` and `styles/*.json`; fails on any difference and prints the new table |
+| `tests/accessibility-doc-parity.php` | **this document**: every table worked out from `theme.json` and `styles/*.json`; fails on any difference and prints the new table |
 | `tests/contrast-baseline.php` | the palette's own pairings in every look, light and dark: 4.5 : 1 for text, 3 : 1 for a mark and for a link beside text; the light side stays light and the dark side stays dark |
 | `tests/dark-mode.php` | the dark layer: both dark blocks set the same names, each from the dark colors of `theme.json` |
 | `tests/front-end-css-contrast.php` | **every ink/surface pair in every stylesheet, in every look, light and dark**, the panels included, plus 3 : 1 for focus rings and state marks |

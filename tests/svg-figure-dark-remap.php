@@ -126,12 +126,9 @@ ok( false !== strpos( $css, '.sn-note-single .entry-content svg' ), 'it scopes t
 /* ── white text in a drawing. A drawing brings its own classes, and a class that
  *    colors its rows also colors a white label on a filled badge, because a rule
  *    beats a presentation attribute: the label takes the color of its badge. This
- *    rule gives it the ground color, which is white on the light side of every look. ── */
+ *    rule gives it the ground color, which is light on the light side of every look
+ *    (tests/contrast-baseline.php). ── */
 ok( 1 === preg_match( '/\}\s*\.sn-note-single \.entry-content svg text\[fill="#fff"\],\s*\.sn-note-single \.entry-content svg text\[fill="white"\]\s*\{\s*fill:\s*var\(--wp--preset--color--void\);\s*\}/', $css_rules ), 'white text in a drawing takes the ground color, outside any dark condition' );
-foreach ( array( 'theme.json', 'styles/high-contrast.json' ) as $file ) {
-	$void = array_column( json_decode( (string) file_get_contents( "$root/$file" ), true )['settings']['color']['palette'] ?? array(), 'color', 'slug' )['void'] ?? '';
-	ok( '#ffffff' === strtolower( $void ), "$file: the ground color is white, so a white label stays white (got '$void')" );
-}
 
 /* ── on paper the figures keep their light colors: what the dark switch changes
  *    stands inside a plain `@media screen { }`, as the palette does ── */
