@@ -465,10 +465,17 @@ foreach ( array( '62.4%' => false, '100%' => true ) as $share => $readable ) {
 	$r   = sn_fecc_ratio( sn_fecc_resolve( 'var(--sn-panel-ink-dim)', $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
 	ok( null !== $r && $readable === ( $r >= 4.5 ), sprintf( 'gray text #949494 on a dark ground, quiet share %s: %.2f:1, %s', $share, $r, $readable ? 'readable' : 'too weak' ) );
 }
-// The pulse of the home hero is decoration in a share of the text color over the ground. The share stands in the style sheet,
-// so it is measured with white on black: the colors of a look do not change the answer.
-$pulse = (float) sn_fecc_ratio( sn_fecc_resolve( $tokens_all['dark']['--sn-pulse'] ?? '', array( 'void' => '#000000', 'bone' => '#ffffff' ) ), '#000000' );
-ok( $pulse >= 2.0, sprintf( 'the dark pulse of the home hero is %.2f:1 with white text on a black ground (needs 2.0; its share stands at --sn-pulse in critical.css)', $pulse ) );
+// Decoration in a share of the text color: the pulse of the home hero, the edge of a panel, the scan lines. The shares stand in
+// critical.css, so the first two are measured with white on black: the colors of a look do not change the answer.
+foreach ( array( '--sn-pulse' => 2.0, '--sn-panel-edge' => 1.5 ) as $name => $least ) {
+	$r = (float) sn_fecc_ratio( sn_fecc_resolve( $tokens_all['dark'][ $name ] ?? '', array( 'void' => '#000000', 'bone' => '#ffffff' ) ), '#000000' );
+	ok( $r >= $least, sprintf( 'the dark %s of critical.css is %.2f:1 with white text on a black ground (needs %.1f)', $name, $r, $least ) );
+}
+// The scan lines lie over the text. A look sets how much of them shows (texture.scanlines), so at most a tenth is left even at 1.
+foreach ( $tokens_all as $side => $names ) {
+	$share = sn_fecc_alpha( $names['--sn-scanline'] ?? '' );
+	ok( $share <= 0.1, sprintf( 'the %s --sn-scanline of critical.css has %g%% of the text color (at most 10%%)', $side, 100 * $share ) );
+}
 ok( empty( $nt['contrast'] ), sprintf( 'no focus indicator or state mark falls below 3:1 (%d finding(s))', count( $nt['contrast'] ) ) );
 
 // Controls for the alpha maths, on hand-computable values.
