@@ -3,7 +3,9 @@
  * Guard: the shape of things is set in theme.json, and the stylesheets read it.
  *
  * Lines: a border reads settings.custom.line. A mark drawn with borders keeps its
- * own numbers: the play and pause marks, the dots and rings, the test card.
+ * own numbers: the play and pause marks, the dots and rings, the test card. A line
+ * drawn as a thin box or as a background reads the same names. Those that type 1 to
+ * 3px are marks of a drawing or hidden text, and they are counted below.
  * Corners: a box with a frame reads settings.custom.radius: control for what you
  * press and for small tags, panel for a box that holds text, media for a picture
  * or a frame of another page. A circle is 50%, and the Spotify player keeps its own.
@@ -16,8 +18,11 @@
  * Labels: small text in capitals takes its size and its letter spacing from
  * theme.json. The older labels that type their own are counted below, and their
  * number can only go down.
+ * theme.json and the block styles read the same names. The text of the page, small
+ * captions and the Signal quote type their own, and they are counted below.
  * Stored pages: a sheet that a page links by itself can meet a page stored before
- * these names. It sets each one it reads at :where(:root), below WordPress's :root.
+ * these names. It sets each one it reads at :where(:root), below WordPress's :root,
+ * to the value that page was made with. A new look leaves these values alone.
  *
  * Print, forced colors and keyframes are not read here. Today's values are in
  * tests/look-of-today.php.
@@ -40,11 +45,37 @@ function screen_rules( $css ) {
 	}, $m );
 }
 
+/** Every line, corner, case, weight, line height and letter spacing that the styles of a design file type themselves. */
+function typed_in_json( array $node, $path ) {
+	$typed = array();
+	foreach ( $node as $key => $value ) {
+		if ( 'outline' === $key ) { continue; } // The focus ring.
+		if ( is_array( $value ) ) {
+			$typed = array_merge( $typed, typed_in_json( $value, "$path $key" ) );
+		} elseif ( in_array( $key, array( 'width', 'radius', 'textTransform', 'fontWeight', 'lineHeight', 'letterSpacing' ), true ) && '0' !== $value && ! preg_match( '/^var[(:]/', $value ) ) {
+			$typed[] = "$path { $key: $value }";
+		}
+	}
+	return $typed;
+}
+
+function at_most( $most, array $list, $m ) { ok( count( $list ) <= $most, count( $list ) . " $m, at most $most" . ( count( $list ) > $most ? ":\n  " . implode( "\n  ", $list ) : '' ) ); }
+
 const DRAWN  = '/sn-disco-play-circle|sn-disco-track__icon|sn-theme-toggle__dot|sn-404-digits/';
 const LINKED = array( 'accessibility', 'index', 'keyboard-nav', 'notes', 'now', 'resume', 'uses', 'workflow' );
 const FRAMED = '/wp-block-button__link/'; // Its corner is that of a button in theme.json.
-const SHAPE  = 'line--(?:thin|medium|thick)|radius--(?:control|panel|media)|text-case--(?:label|heading)|letter-spacing--(?:label|title)(?:-wide)?|line-height--(?:headline|title|title-small)|font-weight--(?:heading|medium)';
-const TYPED = array(
+const STORED = array( // The look of the pages stored before these names.
+	'line--thin' => '1px', 'line--medium' => '2px', 'line--thick' => '3px',
+	'radius--control' => '0px', 'radius--panel' => '0px', 'radius--media' => '0px',
+	'text-case--label' => 'uppercase', 'text-case--heading' => 'uppercase',
+	'font-weight--heading' => '400', 'font-weight--medium' => '500',
+	'letter-spacing--label' => '0.14em', 'letter-spacing--label-wide' => '0.18em',
+	'letter-spacing--title' => '-0.005em', 'letter-spacing--title-wide' => '0.02em',
+	'line-height--headline' => '0.95', 'line-height--title' => '1.05', 'line-height--title-small' => '1.15',
+);
+const MARKS  = 12;
+const JSON   = 9;
+const TYPED  = array(
 	'label'   => array( 'font-size' => 22, 'letter-spacing' => 37 ),
 	'heading' => array( 'line-height' => 2, 'letter-spacing' => 8 ),
 );
@@ -52,7 +83,7 @@ const DOOR   = '/^\.sn-door-label$/'; // An h2, in the heading font of theme.jso
 
 $root  = dirname( __DIR__ );
 $files = array_diff( glob( "$root/{assets/css/,assets/css/blocks/,blocks/*/}*.css", GLOB_BRACE ), array( "$root/assets/css/print.css" ) );
-$rules = 0; $lines = 0; $typed_lines = array(); $corners = 0; $typed_corners = array(); $no_corner = array(); $cases = 0; $wrong_case = array(); $weights = 0; $typed_weights = array(); $own = array(); $unset = array();
+$rules = 0; $lines = 0; $typed_lines = array(); $marks = array(); $corners = 0; $typed_corners = array(); $no_corner = array(); $cases = 0; $wrong_case = array(); $weights = 0; $typed_weights = array(); $own = array(); $unset = array();
 foreach ( $files as $file ) {
 	$name = basename( dirname( $file ) ) . '/' . basename( $file );
 	$css  = (string) file_get_contents( $file );
@@ -66,6 +97,9 @@ foreach ( $files as $file ) {
 			$lines += (int) str_contains( $d[ $prop ], '--wp--custom--line--' );
 			$typed  = (string) preg_replace( '/max\(var\([^)]*\), [\d.]+px\)|(?:var|color-mix)\((?:[^()]|\([^()]*\))*\)/', '', $d[ $prop ] );
 			if ( preg_match( '/[1-9][\d.]*(px|em|rem)/', $typed ) && ! $round && ! preg_match( DRAWN, $sel ) ) { $typed_lines[] = "$where { $prop: {$d[ $prop ]} }"; }
+		}
+		foreach ( array( 'width', 'height', 'background-size' ) as $prop ) {
+			if ( preg_match( '/(?<![\w.-])[1-3]px/', $d[ $prop ] ?? '' ) ) { $marks[] = "$where { $prop: {$d[ $prop ]} }"; }
 		}
 		$corner   = $d['border-radius'] ?? '';
 		$corners += (int) str_contains( $corner, '--wp--custom--radius--' );
@@ -86,24 +120,29 @@ foreach ( $files as $file ) {
 		}
 	}
 	if ( in_array( basename( $file, '.css' ), LINKED, true ) ) {
-		preg_match_all( '/var\((--wp--custom--(?:' . SHAPE . '))\)/', $css, $m );
+		preg_match_all( '/var\(--wp--custom--(' . implode( '|', array_keys( STORED ) ) . ')\)/', $css, $m );
 		$at_root = preg_match( '/^:where\(:root\) \{([^}]*)\}/m', $css, $r ) ? $r[1] : '';
-		foreach ( array_unique( $m[1] ) as $var ) { if ( ! str_contains( $at_root, "\t$var: " ) ) { $unset[] = "$name $var"; } }
+		foreach ( array_unique( $m[1] ) as $var ) { if ( ! str_contains( $at_root, "\t--wp--custom--$var: " . STORED[ $var ] . ';' ) ) { $unset[] = "$name --wp--custom--$var: " . STORED[ $var ]; } }
 	}
+}
+$json = array();
+foreach ( array_merge( array( "$root/theme.json" ), glob( "$root/styles/blocks/*.json" ) ) as $file ) {
+	$json = array_merge( $json, typed_in_json( json_decode( (string) file_get_contents( $file ), true )['styles'], basename( $file ) ) );
 }
 ok( $rules > 800, count( $files ) . " stylesheets, $rules rules read" );
 none( $typed_lines, "$lines borders read a line of theme.json" );
+at_most( MARKS, $marks, 'thin boxes and backgrounds type 1 to 3px' );
 none( $typed_corners, "$corners boxes read a corner of theme.json" );
 none( $no_corner, 'a box with a line on its four sides names its corner' );
 none( $wrong_case, "$cases rules read the case of a heading in the heading font, and of a label elsewhere" );
 none( $typed_weights, "$weights rules read the weight of a heading or the medium weight" );
 foreach ( TYPED as $kind => $most_of ) {
 	foreach ( $most_of as $prop => $most ) {
-		$list = $own[ "$kind $prop" ] ?? array();
-		ok( count( $list ) <= $most, count( $list ) . " rules for a $kind type their own $prop, at most $most" . ( count( $list ) > $most ? ":\n  " . implode( "\n  ", $list ) : '' ) );
+		at_most( $most, $own[ "$kind $prop" ] ?? array(), "rules for a $kind type their own $prop" );
 	}
 }
-none( $unset, count( LINKED ) . ' sheets that a page links by itself set the names of this kind for a stored page' );
+at_most( JSON, $json, 'values of this kind are typed in the styles of theme.json and the block styles' );
+none( $unset, count( LINKED ) . ' sheets that a page links by itself set the names of this kind for a stored page, each to its value of that time' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
