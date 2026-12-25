@@ -58,9 +58,8 @@ function adp_table( $name, array $colors ) {
 $tables = array();
 $shared = array_slice( sn_looks()['root dark']['colors'], 0, 7 );
 foreach ( sn_looks() as $label => $look ) {
-	list( $id, $side ) = explode( ' ', $label );
-	$own  = 'light' === $side || array_slice( $look['colors'], 0, 7 ) !== $shared;
-	$name = $own ? ( 'light' === $side ? $id : $label ) : 'dark';
+	$own  = array_slice( $look['colors'], 0, 7 ) !== $shared;
+	$name = $look['dark'] ? ( $own ? $label : 'dark' ) : substr( $label, 0, -strlen( ' light' ) );
 	$tables[ $name ] = adp_table( $name, $look['colors'] );
 }
 ok( isset( $tables['root'], $tables['dark'] ) && count( $tables ) >= 3, 'the looks load from the design files: ' . implode( ', ', array_keys( $tables ) ) );
@@ -72,7 +71,7 @@ foreach ( $tables as $name => $table ) {
 	ok( $there, "the document has the table of `$name`" );
 	if ( ! $there ) { echo "\nPaste this table into docs/ACCESSIBILITY.md, over the one of `$name` if there is one:\n\n$table\n"; }
 }
-ok( count( $tables ) * count( ROWS ) === preg_match_all( '/^\| `[a-z -]+` \| `[a-z]+` \| `[a-z]+` \| `#/m', $doc ), 'and no row of another palette' );
+ok( count( $tables ) * count( ROWS ) === preg_match_all( '/^\| `[^`|]+` \| `[a-z]+` \| `[a-z]+` \| `#/m', $doc ), 'and no row of another palette' );
 
 // ── the doc must not misname what enforces it ──────────────────────────────
 echo "\nGroup: the enforcement list names files that exist\n";
