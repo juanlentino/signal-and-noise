@@ -53,6 +53,12 @@ function sn_looks() {
 	foreach ( array( 'theme.json', ...array_map( static fn( $f ) => 'styles/' . basename( $f ), glob( "$root/styles/*.json" ) ) ) as $file ) {
 		$set = $read( $file );
 		if ( ! $light( $set ) && ! isset( $set['custom']['color'] ) ) { continue; }
+		foreach ( array( 'color.palette, slug ' => $light( $set ), 'custom.color.dark.' => $dark( $set ) ) as $key => $colors ) {
+			foreach ( preg_grep( '/^#(?:[0-9a-f]{3}){1,2}$/i', $colors, PREG_GREP_INVERT ) as $slug => $value ) {
+				echo "FAIL: settings.$key$slug in $file is \"$value\". Write it as #rgb or as #rrggbb.\n";
+				exit( 1 );
+			}
+		}
 		$id    = 'theme.json' === $file ? 'root' : basename( $file, '.json' );
 		$sides = array( 'light' => array_merge( $light( $base ), $light( $set ) ) );
 		$sides['dark'] = array_merge( $sides['light'], $dark( $base ), $dark( $set ) );
