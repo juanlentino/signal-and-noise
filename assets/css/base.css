@@ -194,7 +194,7 @@ summary:focus-visible {
 
 ::-webkit-scrollbar-thumb {
 	background: var(--wp--preset--color--concrete);
-	border-radius: 0;
+	border-radius: var(--wp--custom--radius--control);
 }
 
 @media (hover: hover) {

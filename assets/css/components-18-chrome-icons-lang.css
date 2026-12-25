@@ -50,6 +50,7 @@
 	display: inline-flex;
 	flex-shrink: 0;
 	border: var(--wp--custom--line--thin) solid color-mix( in srgb, var(--wp--preset--color--bone) 38%, transparent );
+	border-radius: var(--wp--custom--radius--control);
 	font-family: var(--wp--preset--font-family--heading);
 	font-size: var(--wp--custom--font-size--micro);
 	line-height: var(--wp--custom--line-height--flat);
@@ -60,6 +61,7 @@
 	display: inline-flex;
 	align-items: center;
 	min-height: 24px;
+	border-radius: inherit;
 	padding: 0.4rem 0.6rem;
 	color: var(--wp--preset--color--bone);
 	text-decoration: none;
@@ -120,6 +122,7 @@
 	color: var(--wp--preset--color--bone);
 	background: var(--wp--preset--color--void);
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
+	border-radius: var(--wp--custom--radius--control);
 }
 .wp-block-navigation-item__content[data-hint]:focus-visible::before,
 .sn-lang-switch__seg.is-unavailable:focus-visible::after {

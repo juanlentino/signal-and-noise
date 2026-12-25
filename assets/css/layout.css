@@ -168,6 +168,7 @@ main.wp-block-group {
 	color: var(--wp--preset--color--bone);
 	background: var(--wp--preset--color--void);
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
+	border-radius: var(--wp--custom--radius--control);
 }
 .sn-footer a[data-hint]:focus-visible::after {
 	content: attr(data-hint);

@@ -63,6 +63,7 @@
 	   border replaces the fill so the card keeps a visible boundary. */
 	background: var(--wp--preset--color--void);
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--panel);
 	color: var(--wp--preset--color--bone);
 	text-decoration: none;
 	overflow: hidden;

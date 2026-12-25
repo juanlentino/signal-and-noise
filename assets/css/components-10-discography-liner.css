@@ -83,6 +83,7 @@
 .sn-disco-track__play {
 	padding: 0;
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
+	border-radius: var(--wp--custom--radius--control);
 	background: transparent;
 	cursor: pointer;
 	transition: background-color 0.15s ease, border-color 0.15s ease;

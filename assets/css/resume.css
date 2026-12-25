@@ -14,6 +14,8 @@
 :where(:root) {
 	--wp--custom--line--thin: 1px;
 	--wp--custom--line--medium: 2px;
+	--wp--custom--radius--control: 0px;
+	--wp--custom--radius--panel: 0px;
 	--wp--custom--text-case--label: uppercase;
 	--wp--custom--font-weight--heading: 400;
 	--wp--custom--font-weight--medium: 500;
@@ -250,6 +252,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 /* ── Publication cards ────────────────────────────────────────────────── */
 .sn-resume-pub {
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--panel);
 	padding: clamp(1.1rem, 2.5vw, 1.6rem) clamp(1.1rem, 2.5vw, 1.75rem); /* not a step: clamp(1.1rem, 2.5vw, 1.6rem) is its own value; the nearest air step, air--xs, would move it 5px; clamp(1.1rem, 2.5vw, 1.75rem) is its own value; the nearest air step, air--xs, would move it 5px */
 	margin-top: 1rem;
 	transition: border-color 0.15s ease;
@@ -349,7 +352,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	background: transparent;
 	color: var(--wp--preset--color--bone);
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
-	border-radius: 0;
+	border-radius: var(--wp--custom--radius--control);
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(var(--wp--custom--font-size--micro), 11px);
 	letter-spacing: var(--wp--custom--letter-spacing--label);
@@ -444,6 +447,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	margin-left: 0.4em;
 	padding: 0.3em 0.45em; /* about 24px tall: a target, not only a mark */
 	border: var(--wp--custom--line--thin) solid color-mix( in srgb, var(--wp--preset--color--rust) 50%, transparent );
+	border-radius: var(--wp--custom--radius--control);
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	font-weight: 400;

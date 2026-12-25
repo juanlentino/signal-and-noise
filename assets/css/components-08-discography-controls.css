@@ -73,6 +73,7 @@ body:has(.sn-disco-controls) {
 	color: var(--wp--preset--color--bone);
 	background: transparent;
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
+	border-radius: var(--wp--custom--radius--control);
 	padding: 0.45rem 0.8rem;
 	min-height: 44px;
 	display: inline-flex;

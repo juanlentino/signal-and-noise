@@ -6,6 +6,7 @@
 .sn-music-featured {
 	margin: clamp(1.5rem, 4vw, 2.75rem) 0; /* not a step: clamp(1.5rem, 4vw, 2.75rem) is its own value; the nearest air step, air--lg, would move it 8px */
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
+	border-radius: var(--wp--custom--radius--panel);
 	background: var(--wp--preset--color--asphalt);
 	padding: clamp(1rem, 2.5vw, 1.6rem); /* not a step: clamp(1rem, 2.5vw, 1.6rem) is its own value; the nearest air step, air--xs, would move it 5px */
 }

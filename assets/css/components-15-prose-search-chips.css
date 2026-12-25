@@ -53,6 +53,7 @@
    vocabulary beside the reading time; only rendered in search mode. */
 .sn-notes-row-type {
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--control);
 	color: var(--wp--preset--color--rust);
 	display: inline-block;
 	font-family: var(--wp--preset--font-family--body);

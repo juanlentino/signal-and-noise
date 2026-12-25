@@ -62,6 +62,7 @@
 	padding: var(--wp--preset--spacing--30);
 	background: var(--wp--preset--color--asphalt);
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--panel);
 }
 
 .sn-provenance-svg {

@@ -27,6 +27,7 @@
 	gap: 0.5rem;
 	padding: 0.4rem 0.8rem;
 	border: var(--wp--custom--line--thin) solid color-mix( in srgb, var(--wp--preset--color--bone) 38%, transparent );
+	border-radius: var(--wp--custom--radius--control);
 	background: transparent;
 	color: var(--wp--preset--color--bone);
 	font-family: var(--wp--preset--font-family--heading);

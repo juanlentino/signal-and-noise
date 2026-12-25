@@ -20,6 +20,7 @@
 	gap: 0.5rem;
 	padding: 0.4rem 0.8rem;
 	border: var(--wp--custom--line--thin) solid color-mix( in srgb, var(--wp--preset--color--bone) 38%, transparent );
+	border-radius: var(--wp--custom--radius--control);
 	background: transparent;
 	color: var(--wp--preset--color--bone);
 	font-family: var(--wp--preset--font-family--heading);
@@ -115,6 +116,7 @@
 	max-width: 36rem; /* not a track: an overlay panel over the page, not a page track */
 	background: var(--sn-panel);
 	border: var(--wp--custom--line--medium) solid var(--sn-panel-edge);
+	border-radius: var(--wp--custom--radius--panel);
 	box-shadow: 8px 8px 0 var(--sn-panel-shadow);
 }
 
@@ -126,6 +128,8 @@
 	padding: 1rem 1.1rem;
 	border: none;
 	border-bottom: var(--wp--custom--line--medium) solid var(--sn-panel-edge);
+	border-top-left-radius: inherit;
+	border-top-right-radius: inherit;
 	background: var(--sn-panel);
 	color: var(--sn-panel-ink);
 	font-family: var(--wp--preset--font-family--body);
@@ -148,6 +152,8 @@
 	padding: 0;
 	max-height: 50vh;
 	overflow-y: auto;
+	border-bottom-left-radius: inherit;
+	border-bottom-right-radius: inherit;
 }
 
 .sn-cmdk-option {

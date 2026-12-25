@@ -34,7 +34,7 @@
 	color: var(--wp--preset--color--bone);
 	background: transparent;
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
-	border-radius: 0;
+	border-radius: var(--wp--custom--radius--control);
 	padding: 0.5rem 0.85rem;
 	min-height: 44px;
 	display: inline-flex;

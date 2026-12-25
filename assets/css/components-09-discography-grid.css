@@ -23,6 +23,7 @@
 	overflow: hidden;
 	background-color: var(--wp--preset--color--concrete);
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--media);
 	cursor: pointer;
 }
 .sn-disco-cover-wrap--static {

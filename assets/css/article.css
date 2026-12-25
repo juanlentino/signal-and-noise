@@ -134,6 +134,7 @@
 	background: var(--wp--preset--color--asphalt);
 	border-top: var(--wp--custom--line--thick) solid var(--wp--preset--color--bone);
 	border-bottom: var(--wp--custom--line--thick) solid var(--wp--preset--color--bone);
+	border-radius: var(--wp--custom--radius--panel);
 }
 
 .sn-pull-quote__body,
@@ -170,6 +171,7 @@
 	background: var(--wp--preset--color--asphalt);
 	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--panel);
 }
 
 .sn-pattern-compare-columns .wp-block-columns {
@@ -179,7 +181,7 @@
 }
 
 /* Vertical black divider between the two columns. ::before on the
-   wrapper places a 1px line centered horizontally. Disabled on mobile
+   wrapper places a thin line centered horizontally. Disabled on mobile
    where columns stack vertically. */
 .sn-pattern-compare-columns .wp-block-columns::before {
 	content: "";
@@ -240,6 +242,7 @@
 	margin: 2.5rem 0;
 	padding: 2rem 1.5rem;
 	background: var(--wp--preset--color--asphalt);
+	border-radius: var(--wp--custom--radius--panel);
 }
 
 .sn-steps__label {
@@ -768,6 +771,7 @@
 	background: var(--wp--preset--color--void);
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--blood);
+	border-radius: var(--wp--custom--radius--panel);
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.8rem;
 	line-height: 1.5;
@@ -797,6 +801,7 @@
 	background: var(--wp--preset--color--void);
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--blood);
+	border-radius: var(--wp--custom--radius--panel);
 	font-family: var(--wp--preset--font-family--body);
 	line-height: 1.5;
 	color: var(--wp--preset--color--bone);
@@ -901,6 +906,7 @@
 	background: var(--wp--preset--color--asphalt);
 	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--panel);
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.8rem, 11px);
 	line-height: 1.55;
@@ -996,6 +1002,7 @@
 	margin-top: -0.13rem;
 	margin-bottom: -0.13rem;
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
+	border-radius: var(--wp--custom--radius--control);
 	transition: color 0.15s ease, background 0.15s ease;
 }
 @media (hover: hover) {
@@ -1094,6 +1101,7 @@
 .sn-block-placeholder {
 	padding: 0.5em 0.75em;
 	border: var(--wp--custom--line--thin) dashed var(--wp--preset--color--rust);
+	border-radius: var(--wp--custom--radius--panel);
 	color: var(--wp--preset--color--rust);
 	font-family: var(--wp--preset--font-family--body);
 	font-size: var(--wp--preset--font-size--eyebrow);

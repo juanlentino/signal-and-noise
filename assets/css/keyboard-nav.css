@@ -15,6 +15,8 @@
 :where(:root) {
 	--wp--custom--line--thin: 1px;
 	--wp--custom--line--medium: 2px;
+	--wp--custom--radius--control: 0px;
+	--wp--custom--radius--panel: 0px;
 	--wp--custom--text-case--label: uppercase;
 	--wp--custom--text-case--heading: uppercase;
 }
@@ -63,6 +65,7 @@
 	padding: 1.5rem 1.6rem 1.7rem;
 	background: var(--sn-panel);
 	border: max(var(--wp--custom--line--medium), 2px) solid var(--sn-panel-edge); /* its focus sign, so 2px at least */
+	border-radius: var(--wp--custom--radius--panel);
 	box-shadow: 8px 8px 0 var(--sn-panel-shadow);
 }
 
@@ -102,6 +105,7 @@
 	min-width: 2.1rem;
 	padding: 0.2rem 0.45rem;
 	border: var(--wp--custom--line--thin) solid var(--wp--custom--color--accent-fill-text, var(--wp--preset--color--void));
+	border-radius: var(--wp--custom--radius--control);
 	background: var(--wp--custom--color--accent-fill, var(--wp--preset--color--blood));
 	/* The accent fill and the text on it: tests/contrast-baseline.php measures
 	   the pair in every look. The second color of each var() serves a stored

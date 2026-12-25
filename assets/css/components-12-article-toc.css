@@ -6,6 +6,7 @@
 	margin: 0 0 var(--wp--preset--spacing--40);
 	padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
+	border-radius: var(--wp--custom--radius--panel);
 }
 .sn-article-toc__label {
 	margin: 0 0 0.5rem;
@@ -194,7 +195,7 @@
 	color: var(--wp--preset--color--rust);
 	background: transparent;
 	border: var(--wp--custom--line--thin) solid transparent;
-	border-radius: 0;
+	border-radius: var(--wp--custom--radius--control);
 	cursor: pointer;
 	-webkit-user-select: none;
 	user-select: none;
@@ -212,6 +213,7 @@
 	font-size: max(var(--wp--custom--font-size--micro), 11px);
 	color: var(--wp--custom--color--accent-fill-text);
 	background: var(--wp--custom--color--accent-fill);
+	border-radius: var(--wp--custom--radius--control);
 	pointer-events: none;
 }
 .sn-section-link[data-sn-state="copied"]::after {

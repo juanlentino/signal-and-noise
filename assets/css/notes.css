@@ -7,6 +7,7 @@
 /* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
 :where(:root) {
 	--wp--custom--line--thin: 1px;
+	--wp--custom--radius--control: 0px;
 	--wp--custom--text-case--label: uppercase;
 	--wp--custom--font-weight--heading: 400;
 	--wp--custom--font-weight--medium: 500;
@@ -180,7 +181,7 @@
 /* v11.9.4: promoted from a quiet inline link to a bordered target. A newcomer
    arriving from a shared link lands on ONE note and leaves; the route into the
    argument has to compete with 32 rows of index below it, and an 11px inline
-   link does not. Boxed and inverting on hover — stark, no radius, no gradient:
+   link does not. Boxed and inverting on hover, stark, no gradient:
    emphasis by contrast rather than by decoration. */
 .sn-notes-start-here a {
 	display: inline-flex;
@@ -194,6 +195,7 @@
 	text-decoration: none;
 	padding: 0.7rem 1.1rem;
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--blood);
+	border-radius: var(--wp--custom--radius--control);
 	transition: background-color 150ms ease, color 150ms ease;
 }
 /* The second color of each var() serves a stored page without the two names. */

@@ -73,9 +73,9 @@ ok( null !== $fs && $fs[0] >= 32 && $fs[1] <= 2.5 * $fs[0], 'the size is one cla
 ok( 1 === preg_match( '/color:\s*var\(--wp--preset--color--bone\)/', $wm ), 'the ink is the bone token (flipped by the dark layer)' );
 ok( false === strpos( $crit, 'data-theme="dark"] .sn-wordmark' ), 'no second dark-mode rule for the wordmark: the token layer already does it' );
 
-echo "\nGroup 4: no rounded corners\n";
+echo "\nGroup 4: the corner of a button\n";
 $tj = json_decode( (string) file_get_contents( $root . '/theme.json' ), true );
-ok( '0' === (string) ( $tj['styles']['elements']['button']['border']['radius'] ?? '' ), 'theme.json button radius is 0 (was 999px)' );
+ok( 'var(--wp--custom--radius--control)' === ( $tj['styles']['elements']['button']['border']['radius'] ?? '' ), 'theme.json: a button reads the corner of a control' );
 
 echo "\nGroup 5: the header mark's heights and the offsets keyed to them\n";
 $crit = (string) file_get_contents( $root . '/assets/css/critical.css' );

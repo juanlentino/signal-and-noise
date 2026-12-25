@@ -189,6 +189,11 @@
 				"medium": "2px",
 				"thick": "3px"
 			},
+			"radius": {
+				"control": "0px",
+				"panel": "0px",
+				"media": "0px"
+			},
 			"text-case": {
 				"label": "uppercase",
 				"heading": "uppercase"
@@ -326,7 +331,7 @@
 					"letterSpacing": "var(--wp--custom--letter-spacing--wide)"
 				},
 				"border": {
-					"radius": "0"
+					"radius": "var(--wp--custom--radius--control)"
 				},
 				"spacing": {
 					"padding": {
@@ -408,7 +413,7 @@
 					"text": "var(--wp--preset--color--blood)"
 				},
 				"border": {
-					"radius": "0px",
+					"radius": "var(--wp--custom--radius--panel)",
 					"width": "var(--wp--custom--line--thin)",
 					"color": "var(--wp--preset--color--concrete)"
 				}
