@@ -391,7 +391,8 @@ function sn_fecc_nontext_audit( $file, $palettes, $on_surface, $root, $local ) {
 					// AND `border-color` to `blood` to draw a solid chip.
 					// COUNTED, not silently dropped, so the measured total below
 					// is explainable rather than merely small.
-					if ( strtolower( $a ) === strtolower( sn_fecc_rgb( $b ) ? 'rgb(' . implode( ', ', sn_fecc_rgb( $b ) ) . ')' : '' ) ) { ++$out['same_as_ground']; continue; }
+					// An OUTLINE in the color of its ground is a ring nobody sees: it is measured.
+					if ( 'border' === $kind && strtolower( $a ) === strtolower( sn_fecc_rgb( $b ) ? 'rgb(' . implode( ', ', sn_fecc_rgb( $b ) ) . ')' : '' ) ) { ++$out['same_as_ground']; continue; }
 					++$out['checked'];
 					$r = sn_fecc_ratio( $a, $b );
 					if ( null === $r || $r >= 3.0 ) { continue; }
@@ -416,6 +417,16 @@ $files = array_values( array_filter( glob( $root . '/assets/css/*.css' ), functi
 ok( count( $files ) > 8, 'the sweep finds the stylesheets (guard: a glob matching nothing would pass vacuously)' );
 
 $tokens_all = sn_fecc_theme_tokens( $files );
+// A mapped rule that is gone, or lost its color, leaves its text in the color of another ground.
+$inked = array();
+foreach ( $files as $file ) {
+	foreach ( sn_fecc_rules( (string) file_get_contents( $file ) ) as $rule ) {
+		if ( array_intersect_key( sn_fecc_decls( $rule[1] ), array( 'color' => 1, 'border-left-color' => 1 ) ) ) { $inked[ trim( preg_replace( '/\s+/', ' ', $rule[0] ) ) ] = 1; }
+	}
+}
+$gone = array_diff_key( $on_surface, $inked );
+ok( array() === $gone, 'every rule named in $on_surface sets the color of its text or mark' . ( $gone ? ', not: ' . implode( ' | ', array_keys( $gone ) ) : '' ) );
+
 ok( isset( $tokens_all['light']['--sn-panel'], $tokens_all['dark']['--sn-panel'] ), 'theme tokens are collected across ALL stylesheets — --sn-panel is declared in critical.css and consumed elsewhere' );
 
 $contrast = array(); $unmapped = array(); $unresolved = array();
