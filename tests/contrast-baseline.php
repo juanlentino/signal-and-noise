@@ -620,5 +620,19 @@ foreach ( snt_test_looks() as $label => $pal ) {
 	cb_gte( 2 === count( $row ) ? snt_test_contrast_ratio( ...$row ) : 0, 3.0, "the accent fill on the panel of the command palette, where it alone marks the selected row: $label" );
 }
 
+/* WordPress offers every .json file below styles/ as a look, in any folder,
+ * unless the file has blockTypes. The checks above measure the looks that
+ * inc/palettes.php reads. */
+echo "\nGroup: every look that WordPress offers is measured\n";
+$offered = array( 'theme.json' );
+$styles  = realpath( __DIR__ . '/../styles' );
+foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $styles, FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+	if ( 'json' === strtolower( $file->getExtension() ) && ! isset( json_decode( (string) file_get_contents( $file ), true )['blockTypes'] ) ) {
+		$offered[] = 'styles' . substr( $file, strlen( $styles ) );
+	}
+}
+$unmeasured = array_diff( $offered, array_column( $sources, 'source' ) );
+cb_gte( (int) ( array() === $unmeasured ), 1, count( $offered ) . ' looks, each measured' . ( $unmeasured ? ', not ' . implode( ', ', $unmeasured ) . ': a look lies directly in styles/, lists the full palette and is not named root or dark' : '' ) );
+
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
