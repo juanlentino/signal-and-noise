@@ -2,17 +2,15 @@
 /**
  * Guard: the shape of things is set in theme.json, and the stylesheets read it.
  *
- * Lines: a border reads settings.custom.line. A mark drawn with borders keeps its
- * own numbers: the play and pause marks, the dots and rings, the test card. A line
- * drawn as a thin box or as a background reads the same names. Those that type 1 to
- * 3px are marks of a drawing or hidden text, and they are counted below.
+ * That no rule types a line, a corner or a weight is in tests/css-no-typed-design.php.
+ * Lines: a line drawn as a thin box or as a background reads settings.custom.line too.
+ * Those that type 1 to 3px are marks of a drawing or hidden text, and they are counted
+ * below.
  * Corners: a box with a frame reads settings.custom.radius: control for what you
  * press and for small tags, panel for a box that holds text, media for a picture
- * or a frame of another page. A circle is 50%, and the Spotify player keeps its own.
+ * or a frame of another page.
  * Capitals: text in the heading font reads text-case.heading, other text reads
  * text-case.label. The wordmark is the brand's own and stays in capitals.
- * Weights: text in the heading font reads font-weight.heading, and a medium
- * weight reads font-weight.medium.
  * Headings: a line height or a letter spacing in the heading font reads a name of
  * lineHeight or letterSpacing. Those that type their own are counted below too.
  * Labels: small text in capitals takes its size and its letter spacing from
@@ -60,7 +58,6 @@ function typed_in_json( array $node, $path ) {
 
 function at_most( $most, array $list, $m ) { ok( count( $list ) <= $most, count( $list ) . " $m, at most $most" . ( count( $list ) > $most ? ":\n  " . implode( "\n  ", $list ) : '' ) ); }
 
-const DRAWN  = '/sn-disco-play-circle|sn-disco-track__icon|sn-theme-toggle__dot|sn-404-digits/';
 const LINKED = array( 'accessibility', 'index', 'keyboard-nav', 'notes', 'now', 'resume', 'uses', 'workflow' );
 const FRAMED = '/wp-block-button__link/'; // Its corner is that of a button in theme.json.
 const STORED = array( // The look of the pages stored before these names.
@@ -86,7 +83,7 @@ const DOOR   = '/^\.sn-door-label$/'; // An h2, in the heading font of theme.jso
 
 $root  = dirname( __DIR__ );
 $files = array_diff( glob( "$root/{assets/css/,assets/css/blocks/,blocks/*/}*.css", GLOB_BRACE ), array( "$root/assets/css/print.css" ) );
-$rules = 0; $lines = 0; $typed_lines = array(); $marks = array(); $corners = 0; $typed_corners = array(); $no_corner = array(); $cases = 0; $wrong_case = array(); $weights = 0; $typed_weights = array(); $own = array(); $unset = array();
+$rules = 0; $marks = array(); $no_corner = array(); $cases = 0; $wrong_case = array(); $own = array(); $unset = array();
 foreach ( $files as $file ) {
 	$name = basename( dirname( $file ) ) . '/' . basename( $file );
 	$css  = (string) file_get_contents( $file );
@@ -95,19 +92,8 @@ foreach ( $files as $file ) {
 		$where = "$name $sel";
 		$font  = $d['font-family'] ?? '';
 		$head  = str_contains( $font, '--heading' ) || preg_match( DOOR, $sel );
-		$round = '50%' === ( $d['border-radius'] ?? '' );
-		foreach ( preg_grep( '/^border(-(top|right|bottom|left|(block|inline)(-(start|end))?))?(-width)?$/', array_keys( $d ) ) as $prop ) {
-			$lines += (int) str_contains( $d[ $prop ], '--wp--custom--line--' );
-			$typed  = (string) preg_replace( '/max\(var\([^)]*\), [\d.]+px\)|(?:var|color-mix)\((?:[^()]|\([^()]*\))*\)/', '', $d[ $prop ] );
-			if ( preg_match( '/[1-9][\d.]*(px|em|rem)|\b(thin|medium|thick)\b/', $typed ) && ! $round && ! preg_match( DRAWN, $sel ) ) { $typed_lines[] = "$where { $prop: {$d[ $prop ]} }"; }
-		}
 		foreach ( array( 'width', 'height', 'background-size' ) as $prop ) {
 			if ( preg_match( '/(?<![\w.-])[1-3]px/', $d[ $prop ] ?? '' ) ) { $marks[] = "$where { $prop: {$d[ $prop ]} }"; }
-		}
-		foreach ( preg_grep( '/^border-.*radius$/', array_keys( $d ) ) as $prop ) {
-			$named    = str_contains( $d[ $prop ], '--wp--custom--radius--' );
-			$corners += (int) $named;
-			if ( ! $named && ! in_array( $d[ $prop ], array( '50%', 'inherit' ), true ) && ! str_contains( $sel . $d[ $prop ], 'spotify' ) ) { $typed_corners[] = "$where { $prop: {$d[ $prop ]} }"; }
 		}
 		if ( ! isset( $d['border-radius'] ) && str_contains( $d['border'] ?? '', '--wp--custom--line--' ) && ! preg_match( FRAMED, $sel ) ) { $no_corner[] = $where; }
 		$case = $d['text-transform'] ?? 'none';
@@ -115,9 +101,6 @@ foreach ( $files as $file ) {
 			++$cases;
 			if ( 'var(--wp--custom--text-case--' . ( $head ? 'heading' : 'label' ) . ')' !== $case ) { $wrong_case[] = "$where { text-transform: $case }"; }
 		}
-		$weight   = $d['font-weight'] ?? '';
-		$weights += (int) str_contains( $weight, '--wp--custom--font-weight--' );
-		if ( '500' === $weight || ( $head && '400' === $weight ) ) { $typed_weights[] = "$where { font-weight: $weight }"; }
 		$kind = str_contains( $case, '--label' ) ? 'label' : ( $head ? 'heading' : '' );
 		foreach ( array_keys( TYPED[ $kind ] ?? array() ) as $prop ) {
 			$value = $d[ $prop ] ?? 'inherit';
@@ -135,12 +118,9 @@ foreach ( array_merge( array( "$root/theme.json" ), glob( "$root/styles/blocks/*
 	$json = array_merge( $json, typed_in_json( json_decode( (string) file_get_contents( $file ), true )['styles'], basename( $file ) ) );
 }
 ok( $rules > 800, count( $files ) . " stylesheets, $rules rules read" );
-none( $typed_lines, "$lines borders read a line of theme.json" );
 at_most( MARKS, $marks, 'thin boxes and backgrounds type 1 to 3px' );
-none( $typed_corners, "$corners boxes read a corner of theme.json" );
 none( $no_corner, 'a box with a line on its four sides names its corner' );
 none( $wrong_case, "$cases rules read the case of a heading in the heading font, and of a label elsewhere" );
-none( $typed_weights, "$weights rules read the weight of a heading or the medium weight" );
 foreach ( TYPED as $kind => $most_of ) {
 	foreach ( $most_of as $prop => $most ) {
 		at_most( $most, $own[ "$kind $prop" ] ?? array(), "rules for a $kind type their own $prop" );
