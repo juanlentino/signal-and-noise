@@ -612,12 +612,23 @@ foreach ( array( 'light' => ':root {', 'dark' => ':root[data-theme="dark"] {' ) 
 }
 foreach ( snt_test_looks() as $label => $pal ) {
 	$button = array_replace_recursive( $button_of( 'theme.json' ), $button_of( $sources[ substr( $label, 0, strrpos( $label, ' in ' ) ) ]['source'] ) );
-	$hover  = array_map(
-		static fn( $color ) => preg_match( '/^var\(--wp--(?:preset|custom)--color--([\w-]+)\)$/', $color, $m ) ? ( $pal[ $m[1] ] ?? '' ) : snt_test_norm_hex( $color ),
-		array_merge( $button['color'], $button[':hover']['color'] ?? array() )
-	);
-	$hover  = preg_grep( '/^[0-9a-f]{6}$/', array( $hover['text'], $hover['background'] ) );
-	cb_gte( 2 === count( $hover ) ? snt_test_contrast_ratio( ...$hover ) : 0, 4.5, "a button on hover: $label" );
+	$hover  = array_merge( array( 'text' => '', 'background' => '' ), $button['color'] ?? array(), $button[':hover']['color'] ?? array() );
+	$known  = array();
+	foreach ( array( 'text', 'background' ) as $key ) {
+		// A see-through button shows the page.
+		$color = 'background' === $key && 'transparent' === $hover[ $key ] ? 'var:preset|color|void' : $hover[ $key ];
+		$color = is_string( $color ) ? $color : (string) json_encode( $color );
+		$hex   = preg_match( '/^var\(--wp--(?:preset|custom)--color--([\w-]+)\)$/', sn_css_var( $color ), $m ) ? ( $pal[ $m[1] ] ?? '' ) : snt_test_norm_hex( $color );
+		if ( preg_match( '/^[0-9a-f]{6}$/', $hex ) ) {
+			$known[] = $hex;
+		} else {
+			++$fail;
+			echo "  FAIL: a button on hover: $label: the $key is \"$color\", which this suite cannot measure. Write it as #rgb, as #rrggbb, as var(--wp--preset--color--...) or as var:preset|color|... with a color of the palette. The background can be transparent.\n";
+		}
+	}
+	if ( 2 === count( $known ) ) {
+		cb_gte( snt_test_contrast_ratio( ...$known ), 4.5, "a button on hover: $label" );
+	}
 	$pair = preg_grep( '/^[0-9a-f]{6}$/', array( $pal['accent-fill-text'] ?? '', $pal['accent-fill'] ?? '' ) );
 	cb_gte( 2 === count( $pair ) ? snt_test_contrast_ratio( ...$pair ) : 0, 4.5, "the text on the accent fill: $label" );
 	$row = preg_grep( '/^[0-9a-f]{6}$/', array( $pal['accent-fill'] ?? '', snt_test_norm_hex( $panels[ substr( $label, strrpos( $label, ' ' ) + 1 ) ] ) ) );

@@ -19,6 +19,8 @@ if ( PHP_SAPI !== 'cli' ) { exit; }
 $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m\n"; } else { $fail++; echo "FAIL: $m\n"; } }
 
+require_once __DIR__ . '/lib/custom-colors.php';
+
 /** Every name below settings.custom as WordPress prints it: displayTight is display-tight. */
 function custom_names( array $set, $prefix = 'custom' ) {
 	$names = array();
@@ -31,7 +33,8 @@ function custom_names( array $set, $prefix = 'custom' ) {
 
 /** The color a value reads: custom--color--accent-fill. A plain color stays as written. */
 function color_name( $value ) {
-	return preg_match( '/^var\(\s*--wp--([\w-]+)/', trim( (string) $value ), $m ) ? $m[1] : trim( (string) $value );
+	$value = sn_css_var( trim( (string) $value ) );
+	return preg_match( '/^var\(\s*--wp--([\w-]+)/', $value, $m ) ? $m[1] : $value;
 }
 
 const ON_ACCENT = array( 'custom--color--accent-fill', 'custom--color--accent-fill-text' );
