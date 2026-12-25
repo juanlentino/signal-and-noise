@@ -112,7 +112,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.78rem, 12px);
 	color: var(--wp--preset--color--bone);
-	margin: 0.3rem 0 0;
+	margin: var(--wp--preset--spacing--10) 0 0;
 }
 .sn-disco-roles {
 	font-family: var(--wp--preset--font-family--body);

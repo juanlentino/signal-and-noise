@@ -100,7 +100,7 @@
 	   to 0.7rem was part of the same borrowing, and it closed the gap between
 	   the prose and the stamp that closes it. */
 	.sn-notes-hero-side .sn-notes-meta {
-		margin-top: 1rem;
+		margin-top: var(--wp--preset--spacing--40);
 	}
 }
 .sn-notes-eyebrow,
@@ -115,7 +115,7 @@
 }
 .sn-notes-eyebrow {
 	color: var(--wp--preset--color--blood);
-	margin-bottom: 1rem;
+	margin-bottom: var(--wp--preset--spacing--40);
 }
 .sn-notes-headline {
 	font-family: var(--wp--preset--font-family--heading);
@@ -133,7 +133,7 @@
 	line-height: 1.55;
 	max-width: var(--wp--custom--measure--short);
 	color: var(--wp--preset--color--rust);
-	margin: 0 0 1.5rem;
+	margin: 0 0 var(--wp--preset--spacing--50);
 }
 /* v12.18.0: the wayfinding ROW. Two links of DIFFERENT rank on one line.
    Stacking them would read as two equal calls to action, and they are not:
@@ -224,7 +224,7 @@
 
 .sn-notes-meta {
 	display: flex;
-	gap: 1rem;
+	gap: var(--wp--preset--spacing--40);
 	flex-wrap: wrap;
 }
 .sn-notes-meta-bullet {
@@ -255,7 +255,7 @@
 	display: grid;
 	grid-template-columns: 1fr auto;
 	align-items: end;
-	gap: 1rem;
+	gap: var(--wp--preset--spacing--40);
 	margin-bottom: var(--wp--custom--air--md);
 	padding-bottom: 0.5rem;
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
@@ -529,7 +529,7 @@
 		grid-template-areas:
 			"spec title meta"
 			".    excerpt excerpt";
-		gap: 0 1.5rem;
+		gap: 0 var(--wp--preset--spacing--50);
 		align-items: baseline;
 	}
 	.sn-notes-row-spec {
@@ -561,7 +561,7 @@
 	display: flex;
 	align-items: baseline;
 	gap: 0.6rem;
-	margin: 1.5rem 0 0.15rem;
+	margin: var(--wp--preset--spacing--50) 0 0.15rem;
 }
 .sn-notes-month-band:first-child {
 	margin-top: 0.5rem;
@@ -976,7 +976,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
 	gap: 0 2rem;
 	align-items: baseline;
-	padding: 1rem 0;
+	padding: var(--wp--preset--spacing--40) 0;
 	text-decoration: none;
 	color: inherit;
 }

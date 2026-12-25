@@ -31,7 +31,7 @@
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	margin-top: 0;
-	margin-bottom: 1rem;
+	margin-bottom: var(--wp--preset--spacing--40);
 }
 
 /* v11.11.0 — the provenance badge as a BROW SEGMENT, not a pill.
@@ -89,7 +89,7 @@
 	display: grid;
 	grid-template-columns: 1fr auto;
 	align-items: end;
-	gap: 1rem;
+	gap: var(--wp--preset--spacing--40);
 	margin-bottom: var(--wp--custom--air--md);
 	padding-bottom: 0.5rem;
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);

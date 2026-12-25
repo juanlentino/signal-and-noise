@@ -48,5 +48,5 @@
 }
 
 .sn-term dd {
-	margin-top: 0.3rem;
+	margin-top: var(--wp--preset--spacing--10);
 }

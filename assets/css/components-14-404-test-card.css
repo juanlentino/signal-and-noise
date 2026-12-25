@@ -85,7 +85,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: baseline;
-	gap: 0.3rem 1rem;
+	gap: var(--wp--preset--spacing--10) var(--wp--preset--spacing--40);
 	padding: 0.55rem 0;
 	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }

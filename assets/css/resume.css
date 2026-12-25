@@ -75,7 +75,7 @@
 .sn-resume-chips {
 	list-style: none;
 	display: block;
-	margin: 1.5rem 0 0;
+	margin: var(--wp--preset--spacing--50) 0 0;
 	padding: 0;
 	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
 }
@@ -216,7 +216,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	display: flex;
 	justify-content: space-between;
 	align-items: baseline;
-	gap: 1rem;
+	gap: var(--wp--preset--spacing--40);
 	padding: var(--wp--custom--air--xxs) 0;
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(var(--wp--custom--font-size--micro), 11px);
@@ -257,7 +257,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	border-radius: var(--wp--custom--radius--panel);
 	padding: clamp(1.1rem, 2.5vw, 1.6rem) clamp(1.1rem, 2.5vw, 1.75rem); /* not a step: clamp(1.1rem, 2.5vw, 1.6rem) is its own value; the nearest air step, air--xs, would move it 5px; clamp(1.1rem, 2.5vw, 1.75rem) is its own value; the nearest air step, air--xs, would move it 5px */
-	margin-top: 1rem;
+	margin-top: var(--wp--preset--spacing--40);
 	transition: border-color var(--wp--custom--motion--quick) ease;
 }
 /* A "What I've Built" card is not a link (its receipt is), so only a
@@ -484,7 +484,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	line-height: var(--wp--custom--line-height--snug);
 	max-width: var(--wp--custom--measure--full);
 	color: var(--wp--preset--color--rust);
-	margin: 1rem 0 0.5rem;
+	margin: var(--wp--preset--spacing--40) 0 0.5rem;
 }
 .sn-resume-built p {
 	font-size: 0.95rem;
@@ -494,7 +494,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	margin: 0.5rem 0 0;
 }
 .sn-resume-built-grid {
-	margin-top: 1rem;
+	margin-top: var(--wp--preset--spacing--40);
 }
 /* Three across where the track is wide enough (the plugin wraps the cards in
    .sn-resume-built-grid); publications stay stacked. */

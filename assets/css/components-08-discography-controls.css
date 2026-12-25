@@ -43,7 +43,7 @@ body:has(.sn-disco-controls) {
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.9rem 1.2rem;
-	padding: 1rem 0;
+	padding: var(--wp--preset--spacing--40) 0;
 	background: var(--wp--preset--color--void);
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }

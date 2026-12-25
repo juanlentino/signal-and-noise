@@ -18,7 +18,7 @@
 	display: grid;
 	grid-template-columns: 1fr auto;
 	align-items: end;
-	gap: 1rem;
+	gap: var(--wp--preset--spacing--40);
 	margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
 	padding-bottom: 0.5rem;
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);

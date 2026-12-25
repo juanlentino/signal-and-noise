@@ -160,7 +160,7 @@
 	display: flex;
 	align-items: baseline;
 	justify-content: space-between;
-	gap: 1rem;
+	gap: var(--wp--preset--spacing--40);
 	padding: 0.7rem 1.1rem;
 	cursor: pointer;
 	border-bottom: var(--wp--custom--line--thin) solid color-mix( in srgb, var(--sn-panel-ink) 12%, transparent );

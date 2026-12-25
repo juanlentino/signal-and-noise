@@ -42,7 +42,7 @@
 	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
-	margin: 0 0 1rem;
+	margin: 0 0 var(--wp--preset--spacing--40);
 }
 .sn-uses-headline {
 	font-family: var(--wp--preset--font-family--heading);
@@ -58,7 +58,7 @@
 	line-height: 1.55;
 	color: var(--wp--preset--color--rust);
 	max-width: var(--wp--custom--measure--short);
-	margin: 1rem 0 0.5rem;
+	margin: var(--wp--preset--spacing--40) 0 0.5rem;
 }
 .sn-uses-meta {
 	font-family: var(--wp--preset--font-family--body);

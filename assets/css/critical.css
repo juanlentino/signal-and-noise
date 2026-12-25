@@ -709,7 +709,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 @media (max-height: 700px) and (max-width: 781px) {
 	body:has(.sn-hero) { --sn-latest-h: 4.5rem; }
 	body:has(.sn-hero) .sn-hero { padding-top: var(--wp--preset--spacing--20) !important; }
-	body:has(.sn-hero) .sn-hero-accent { margin-top: 1rem !important; }
+	body:has(.sn-hero) .sn-hero-accent { margin-top: var(--wp--preset--spacing--40) !important; }
 	body:has(.sn-hero) .sn-hero-cta.wp-block-buttons { flex-direction: row !important; width: auto; }
 	body:has(.sn-hero) .sn-hero-cta .wp-block-button { width: auto !important; flex: 1 1 0; }
 }
@@ -889,7 +889,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	}
 	.sn-lang-switch--menu {
 		display: inline-flex;
-		margin: 0 0 1.5rem;
+		margin: 0 0 var(--wp--preset--spacing--50);
 	}
 }
 

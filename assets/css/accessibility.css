@@ -34,7 +34,7 @@
 	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
-	margin: 0 0 1rem;
+	margin: 0 0 var(--wp--preset--spacing--40);
 }
 .sn-a11y-headline {
 	font-family: var(--wp--preset--font-family--heading);
@@ -50,7 +50,7 @@
 	line-height: 1.55;
 	color: var(--wp--preset--color--rust);
 	max-width: var(--wp--custom--measure--short);
-	margin: 1rem 0 0;
+	margin: var(--wp--preset--spacing--40) 0 0;
 }
 
 /* ── Statement sections ───────────────────────────────────────────────── */
@@ -67,7 +67,7 @@
 	color: var(--wp--preset--color--bone);
 	padding-bottom: 0.6rem;
 	border-bottom: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
-	margin: 0 0 1rem;
+	margin: 0 0 var(--wp--preset--spacing--40);
 }
 .sn-a11y-paragraph {
 	font-size: max(0.95rem, 11px);

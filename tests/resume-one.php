@@ -65,7 +65,7 @@ $rail_sel = '.sn-resume-rail a.sn-resume-receipt:not(.wp-element-button)';
 ok( null !== $rule( $css, $rail_sel ) && sn_css_specificity( $rail_sel ) > sn_css_specificity( '.sn-resume-rail a:not(.wp-element-button)' ) && 1 === preg_match( '/(?:^|\})\s*[^{}]*\.sn-resume-rail a:not\(\.wp-element-button\)\s*\{[^}]*text-decoration-line:\s*underline/', $crit ), 'a receipt on a rail outranks critical.css\'s rail underline' );
 
 echo "\nWhat I've Built, the formats line\n";
-ok( 1 === preg_match( '/\}\s*\.sn-resume-built-grid \{\s*margin-top: 1rem;\s*\}\s*@media \(min-width: 1280px\)/', $css ), 'the intro-to-first-card gap is 1rem at every width, set outside the three-across query' );
+ok( 1 === preg_match( '/\}\s*\.sn-resume-built-grid \{\s*margin-top: var\(--wp--preset--spacing--40\);\s*\}\s*@media \(min-width: 1280px\)/', $css ), 'the intro-to-first-card gap is one step at every width, set outside the three-across query' );
 ok( 1 === preg_match( '/@media \(min-width: 1280px\)\s*\{\s*\.sn-resume-built-grid\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);[^}]*\}\s*\.sn-resume-built-grid > \.sn-resume-built\s*\{\s*margin:\s*0;/', $css ), '"What I\'ve Built" sits three across from 1280px, stacked below' );
 $tier = $rule( $css, '.sn-resume-formats' );
 ok( null !== $tier && 1 === preg_match( '/font-size:\s*max\(var\(--wp--custom--font-size--micro\), 11px\)/', $tier ) && 1 === preg_match( '/letter-spacing:\s*var\(--wp--custom--letter-spacing--label\)/', $tier ) && 1 === preg_match( '/color:\s*var\(--wp--preset--color--rust\)/', $tier ), 'the formats line speaks in the caption\'s tier: mono, 11px floor, the letter spacing of a label, rust' );

@@ -30,7 +30,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 1rem;
+	padding: var(--wp--preset--spacing--40);
 }
 
 .sn-kbdn:not([open]) {
@@ -80,7 +80,7 @@
 }
 
 .sn-kbdn-title {
-	margin: 0 0 1rem;
+	margin: 0 0 var(--wp--preset--spacing--40);
 	font-family: var(--wp--preset--font-family--heading);
 	font-size: 1.4rem;
 	line-height: var(--wp--custom--line-height--flat);
@@ -156,7 +156,7 @@
 	gap: 0.6rem;
 	min-height: 24px;
 	margin-top: 1.25rem;
-	padding-top: 1rem;
+	padding-top: var(--wp--preset--spacing--40);
 	border-top: var(--wp--custom--line--thin) solid var(--sn-panel-edge);
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.8125rem;
