@@ -423,7 +423,7 @@ foreach ( $files as $file ) {
 	foreach ( sn_fecc_rules( (string) file_get_contents( $file ) ) as $rule ) {
 		if ( array_intersect_key( sn_fecc_decls( $rule[1] ), array( 'color' => 1, 'border-left-color' => 1 ) ) ) { $inked[ trim( preg_replace( '/\s+/', ' ', $rule[0] ) ) ] = 1; }
 		// Text inside a control that fills with the accent: the shortcut and the word on the search button, the theme toggle, the active chip.
-		if ( preg_match( '/\.sn-cmdk-(?:hint|trigger-label|trigger\S* \S)|\.sn-theme-toggle__label|\.sn-disco-chip\.is-active \.sn-disco-chip__count/', $rule[0] ) && isset( sn_fecc_decls( $rule[1] )['color'] ) ) {
+		if ( preg_match( '/\.sn-cmdk-(?:hint|trigger-label|trigger[^\s,]*\s+[^\s,])|\.sn-theme-toggle__label|\.sn-disco-chip\.is-active \.sn-disco-chip__count/', $rule[0] ) && isset( sn_fecc_decls( $rule[1] )['color'] ) ) {
 			$inside[ trim( preg_replace( '/\s+/', ' ', $rule[0] ) ) ] = sn_fecc_decls( $rule[1] )['color'];
 		}
 	}
