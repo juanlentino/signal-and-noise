@@ -4,7 +4,7 @@
 /* core/search (inc/search-404.php): .sn-404-search is the <search> landmark,
    and core's inside-wrapper holds the field and the button in a flex row. */
 .sn-404-search {
-	max-width: 760px;
+	max-width: var(--wp--style--global--content-size);
 	margin: 0 0 var(--wp--preset--spacing--40);
 }
 .sn-404-search .wp-block-search__inside-wrapper {

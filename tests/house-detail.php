@@ -198,7 +198,7 @@ echo "\nGroup 10: the essay breakout grid holds every section label in one gutte
 // content is now the grid: a margin lane, the 760px reading column, a right lane.
 $comp2 = $css( 'components.css' );
 ok( false === strpos( $comp2, 'body:not(:has(.wp-block-post-content > p.has-blood-color' ), 'the stand-down guard is gone: a loose section joins the lane instead' );
-ok( 1 === preg_match( '/main:has\(> \.wp-block-post-content > \.sn-provenance-section\)\s*\{[^}]*grid-template-columns:[^;]*\[margin-start\][^;]*\[content-start\] min\(760px, 100%\)/', $comp2 ), 'the essay main is a named-line grid around the full 760px reading column' );
+ok( 1 === preg_match( '/main:has\(> \.wp-block-post-content > \.sn-provenance-section\)\s*\{[^}]*grid-template-columns:[^;]*\[margin-start\][^;]*\[content-start\] min\(var\(--wp--style--global--content-size\), 100%\)/', $comp2 ), 'the essay main is a named-line grid around the full reading column' );
 ok( false !== strpos( $comp2, '> .wp-block-post-content { display: contents; }' ), 'the signed element is unboxed, not rewritten, so the tracklist can join its grid' );
 ok( false !== strpos( $comp2, '> .sn-essay-tracklist { order: 1; }' ) && false !== strpos( $comp2, '> .sn-provenance-hero ~ * { order: 2; }' ), 'the tracklist shows between the title and Section 1 (owner, 2026-10-17)' );
 ok( false !== strpos( $comp2, 'reading-flow: grid-order' ), 'tab order follows what is seen where the browser supports it' );

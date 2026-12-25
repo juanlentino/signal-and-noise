@@ -57,7 +57,7 @@
 body:has(.sn-provenance-section) { overflow-x: clip; }
 main:has(> .wp-block-post-content > .sn-provenance-section) {
 	display: grid;
-	grid-template-columns: [full-start] minmax(0, 1fr) [margin-start content-start] min(760px, 100%) [content-end margin-end] minmax(0, 1fr) [full-end];
+	grid-template-columns: [full-start] minmax(0, 1fr) [margin-start content-start] min(var(--wp--style--global--content-size), 100%) [content-end margin-end] minmax(0, 1fr) [full-end];
 	align-content: start;
 	reading-flow: grid-order;
 }
@@ -72,7 +72,7 @@ main:has(> .wp-block-post-content > .sn-provenance-hero) > .wp-block-post-conten
 main:has(> .wp-block-post-content > .sn-provenance-section) > .wp-block-post-content ~ * { order: 3; }
 @media (min-width: 1200px) {
 	main:has(> .wp-block-post-content > .sn-provenance-section) {
-		grid-template-columns: [full-start] minmax(0, 1fr) [margin-start] 9rem 2rem [content-start] min(760px, 100%) [content-end] 2rem 9rem [margin-end] minmax(0, 1fr) [full-end];
+		grid-template-columns: [full-start] minmax(0, 1fr) [margin-start] 9rem 2rem [content-start] min(var(--wp--style--global--content-size), 100%) [content-end] 2rem 9rem [margin-end] minmax(0, 1fr) [full-end];
 	}
 	.wp-block-post-content > .sn-provenance-section { display: grid !important; grid-template-columns: 9rem 2rem minmax(0, 1fr) 2rem 9rem; }
 	.wp-block-post-content > .sn-provenance-section > * { grid-column: 3; max-width: none !important; margin-left: 0 !important; } /* not a track: the section's own grid sets the column */

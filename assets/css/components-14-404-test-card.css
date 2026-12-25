@@ -61,7 +61,7 @@
 }
 
 .sn-404-suggestions {
-	max-width: 760px;
+	max-width: var(--wp--style--global--content-size);
 	margin: 0 0 var(--wp--preset--spacing--30);
 }
 .sn-404-suggestions__label {
