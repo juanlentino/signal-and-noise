@@ -253,6 +253,12 @@
 				"xxl": "clamp(2.5rem, 6vw, 5rem)"
 			},
 			"padPage": "var(--wp--custom--air--xxl) clamp(1.25rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem)",
+			"measure": {
+				"short": "46ch",
+				"medium": "60ch",
+				"long": "72ch",
+				"full": "80ch"
+			},
 			"pageTrack": "max(1320px, min(var(--wp--style--global--wide-size), 100vw - 400px))",
 			"fontSize": {
 				"micro": "0.7rem",

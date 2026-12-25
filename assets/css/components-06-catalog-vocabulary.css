@@ -145,7 +145,7 @@
 }
 .sn-door-line {
 	margin: 0;
-	max-width: 60ch;
+	max-width: var(--wp--custom--measure--medium);
 	font-size: 0.9rem;
 	line-height: var(--wp--custom--line-height--normal);
 	color: var(--wp--preset--color--rust);
@@ -216,7 +216,7 @@
 }
 .sn-side-line {
 	margin: 0 0 var(--wp--custom--air--xs);
-	max-width: 46ch;
+	max-width: var(--wp--custom--measure--short);
 	font-size: 0.9rem;
 	line-height: var(--wp--custom--line-height--normal);
 	color: var(--wp--preset--color--rust);

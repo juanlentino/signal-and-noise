@@ -74,6 +74,7 @@ const STORED = array( // The look of the pages stored before these names.
 	'focus--ring' => '2px',
 	'motion--quick' => '0.15s', 'motion--normal' => '0.2s', 'motion--slow' => '0.3s',
 	'shadow--panel' => '8px 8px 0 var(--sn-panel-shadow)',
+	'measure--short' => '46ch', 'measure--medium' => '60ch', 'measure--long' => '72ch', 'measure--full' => '80ch',
 );
 const MARKS  = 12;
 const JSON   = 9;

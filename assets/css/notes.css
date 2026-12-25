@@ -18,6 +18,10 @@
 	--wp--custom--motion--quick: 0.15s;
 	--wp--custom--motion--normal: 0.2s;
 	--wp--custom--motion--slow: 0.3s;
+	--wp--custom--measure--short: 46ch;
+	--wp--custom--measure--medium: 60ch;
+	--wp--custom--measure--long: 72ch;
+	--wp--custom--measure--full: 80ch;
 }
 
 /* The site's fixed `.sn-footer` (z-index 9990, ~76px desktop /
@@ -127,7 +131,7 @@
 .sn-notes-dek {
 	font-size: var(--wp--custom--font-size--page-dek);
 	line-height: 1.55;
-	max-width: 46ch;
+	max-width: var(--wp--custom--measure--short);
 	color: var(--wp--preset--color--rust);
 	margin: 0 0 1.5rem;
 }
@@ -474,7 +478,7 @@
 	   which read as a left indent. (Moved here in 13.9.0 from components.css,
 	   where it said the track was 720px and that no max-width was set; both
 	   were out of date.) */
-	max-width: 80ch;
+	max-width: var(--wp--custom--measure--full);
 	/* The whole excerpt, never clamped (owner, 2026-10-16: a sentence cut at
 	   "stop being..." reads as broken). The 0fr to 1fr reveal above takes the
 	   excerpt's natural height. */
@@ -794,7 +798,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	   6px, but 72 is the top of the readable measure and this paragraph is
 	   already the longest prose in the hero. The 6px is cheaper than the
 	   line length. */
-	max-width: 72ch;
+	max-width: var(--wp--custom--measure--long);
 }
 /* v12.20.2 — WCAG 1.4.1 (Use of Color). These two links sat at
    text-decoration:none with the underline appearing only on :hover, so at rest
@@ -840,7 +844,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	font-size: max(0.75rem, 12px);
 	line-height: var(--wp--custom--line-height--snug);
 	color: var(--wp--preset--color--rust);
-	max-width: 72ch;
+	max-width: var(--wp--custom--measure--long);
 	opacity: 0.85;
 }
 
@@ -957,7 +961,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	font-size: max(0.75rem, 12px);
 	line-height: var(--wp--custom--line-height--snug);
 	color: var(--wp--preset--color--rust);
-	max-width: 60ch;
+	max-width: var(--wp--custom--measure--medium);
 }
 .sn-tags-list {
 	margin: 0;

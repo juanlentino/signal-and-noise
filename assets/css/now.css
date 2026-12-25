@@ -20,6 +20,7 @@
 	--wp--custom--letter-spacing--title-wide: 0.02em;
 	--wp--custom--line-height--headline: 0.95;
 	--wp--custom--motion--normal: 0.2s;
+	--wp--custom--measure--short: 46ch;
 }
 
 .sn-now-page {
@@ -51,7 +52,7 @@
 	font-size: var(--wp--custom--font-size--page-dek);
 	line-height: 1.55;
 	color: var(--wp--preset--color--rust);
-	max-width: 46ch;
+	max-width: var(--wp--custom--measure--short);
 	margin: 1rem 0 0.5rem;
 }
 .sn-now-meta {

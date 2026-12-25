@@ -91,7 +91,7 @@ foreach ( array( 'page-contact' ) as $page ) {
 // on its line. @media conditions are skipped: `(max-width: 781px)` is a
 // breakpoint, not a width.
 echo "\nmax-width sweep over assets/css (blocks/ included)\n";
-$mw_allowed = array( 'var(--wp--custom--page-track)', 'var(--wp--style--global--content-size)', '80ch', '72ch', '60ch', '46ch', '100%', 'none' );
+$mw_allowed = array( 'var(--wp--custom--page-track)', 'var(--wp--style--global--content-size)', 'var(--wp--custom--measure--full)', 'var(--wp--custom--measure--long)', 'var(--wp--custom--measure--medium)', 'var(--wp--custom--measure--short)', '100%', 'none' );
 $mw_files   = glob( "$root/assets/css/{,blocks/}*.css", GLOB_BRACE );
 ok( count( $mw_files ) > 10, 'scanned ' . count( $mw_files ) . ' stylesheets (guard: an empty glob asserts nothing)' );
 $mw_seen = 0;

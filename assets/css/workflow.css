@@ -28,6 +28,8 @@
 	--wp--custom--letter-spacing--title-wide: 0.02em;
 	--wp--custom--line-height--headline: 0.95;
 	--wp--custom--focus--ring: 2px;
+	--wp--custom--measure--short: 46ch;
+	--wp--custom--measure--long: 72ch;
 }
 
 .sn-workflow-page {
@@ -49,7 +51,7 @@
 	overflow-wrap: anywhere;
 }
 .sn-workflow-page p {
-	max-width: 72ch;
+	max-width: var(--wp--custom--measure--long);
 	line-height: var(--wp--custom--line-height--snug);
 	color: var(--wp--preset--color--bone);
 	margin: var(--wp--custom--air--xxs) 0 0;
@@ -58,7 +60,7 @@
 	font-size: var(--wp--custom--font-size--page-dek);
 	line-height: 1.55;
 	color: var(--wp--preset--color--rust);
-	max-width: 46ch;
+	max-width: var(--wp--custom--measure--short);
 }
 
 /* ── Sections ─────────────────────────────────────────────────────────── */
@@ -125,7 +127,7 @@
 	padding-left: 1.5em;
 }
 .sn-workflow-page li {
-	max-width: 72ch;
+	max-width: var(--wp--custom--measure--long);
 	font-size: var(--wp--custom--font-size--page-item);
 	line-height: 1.5;
 	color: var(--wp--preset--color--rust);
