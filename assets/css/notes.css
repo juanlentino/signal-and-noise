@@ -253,7 +253,6 @@
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-notes-section-label {
-	font-size: max(0.7rem, 11px);
 	color: var(--wp--preset--color--rust);
 }
 .sn-notes-section-count {
