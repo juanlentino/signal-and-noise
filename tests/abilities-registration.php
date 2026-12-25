@@ -121,9 +121,11 @@ $GLOBALS['__test_global_settings'] = array(
 	),
 );
 if ( ! function_exists( 'wp_get_global_settings' ) ) {
-	function wp_get_global_settings() {
+	function wp_get_global_settings( $path = array() ) {
 		$settings = $GLOBALS['__test_global_settings'];
-		return $settings instanceof Throwable ? throw $settings : $settings;
+		if ( $settings instanceof Throwable ) { throw $settings; }
+		foreach ( (array) $path as $key ) { $settings = $settings[ $key ] ?? array(); }
+		return $settings;
 	}
 }
 
@@ -425,7 +427,7 @@ if ( ! function_exists( 'sn_llms_txt_body' ) ) {
 // the SUT may have seeded at load time.
 // v12.0.0: the ability enumerates every palette the site can present via
 // inc/palettes.php. Loaded here with a real theme root so the fixture reads the
-// SHIPPED theme.json, styles/*.json and critical.css — the same files the
+// SHIPPED theme.json and styles/*.json, the same files the
 // runtime reads. Stubbing the palettes instead would make this suite agree with
 // a fixture rather than with the theme, which is the failure mode that let a
 // flat one-palette contract survive three shipped palettes.

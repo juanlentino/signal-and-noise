@@ -1,7 +1,7 @@
 <?php
 /**
  * The look of today, in one place: the values of theme.json that give the site its
- * fonts and its shape. The other suites check rules and pass with any readable look.
+ * colors, its fonts and its shape, and the colors of the looks in styles/. The other suites check rules and pass with any readable look.
  * One more holds values: fluid-type-presets.php, for the sizes that grow with the screen.
  *
  * A red line here means the look changed. When that is wanted, change it here too.
@@ -13,6 +13,9 @@ $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m\n"; } else { $fail++; echo "FAIL: $m\n"; } }
 
 $today = array(
+	'palette'       => array( 'void' => '#ffffff', 'asphalt' => '#f5f5f5', 'concrete' => '#d9d9d9', 'rust' => '#666666', 'bone' => '#000000', 'blood' => '#e00404', 'signal' => '#ff4c47' ),
+	'high-contrast' => array( 'void' => '#ffffff', 'asphalt' => '#e0e0e0', 'concrete' => '#9e9e9e', 'rust' => '#333333', 'bone' => '#000000', 'blood' => '#e00404', 'signal' => '#ff4c47' ),
+	'dark'          => array( 'void' => '#0a0a0a', 'asphalt' => '#171717', 'concrete' => '#383838', 'rust' => '#9e9e9e', 'bone' => '#ffffff', 'blood' => '#ff4c47', 'signal' => '#ff6b66' ),
 	'fontFamilies'  => array( 'heading' => "'Bebas Neue', Impact, sans-serif", 'body' => "'DM Mono', 'Courier New', monospace" ),
 	'fontSizes'     => array( 'eyebrow' => '0.75rem', 'eyebrow-lg' => '0.85rem', 'prose' => '1rem', 'caption' => '0.9rem', 'reading' => '0.9rem', 'nav' => '1.125rem', 'prose-lg' => '1.15rem' ),
 	'layout'        => array( 'contentSize' => '760px', 'wideSize' => '1600px', 'pageTrack' => 'max(1320px, min(var(--wp--style--global--wide-size), 100vw - 400px))' ),
@@ -40,12 +43,14 @@ $today = array(
 		'displayHero' => 'clamp(5rem, 15vw, 12rem)',
 	),
 );
-$settings = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/theme.json' ), true )['settings'];
-$now_all  = array( 'fontFamilies' => array_column( $settings['typography']['fontFamilies'], 'fontFamily', 'slug' ), 'fontSizes' => array_column( $settings['typography']['fontSizes'], 'size', 'slug' ) ) + array( 'layout' => $settings['layout'] + array( 'pageTrack' => $settings['custom']['pageTrack'] ?? null ) ) + $settings['custom'];
+$read     = static fn( $file ) => json_decode( (string) file_get_contents( dirname( __DIR__ ) . "/$file" ), true )['settings'];
+$colors   = static fn( $set ) => array_column( $set['color']['palette'], 'color', 'slug' );
+$settings = $read( 'theme.json' );
+$now_all  = array( 'palette' => $colors( $settings ), 'high-contrast' => $colors( $read( 'styles/high-contrast.json' ) ), 'dark' => $settings['custom']['color']['dark'], 'fontFamilies' => array_column( $settings['typography']['fontFamilies'], 'fontFamily', 'slug' ), 'fontSizes' => array_column( $settings['typography']['fontSizes'], 'size', 'slug' ) ) + array( 'layout' => $settings['layout'] + array( 'pageTrack' => $settings['custom']['pageTrack'] ?? null ) ) + $settings['custom'];
 foreach ( $today as $group => $values ) {
 	foreach ( $values as $name => $value ) {
 		$now = $now_all[ $group ][ $name ] ?? null;
-		ok( $value === $now, "$group.$name is $value" . ( $value === $now ? '' : ', theme.json has ' . var_export( $now, true ) . '. A wanted change of the look belongs in this file too' ) );
+		ok( $value === $now, "$group.$name is $value" . ( $value === $now ? '' : ', the file has ' . var_export( $now, true ) . '. A wanted change of the look belongs in this file too' ) );
 	}
 }
 

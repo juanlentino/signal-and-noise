@@ -1,15 +1,9 @@
 # Accessibility baseline
 
-This doc records the **measured** contrast ratio of every brand colour pairing,
-in **all three palettes this theme serves**, and says which pairings actually
-occur in the CSS. Every number below is computed from source by
-`tests/accessibility-doc-parity.php`, which fails if the doc and the palettes
-disagree — so these figures cannot rot the way the previous version did.
-
-Rewritten 2026-08-20. The version before it measured one palette (`root`),
-predated dark mode, never mentioned High Contrast, and described itself as
-covering "every brand color × background pairing in the current palette" —
-singular — while the site was serving a variation it did not contain.
+This doc records the measured contrast ratio of the brand color pairings in
+every palette this theme ships, and says which pairings occur in the CSS.
+`tests/accessibility-doc-parity.php` works the tables out from the design files.
+When a color changes, it fails and prints the new table, ready to paste here.
 
 ## The three palettes are two orthogonal axes
 
@@ -17,9 +11,10 @@ singular — while the site was serving a variation it did not contain.
 - **`high-contrast`** — `styles/high-contrast.json`. **This is what the live
   site serves**; the activated variation lives in `wp_global_styles` and beats
   `theme.json`. Measure against this one first.
-- **`dark`** — the `--wp--preset--color--*` override in
-  `assets/css/critical.css`, under `:root[data-theme="dark"]` and under
-  `prefers-color-scheme`.
+- **`dark`**: the seven colors of `settings.custom.color.dark` in `theme.json`.
+  `assets/css/critical.css` puts them in the place of the light ones, under
+  `:root[data-theme="dark"]` and under `prefers-color-scheme`. A look can set
+  dark colors of its own; then it gets a table of its own.
 
 `root`/`high-contrast` are **variations**; `dark` is a **scheme** that overrides
 whichever variation is active. A High Contrast reader on a dark OS gets dark,
@@ -85,33 +80,27 @@ being true without anything noticing.
 | pairing | occurs? | evidence |
 |---|---|---|
 | `signal` as text | **No** | `signal` appears twice in `assets/css/*.css`, both as `background`. Its 2.49 : 1 against High Contrast `asphalt` is therefore not reachable today. |
-| `blood` text on `asphalt` | **Not today** | Four rules paint `blood` text (post-closing link, drop cap, footnote sup, footnote marker); none is inside the four asphalt-backed pattern blocks. A live scan of 12 notes on 2026-08-20 found **zero** asphalt-backed blocks rendered. |
+| `blood` text on `asphalt` | **Yes, in two boxes** | A link in the steps list (`.sn-pattern-steps-enumerated`) or in a correction (`.sn-correction`), both in `assets/css/article.css`. 3.80 : 1 in High Contrast, 4.60 : 1 in `root`, 5.44 : 1 in dark. |
 | `void` on `blood` | Yes | Filled chips, the command palette's active row, `kbd` caps. 5.01 : 1 light, 6.01 : 1 dark. |
 | `bone` on `blood` | Yes, large only | 4.19 : 1 light. Used for large/short labels only. |
 
 ## Watch thresholds
 
-**`blood` on `asphalt` is the tight one, and it is tighter than it looks.**
-`root` measures 4.60 : 1 — a 0.10 margin over AA. **High Contrast measures
-3.80 : 1, already below AA**, and High Contrast is what ships. It is not a live
-defect only because nothing currently puts blood text on an asphalt ground —
-one authored pull-quote containing a link changes that, and **no source-level
-test can catch it**, because whether one element sits inside another is a fact
-about the HTML, not the stylesheet. The live check (`contrast.yml`) catches it
-on a page it samples; on any other page it stays invisible.
-
-If that combination is ever wanted, the fix is the one the companion plugin
-already uses: an explicit ink token for the emphasis red rather than `blood`
-itself.
+**`blood` on `asphalt` is the tight one.** `root` measures 4.60 : 1, a 0.10
+margin over AA. High Contrast, which is what ships, measures 3.80 : 1, below AA.
+A link in one of the two boxes above has this pair. It is the one exception
+named in `tests/contrast-baseline.php`. The repair changes how these links look,
+so it is a change of its own. The live check (`contrast.yml`) finds the pair on
+a page that it samples.
 
 ## What enforces this
 
 | check | what it covers |
 |---|---|
-| `tests/accessibility-doc-parity.php` | **this document** — every ratio recomputed from `theme.json`, `styles/high-contrast.json` and `critical.css`; fails on any drift |
-| `tests/contrast-baseline.php` | the palette's own pairings, source-level |
-| `tests/dark-mode.php` | the dark token layer, and panel ink against the panel in both schemes |
-| `tests/front-end-css-contrast.php` | **every ink/surface pair in every stylesheet, per palette**, plus 3 : 1 for focus rings and state marks |
+| `tests/accessibility-doc-parity.php` | **this document** — every table worked out from `theme.json` and `styles/*.json`; fails on any difference and prints the new table |
+| `tests/contrast-baseline.php` | the palette's own pairings in every look, light and dark: 4.5 : 1 for text, 3 : 1 for a mark and for a link beside text; the light side stays light and the dark side stays dark |
+| `tests/dark-mode.php` | the dark layer: both dark blocks set the same names, each from the dark colors of `theme.json` |
+| `tests/front-end-css-contrast.php` | **every ink/surface pair in every stylesheet, in every look, light and dark**, the panels included, plus 3 : 1 for focus rings and state marks |
 | `tests/front-end-css-inverts.php` | no stylesheet paints a hardcoded colour |
 | `tests/forced-colors.php` | forced-colors / Windows High Contrast behaviour |
 | `tests/links-in-dim-text.php` | links inside dimmed text (gray paragraphs, sidenotes, the resume rail) are underlined at rest, not marked by color alone (WCAG 1.4.1) |

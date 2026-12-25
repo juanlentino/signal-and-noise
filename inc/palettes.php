@@ -22,9 +22,9 @@
  *               A WordPress style variation. Always a LIGHT palette today.
  *   SCHEME    — what the reader's OS or toggle asks for (light / dark).
  *
- * They are not interchangeable. `dark` is not a variation: the token layer in
- * critical.css overrides `--wp--preset--color--*` at :root, so it replaces
- * whatever variation is active rather than sitting beside it. Keying everything
+ * They are not interchangeable. `dark` is not a variation: its colors are
+ * settings.custom.color.dark, and critical.css puts them in the place of the
+ * light ones, whatever variation is active. Keying everything
  * into one flat namespace would say High Contrast and dark are alternatives to
  * each other, which is false — a High Contrast reader on a dark OS gets dark.
  *
@@ -37,55 +37,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The dark palette, read from the stylesheet that actually ships it.
- *
- * Parsed rather than restated. A PHP copy of these values would not drift
- * loudly — it would drift silently and keep passing, which is exactly how
- * v11.7.1 shipped inert.
+ * The dark palette the site serves: settings.custom.color.dark of theme.json,
+ * or of the activated look when it sets its own.
  *
  * @since theme v12.0.0
- * @return array<string,string> slug => lowercase hex. Empty if the block is absent.
+ * @return array<string,string> slug => lowercase hex. Empty if none is set.
  */
 function sn_theme_dark_palette() {
-	static $cache = null;
-	if ( null !== $cache ) {
-		return $cache;
-	}
-	$cache = array();
+	$dark = array_filter( (array) wp_get_global_settings( array( 'custom', 'color', 'dark' ) ), 'is_string' );
+	return (array) preg_grep( '/^#[0-9a-f]{3,8}$/', array_map( 'strtolower', $dark ) );
+}
 
-	$file = get_theme_file_path( 'assets/css/critical.css' );
-	if ( ! file_exists( $file ) ) {
-		return $cache;
-	}
-	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- repo-shipped, theme-owned CSS; same trust model as the critical.css inliner in inc/assets-frontend.php.
-	$css = (string) file_get_contents( $file );
-
-	// Comments first: the block above the palette names the selector in prose,
-	// so a raw search finds the explanation rather than the rule.
-	$css = (string) preg_replace( '#/\*.*?\*/#s', '', $css );
-
-	$at = strpos( $css, ':root[data-theme="dark"]' );
-	if ( false === $at ) {
-		return $cache;
-	}
-	$open  = strpos( $css, '{', $at );
-	$close = false === $open ? false : strpos( $css, '}', $open );
-	if ( false === $open || false === $close ) {
-		return $cache;
-	}
-
-	if ( preg_match_all(
-		'/--wp--preset--color--([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})/',
-		substr( $css, $open, $close - $open ),
-		$m,
-		PREG_SET_ORDER
-	) ) {
-		foreach ( $m as $hit ) {
-			$cache[ $hit[1] ] = strtolower( $hit[2] );
-		}
-	}
-
-	return $cache;
+/**
+ * The light palette the site serves, the saved copy of a look included.
+ *
+ * WordPress's own default colors stand beside the theme's.
+ *
+ * @return array<string,string> slug => lowercase color.
+ */
+function sn_theme_served_palette() {
+	$entries = sn_theme_flatten_preset_origins( wp_get_global_settings( array( 'color', 'palette' ) ) );
+	return array_map( 'strtolower', array_column( $entries, 'color', 'slug' ) );
 }
 
 /**
@@ -163,7 +135,7 @@ function sn_theme_all_palettes() {
 	if ( $dark ) {
 		$cache['dark'] = array(
 			'scheme' => 'dark',
-			'source' => 'assets/css/critical.css',
+			'source' => 'settings.custom.color.dark',
 			'colors' => array_merge( $root, $dark ),
 		);
 	}
@@ -188,32 +160,7 @@ function sn_theme_all_palettes() {
  * @return string Palette id, 'custom', or '' when no palette color resolves.
  */
 function sn_theme_served_palette_id() {
-	$resolved = array();
-	$palette  = wp_get_global_settings( array( 'color', 'palette' ) );
-
-	// wp_get_global_settings() hands back either a flat entry list or origin
-	// buckets (default/theme/custom) depending on the merge. Both shapes appear
-	// in the wild; the existing reader in abilities-diagnostics.php flattens
-	// them for the same reason.
-	$entries = array();
-	if ( isset( $palette['slug'] ) ) {
-		$entries = array( $palette );
-	} else {
-		foreach ( (array) $palette as $maybe ) {
-			if ( isset( $maybe['slug'], $maybe['color'] ) ) {
-				$entries[] = $maybe;
-			} elseif ( is_array( $maybe ) ) {
-				foreach ( $maybe as $inner ) {
-					if ( isset( $inner['slug'], $inner['color'] ) ) {
-						$entries[] = $inner;
-					}
-				}
-			}
-		}
-	}
-	foreach ( $entries as $entry ) {
-		$resolved[ (string) $entry['slug'] ] = strtolower( (string) $entry['color'] );
-	}
+	$resolved = sn_theme_served_palette();
 	if ( ! $resolved ) {
 		return '';
 	}

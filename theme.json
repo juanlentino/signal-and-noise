@@ -179,7 +179,16 @@
 		"custom": {
 			"color": {
 				"accent-fill": "var(--wp--preset--color--blood)",
-				"accent-fill-text": "var(--wp--preset--color--void)"
+				"accent-fill-text": "var(--wp--preset--color--void)",
+				"dark": {
+					"void": "#0a0a0a",
+					"asphalt": "#171717",
+					"concrete": "#383838",
+					"rust": "#9e9e9e",
+					"bone": "#ffffff",
+					"blood": "#ff4c47",
+					"signal": "#ff6b66"
+				}
 			},
 			"fontFamily": {
 				"brand": "'Bebas Neue', Impact, sans-serif"

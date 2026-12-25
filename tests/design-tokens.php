@@ -100,7 +100,7 @@ if ( ! function_exists( 'wp_get_theme' ) ) { function wp_get_theme() { return ne
 // ─── Load the SUT ────────────────────────────────────────────────────
 // v12.0.0: the ability enumerates every palette the site can present via
 // inc/palettes.php. Loaded here with a real theme root so the fixture reads the
-// SHIPPED theme.json, styles/*.json and critical.css — the same files the
+// SHIPPED theme.json and styles/*.json, the same files the
 // runtime reads. Stubbing the palettes instead would make this suite agree with
 // a fixture rather than with the theme, which is the failure mode that let a
 // flat one-palette contract survive three shipped palettes.
@@ -134,6 +134,7 @@ echo "\nCategory: get-design-tokens — origin unwrapping\n";
 // (theme wins); 'medium' font-size appears in all three to pin the full
 // default -> theme -> custom chain (custom wins).
 $GLOBALS['__test_global_settings'] = array(
+	'custom'     => json_decode( (string) file_get_contents( __DIR__ . '/../theme.json' ), true )['settings']['custom'],
 	'color'      => array(
 		'palette' => array(
 			'default' => array(

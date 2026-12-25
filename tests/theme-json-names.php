@@ -78,7 +78,7 @@ foreach ( array( 'assets', 'blocks', 'inc', 'parts', 'patterns', 'styles', 'temp
 }
 
 $read = array(); $on_accent = array(); $as_ink = array(); $bare = 0; $bad_focus = array(); $marks = array(); $bad_marks = array(); $scopes = 0; $bad_scopes = array();
-$from_palette = array_map( 'color_name', $set['custom']['color'] );
+$from_palette = array_map( 'color_name', array_filter( $set['custom']['color'], 'is_string' ) );
 foreach ( $files as $file ) {
 	$text = (string) file_get_contents( $file );
 	if ( str_ends_with( $file, '.css' ) ) { $text = (string) preg_replace( '#/\*.*?\*/#s', '', $text ); }

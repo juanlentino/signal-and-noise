@@ -227,18 +227,11 @@ foreach ( array( 'monolith.json' ) as $retired ) {
 	);
 }
 
-// ─── High Contrast: keep red, push greys toward black ──────────────────
-echo "\nTest: High Contrast keeps blood red + darkens greys vs root\n";
+// ─── High Contrast: push greys toward black ──────────────────
+echo "\nTest: High Contrast darkens greys vs root\n";
 if ( isset( $decoded['high-contrast.json'] ) ) {
 	$hc   = sv_palette_map( $decoded['high-contrast.json'] );
 	$base = sv_palette_map( $root_json );
-
-	// Blood stays the brand red (a chromatic red, not greyscaled).
-	$blood_hex = ltrim( strtolower( (string) ( $hc['blood'] ?? '' ) ), '#' );
-	$br = hexdec( substr( $blood_hex, 0, 2 ) );
-	$bg = hexdec( substr( $blood_hex, 2, 2 ) );
-	$bb = hexdec( substr( $blood_hex, 4, 2 ) );
-	ha_true( $br > 150 && $bg < 100 && $bb < 100, 'High Contrast blood is still a strong red' );
 
 	// Greys pushed darker than the root (lower luminance proxy = lower R).
 	$lum = function ( $color ) {

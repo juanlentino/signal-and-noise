@@ -6,6 +6,7 @@ function sn_css_var( $value ) {
 
 /**
  * The colors of settings.custom.color, for the suites that measure contrast.
+ * The dark palette stands there too: sn_looks() reads it.
  *
  * A look's own value stands over theme.json's, as in WordPress. A value that
  * reads the palette becomes the color of the palette it is measured with.
@@ -20,7 +21,7 @@ function sn_custom_colors( $look, array $palette ) {
 	$out = array();
 	foreach ( array( 'theme.json', $look ) as $file ) {
 		$set = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . "/$file" ), true )['settings'];
-		foreach ( $set['custom']['color'] ?? array() as $key => $value ) {
+		foreach ( array_diff_key( $set['custom']['color'] ?? array(), array( 'dark' => 0 ) ) as $key => $value ) {
 			$name         = strtolower( (string) preg_replace( '/(?<=[a-z0-9])[A-Z]/', '-$0', $key ) );
 			$out[ $name ] = preg_match( '/^var\(--wp--preset--color--([\w-]+)\)$/', sn_css_var( $value ), $m ) ? ( $palette[ $m[1] ] ?? '' ) : $value;
 			if ( ! preg_match( '/^#(?:[0-9a-f]{3}){1,2}$/i', $out[ $name ] ) ) {
@@ -30,4 +31,34 @@ function sn_custom_colors( $look, array $palette ) {
 		}
 	}
 	return $out;
+}
+
+/**
+ * Every look the theme ships that sets a color, on its light and on its dark side.
+ *
+ * A look is theme.json or a file in styles/. What it leaves out comes from
+ * theme.json. The dark side has the seven colors of settings.custom.color.dark
+ * in the place of the light ones, as assets/css/critical.css puts them there.
+ *
+ * @return array<string, array{file:string,dark:bool,colors:array<string,string>}>
+ *         "root light", "root dark", "high-contrast light" ... => slug => #rrggbb.
+ */
+function sn_looks() {
+	$root  = dirname( __DIR__, 2 );
+	$read  = static fn( $file ) => json_decode( (string) file_get_contents( "$root/$file" ), true )['settings'] ?? array();
+	$light = static fn( $set ) => array_column( $set['color']['palette'] ?? array(), 'color', 'slug' );
+	$dark  = static fn( $set ) => $set['custom']['color']['dark'] ?? array();
+	$base  = $read( 'theme.json' );
+	$looks = array();
+	foreach ( array( 'theme.json', ...array_map( static fn( $f ) => 'styles/' . basename( $f ), glob( "$root/styles/*.json" ) ) ) as $file ) {
+		$set = $read( $file );
+		if ( ! $light( $set ) && ! isset( $set['custom']['color'] ) ) { continue; }
+		$id    = 'theme.json' === $file ? 'root' : basename( $file, '.json' );
+		$sides = array( 'light' => array_merge( $light( $base ), $light( $set ) ) );
+		$sides['dark'] = array_merge( $sides['light'], $dark( $base ), $dark( $set ) );
+		foreach ( $sides as $side => $colors ) {
+			$looks[ "$id $side" ] = array( 'file' => $file, 'dark' => 'dark' === $side, 'colors' => array_map( 'strtolower', $colors + sn_custom_colors( $file, $colors ) ) );
+		}
+	}
+	return $looks;
 }

@@ -7,19 +7,19 @@
    Dark mode is a TOKEN LAYER. It redefines the same
    `--wp--preset--color--*` custom properties every component already
    consumes, so no component needs a dark rule of its own and nothing
-   can be half-converted.
+   can be half-converted. The seven dark colors are set in theme.json,
+   settings.custom.color.dark, one for each palette slug; a look file under
+   styles/ can set its own.
 
    WHY IT LIVES HERE. This file is inlined into <head> by
    inc/assets-frontend.php. A palette in any deferred sheet repaints
    after first paint, which is a white flash on every navigation for
    every dark-mode reader.
 
-   WHY IT CANNOT SHIP INERT. The live site's palette comes from the
-   `wp_global_styles` post (the activated High Contrast copy), which
-   beats theme.json — v11.7.1 shipped a token change that never reached
-   the site for exactly this reason. This layer does not compete with
-   that copy on its own ground; it overrides whatever the database
-   resolved to, so there is no second place to keep in sync.
+   WHY IT REACHES THE LIVE SITE. An activated look is a copy in the
+   `wp_global_styles` post. Its list of light colors replaces the one of
+   theme.json. It holds no `custom` value of its own unless the look sets
+   one, so the dark colors of theme.json are the ones a page gets.
 
    WHY IT NEEDS NO PARTICULAR POSITION. WordPress emits its palette on a
    bare `:root` (0,1,0). `:root[data-theme="dark"]` and
@@ -112,14 +112,14 @@
 		--sn-panel-ink-dim: #a3a3a3;
 		--sn-panel-edge: #3a3a3a;
 		--sn-panel-shadow: #000000;
-		--wp--preset--color--void: #0a0a0a;
-		--wp--preset--color--asphalt: #171717;
-		--wp--preset--color--concrete: #383838;
+		--wp--preset--color--void: var(--wp--custom--color--dark--void);
+		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
+		--wp--preset--color--concrete: var(--wp--custom--color--dark--concrete);
 		--sn-pulse: #565656;
-		--wp--preset--color--rust: #9e9e9e;
-		--wp--preset--color--bone: #ffffff;
-		--wp--preset--color--blood: #ff4c47;
-		--wp--preset--color--signal: #ff6b66;
+		--wp--preset--color--rust: var(--wp--custom--color--dark--rust);
+		--wp--preset--color--bone: var(--wp--custom--color--dark--bone);
+		--wp--preset--color--blood: var(--wp--custom--color--dark--blood);
+		--wp--preset--color--signal: var(--wp--custom--color--dark--signal);
 		--sn-grain-blend: screen;
 	}
 }
@@ -133,14 +133,14 @@
 		--sn-panel-ink-dim: #a3a3a3;
 		--sn-panel-edge: #3a3a3a;
 		--sn-panel-shadow: #000000;
-		--wp--preset--color--void: #0a0a0a;
-		--wp--preset--color--asphalt: #171717;
-		--wp--preset--color--concrete: #383838;
+		--wp--preset--color--void: var(--wp--custom--color--dark--void);
+		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
+		--wp--preset--color--concrete: var(--wp--custom--color--dark--concrete);
 		--sn-pulse: #565656;
-		--wp--preset--color--rust: #9e9e9e;
-		--wp--preset--color--bone: #ffffff;
-		--wp--preset--color--blood: #ff4c47;
-		--wp--preset--color--signal: #ff6b66;
+		--wp--preset--color--rust: var(--wp--custom--color--dark--rust);
+		--wp--preset--color--bone: var(--wp--custom--color--dark--bone);
+		--wp--preset--color--blood: var(--wp--custom--color--dark--blood);
+		--wp--preset--color--signal: var(--wp--custom--color--dark--signal);
 		--sn-grain-blend: screen;
 		}
 }

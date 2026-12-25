@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests: every ink/surface pair clears AA in every palette this theme serves.
+ * Tests: every ink/surface pair clears AA in every look, on its light and its dark side.
  *
  * tests/front-end-css-inverts.php closes the LITERAL class and states what it
  * cannot see: a token used in the wrong ROLE passes a literal sweep cleanly.
@@ -8,14 +8,9 @@
  * palette's SURFACES to the panel tokens and left the INK on them behind, so
  * every row went invisible in dark, and it was found by SCREENSHOT.
  *
- * Ported from the companion plugin, with one improvement the plugin cannot
- * have: THIS repo owns the palettes, so they are read from source
- * (`theme.json`, `styles/high-contrast.json`, and the dark override in
- * `assets/css/critical.css`) rather than pinned. There is no copy to drift.
- *
- * THREE PALETTES, ORTHOGONAL AXES. `root` and `high-contrast` are light-scheme
- * VARIATIONS; `dark` overrides whichever variation is active. A High Contrast
- * reader on a dark OS gets dark, not a blend. All three must clear.
+ * The looks are read from the design files by sn_looks(). The dark side of a
+ * look has its dark colors in the place of the light ones, and the dark block
+ * of `assets/css/critical.css` gives the panels and the pulse their own.
  *
  * FINDINGS ARE SPLIT BY CAUSE, because the fix differs:
  *   - CONTRAST — the pair is real and below AA. Fix the CSS.
@@ -37,7 +32,7 @@ if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) { http_response_code( 404 ); 
 
 $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { ++$pass; echo "PASS: $m\n"; } else { ++$fail; echo "FAIL: $m\n"; } }
-echo "every ink/surface pair clears AA in every palette this theme serves\n\n";
+echo "every ink/surface pair clears AA in every look, light and dark\n\n";
 
 $root = realpath( __DIR__ . '/..' );
 require_once __DIR__ . '/lib/sn-print-media.php';
@@ -79,6 +74,12 @@ function sn_fecc_resolve( $value, $tokens, $depth = 0 ) {
 		if ( isset( $tokens[ $slug ] ) ) { return sn_fecc_resolve( $tokens[ $slug ], $tokens, $depth + 1 ); }
 		if ( isset( $tokens[ $name ] ) ) { return sn_fecc_resolve( $tokens[ $name ], $tokens, $depth + 1 ); }
 		return isset( $m[2] ) && '' !== trim( $m[2] ) ? sn_fecc_resolve( $m[2], $tokens, $depth + 1 ) : null;
+	}
+	// A mix of two solid colors is a solid color. A mix with transparent is not: sn_fecc_alpha() reads that one.
+	if ( preg_match( '/^color-mix\(\s*in\s+srgb\s*,\s*(.+?)\s+([\d.]+)%\s*,\s*(.+?)\s*\)$/s', $value, $m ) ) {
+		$a = sn_fecc_rgb( sn_fecc_resolve( $m[1], $tokens, $depth + 1 ) );
+		$b = sn_fecc_rgb( sn_fecc_resolve( $m[3], $tokens, $depth + 1 ) );
+		return $a && $b ? vsprintf( '#%02x%02x%02x', array_map( static fn( $x, $y ) => (int) round( ( $x * $m[2] + $y * ( 100 - $m[2] ) ) / 100 ), $a, $b ) ) : null;
 	}
 	return sn_fecc_rgb( $value ) ? $value : null;
 }
@@ -130,39 +131,13 @@ function sn_fecc_bg_of_selector( array $rules, $selector ) {
 	return null;
 }
 
-// ── the palettes, READ FROM SOURCE (this repo owns them; nothing is pinned) ──
-echo "Group: the three palettes load from the sources this repo owns\n";
-$palettes = array();
-foreach ( array( 'root' => '/theme.json', 'high-contrast' => '/styles/high-contrast.json' ) as $id => $rel ) {
-	$json = json_decode( (string) @file_get_contents( $root . $rel ), true );
-	foreach ( (array) ( $json['settings']['color']['palette'] ?? array() ) as $e ) {
-		$palettes[ $id ][ (string) $e['slug'] ] = strtolower( (string) $e['color'] );
-	}
-	ok( 7 === count( $palettes[ $id ] ?? array() ), "`$id` loads 7 colours from $rel" );
-}
-// dark is `root` with the critical.css override applied on top — that is exactly
-// how a browser resolves it, and it is why dark is a SCHEME and not a variation.
-$crit = (string) file_get_contents( $root . '/assets/css/critical.css' );
-$palettes['dark'] = $palettes['root'];
-$dark_found = 0;
-// Found with the SAME parser the sweep uses, not a bespoke regex. The first
-// version of this used `/:root\[data-theme="dark"\][^{]*\{(.*?)\n\}/s` and
-// matched NOTHING, so `dark` stayed a copy of `root` and the whole sweep passed
-// by comparing light against light. The "palettes really differ" assertion
-// below is what caught it; without that guard this file would have shipped
-// green and blind to an entire scheme.
-foreach ( sn_fecc_rules( $crit ) as $rule ) {
-	if ( '@media screen :root[data-theme="dark"]' !== trim( preg_replace( '/\s+/', ' ', $rule[0] ) ) ) { continue; }
-	foreach ( sn_fecc_decls( $rule[1] ) as $k => $v ) {
-		if ( 0 === strpos( $k, '--wp--preset--color--' ) ) { $palettes['dark'][ substr( $k, 21 ) ] = strtolower( $v ); ++$dark_found; }
-	}
-}
-ok( 7 === $dark_found, "`dark` reads $dark_found colour overrides from critical.css (expects all 7)" );
-// The names of settings.custom.color stand beside the seven slugs: a rule reads either kind.
-foreach ( array( 'root' => 'theme.json', 'high-contrast' => 'styles/high-contrast.json', 'dark' => 'theme.json' ) as $id => $look ) {
-	$palettes[ $id ] += sn_custom_colors( $look, $palettes[ $id ] );
-}
-ok( '#0a0a0a' === ( $palettes['dark']['void'] ?? '' ) && '#ffffff' === ( $palettes['root']['void'] ?? '' ), 'the palettes really differ — dark void is #0a0a0a, light is #ffffff (guard: three identical palettes would pass vacuously)' );
+echo "Group: the looks load from the design files\n";
+$palettes = array_map( static fn( $look ) => $look['colors'], sn_looks() );
+$looks    = count( $palettes );
+$dark     = count( preg_grep( '/ dark$/', array_keys( $palettes ) ) );
+ok( $dark >= 2 && $looks === 2 * $dark, "theme.json and the looks in styles/ load, each with a light and a dark side ($looks)" );
+ok( array() === array_filter( $palettes, static fn( $p ) => count( $p ) < 7 ), 'each side has the seven colors of the palette' );
+ok( $palettes['root light']['void'] !== $palettes['root dark']['void'], 'the two sides differ (guard: the same colors twice would pass without a look at the dark side)' );
 
 // ── surfaces that are NOT the page ground ──────────────────────────────────
 // Each names the RULE THAT PAINTS the ground, never a colour: a colour here
@@ -244,7 +219,7 @@ function sn_fecc_audit( $file, $palettes, $on_surface, $skip_ink, $root, $local 
 				$surface = $resolved;
 			}
 			foreach ( $palettes as $id => $tokens ) {
-				$map = array_merge( $tokens, $local['light'], 'dark' === $id ? $local['dark'] : array() );
+				$map = array_merge( $tokens, $local['light'], str_ends_with( $id, ' dark' ) ? $local['dark'] : array() );
 				$a   = sn_fecc_resolve( $ink, $map );
 				$b   = sn_fecc_resolve( $surface, $map );
 				if ( null === $a || null === $b ) {
@@ -382,7 +357,7 @@ function sn_fecc_nontext_audit( $file, $palettes, $on_surface, $root, $local ) {
 					$surface = $resolved;
 				}
 				foreach ( $palettes as $id => $tokens ) {
-					$map = array_merge( $tokens, $local['light'], 'dark' === $id ? $local['dark'] : array() );
+					$map = array_merge( $tokens, $local['light'], str_ends_with( $id, ' dark' ) ? $local['dark'] : array() );
 					$b   = sn_fecc_resolve( $surface, $map );
 					if ( null === $b ) { $out['unresolved'][] = "$rel :: $flat :: $prop [$id] surface=$surface"; continue; }
 					$a = sn_fecc_over( $value, $b, $map );
@@ -405,7 +380,7 @@ function sn_fecc_nontext_audit( $file, $palettes, $on_surface, $root, $local ) {
 	return $out;
 }
 
-echo "\nGroup: every ink/surface pair clears AA (4.5:1) in all three palettes\n";
+echo "\nGroup: every ink/surface pair clears AA (4.5:1) in every look\n";
 // Print stylesheets are excluded: paper is white and dark mode never reaches
 // it, so scoring `color:#000` against the dark palette is a question about a
 // medium that does not exist. Derived from the enqueue, shared with the literal
@@ -468,10 +443,19 @@ echo sprintf( "  (%d comparisons measured, %d skipped as mark-equals-its-own-fil
 // Floor set BELOW the observed 42 with room for ordinary CSS edits, not at it —
 // the job is to catch the scope rule collapsing to nothing, not to break on the
 // next hover state someone adds or removes.
-ok( $nt['checked'] >= 30, sprintf( 'the non-text pass actually measured marks (%d comparisons across 3 palettes)', $nt['checked'] ) );
+ok( $nt['checked'] >= 30, sprintf( 'the non-text pass actually measured marks (%d comparisons across %d palettes)', $nt['checked'], $looks ) );
 foreach ( array_slice( $nt['unresolved'], 0, 6 ) as $u ) { echo "  -> UNRESOLVED (not measured): $u\n"; }
 foreach ( $nt['contrast'] as $c ) { echo "  -> $c\n"; }
 ok( empty( $nt['unresolved'] ), sprintf( 'every non-text mark RESOLVED and was actually measured (%d unresolved)', count( $nt['unresolved'] ) ) );
+// What stands on a panel (the command palette, the keyboard help): its text, its quiet text, and the
+// accent fill of the selected row, which has no ring of its own.
+foreach ( $palettes as $id => $p ) {
+	$map = array_merge( $p, $tokens_all['light'], str_ends_with( $id, ' dark' ) ? $tokens_all['dark'] : array() );
+	foreach ( array( '--sn-panel-ink' => 4.5, '--sn-panel-ink-dim' => 4.5, 'accent-fill' => 3.0 ) as $name => $least ) {
+		$r = sn_fecc_ratio( sn_fecc_resolve( $map[ $name ] ?? '', $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
+		ok( $r >= $least, sprintf( '%s: %s on the panel is %.2f:1 (needs %.1f)', $id, $name, $r, $least ) );
+	}
+}
 ok( empty( $nt['contrast'] ), sprintf( 'no focus indicator or state mark falls below 3:1 (%d finding(s))', count( $nt['contrast'] ) ) );
 
 // Controls for the alpha maths, on hand-computable values.
@@ -483,15 +467,16 @@ ok( 'rgb(128, 128, 128)' === sn_fecc_over( 'color-mix( in srgb, #000000 50%, tra
 // Drive the real auditor on planted marks, so falsifiability is PINNED rather
 // than demonstrated once by hand and then trusted.
 $ntp = sn_fecc_nontext_audit( $root . '/tests/fixtures/theme-contrast-probe.css', $palettes, $on_surface, $root, $tokens_all );
-ok( 3 === count( $ntp['contrast'] ), 'NEGATIVE CONTROL: a weak focus ring IS caught, once per palette (' . count( $ntp['contrast'] ) . ')' );
-ok( 3 === $ntp['same_as_ground'], 'and a state mark the same colour as its own fill is SKIPPED as fill, once per palette (' . $ntp['same_as_ground'] . ')' );
-ok( 1 === count( preg_grep( '/\[dark\]/', $ntp['contrast'] ) ), 'the planted ring is reported in the dark palette too — an outline is measured against the ANCESTOR ground, which inverts' );
+ok( $looks === count( $ntp['contrast'] ), 'NEGATIVE CONTROL: a weak focus ring IS caught, once per palette (' . count( $ntp['contrast'] ) . ')' );
+ok( $looks === $ntp['same_as_ground'], 'and a state mark the same colour as its own fill is SKIPPED as fill, once per palette (' . $ntp['same_as_ground'] . ')' );
+ok( $dark === count( preg_grep( '/ dark\]/', $ntp['contrast'] ) ), 'the planted ring is reported on the dark side too — an outline is measured against the ANCESTOR ground, which inverts' );
 
 echo "\nGroup: negative controls\n";
 ok( abs( sn_fecc_ratio( '#000000', '#ffffff' ) - 21.0 ) < 0.01, 'the maths agrees with the spec boundary: black on white is 21:1' );
-ok( '#0a0a0a' === sn_fecc_resolve( 'var(--wp--preset--color--void)', $palettes['dark'] ), 'a token resolves to its DARK value under the dark palette' );
-ok( '#ffffff' === sn_fecc_resolve( 'var(--wp--preset--color--void)', $palettes['root'] ), 'and to its light value under root' );
-ok( '#123456' === sn_fecc_resolve( 'var(--sn-nope,#123456)', $palettes['root'] ), 'an unknown token falls back exactly as a browser would' );
+ok( $palettes['root dark']['void'] === sn_fecc_resolve( 'var(--wp--preset--color--void)', $palettes['root dark'] ), 'a token resolves to its DARK value on the dark side' );
+ok( $palettes['root light']['void'] === sn_fecc_resolve( 'var(--wp--preset--color--void)', $palettes['root light'] ), 'and to its light value on the light side' );
+ok( '#404040' === sn_fecc_resolve( 'color-mix(in srgb, var(--ink) 25%, #000000)', array( '--ink' => '#fff' ) ), 'a mix of two solid colors is computed: a quarter of white in black is #404040' );
+ok( '#123456' === sn_fecc_resolve( 'var(--sn-nope,#123456)', $palettes['root light'] ), 'an unknown token falls back exactly as a browser would' );
 $rl = sn_fecc_rules( '@media (min-width:40em){.a{color:red}}.b{color:blue}' );
 ok( 2 === count( $rl ) && false !== strpos( $rl[0][0], 'min-width' ), 'the parser descends into @media and CARRIES the condition' );
 $cp = sn_fecc_rules( (string) file_get_contents( $root . '/assets/css/command-palette.css' ) );
@@ -500,8 +485,8 @@ ok( null === sn_fecc_bg_of_selector( $cp, '.sn-not-a-selector' ), 'and a selecto
 // Drive the real auditor on a planted role error: panel ink on the PAGE.
 $fx = $root . '/tests/fixtures/theme-contrast-probe.css';
 $probe = sn_fecc_audit( $fx, $palettes, $on_surface, $skip_ink, $root, $tokens_all );
-ok( 3 === count( $probe['contrast'] ), 'NEGATIVE CONTROL: a planted role error is caught once per palette (' . count( $probe['contrast'] ) . ')' );
-ok( 3 === count( $probe['unmapped'] ), 'NEGATIVE CONTROL: an ink identical to its assumed ground is classed UNMAPPED, not CONTRAST — once per palette (' . count( $probe['unmapped'] ) . ')' );
+ok( $looks === count( $probe['contrast'] ), 'NEGATIVE CONTROL: a planted role error is caught once per palette (' . count( $probe['contrast'] ) . ')' );
+ok( $looks === count( $probe['unmapped'] ), 'NEGATIVE CONTROL: an ink identical to its assumed ground is classed UNMAPPED, not CONTRAST — once per palette (' . count( $probe['unmapped'] ) . ')' );
 ok( array() === array_filter( $probe['contrast'], function ( $l ) { return false !== strpos( $l, 'sn-fx-unmapped' ); } ), 'and the UNMAPPED rule never leaks into the CONTRAST class, which would send someone to change a colour that was never wrong' );
 
 echo "\nResult: $pass passed, $fail failed.\n";

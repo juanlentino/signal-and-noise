@@ -90,14 +90,16 @@ ok( $explicit === $auto,
 // ── Every palette slug is redefined; a missed one inherits a LIGHT value ────
 // A half-inverted palette is worse than none: one light token on a dark ground
 // is invisible text, not a cosmetic slip.
-foreach ( array( 'void', 'asphalt', 'concrete', 'rust', 'bone', 'blood', 'signal' ) as $slug ) {
-	ok( isset( $explicit[ '--wp--preset--color--' . $slug ] ),
-		"dark redefines every palette slug, including: $slug" );
-}
+$theme      = json_decode( (string) file_get_contents( $root . '/theme.json' ), true )['settings'];
+$theme_dark = $theme['custom']['color']['dark'] ?? array();
+$slugs      = array_column( $theme['color']['palette'], 'slug' );
+ok( count( $slugs ) >= 7 && array() === array_diff( $slugs, array_keys( $theme_dark ) ) && array() === array_diff( array_keys( $theme_dark ), $slugs ), 'theme.json gives each color of the palette a dark one, and none besides' );
 
 // ── The inversion is real, not a tint ──────────────────────────────────────
-ok( strtolower( $explicit['--wp--preset--color--void'] ) !== '#ffffff', 'void is no longer white' );
-ok( strtolower( $explicit['--wp--preset--color--bone'] ) === '#ffffff', 'bone (primary text) is white' );
+// tests/contrast-baseline.php holds the dark side dark; here each name takes its own dark color.
+foreach ( array_keys( $theme_dark ) as $slug ) {
+	ok( "var(--wp--custom--color--dark--$slug)" === ( $explicit[ "--wp--preset--color--$slug" ] ?? '' ), "$slug takes settings.custom.color.dark.$slug" );
+}
 
 // ── color-scheme is set, or the browser keeps painting light UI ────────────
 // Without it, form controls, the scrollbar and the <select> popup stay light
@@ -378,53 +380,11 @@ foreach ( array(
 		"$sel no longer shares one selector list between hover and focus" );
 }
 
-// ── PANEL INK MUST BE READABLE ON THE PANEL, IN BOTH SCHEMES (v12.0.3) ─────
-// v12.0.1 introduced --sn-panel and converted the SURFACES to it — and left
-// the ink behind. The command-palette rows kept `color: var(--…--void)`, which
-// is white on a black panel in light and #0a0a0a on a #161616 panel in dark, so
-// every row went invisible. The secondary label and the input placeholder kept
-// `asphalt`, near-white in light and #171717 in dark: invisible too, and not
-// even visible in the screenshot that reported the first one.
-//
-// Converting a surface without converting the ink that sits on it is the same
-// half-migration as the whole ink-as-chrome class. This computes the actual
-// contrast of each panel ink against the panel in BOTH schemes, so the pairing
-// is checked rather than assumed.
-echo "\nGroup: panel ink clears AA on the panel, light and dark\n";
+// ── Panel ink ───────────────────────────────────────────────────────────────
+// tests/front-end-css-contrast.php measures the panel inks on the panel.
+echo "\nGroup: panel ink comes from the panel\n";
 
-function dm_lum( $hex ) {
-	$hex = ltrim( $hex, '#' );
-	$c   = array();
-	foreach ( array( 0, 2, 4 ) as $i ) {
-		$v = hexdec( substr( $hex, $i, 2 ) ) / 255;
-		$c[] = ( $v <= 0.03928 ) ? $v / 12.92 : pow( ( $v + 0.055 ) / 1.055, 2.4 );
-	}
-	return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
-}
-function dm_ratio( $a, $b ) {
-	$l1 = dm_lum( $a ); $l2 = dm_lum( $b );
-	if ( $l1 < $l2 ) { $t = $l1; $l1 = $l2; $l2 = $t; }
-	return ( $l1 + 0.05 ) / ( $l2 + 0.05 );
-}
-
-$schemes = array(
-	'light' => dm_decls( dm_block( $crit, ':root {' ) ),
-	'dark'  => dm_decls( dm_block( $crit, ':root[data-theme="dark"]' ) ),
-);
-foreach ( $schemes as $name => $decls ) {
-	$panel = $decls['--sn-panel'] ?? '';
-	ok( '' !== $panel, "$name: --sn-panel is defined" );
-	foreach ( array( '--sn-panel-ink', '--sn-panel-ink-dim' ) as $ink ) {
-		$v = $decls[ $ink ] ?? '';
-		ok( '' !== $v, "$name: $ink is defined" );
-		if ( '' !== $v && '' !== $panel ) {
-			$r = dm_ratio( $v, $panel );
-			ok( $r >= 4.5, sprintf( '%s: %s on --sn-panel is %.2f:1 (AA needs 4.5)', $name, $ink, $r ) );
-		}
-	}
-}
-
-// And no panel descendant may draw its text from the PAGE palette. `void` and
+// No panel descendant may draw its text from the PAGE palette. `void` and
 // `asphalt` are page colors; on a panel they mean nothing. The selected row
 // and the key caps stand on the accent fill and read the text made for it.
 foreach ( array( 'assets/css/command-palette.css', 'assets/css/keyboard-nav.css' ) as $rel ) {
