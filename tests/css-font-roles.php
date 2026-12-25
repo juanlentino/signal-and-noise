@@ -1,7 +1,8 @@
 <?php
 /**
  * Guard: a stylesheet never names a font. It reads a role from theme.json
- * (heading or body), so a change there reaches every rule.
+ * (heading or body), so a change there reaches every rule. The styles of
+ * theme.json and of every look read the same two roles.
  *
  * Two places stand apart. The name in the header keeps a font of its own
  * (docs/BRAND.md) and is the only reader of `brand`. The printed resume is
@@ -44,6 +45,16 @@ foreach ( $files as $file ) {
 }
 ok( $roles > 100, "$roles font values read the heading or the body role" );
 ok( array() === $typed, 'no stylesheet names a font itself' . ( $typed ? ' (' . count( $typed ) . "):\n  " . implode( "\n  ", array_slice( $typed, 0, 12 ) ) : '' ) );
+$set = 0; $named = array();
+foreach ( array( "$root/theme.json", ...glob( "$root/styles/{,blocks/}*.json", GLOB_BRACE ) ) as $file ) {
+	$styles = json_decode( (string) file_get_contents( $file ), true )['styles'] ?? array();
+	array_walk_recursive( $styles, static function ( $value, $key ) use ( $file, &$set, &$named ) {
+		if ( 'fontFamily' !== $key ) { return; }
+		++$set;
+		if ( ! preg_match( '/^var(?:\(--wp--preset--font-family--(?:heading|body)\)|:preset\|font-family\|(?:heading|body))$/', $value ) ) { $named[] = basename( $file ) . ": $value"; }
+	} );
+}
+ok( $set > 0 && array() === $named, "$set fonts in the styles of theme.json and the looks read a role" . ( $named ? ', not: ' . implode( ' | ', $named ) : '' ) );
 ok( array( 'assets/css/critical.css' ) === $brand, 'one rule reads the brand font: the name in the header (tests/brand-mark.php)' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
