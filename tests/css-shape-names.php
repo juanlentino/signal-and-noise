@@ -52,7 +52,7 @@ function typed_in_json( array $node, $path ) {
 		if ( 'outline' === $key ) { continue; } // The focus ring.
 		if ( is_array( $value ) ) {
 			$typed = array_merge( $typed, typed_in_json( $value, "$path $key" ) );
-		} elseif ( in_array( $key, array( 'width', 'radius', 'textTransform', 'fontWeight', 'lineHeight', 'letterSpacing' ), true ) && ( 'width' !== $key || '0' !== $value ) && ! preg_match( '/^var[(:]/', $value ) ) {
+		} elseif ( preg_match( '/^(width|radius|(top|bottom)(Left|Right)|textTransform|fontWeight|lineHeight|letterSpacing)$/', $key ) && ( 'width' !== $key || '0' !== $value ) && ! preg_match( '/^var[(:]/', $value ) ) {
 			$typed[] = "$path { $key: $value }";
 		}
 	}
@@ -101,10 +101,12 @@ foreach ( $files as $file ) {
 		foreach ( array( 'width', 'height', 'background-size' ) as $prop ) {
 			if ( preg_match( '/(?<![\w.-])[1-3]px/', $d[ $prop ] ?? '' ) ) { $marks[] = "$where { $prop: {$d[ $prop ]} }"; }
 		}
-		$corner   = $d['border-radius'] ?? '';
-		$corners += (int) str_contains( $corner, '--wp--custom--radius--' );
-		if ( ! in_array( $corner, array( '', '50%', 'inherit' ), true ) && ! str_contains( $corner, '--wp--custom--radius--' ) && ! str_contains( $sel . $corner, 'spotify' ) ) { $typed_corners[] = "$where { border-radius: $corner }"; }
-		if ( '' === $corner && str_contains( $d['border'] ?? '', '--wp--custom--line--' ) && ! preg_match( FRAMED, $sel ) ) { $no_corner[] = $where; }
+		foreach ( preg_grep( '/^border-.*radius$/', array_keys( $d ) ) as $prop ) {
+			$named    = str_contains( $d[ $prop ], '--wp--custom--radius--' );
+			$corners += (int) $named;
+			if ( ! $named && ! in_array( $d[ $prop ], array( '50%', 'inherit' ), true ) && ! str_contains( $sel . $d[ $prop ], 'spotify' ) ) { $typed_corners[] = "$where { $prop: {$d[ $prop ]} }"; }
+		}
+		if ( ! isset( $d['border-radius'] ) && str_contains( $d['border'] ?? '', '--wp--custom--line--' ) && ! preg_match( FRAMED, $sel ) ) { $no_corner[] = $where; }
 		$case = $d['text-transform'] ?? 'none';
 		if ( ! in_array( $case, array( 'none', 'lowercase' ), true ) && ! str_contains( $font, '--brand' ) ) {
 			++$cases;
