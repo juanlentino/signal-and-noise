@@ -607,7 +607,7 @@ $sources   = sn_theme_all_palettes();
 // The panel in light, then in dark, as critical.css sets it.
 preg_match_all( '/--sn-panel:\s*([^;]+);/', (string) file_get_contents( __DIR__ . '/../assets/css/critical.css' ), $panels );
 foreach ( snt_test_looks() as $label => $pal ) {
-	$button = array_replace_recursive( $button_of( 'theme.json' ), $button_of( $sources[ strtok( $label, ' ' ) ]['source'] ) );
+	$button = array_replace_recursive( $button_of( 'theme.json' ), $button_of( $sources[ substr( $label, 0, strrpos( $label, ' in ' ) ) ]['source'] ) );
 	$hover  = array_map(
 		static fn( $color ) => preg_match( '/^var\(--wp--(?:preset|custom)--color--([\w-]+)\)$/', $color, $m ) ? ( $pal[ $m[1] ] ?? '' ) : snt_test_norm_hex( $color ),
 		array_merge( $button['color'], $button[':hover']['color'] ?? array() )
@@ -632,7 +632,7 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $styles
 	}
 }
 $unmeasured = array_diff( $offered, array_column( $sources, 'source' ) );
-cb_gte( (int) ( array() === $unmeasured ), 1, count( $offered ) . ' looks, each measured' . ( $unmeasured ? ', not ' . implode( ', ', $unmeasured ) . ': a look lies directly in styles/, lists the full palette and is not named root or dark' : '' ) );
+cb_gte( (int) ( array() === $unmeasured ), 1, 'every look is measured (' . count( $offered ) . ')' . ( $unmeasured ? ', but not ' . implode( ', ', $unmeasured ) . ': a look lies directly in styles/, lists the full palette and is not named root or dark' : '' ) );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
