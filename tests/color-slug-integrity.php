@@ -51,6 +51,9 @@ ok( count( $palette ) > 0, 'theme.json palette parsed (' . count( $palette ) . '
 
 foreach ( (array) glob( $theme_root . '/styles/*.json' ) as $variation ) {
 	$var_json = json_decode( (string) file_get_contents( $variation ), true );
+	if ( is_array( $var_json ) && ! isset( $var_json['settings']['color']['palette'] ) ) {
+		continue; // No light colors of its own: it has those of theme.json.
+	}
 	$var_pal  = array();
 	foreach ( ( $var_json['settings']['color']['palette'] ?? array() ) as $entry ) {
 		$var_pal[] = $entry['slug'];

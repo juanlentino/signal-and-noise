@@ -475,7 +475,7 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $styles
 	}
 }
 $unmeasured = array_diff( $offered, array_column( $looks, 'file' ) );
-cb_gte( (int) ( array() === $unmeasured ), 1, 'every look with a color of its own is measured (' . count( $offered ) . ')' . ( $unmeasured ? ', but not ' . implode( ', ', $unmeasured ) . ': a look with colors lies directly in styles/, lists the full palette and is not named root. A look without colors lies in styles/ or one folder below' : '' ) );
+cb_gte( (int) ( array() === $unmeasured ), 1, 'every look with a color of its own is measured (' . count( $offered ) . ')' . ( $unmeasured ? ', but not ' . implode( ', ', $unmeasured ) . ': a look with colors lies directly in styles/ and is not named root. A palette in it is the full one. A look without colors lies in styles/ or one folder below' : '' ) );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
