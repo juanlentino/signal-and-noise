@@ -19,6 +19,7 @@
 	--wp--custom--letter-spacing--label-wide: 0.18em;
 	--wp--custom--letter-spacing--title-wide: 0.02em;
 	--wp--custom--line-height--headline: 0.95;
+	--wp--custom--motion--normal: 0.2s;
 }
 
 .sn-now-page {
@@ -111,7 +112,7 @@
 .sn-now-item {
 	padding-top: var(--wp--custom--air--xxs);
 	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
-	transition: padding 0.2s ease;
+	transition: padding var(--wp--custom--motion--normal) ease;
 }
 @media (hover: hover) {
 	.sn-now-item:hover {

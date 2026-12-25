@@ -36,7 +36,7 @@
 	letter-spacing: 0.08em;
 	text-transform: var(--wp--custom--text-case--heading);
 	cursor: pointer;
-	transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease, border-color var(--wp--custom--motion--normal) ease, background-color var(--wp--custom--motion--normal) ease;
 }
 
 /* The accent fill and the text on it, the same pair as on .sn-cmdk-trigger.
@@ -77,7 +77,7 @@
 	flex: none;
 	background: currentColor;
 	border: 1px solid currentColor;
-	transition: background-color 0.2s ease;
+	transition: background-color var(--wp--custom--motion--normal) ease;
 }
 .sn-theme-toggle[aria-pressed="true"] .sn-theme-toggle__dot {
 	background: transparent;

@@ -65,7 +65,7 @@
 	padding: 0.4rem 0.6rem;
 	color: var(--wp--preset--color--bone);
 	text-decoration: none;
-	transition: color 0.2s ease, background-color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease, background-color var(--wp--custom--motion--normal) ease;
 }
 .sn-lang-switch__seg.is-current {
 	background: var(--wp--preset--color--bone);

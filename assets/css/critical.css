@@ -383,7 +383,7 @@ p.has-rust-color a:not(.wp-element-button),
 	text-transform: uppercase;
 	white-space: nowrap;
 	color: var(--wp--preset--color--bone);
-	transition: opacity 0.3s ease;
+	transition: opacity var(--wp--custom--motion--slow) ease;
 }
 
 @media (hover: hover) {
@@ -440,7 +440,7 @@ body {
 	   global link color (blood/red). This 0,1,1 rule beats that 0,0,1 global
 	   and is identical to core when core is present. */
 	color: inherit;
-	transition: color 0.3s ease;
+	transition: color var(--wp--custom--motion--slow) ease;
 }
 
 /* Desktop nav: right-align items (replaces block-level justifyContent:right) */
@@ -456,7 +456,7 @@ body {
 	width: 0;
 	height: var(--wp--custom--line--medium);
 	background-color: var(--wp--preset--color--blood);
-	transition: width 0.3s ease;
+	transition: width var(--wp--custom--motion--slow) ease;
 }
 
 @media (hover: hover) {
@@ -967,7 +967,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	display: block !important;
 	line-height: var(--wp--custom--line-height--tight) !important;
 	text-align: center !important;
-	transition: color 0.2s ease !important;
+	transition: color var(--wp--custom--motion--normal) ease !important;
 }
 /* An !important transition outranks the reduced-motion rule near the top of
    this file (same importance, higher specificity), so it carries its own

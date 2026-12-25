@@ -58,7 +58,7 @@ $in_p_r  = $rule( $css, $in_p );
 $article = $strip( file_get_contents( "$root/assets/css/article.css" ) );
 $prose   = 1 === preg_match( '/(?:^|\})\s*([^{}]*a:not\(\.wp-element-button, sup a\))\s*\{[^}]*text-decoration-line:\s*underline/', $article, $am ) ? trim( $am[1] ) : null;
 $states  = preg_match_all( '/(?:^|[{}])\s*([^{}]*a:not\(\.wp-element-button, sup a\):(?:hover|focus-visible))\s*\{([^}]*)\}/', $article, $sm ) ? $sm[2] : array();
-ok( null !== $in_p_r && 1 === preg_match( '/text-decoration:\s*none/', $in_p_r ) && 1 === preg_match( '/transition:\s*color 0\.15s ease, border-color 0\.15s ease;/', $in_p_r ) && 0 === preg_match( '/(^|;)\s*color:/', $in_p_r ), 'a receipt in a paragraph keeps the line off and its own fade, and leaves color to its hover and focus rules' );
+ok( null !== $in_p_r && 1 === preg_match( '/text-decoration:\s*none/', $in_p_r ) && 1 === preg_match( '/transition:\s*color [^;]+, border-color [^;]+;/', $in_p_r ) && 0 === preg_match( '/(^|;)\s*color:/', $in_p_r ), 'a receipt in a paragraph keeps the line off and its own fade, and leaves color to its hover and focus rules' );
 ok( null !== $prose && sn_css_specificity( $in_p ) > sn_css_specificity( $prose ), 'it outranks article.css\'s prose link (' . ( $prose ? implode( ',', sn_css_specificity( $prose ) ) : 'not found' ) . '), so no underline draws inside a receipt\'s box' );
 ok( 2 === count( $states ) && 0 === preg_match( '/text-decoration(-line)?:/', implode( ';', $states ) ), 'the prose link\'s hover and focus rules only recolor and thicken the line, so the line kept off at rest stays off' );
 $rail_sel = '.sn-resume-rail a.sn-resume-receipt:not(.wp-element-button)';

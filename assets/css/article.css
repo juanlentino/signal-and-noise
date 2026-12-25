@@ -1003,7 +1003,7 @@
 	margin-bottom: -0.13rem;
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
 	border-radius: var(--wp--custom--radius--control);
-	transition: color 0.15s ease, background 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease, background var(--wp--custom--motion--quick) ease;
 }
 @media (hover: hover) {
 	.sn-post-frontmatter__pillar:hover {

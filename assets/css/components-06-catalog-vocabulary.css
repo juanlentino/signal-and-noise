@@ -58,7 +58,7 @@
 	   color alone (WCAG 1.4.1, the live contrast check). Hover still turns it
 	   blood. */
 	border-bottom: var(--wp--custom--line--thin) solid currentColor;
-	transition: color 0.2s ease, border-color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease, border-color var(--wp--custom--motion--normal) ease;
 }
 @media (hover: hover) {
 	.sn-prov-brow-link:hover {
@@ -188,7 +188,7 @@
 	aspect-ratio: 16 / 9;
 	object-fit: cover;
 	filter: grayscale(40%) contrast(1.1);
-	transition: filter 0.5s ease; /* non-vestibular; stays ungated */
+	transition: filter var(--wp--custom--motion--image) ease; /* non-vestibular; stays ungated */
 }
 @media (hover: hover) {
 	.sn-side:hover .sn-side-photo img {

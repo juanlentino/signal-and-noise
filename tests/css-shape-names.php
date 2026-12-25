@@ -72,6 +72,7 @@ const STORED = array( // The look of the pages stored before these names.
 	'letter-spacing--title' => '-0.005em', 'letter-spacing--title-wide' => '0.02em',
 	'line-height--headline' => '0.95', 'line-height--title' => '1.05', 'line-height--title-small' => '1.15',
 	'focus--ring' => '2px',
+	'motion--quick' => '0.15s', 'motion--normal' => '0.2s', 'motion--slow' => '0.3s',
 );
 const MARKS  = 12;
 const JSON   = 9;

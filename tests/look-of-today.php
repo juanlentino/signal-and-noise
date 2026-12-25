@@ -17,6 +17,7 @@ $today = array(
 	'fontSizes'     => array( 'eyebrow' => '0.75rem', 'eyebrow-lg' => '0.85rem', 'prose' => '1rem', 'caption' => '0.9rem', 'reading' => '0.9rem', 'nav' => '1.125rem', 'prose-lg' => '1.15rem' ),
 	'line'          => array( 'thin' => '1px', 'medium' => '2px', 'thick' => '3px' ),
 	'focus'         => array( 'ring' => '2px' ),
+	'motion'        => array( 'quick' => '0.15s', 'normal' => '0.2s', 'slow' => '0.3s', 'image' => '0.5s' ),
 	'radius'        => array( 'control' => '0px', 'panel' => '0px', 'media' => '0px' ),
 	'text-case'     => array( 'label' => 'uppercase', 'heading' => 'uppercase' ),
 	'font-weight'   => array( 'heading' => '400', 'medium' => '500' ),

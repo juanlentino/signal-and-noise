@@ -132,12 +132,12 @@
 	gap: 0.5rem;
 	min-height: 44px;
 	padding: 0.6rem 0;
-	transition: color 0.2s ease, gap 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease, gap var(--wp--custom--motion--normal) ease;
 }
 .sn-notes-pillar-cta::after {
 	content: '→';
 	display: inline-block;
-	transition: transform 0.2s ease;
+	transition: transform var(--wp--custom--motion--normal) ease;
 }
 .sn-notes-pillar-cta:hover {
 	color: var(--wp--preset--color--blood);

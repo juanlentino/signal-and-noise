@@ -10,7 +10,7 @@
 	text-decoration: underline;
 	text-decoration-color: var(--wp--preset--color--concrete);
 	text-underline-offset: 0.2em;
-	transition: color 0.2s ease, text-decoration-color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease, text-decoration-color var(--wp--custom--motion--normal) ease;
 }
 
 @media (hover: hover) {

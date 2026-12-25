@@ -81,6 +81,8 @@ function bsrn_decls( $css ) {
 		'var(--wp--custom--letter-spacing--title)'      => '-0.005em',
 		'var(--wp--custom--font-weight--heading)'       => '400',
 		'var(--wp--custom--font-weight--medium)'        => '500',
+		'var(--wp--custom--motion--normal)'             => '0.2s',
+		'var(--wp--custom--motion--slow)'               => '0.3s',
 	) );
 	$css = (string) preg_replace( '/\s+/', ' ', $css );
 	return trim( $css );

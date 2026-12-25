@@ -20,7 +20,7 @@
 .sn-provenance-cta-secondary a,
 .sn-provenance-footer-link a {
 	border-bottom: var(--wp--custom--line--thin) solid transparent;
-	transition: border-color 0.2s ease;
+	transition: border-color var(--wp--custom--motion--normal) ease;
 }
 
 @media (hover: hover) {

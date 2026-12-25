@@ -24,10 +24,10 @@
    v12.8.0: the transform TRANSITIONS moved in here beside their transforms. */
 @media (prefers-reduced-motion: no-preference) {
 	.wp-block-columns .wp-block-column:has(.sn-service-image) {
-		transition: transform 0.3s ease;
+		transition: transform var(--wp--custom--motion--slow) ease;
 	}
 	.sn-service-image img {
-		transition: filter 0.5s ease, transform 0.5s ease;
+		transition: filter var(--wp--custom--motion--image) ease, transform var(--wp--custom--motion--image) ease;
 	}
 	@media (hover: hover) {
 		.wp-block-column:hover .sn-service-image img {
@@ -43,7 +43,7 @@
 .wp-block-button__link {
 	position: relative;
 	overflow: hidden;
-	transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; /* was `all` — narrowed v12.8.0: `all` includes transform, and nothing here moves */
+	transition: background-color var(--wp--custom--motion--slow) ease, color var(--wp--custom--motion--slow) ease, border-color var(--wp--custom--motion--slow) ease, box-shadow var(--wp--custom--motion--slow) ease; /* was `all` — narrowed v12.8.0: `all` includes transform, and nothing here moves */
 	border: var(--wp--custom--line--thin) solid transparent;
 }
 
@@ -148,7 +148,7 @@
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
 	border-radius: var(--wp--custom--radius--control);
 	padding: 0.9rem 2rem;
-	transition: background-color 0.3s ease, color 0.3s ease; /* was `all` — narrowed v12.8.0 */
+	transition: background-color var(--wp--custom--motion--slow) ease, color var(--wp--custom--motion--slow) ease; /* was `all` — narrowed v12.8.0 */
 }
 
 @media (hover: hover) {

@@ -23,6 +23,7 @@
 	--wp--custom--letter-spacing--label-wide: 0.18em;
 	--wp--custom--letter-spacing--title-wide: 0.02em;
 	--wp--custom--focus--ring: 2px;
+	--wp--custom--motion--quick: 0.15s;
 }
 
 /* ── Widths belong to the Page content, NOT this sheet ────────────────────
@@ -136,7 +137,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	font-variant-numeric: tabular-nums;
 	color: var(--wp--preset--color--rust);
 	margin: 0.4rem 0 0;
-	transition: color 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease;
 }
 /* A contact rail's link is one address: it wraps whole, never inside itself. */
 .sn-resume-rail a {
@@ -221,7 +222,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
-	transition: color 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease;
 }
 .sn-resume-fold summary::-webkit-details-marker {
 	display: none;
@@ -256,7 +257,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	border-radius: var(--wp--custom--radius--panel);
 	padding: clamp(1.1rem, 2.5vw, 1.6rem) clamp(1.1rem, 2.5vw, 1.75rem); /* not a step: clamp(1.1rem, 2.5vw, 1.6rem) is its own value; the nearest air step, air--xs, would move it 5px; clamp(1.1rem, 2.5vw, 1.75rem) is its own value; the nearest air step, air--xs, would move it 5px */
 	margin-top: 1rem;
-	transition: border-color 0.15s ease;
+	transition: border-color var(--wp--custom--motion--quick) ease;
 }
 /* A "What I've Built" card is not a link (its receipt is), so only a
    publication card answers the pointer. */
@@ -286,7 +287,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 .sn-resume-pub-title a {
 	color: var(--wp--preset--color--bone);
 	text-decoration: none;
-	transition: color 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease;
 }
 @media (hover: hover) {
 	.sn-resume-pub-title a:hover {
@@ -359,7 +360,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	letter-spacing: var(--wp--custom--letter-spacing--label);
 	text-transform: var(--wp--custom--text-case--label);
 	padding: 0.55rem 1.1rem;
-	transition: color 0.15s ease, border-color 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease, border-color var(--wp--custom--motion--quick) ease;
 }
 @media (hover: hover) {
 	.wp-block-file.sn-resume-download a.wp-block-file__button:hover {
@@ -459,7 +460,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	white-space: nowrap;
 	color: var(--wp--preset--color--rust);
 	text-decoration: none;
-	transition: color 0.15s ease, border-color 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease, border-color var(--wp--custom--motion--quick) ease;
 }
 .sn-resume-pub-title a.sn-resume-receipt::after {
 	content: none;
@@ -526,7 +527,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
    recolor. */
 .wp-block-post-content .wp-block-group p a.sn-resume-receipt:not(.wp-element-button) {
 	text-decoration: none;
-	transition: color 0.15s ease, border-color 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease, border-color var(--wp--custom--motion--quick) ease;
 }
 /* A rail that is not a <p> misses the rule above, so critical.css's rail
    underline (0,2,1) would still draw under a receipt there; (0,3,1) keeps it

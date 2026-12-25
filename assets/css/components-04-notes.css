@@ -20,7 +20,7 @@
 .sn-pillar-card-cta a {
 	color: var(--wp--preset--color--blood);
 	text-decoration: none;
-	transition: color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease;
 }
 
 @media (hover: hover) {
@@ -39,7 +39,7 @@
 }
 
 .sn-notes-list .sn-note-card-title a {
-	transition: color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease;
 }
 
 /* RSS footer line — caption-size, muted. The "RSS" word inherits the
@@ -60,7 +60,7 @@
 .sn-note-single .sn-note-back a,
 .sn-note-single .sn-note-pillar-link a {
 	border-bottom: var(--wp--custom--line--thin) solid transparent;
-	transition: border-color 0.2s ease;
+	transition: border-color var(--wp--custom--motion--normal) ease;
 }
 
 @media (hover: hover) {
@@ -95,7 +95,7 @@
 .sn-next-essay__title {
 	font-size: var(--wp--preset--font-size--medium);
 	border-bottom: var(--wp--custom--line--thin) solid transparent;
-	transition: border-color 0.2s ease;
+	transition: border-color var(--wp--custom--motion--normal) ease;
 }
 
 @media (hover: hover) {

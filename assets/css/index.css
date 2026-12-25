@@ -23,6 +23,8 @@
 	--wp--custom--letter-spacing--title-wide: 0.02em;
 	--wp--custom--line-height--headline: 0.95;
 	--wp--custom--line-height--title: 1.05;
+	--wp--custom--motion--normal: 0.2s;
+	--wp--custom--motion--slow: 0.3s;
 }
 
 .sn-index-page {
@@ -107,7 +109,7 @@
 	gap: 0.35rem;
 	padding: clamp(0.85rem, 1.6vw, 1.2rem) 0; /* not a step: clamp(0.85rem, 1.6vw, 1.2rem) is its own value; the nearest air step, air--xxs, would move it 1px */
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
-	transition: padding 0.2s ease;
+	transition: padding var(--wp--custom--motion--normal) ease;
 }
 .sn-index-row:last-child {
 	border-bottom: 0;
@@ -149,7 +151,7 @@
 	background-position: 0 100%;
 	background-repeat: no-repeat;
 	background-size: 0 var(--wp--custom--line--thin);
-	transition: background-size 0.3s ease, color 0.2s ease;
+	transition: background-size var(--wp--custom--motion--slow) ease, color var(--wp--custom--motion--normal) ease;
 	padding-bottom: 2px;
 }
 @media (hover: hover) {

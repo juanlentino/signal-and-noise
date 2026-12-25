@@ -19,7 +19,7 @@
 img.sn-img-invert,
 .sn-img-dim img,
 img.sn-img-dim {
-	transition: filter 0.2s ease;
+	transition: filter var(--wp--custom--motion--normal) ease;
 }
 @media screen {
 	:root[data-theme="dark"] .sn-img-invert img,

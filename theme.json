@@ -192,6 +192,12 @@
 			"focus": {
 				"ring": "2px"
 			},
+			"motion": {
+				"quick": "0.15s",
+				"normal": "0.2s",
+				"slow": "0.3s",
+				"image": "0.5s"
+			},
 			"radius": {
 				"control": "0px",
 				"panel": "0px",

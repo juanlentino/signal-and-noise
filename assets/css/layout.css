@@ -70,7 +70,7 @@
 }
 
 .sn-footer a {
-	transition: color 0.3s ease;
+	transition: color var(--wp--custom--motion--slow) ease;
 }
 
 /* Meta-nav icons (Now · Accessibility · Colophon) — quiet rust stroke
@@ -94,7 +94,7 @@
 	min-height: 28px;
 	color: inherit;
 	text-decoration: none;
-	transition: color 0.3s ease;
+	transition: color var(--wp--custom--motion--slow) ease;
 }
 
 @media (hover: hover) {

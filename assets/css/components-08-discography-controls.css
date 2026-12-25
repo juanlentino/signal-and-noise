@@ -79,7 +79,7 @@ body:has(.sn-disco-controls) {
 	display: inline-flex;
 	align-items: center;
 	cursor: pointer;
-	transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease, border-color var(--wp--custom--motion--quick) ease, background-color var(--wp--custom--motion--quick) ease;
 }
 @media (hover: hover) {
 	.sn-disco-chip:hover {
