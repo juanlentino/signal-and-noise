@@ -639,18 +639,20 @@ foreach ( snt_test_looks() as $label => $pal ) {
 /* WordPress offers every .json file below styles/ as a look, in any folder,
  * unless the file has blockTypes. The checks above measure the looks that
  * inc/palettes.php reads. A look that sets no color has the colors of
- * theme.json, which are measured. */
+ * theme.json, which are measured. It lies in styles/ or one folder below,
+ * where the other suites read its fonts and its lists. */
 echo "\nGroup: every look that WordPress offers is measured, if it sets a color\n";
 $offered = array( 'theme.json' );
 $styles  = realpath( __DIR__ . '/../styles' );
 foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $styles, FilesystemIterator::SKIP_DOTS ) ) as $file ) {
 	$look = (string) file_get_contents( $file );
-	if ( 'json' === strtolower( $file->getExtension() ) && ! isset( json_decode( $look, true )['blockTypes'] ) && preg_match( '/"(?:color|css|shadow|gradient)"\s*:/', $look ) ) {
-		$offered[] = 'styles' . substr( $file, strlen( $styles ) );
+	$path = 'styles' . substr( $file, strlen( $styles ) );
+	if ( 'json' === strtolower( $file->getExtension() ) && ! isset( json_decode( $look, true )['blockTypes'] ) && ( substr_count( $path, '/' ) > 2 || preg_match( '/"(?:color|css|shadow|gradient)"\s*:/', $look ) ) ) {
+		$offered[] = $path;
 	}
 }
 $unmeasured = array_diff( $offered, array_column( $sources, 'source' ) );
-cb_gte( (int) ( array() === $unmeasured ), 1, 'every look with a color of its own is measured (' . count( $offered ) . ')' . ( $unmeasured ? ', but not ' . implode( ', ', $unmeasured ) . ': a look lies directly in styles/, lists the full palette and is not named root or dark' : '' ) );
+cb_gte( (int) ( array() === $unmeasured ), 1, 'every look with a color of its own is measured (' . count( $offered ) . ')' . ( $unmeasured ? ', but not ' . implode( ', ', $unmeasured ) . ': a look with colors lies directly in styles/, lists the full palette and is not named root or dark. A look without colors lies in styles/ or one folder below' : '' ) );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
