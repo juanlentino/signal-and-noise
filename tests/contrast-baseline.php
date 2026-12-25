@@ -637,17 +637,19 @@ foreach ( snt_test_looks() as $label => $pal ) {
 
 /* WordPress offers every .json file below styles/ as a look, in any folder,
  * unless the file has blockTypes. The checks above measure the looks that
- * inc/palettes.php reads. */
-echo "\nGroup: every look that WordPress offers is measured\n";
+ * inc/palettes.php reads. A look that sets no color has the colors of
+ * theme.json, which are measured. */
+echo "\nGroup: every look that WordPress offers is measured, if it sets a color\n";
 $offered = array( 'theme.json' );
 $styles  = realpath( __DIR__ . '/../styles' );
 foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $styles, FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-	if ( 'json' === strtolower( $file->getExtension() ) && ! isset( json_decode( (string) file_get_contents( $file ), true )['blockTypes'] ) ) {
+	$look = (string) file_get_contents( $file );
+	if ( 'json' === strtolower( $file->getExtension() ) && ! isset( json_decode( $look, true )['blockTypes'] ) && preg_match( '/"(?:color|css|shadow|gradient)"\s*:/', $look ) ) {
 		$offered[] = 'styles' . substr( $file, strlen( $styles ) );
 	}
 }
 $unmeasured = array_diff( $offered, array_column( $sources, 'source' ) );
-cb_gte( (int) ( array() === $unmeasured ), 1, 'every look is measured (' . count( $offered ) . ')' . ( $unmeasured ? ', but not ' . implode( ', ', $unmeasured ) . ': a look lies directly in styles/, lists the full palette and is not named root or dark' : '' ) );
+cb_gte( (int) ( array() === $unmeasured ), 1, 'every look with a color of its own is measured (' . count( $offered ) . ')' . ( $unmeasured ? ', but not ' . implode( ', ', $unmeasured ) . ': a look lies directly in styles/, lists the full palette and is not named root or dark' : '' ) );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
