@@ -418,14 +418,20 @@ ok( count( $files ) > 8, 'the sweep finds the stylesheets (guard: a glob matchin
 
 $tokens_all = sn_fecc_theme_tokens( $files );
 // A mapped rule that is gone, or lost its color, leaves its text in the color of another ground.
-$inked = array();
+$inked = array(); $inside = array( '.sn-disco-chip.is-active .sn-disco-chip__count' => 'not set' );
 foreach ( $files as $file ) {
 	foreach ( sn_fecc_rules( (string) file_get_contents( $file ) ) as $rule ) {
 		if ( array_intersect_key( sn_fecc_decls( $rule[1] ), array( 'color' => 1, 'border-left-color' => 1 ) ) ) { $inked[ trim( preg_replace( '/\s+/', ' ', $rule[0] ) ) ] = 1; }
+		// Text inside a control that fills with the accent: the shortcut and the word on the search button, the theme toggle, the active chip.
+		if ( preg_match( '/\.sn-cmdk-(?:hint|trigger-label|trigger\S* \S)|\.sn-theme-toggle__label|\.sn-disco-chip\.is-active \.sn-disco-chip__count/', $rule[0] ) && isset( sn_fecc_decls( $rule[1] )['color'] ) ) {
+			$inside[ trim( preg_replace( '/\s+/', ' ', $rule[0] ) ) ] = sn_fecc_decls( $rule[1] )['color'];
+		}
 	}
 }
 $gone = array_diff_key( $on_surface, $inked );
 ok( array() === $gone, 'every rule named in $on_surface sets the color of its text or mark' . ( $gone ? ', not: ' . implode( ' | ', array_keys( $gone ) ) : '' ) );
+$own_ink = array_diff( $inside, array( 'inherit' ) );
+ok( array() === $own_ink, 'text inside a control that fills with the accent has the color of the control (color: inherit)' . ( $own_ink ? ', not: ' . implode( ' | ', array_keys( $own_ink ) ) : '' ) );
 
 ok( isset( $tokens_all['light']['--sn-panel'], $tokens_all['dark']['--sn-panel'] ), 'theme tokens are collected across ALL stylesheets — --sn-panel is declared in critical.css and consumed elsewhere' );
 
