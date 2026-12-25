@@ -6,7 +6,8 @@ function sn_css_var( $value ) {
 
 /**
  * The colors of settings.custom.color, for the suites that measure contrast.
- * The dark palette stands there too: sn_looks() reads it.
+ * The dark palette stands there too: sn_looks() reads it. A name with -share in
+ * it is a part of a mix, 0% to 100%, and stays as written.
  *
  * A look's own value stands over theme.json's, as in WordPress. A value that
  * reads the palette becomes the color of the palette it is measured with.
@@ -15,7 +16,7 @@ function sn_css_var( $value ) {
  *
  * @param string               $look    A file with settings: theme.json, styles/high-contrast.json.
  * @param array<string,string> $palette slug => color.
- * @return array<string,string> accent-fill => color, accent-fill-text => color.
+ * @return array<string,string> accent-fill => color, panel-quiet-share => percentage ...
  */
 function sn_custom_colors( $look, array $palette ) {
 	$out = array();
@@ -23,6 +24,14 @@ function sn_custom_colors( $look, array $palette ) {
 		$set = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . "/$file" ), true )['settings'];
 		foreach ( array_diff_key( $set['custom']['color'] ?? array(), array( 'dark' => 0 ) ) as $key => $value ) {
 			$name         = strtolower( (string) preg_replace( '/(?<=[a-z0-9])[A-Z]/', '-$0', $key ) );
+			if ( str_contains( $name, '-share' ) ) {
+				if ( ! preg_match( '/^(?:100|\d{1,2}(?:\.\d+)?)%$/', $value ) ) {
+					echo "FAIL: settings.custom.color.$key in $file is \"$value\". Write it as a percentage from 0% to 100%.\n";
+					exit( 1 );
+				}
+				$out[ $name ] = $value;
+				continue;
+			}
 			$out[ $name ] = preg_match( '/^var\(--wp--preset--color--([\w-]+)\)$/', sn_css_var( $value ), $m ) ? ( $palette[ $m[1] ] ?? '' ) : $value;
 			if ( ! preg_match( '/^#(?:[0-9a-f]{3}){1,2}$/i', $out[ $name ] ) ) {
 				echo "FAIL: settings.custom.color.$key in $file is \"$value\". Write it as #rgb, as #rrggbb or as var(--wp--preset--color--...) with a color of the palette.\n";

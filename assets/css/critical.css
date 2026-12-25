@@ -56,8 +56,9 @@
 	--sn-panel: var(--wp--preset--color--bone);
 	--sn-panel-ink: var(--wp--preset--color--void);
 	/* Secondary text ON a panel. Panel ink comes from the panel's own scale,
-	   never from another color of the page palette. */
-	--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--void) 87.8%, var(--wp--preset--color--bone));
+	   never from another color of the page palette. Its share of the ink is set
+	   in theme.json: a look with weaker text can raise it, up to 100%. */
+	--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--void) var(--wp--custom--color--panel-quiet-share), var(--wp--preset--color--bone));
 	--sn-panel-edge: var(--wp--preset--color--void);
 	--sn-panel-shadow: var(--wp--preset--color--void);
 
@@ -111,7 +112,7 @@
 		--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 5%, transparent);
 		--sn-panel: color-mix(in srgb, var(--wp--preset--color--bone) 4.9%, var(--wp--preset--color--void));
 		--sn-panel-ink: var(--wp--preset--color--bone);
-		--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--bone) 62.4%, var(--wp--preset--color--void));
+		--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--bone) var(--wp--custom--color--panel-quiet-share-dark), var(--wp--preset--color--void));
 		--sn-panel-edge: color-mix(in srgb, var(--wp--preset--color--bone) 19.6%, var(--wp--preset--color--void));
 		--sn-panel-shadow: #000000;
 		--wp--preset--color--void: var(--wp--custom--color--dark--void);
@@ -132,7 +133,7 @@
 		--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 5%, transparent);
 		--sn-panel: color-mix(in srgb, var(--wp--preset--color--bone) 4.9%, var(--wp--preset--color--void));
 		--sn-panel-ink: var(--wp--preset--color--bone);
-		--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--bone) 62.4%, var(--wp--preset--color--void));
+		--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--bone) var(--wp--custom--color--panel-quiet-share-dark), var(--wp--preset--color--void));
 		--sn-panel-edge: color-mix(in srgb, var(--wp--preset--color--bone) 19.6%, var(--wp--preset--color--void));
 		--sn-panel-shadow: #000000;
 		--wp--preset--color--void: var(--wp--custom--color--dark--void);

@@ -180,6 +180,8 @@
 			"color": {
 				"accent-fill": "var(--wp--preset--color--blood)",
 				"accent-fill-text": "var(--wp--preset--color--void)",
+				"panel-quiet-share": "87.8%",
+				"panel-quiet-share-dark": "62.4%",
 				"dark": {
 					"void": "#0a0a0a",
 					"asphalt": "#171717",

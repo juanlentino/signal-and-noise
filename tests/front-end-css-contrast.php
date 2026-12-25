@@ -75,6 +75,8 @@ function sn_fecc_resolve( $value, $tokens, $depth = 0 ) {
 		if ( isset( $tokens[ $name ] ) ) { return sn_fecc_resolve( $tokens[ $name ], $tokens, $depth + 1 ); }
 		return isset( $m[2] ) && '' !== trim( $m[2] ) ? sn_fecc_resolve( $m[2], $tokens, $depth + 1 ) : null;
 	}
+	// The share in a mix can be a name of theme.json, which a look can set.
+	$value = (string) preg_replace_callback( '/(?<=\s)var\(--wp--custom--color--([\w-]+-share[\w-]*)\)/', static fn( $m ) => $tokens[ $m[1] ] ?? $m[0], $value );
 	// A mix of two solid colors is a solid color. A mix with transparent is not: sn_fecc_alpha() reads that one.
 	if ( preg_match( '/^color-mix\(\s*in\s+srgb\s*,\s*(.+?)\s+([\d.]+)%\s*,\s*(.+?)\s*\)$/s', $value, $m ) ) {
 		$a = sn_fecc_rgb( sn_fecc_resolve( $m[1], $tokens, $depth + 1 ) );
@@ -448,13 +450,20 @@ foreach ( array_slice( $nt['unresolved'], 0, 6 ) as $u ) { echo "  -> UNRESOLVED
 foreach ( $nt['contrast'] as $c ) { echo "  -> $c\n"; }
 ok( empty( $nt['unresolved'] ), sprintf( 'every non-text mark RESOLVED and was actually measured (%d unresolved)', count( $nt['unresolved'] ) ) );
 // What stands on a panel (the command palette, the keyboard help): its text, its quiet text, and the
-// accent fill of the selected row, which has no ring of its own.
+// accent fill of the selected row, which has no ring of its own. A look sets the share of the quiet text.
 foreach ( $palettes as $id => $p ) {
 	$map = array_merge( $p, $tokens_all['light'], str_ends_with( $id, ' dark' ) ? $tokens_all['dark'] : array() );
 	foreach ( array( '--sn-panel-ink' => 4.5, '--sn-panel-ink-dim' => 4.5, 'accent-fill' => 3.0 ) as $name => $least ) {
 		$r = sn_fecc_ratio( sn_fecc_resolve( $map[ $name ] ?? '', $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
-		ok( $r >= $least, sprintf( '%s: %s on the panel is %.2f:1 (needs %.1f)', $id, $name, $r, $least ) );
+		ok( $r >= $least, sprintf( '%s: %s on the panel is %.2f:1 (needs %.1f)', $id, $name, $r, $least ) . ( $r < $least && '--sn-panel-ink-dim' === $name ? '. Raise settings.custom.color.panel-quiet-share' . ( str_ends_with( $id, ' dark' ) ? '-dark' : '' ) . ' of this look, up to 100%' : '' ) );
 	}
+}
+// Gray text with white links is a look the pairs allow. With a bigger share its quiet text can be read as well.
+$gray = array( 'void' => '#0a0a0a', 'bone' => '#949494' ) + $palettes['root dark'];
+foreach ( array( '62.4%' => false, '100%' => true ) as $share => $readable ) {
+	$map = array_merge( $gray, $tokens_all['light'], $tokens_all['dark'], array( 'panel-quiet-share-dark' => $share ) );
+	$r   = sn_fecc_ratio( sn_fecc_resolve( 'var(--sn-panel-ink-dim)', $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
+	ok( null !== $r && $readable === ( $r >= 4.5 ), sprintf( 'gray text #949494 on a dark ground, quiet share %s: %.2f:1, %s', $share, $r, $readable ? 'readable' : 'too weak' ) );
 }
 // The pulse of the home hero is decoration in a share of the text color over the ground. The share stands in the style sheet,
 // so it is measured with white on black: the colors of a look do not change the answer.
