@@ -184,6 +184,11 @@
 			"fontFamily": {
 				"brand": "'Bebas Neue', Impact, sans-serif"
 			},
+			"line": {
+				"thin": "1px",
+				"medium": "2px",
+				"thick": "3px"
+			},
 			"lineHeight": {
 				"tight": 1.1,
 				"normal": 1.7,
@@ -360,7 +365,7 @@
 					"text": "var(--wp--preset--color--concrete)"
 				},
 				"border": {
-					"width": "1px",
+					"width": "var(--wp--custom--line--thin)",
 					"color": "var(--wp--preset--color--concrete)"
 				},
 				"css": "opacity:0.6"
@@ -369,7 +374,7 @@
 				"border": {
 					"left": {
 						"color": "var(--wp--preset--color--blood)",
-						"width": "3px",
+						"width": "var(--wp--custom--line--thick)",
 						"style": "solid"
 					}
 				},
@@ -389,7 +394,7 @@
 				},
 				"border": {
 					"radius": "0px",
-					"width": "1px",
+					"width": "var(--wp--custom--line--thin)",
 					"color": "var(--wp--preset--color--concrete)"
 				}
 			},

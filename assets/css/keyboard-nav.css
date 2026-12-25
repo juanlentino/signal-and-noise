@@ -11,6 +11,12 @@
  * @since theme v10.7.0
  */
 
+/* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
+:where(:root) {
+	--wp--custom--line--thin: 1px;
+	--wp--custom--line--medium: 2px;
+}
+
 .sn-kbdn {
 	position: fixed;
 	inset: 0;
@@ -54,7 +60,7 @@
 	max-width: 24rem; /* not a track: an overlay panel over the page, not a page track */
 	padding: 1.5rem 1.6rem 1.7rem;
 	background: var(--sn-panel);
-	border: 2px solid var(--sn-panel-edge);
+	border: max(var(--wp--custom--line--medium), 2px) solid var(--sn-panel-edge); /* its focus sign, so 2px at least */
 	box-shadow: 8px 8px 0 var(--sn-panel-shadow);
 }
 
@@ -93,7 +99,7 @@
 	display: inline-block;
 	min-width: 2.1rem;
 	padding: 0.2rem 0.45rem;
-	border: 1px solid var(--wp--custom--color--accent-fill-text, var(--wp--preset--color--void));
+	border: var(--wp--custom--line--thin) solid var(--wp--custom--color--accent-fill-text, var(--wp--preset--color--void));
 	background: var(--wp--custom--color--accent-fill, var(--wp--preset--color--blood));
 	/* The accent fill and the text on it: tests/contrast-baseline.php measures
 	   the pair in every look. The second color of each var() serves a stored
@@ -143,7 +149,7 @@
 	min-height: 24px;
 	margin-top: 1.25rem;
 	padding-top: 1rem;
-	border-top: 1px solid var(--sn-panel-edge);
+	border-top: var(--wp--custom--line--thin) solid var(--sn-panel-edge);
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.8125rem;
 	line-height: 1.3;

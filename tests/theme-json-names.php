@@ -83,7 +83,8 @@ foreach ( $files as $file ) {
 	$text = (string) file_get_contents( $file );
 	if ( str_ends_with( $file, '.css' ) ) { $text = (string) preg_replace( '#/\*.*?\*/#s', '', $text ); }
 	// Both spellings: var(--wp--custom--air--lg), and "var:custom|air|lg" in the saved settings of a block.
-	preg_match_all( '/(?:--wp--|var:)((?:preset|custom)(?:--|\|)[\w|-]*\w)/', $text, $m );
+	// A rule that sets a name (--wp--custom--air--lg: 1rem) does not read it.
+	preg_match_all( '/(?:--wp--|var:)((?:preset|custom)(?:--|\|)[\w|-]*\w)(?![\w-]|\s*:)/', $text, $m );
 	foreach ( $m[1] as $name ) { $read[ str_replace( '|', '--', $name ) ][] = substr( $file, strlen( $root ) + 1 ); }
 
 	preg_match_all( '/([^{};]+)\{([^{}]*)\}/', $text, $rules, PREG_SET_ORDER );

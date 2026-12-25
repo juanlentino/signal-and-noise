@@ -51,7 +51,7 @@ ok( 1 === preg_match( '/body:has\(\.sn-resume-hero-split\) main \.sn-resume-head
 echo "\nReceipts\n";
 $receipt = $rule( $css, '.sn-resume-receipt,.sn-resume-pub-title a.sn-resume-receipt' );
 ok( null !== $receipt && 1 === preg_match( '/padding:\s*0\.3em 0\.45em;/', $receipt ), 'a receipt is about a 24px target' );
-ok( null !== $receipt && 1 === preg_match( '/border:\s*1px solid color-mix\(\s*in srgb,\s*var\(--wp--preset--color--rust\) 50%,\s*transparent\s*\);/', $receipt ), 'a receipt\'s border is half rust in both themes' );
+ok( null !== $receipt && 1 === preg_match( '/border:\s*var\(--wp--custom--line--thin\) solid color-mix\(\s*in srgb,\s*var\(--wp--preset--color--rust\) 50%,\s*transparent\s*\);/', $receipt ), 'a receipt\'s border is half rust in both themes' );
 ok( 1 === preg_match( '/\.sn-resume-pub-title a\.sn-resume-receipt::after\s*\{\s*content:\s*none/', $css ), 'a receipt inside a card title drops the title link\'s arrow' );
 $in_p    = '.wp-block-post-content .wp-block-group p a.sn-resume-receipt:not(.wp-element-button)';
 $in_p_r  = $rule( $css, $in_p );

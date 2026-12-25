@@ -56,8 +56,8 @@ html {
 	content: "";
 	position: absolute;
 	inset-block: 0;
-	inset-inline-start: calc(-1 * (2px + 0.6em));
-	width: 2px;
+	inset-inline-start: calc(-1 * (var(--wp--custom--line--medium) + 0.6em));
+	width: var(--wp--custom--line--medium);
 	background-color: var(--wp--preset--color--blood);
 }
 
@@ -66,7 +66,7 @@ html {
 @media (max-width: 781px) {
 	:is(h2, h3, h4)[id][data-sn-arrived]::before,
 	:is(h2, h3, h4)[id]:target::before {
-		inset-inline-start: max(calc(-1 * (2px + 0.6em)), -14px);
+		inset-inline-start: max(calc(-1 * (var(--wp--custom--line--medium) + 0.6em)), -14px);
 	}
 }
 

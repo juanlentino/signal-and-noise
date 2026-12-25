@@ -16,7 +16,7 @@
 	min-width: 0;
 	padding: 0.4rem 0;
 	border: 0;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	background: transparent;
 	font-family: var(--wp--preset--font-family--body), monospace;
 	font-size: var(--wp--preset--font-size--medium);
@@ -38,7 +38,7 @@
 	flex: 0 0 auto;
 	margin-left: 0; /* core's .wp-block-search__button sets 10px; the row gap spaces it */
 	padding: 0.4rem 1rem;
-	border: 1px solid var(--wp--preset--color--bone);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
 	background: transparent;
 	font-family: var(--wp--preset--font-family--heading), sans-serif;
 	text-transform: uppercase;

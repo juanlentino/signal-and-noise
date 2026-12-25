@@ -19,7 +19,7 @@
 
 .sn-provenance-cta-secondary a,
 .sn-provenance-footer-link a {
-	border-bottom: 1px solid transparent;
+	border-bottom: var(--wp--custom--line--thin) solid transparent;
 	transition: border-color 0.2s ease;
 }
 
@@ -61,7 +61,7 @@
 	margin: 0;
 	padding: var(--wp--preset--spacing--30);
 	background: var(--wp--preset--color--asphalt);
-	border: 1px solid var(--wp--preset--color--concrete);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 
 .sn-provenance-svg {

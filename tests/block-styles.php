@@ -65,11 +65,12 @@ function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m
 $root  = dirname( __DIR__ );
 $theme = json_decode( (string) file_get_contents( "$root/theme.json" ), true );
 
-// ── The fixture: origin/main's inline_style strings, verbatim ──────────────
+// ── The fixture: the inline_style strings the PHP carried. What a name of
+// theme.json holds today is written as that name, so a look can change it. ──
 $old = array(
-	'hairline'   => '.wp-block-separator.is-style-hairline{border:0;border-top:1px solid var(--wp--preset--color--concrete);border-top-color:var(--wp--preset--color--concrete) !important;opacity:1;height:0;margin-block:1.5rem;max-width:none;}',
+	'hairline'   => '.wp-block-separator.is-style-hairline{border:0;border-top:var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);border-top-color:var(--wp--preset--color--concrete) !important;opacity:1;height:0;margin-block:1.5rem;max-width:none;}',
 	'signal'     => '.wp-block-quote.is-style-signal{border-left:4px solid var(--wp--preset--color--blood);background-color:var(--wp--preset--color--asphalt);color:var(--wp--preset--color--bone);padding:1rem 1.25rem;margin-block:1.5rem;font-style:normal;font-weight:600;}.wp-block-quote.is-style-signal cite{display:block;margin-top:0.5rem;font-style:normal;font-weight:400;font-size:max(0.75rem,11px);text-transform:uppercase;letter-spacing:0.08em;color:var(--wp--preset--color--rust);}',
-	'epigraph'   => '.wp-block-quote.is-style-epigraph{border:0;border-left:1px solid var(--wp--preset--color--concrete);margin-block:clamp(1.5rem,3vw,2.5rem);margin-left:0 !important;padding:0.1rem 0 0.1rem 1.25rem;max-width:46ch;font-style:italic;font-size:max(0.95rem,14px);line-height:1.6;color:var(--wp--preset--color--rust);}.wp-block-quote.is-style-epigraph cite{display:block;margin-top:0.6rem;font-style:normal;font-size:max(0.7rem,11px);text-transform:uppercase;letter-spacing:0.08em;color:var(--wp--preset--color--rust);}',
+	'epigraph'   => '.wp-block-quote.is-style-epigraph{border:0;border-left:var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);margin-block:clamp(1.5rem,3vw,2.5rem);margin-left:0 !important;padding:0.1rem 0 0.1rem 1.25rem;max-width:46ch;font-style:italic;font-size:max(0.95rem,14px);line-height:1.6;color:var(--wp--preset--color--rust);}.wp-block-quote.is-style-epigraph cite{display:block;margin-top:0.6rem;font-style:normal;font-size:max(0.7rem,11px);text-transform:uppercase;letter-spacing:0.08em;color:var(--wp--preset--color--rust);}',
 	'references' => '.wp-block-list.is-style-references{list-style:none;margin-left:0;padding-left:0;font-size:max(0.85rem,12px);line-height:1.6;}.wp-block-list.is-style-references li{padding-left:1.5rem;text-indent:-1.5rem;margin-bottom:0.6rem;color:var(--wp--preset--color--bone);}.wp-block-list.is-style-references li a{overflow-wrap:break-word;}@media print{.wp-block-list.is-style-references li{break-inside:avoid;}.wp-block-list.is-style-references li a[href]::after{content:" (" attr(href) ")";font-size:0.85em;color:var(--wp--preset--color--rust);word-break:break-all;}}',
 );
 $block_of  = array( 'hairline' => 'core/separator', 'signal' => 'core/quote', 'epigraph' => 'core/quote', 'references' => 'core/list' );
@@ -235,7 +236,7 @@ function sn_bs_expand( $decls ) {
 			$w = '0'; $s = 'none'; $c = 'currentcolor';
 			foreach ( preg_split( '/\s+(?![^(]*\))/', $bare ) as $tok ) {
 				if ( preg_match( '/^(none|hidden|solid|dashed|dotted|double|groove|ridge|inset|outset)$/', $tok ) ) { $s = $tok; }
-				elseif ( preg_match( '/^(\d|\.\d|thin|medium|thick)/', $tok ) ) { $w = $tok; }
+				elseif ( preg_match( '/^(\d|\.\d|thin|medium|thick|var\(--wp--custom--line--)/', $tok ) ) { $w = $tok; }
 				elseif ( '' !== $tok ) { $c = $tok; }
 			}
 			$for = isset( $bm[1] ) && '' !== $bm[1] ? array( $bm[1] ) : $sides;
@@ -457,7 +458,7 @@ echo '  skipped (selectors the resolver cannot judge, listed so the silence is h
 echo "\nGroup 5: the separator base rule is theme.json's, printed before any variation\n";
 $sep = $theme['styles']['blocks']['core/separator'] ?? array();
 ok( ( $sep['border']['color'] ?? '' ) === 'var(--wp--preset--color--concrete)', 'theme.json core/separator: border.color is concrete' );
-ok( ( $sep['border']['width'] ?? '' ) === '1px' && ( $sep['color']['text'] ?? '' ) === 'var(--wp--preset--color--concrete)', 'theme.json core/separator: the pre-existing width and text color are untouched' );
+ok( ( $sep['border']['width'] ?? '' ) === 'var(--wp--custom--line--thin)' && ( $sep['color']['text'] ?? '' ) === 'var(--wp--preset--color--concrete)', 'theme.json core/separator: a thin line, its text color concrete' );
 ok( isset( $sep['css'] ) && 1 === preg_match( '/^opacity:\s*0?\.6;?$/', $sep['css'] ), 'theme.json core/separator: css carries the 0.6 opacity the old base rule set' );
 ok( false === strpos( json_encode( $sep ), '!important' ), 'theme.json core/separator: no !important' );
 $components = preg_replace( '~/\*.*?\*/~s', '', snt_components_source() );
@@ -465,7 +466,7 @@ ok( 0 === preg_match( '/(^|[\s,}])\.wp-block-separator\s*[{,]/m', $components ),
 $article = (string) file_get_contents( "$root/assets/css/article.css" );
 preg_match( '/\.sn-post-closing__rule\s*\{([^}]*)\}/s', $article, $cm );
 ok( isset( $cm[1] ) && false === strpos( $cm[1], '!important' ), '.sn-post-closing__rule carries no !important (nothing important is left to fight)' );
-ok( isset( $cm[1] ) && 1 === preg_match( '/border-top:\s*1px solid var\(--wp--preset--color--bone\)/', $cm[1] ) && 1 === preg_match( '/opacity:\s*1\b/', $cm[1] ),
+ok( isset( $cm[1] ) && 1 === preg_match( '/border-top:\s*var\(--wp--custom--line--thin\) solid var\(--wp--preset--color--bone\)/', $cm[1] ) && 1 === preg_match( '/opacity:\s*1\b/', $cm[1] ),
 	'.sn-post-closing__rule still paints bone at full opacity (#320), now by source order' );
 // The theme's sheets print after global-styles: both are enqueued on
 // wp_enqueue_scripts at the default priority, and core hooks its callback

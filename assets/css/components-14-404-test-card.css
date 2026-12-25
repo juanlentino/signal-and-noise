@@ -87,10 +87,10 @@
 	align-items: baseline;
 	gap: 0.3rem 1rem;
 	padding: 0.55rem 0;
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-404-suggestions .sn-notes-row:last-child {
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-404-suggestions .sn-notes-row-spec {
 	flex: 0 0 auto;

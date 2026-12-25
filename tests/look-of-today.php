@@ -1,0 +1,37 @@
+<?php
+/**
+ * The look of today, in one place: the values of theme.json that give the site its
+ * fonts and its shape. The other suites check rules and pass with any readable look.
+ *
+ * A red line here means the look changed. When that is wanted, change it here too.
+ *
+ * Run: php tests/look-of-today.php
+ */
+if ( PHP_SAPI !== 'cli' ) { exit; }
+$pass = 0; $fail = 0;
+function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m\n"; } else { $fail++; echo "FAIL: $m\n"; } }
+
+$today = array(
+	'fontFamilies'  => array( 'heading' => "'Bebas Neue', Impact, sans-serif", 'body' => "'DM Mono', 'Courier New', monospace" ),
+	'line'          => array( 'thin' => '1px', 'medium' => '2px', 'thick' => '3px' ),
+	'lineHeight'    => array( 'tight' => 1.1, 'normal' => 1.7, 'snug' => 1.6, 'loose' => 1.8, 'flat' => 1, 'display' => 1.02 ),
+	'letterSpacing' => array( 'tight' => '-0.02em', 'wide' => '0.15em', 'snug' => '-0.01em', 'displayTight' => '-0.03em' ),
+	'fontSize'      => array(
+		'micro'       => '0.7rem',
+		'displayXs'   => 'clamp(1.5rem, 3vw, 2.5rem)',
+		'displayXl'   => 'clamp(3rem, 7vw, 5.5rem)',
+		'displayXxl'  => 'clamp(3rem, 9vw, 7rem)',
+		'displayHero' => 'clamp(5rem, 15vw, 12rem)',
+	),
+);
+$settings = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/theme.json' ), true )['settings'];
+$now_all  = array( 'fontFamilies' => array_column( $settings['typography']['fontFamilies'], 'fontFamily', 'slug' ) ) + $settings['custom'];
+foreach ( $today as $group => $values ) {
+	foreach ( $values as $name => $value ) {
+		$now = $now_all[ $group ][ $name ] ?? null;
+		ok( $value === $now, "$group.$name is $value" . ( $value === $now ? '' : ', theme.json has ' . var_export( $now, true ) . '. A wanted change of the look belongs in this file too' ) );
+	}
+}
+
+echo "\nResult: $pass passed, $fail failed.\n";
+exit( $fail > 0 ? 1 : 0 );

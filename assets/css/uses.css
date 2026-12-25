@@ -10,13 +10,18 @@
  * @since theme v10.10.0
  */
 
+/* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
+:where(:root) {
+	--wp--custom--line--thin: 1px;
+	--wp--custom--line--medium: 2px;
+}
+
 .sn-uses-page {
 	max-width: var(--wp--custom--page-track); /* the shared page track (theme.json custom.pageTrack): 1320px as before, growing to wideSize (1600px) only on screens wider than 1720px */
 	margin: 0 auto;
 	/* One page frame for the four text pages: theme.json settings.custom.padPage. */
 	padding: var(--wp--custom--pad-page);
 }
-
 
 /* ── Hero ─────────────────────────────────────────────────────────────── */
 .sn-uses-hero {
@@ -64,7 +69,7 @@
 	grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
 	gap: 1rem 3rem;
 	padding: var(--wp--custom--air--sm) 0;
-	border-top: 2px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
 }
 .sn-uses-section-head {
 	display: flex;
@@ -103,7 +108,7 @@
 	flex-direction: column;
 	gap: 0.25rem;
 	padding-top: var(--wp--custom--air--xxs);
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	transition: padding 0.2s ease;
 }
 @media (hover: hover) {

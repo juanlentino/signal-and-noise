@@ -132,8 +132,8 @@
 	margin: 2.5rem 0;
 	padding: 2rem 1.5rem;
 	background: var(--wp--preset--color--asphalt);
-	border-top: 3px solid var(--wp--preset--color--bone);
-	border-bottom: 3px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--thick) solid var(--wp--preset--color--bone);
+	border-bottom: var(--wp--custom--line--thick) solid var(--wp--preset--color--bone);
 }
 
 .sn-pull-quote__body,
@@ -168,8 +168,8 @@
 	max-width: none;
 	margin: 2.5rem 0;
 	background: var(--wp--preset--color--asphalt);
-	border-top: 1px solid var(--wp--preset--color--concrete);
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 
 .sn-pattern-compare-columns .wp-block-columns {
@@ -187,7 +187,7 @@
 	top: 1.5rem;
 	bottom: 1.5rem;
 	left: 50%;
-	width: 1px;
+	width: var(--wp--custom--line--thin);
 	background: var(--wp--preset--color--bone);
 }
 
@@ -371,10 +371,10 @@
 .sn-timeline__list li::before {
 	content: "";
 	position: absolute;
-	left: calc(0.3125rem - 0.5px);
+	left: calc(0.3125rem - var(--wp--custom--line--thin) / 2);
 	top: 0.35em;
 	bottom: -0.35em;
-	border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+	border-left: var(--wp--custom--line--thin) solid color-mix(in srgb, currentColor 35%, transparent);
 }
 
 .sn-timeline__list li:last-child::before {
@@ -468,7 +468,7 @@
 .wp-block-table.is-style-sn-table th,
 .wp-block-table.is-style-sn-table td {
 	border: 0;
-	border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+	border-bottom: var(--wp--custom--line--thin) solid color-mix(in srgb, currentColor 30%, transparent);
 	padding: 0.6rem 1rem 0.6rem 0;
 	text-align: left;
 	vertical-align: top;
@@ -480,7 +480,7 @@
 }
 
 .wp-block-table.is-style-sn-table thead th {
-	border-bottom: 1px solid currentColor;
+	border-bottom: var(--wp--custom--line--thin) solid currentColor;
 	font-size: max(0.7rem, 11px);
 	font-weight: 600;
 	letter-spacing: 0.12em;
@@ -519,7 +519,7 @@
 
 .sn-post-closing__rule {
 	border: 0;
-	border-top: 1px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
 	margin: 0 0 1.5rem 0;
 	background: none;
 	/* The base separator rule (theme.json styles.blocks.core/separator, printed
@@ -719,7 +719,7 @@
 }
 
 .single-post .wp-block-footnotes {
-	border-top: 1px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
 	padding-top: 1.5rem;
 	margin-top: 3rem;
 	counter-reset: sn-footnote;
@@ -766,8 +766,8 @@
 	   concrete hairline and drop shadow carry the surface identity instead of
 	   a fill, so it still reads as a raised layer over void page content. */
 	background: var(--wp--preset--color--void);
-	border: 1px solid var(--wp--preset--color--concrete);
-	border-top: 2px solid var(--wp--preset--color--blood);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--blood);
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.8rem;
 	line-height: 1.5;
@@ -795,8 +795,8 @@
 	max-width: 340px; /* not a track: a link-preview glance card, not a page track */
 	padding: 0.75rem 1rem;
 	background: var(--wp--preset--color--void);
-	border: 1px solid var(--wp--preset--color--concrete);
-	border-top: 2px solid var(--wp--preset--color--blood);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--blood);
 	font-family: var(--wp--preset--font-family--body);
 	line-height: 1.5;
 	color: var(--wp--preset--color--bone);
@@ -899,8 +899,8 @@
 	   display block rather than a note. */
 	padding: 1.5rem;
 	background: var(--wp--preset--color--asphalt);
-	border-top: 1px solid var(--wp--preset--color--concrete);
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.8rem, 11px);
 	line-height: 1.55;
@@ -995,7 +995,7 @@
 	padding: 0.28rem 0.5rem;
 	margin-top: -0.13rem;
 	margin-bottom: -0.13rem;
-	border: 1px solid var(--wp--preset--color--bone);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
 	transition: color 0.15s ease, background 0.15s ease;
 }
 @media (hover: hover) {
@@ -1093,7 +1093,7 @@
    emitted on the front end. */
 .sn-block-placeholder {
 	padding: 0.5em 0.75em;
-	border: 1px dashed var(--wp--preset--color--rust);
+	border: var(--wp--custom--line--thin) dashed var(--wp--preset--color--rust);
 	color: var(--wp--preset--color--rust);
 	font-family: var(--wp--preset--font-family--body);
 	font-size: var(--wp--preset--font-size--eyebrow);
@@ -1103,7 +1103,7 @@
 
 /* ── Diagram labels: muted by rust, not opacity (2026-10-06) ─────────────
    Inline diagrams in the notes mute their secondary labels with opacity
-   (.5 to .7, from a class in the diagram's own <style> or an attribute),
+   (.5 to .7, from a class in the diagram's own \3c style> or an attribute),
    which measured 3.95:1 and below for 10-12px text (a computed contrast
    audit). The diagrams are part of the signed notes, so the fix lives here,
    not in them: the same labels render in rust at full strength, still
@@ -1180,13 +1180,13 @@ body.single-post .wp-block-post-content:has(> h2.wp-block-heading:nth-of-type(3)
 	content: "";
 	position: absolute;
 	inset-block: 0;
-	inset-inline-start: calc(-1 * (2px + 0.6em));
-	width: 2px;
+	inset-inline-start: calc(-1 * (var(--wp--custom--line--medium) + 0.6em));
+	width: var(--wp--custom--line--medium);
 	background-color: var(--wp--preset--color--blood);
 }
 @media (max-width: 781px) {
 	body.single-post .wp-block-post-content:has(> h2.wp-block-heading:nth-of-type(3)) > h2.wp-block-heading:not(#references):is(:target, [data-sn-arrived])::after {
-		inset-inline-start: max(calc(-1 * (2px + 0.6em)), -14px);
+		inset-inline-start: max(calc(-1 * (var(--wp--custom--line--medium) + 0.6em)), -14px);
 	}
 }
 @media (prefers-reduced-motion: no-preference) {

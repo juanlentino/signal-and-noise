@@ -54,7 +54,7 @@
 		margin-bottom: 1.5rem;
 		padding-top: 0.5rem;
 		padding-left: 0;
-		border-top: 1px solid var(--wp--preset--color--concrete);
+		border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 		font-family: var(--wp--preset--font-family--body);
 		font-size: 0.85rem;
 		line-height: 1.5;

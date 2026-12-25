@@ -5,7 +5,7 @@
 .sn-article-toc {
 	margin: 0 0 var(--wp--preset--spacing--40);
 	padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
-	border: 1px solid var(--wp--preset--color--bone);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
 }
 .sn-article-toc__label {
 	margin: 0 0 0.5rem;
@@ -103,7 +103,7 @@
 			padding: 0 var(--wp--preset--spacing--30);
 			overflow: hidden;
 			background: var(--wp--preset--color--void);
-			border-bottom: 1px solid var(--wp--preset--color--concrete);
+			border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 			color: var(--wp--preset--color--rust);
 			pointer-events: none;
 		}
@@ -152,7 +152,7 @@
 		.sn-article-dial__needle {
 			position: absolute;
 			inset: 0;
-			border-right: 2px solid var(--wp--preset--color--blood);
+			border-right: var(--wp--custom--line--medium) solid var(--wp--preset--color--blood);
 			background: color-mix(in srgb, var(--wp--preset--color--blood) 6%, transparent);
 			transform: translateX(-100%);
 			animation: sn-dial-sweep linear both;
@@ -193,7 +193,7 @@
 	padding: 0.3rem 0.4rem;
 	color: var(--wp--preset--color--rust);
 	background: transparent;
-	border: 1px solid transparent;
+	border: var(--wp--custom--line--thin) solid transparent;
 	border-radius: 0;
 	cursor: pointer;
 	-webkit-user-select: none;

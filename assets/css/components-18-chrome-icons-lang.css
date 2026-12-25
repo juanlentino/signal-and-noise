@@ -49,7 +49,7 @@
 .sn-lang-switch {
 	display: inline-flex;
 	flex-shrink: 0;
-	border: 1px solid color-mix( in srgb, var(--wp--preset--color--bone) 38%, transparent );
+	border: var(--wp--custom--line--thin) solid color-mix( in srgb, var(--wp--preset--color--bone) 38%, transparent );
 	font-family: var(--wp--preset--font-family--heading);
 	font-size: 0.7rem;
 	line-height: 1;
@@ -119,7 +119,7 @@
 	text-transform: none;
 	color: var(--wp--preset--color--bone);
 	background: var(--wp--preset--color--void);
-	border: 1px solid var(--wp--preset--color--bone);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
 }
 .wp-block-navigation-item__content[data-hint]:focus-visible::before,
 .sn-lang-switch__seg.is-unavailable:focus-visible::after {

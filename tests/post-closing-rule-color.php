@@ -42,7 +42,7 @@ ok( 0 === preg_match( '/(^|[\s,}])\.wp-block-separator\s*[{,]/m', $components ),
 preg_match( '/\.sn-post-closing__rule\s*\{([^}]*)\}/s', $article, $m );
 $rule = $m[1] ?? '';
 ok( '' !== $rule, '.sn-post-closing__rule is still a rule in article.css' );
-ok( 1 === preg_match( '/border-top:\s*1px solid var\(--wp--preset--color--bone\)/', $rule ), '#320: .sn-post-closing__rule sets a 1px bone top border' );
+ok( 1 === preg_match( '/border-top:\s*var\(--wp--custom--line--thin\) solid var\(--wp--preset--color--bone\)/', $rule ), '#320: .sn-post-closing__rule sets a thin bone top border' );
 ok( 1 === preg_match( '/opacity:\s*1\b/', $rule ), '#320: .sn-post-closing__rule resets opacity to 1, undoing the base rule\'s 60%' );
 ok( false === strpos( $rule, '!important' ), 'the closing rule carries no !important: with the base rule un-important, source order is enough' );
 

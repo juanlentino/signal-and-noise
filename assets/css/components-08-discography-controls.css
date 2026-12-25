@@ -45,7 +45,7 @@ body:has(.sn-disco-controls) {
 	gap: 0.9rem 1.2rem;
 	padding: 1rem 0;
 	background: var(--wp--preset--color--void);
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-disco-count {
 	font-family: var(--wp--preset--font-family--body);
@@ -72,7 +72,7 @@ body:has(.sn-disco-controls) {
 	text-transform: uppercase;
 	color: var(--wp--preset--color--bone);
 	background: transparent;
-	border: 1px solid var(--wp--preset--color--bone);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
 	padding: 0.45rem 0.8rem;
 	min-height: 44px;
 	display: inline-flex;
@@ -127,7 +127,7 @@ body:has(.sn-disco-controls) {
 	color: var(--wp--preset--color--blood);
 	margin: 0 0 var(--wp--custom--air--xs);
 	padding-bottom: 0.5rem;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-disco-year__count {
 	font-size: max(0.7rem, 11px);

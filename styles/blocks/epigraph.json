@@ -10,7 +10,7 @@
 			"style": "none",
 			"color": "currentcolor",
 			"left": {
-				"width": "1px",
+				"width": "var(--wp--custom--line--thin)",
 				"style": "solid",
 				"color": "var(--wp--preset--color--concrete)"
 			}

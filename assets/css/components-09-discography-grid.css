@@ -22,7 +22,7 @@
 	aspect-ratio: 1;
 	overflow: hidden;
 	background-color: var(--wp--preset--color--concrete);
-	border: 1px solid var(--wp--preset--color--concrete);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	cursor: pointer;
 }
 .sn-disco-cover-wrap--static {

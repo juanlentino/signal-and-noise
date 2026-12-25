@@ -31,7 +31,7 @@
 }
 
 .sn-notes-list .sn-note-card {
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 
 .sn-notes-list .sn-note-card:last-child {
@@ -59,7 +59,7 @@
 
 .sn-note-single .sn-note-back a,
 .sn-note-single .sn-note-pillar-link a {
-	border-bottom: 1px solid transparent;
+	border-bottom: var(--wp--custom--line--thin) solid transparent;
 	transition: border-color 0.2s ease;
 }
 
@@ -75,7 +75,7 @@
 .sn-next-essay {
 	margin-top: var(--wp--preset--spacing--60);
 	padding-top: var(--wp--preset--spacing--30);
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	font-family: var(--wp--preset--font-family--heading);
 }
 
@@ -94,7 +94,7 @@
 
 .sn-next-essay__title {
 	font-size: var(--wp--preset--font-size--medium);
-	border-bottom: 1px solid transparent;
+	border-bottom: var(--wp--custom--line--thin) solid transparent;
 	transition: border-color 0.2s ease;
 }
 

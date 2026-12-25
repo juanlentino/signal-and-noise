@@ -27,7 +27,7 @@
 .sn-cited-by {
 	margin-top: var(--wp--custom--air--lg);
 	padding-top: clamp(1.5rem, 3vw, 2rem); /* not a step: clamp(1.5rem, 3vw, 2rem) is its own value; the nearest air step, air--sm, would move it 4px */
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-related-notes__label,
 .sn-cited-by__label {
@@ -58,7 +58,7 @@
 	grid-template-columns: 1fr;
 	gap: 0.5rem;
 	padding: clamp(0.85rem, 1.6vw, 1.25rem) 0; /* not a step: clamp(0.85rem, 1.6vw, 1.25rem) is its own value; the nearest air step, air--xxs, would move it 2px */
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	transition: padding 0.2s ease;
 }
 .sn-related-notes .sn-notes-row:last-child,
@@ -134,7 +134,7 @@
 	background-image: linear-gradient(currentColor, currentColor);
 	background-position: 0 100%;
 	background-repeat: no-repeat;
-	background-size: 0 1px;
+	background-size: 0 var(--wp--custom--line--thin);
 	transition: background-size 0.3s ease, color 0.2s ease;
 	padding-bottom: 2px;
 }
@@ -142,7 +142,7 @@
 	.sn-related-notes .sn-notes-row-title a:hover,
 	.sn-cited-by .sn-notes-row-title a:hover {
 		color: var(--wp--preset--color--blood);
-		background-size: 100% 1px;
+		background-size: 100% var(--wp--custom--line--thin);
 	}
 }
 @media (prefers-reduced-motion: reduce) {

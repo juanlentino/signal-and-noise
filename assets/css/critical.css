@@ -453,7 +453,7 @@ body {
 	bottom: -4px;
 	left: 0;
 	width: 0;
-	height: 2px;
+	height: var(--wp--custom--line--medium);
 	background-color: var(--wp--preset--color--blood);
 	transition: width 0.3s ease;
 }
@@ -937,7 +937,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	content: "" !important;
 	display: block !important;
 	width: 40px !important;
-	height: 3px !important;
+	height: var(--wp--custom--line--thick) !important;
 	background: var(--wp--preset--color--blood) !important;
 	margin-bottom: 2rem !important;
 }

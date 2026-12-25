@@ -16,6 +16,12 @@
  * sample, with no grid that would earn the wide frame.
  */
 
+/* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
+:where(:root) {
+	--wp--custom--line--thin: 1px;
+	--wp--custom--line--medium: 2px;
+}
+
 .sn-workflow-page {
 	max-width: var(--wp--style--global--content-size);
 	margin: 0 auto;
@@ -67,7 +73,7 @@
 	text-transform: uppercase;
 	color: var(--wp--preset--color--bone);
 	padding-bottom: 0.6rem;
-	border-bottom: 2px solid var(--wp--preset--color--bone);
+	border-bottom: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
 	margin: 0 0 var(--wp--custom--air--xxs);
 }
 
@@ -83,7 +89,7 @@
 	line-height: 1.5;
 	color: var(--wp--preset--color--bone);
 	background: var(--wp--preset--color--void);
-	border: 1px solid var(--wp--preset--color--concrete);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	border-radius: 0;
 	padding: var(--wp--custom--air--xs);
 	margin: var(--wp--custom--air--xs) 0 0;
@@ -116,7 +122,7 @@
 	line-height: 1.5;
 	color: var(--wp--preset--color--rust);
 	padding: var(--wp--custom--air--xxs) 0;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	/* A long unbroken title or URL wraps instead of scrolling the page at 320px (WCAG 1.4.10). */
 	overflow-wrap: anywhere;
 }

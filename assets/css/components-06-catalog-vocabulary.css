@@ -57,7 +57,7 @@
 	   the rust link sat in a blood line at 2.5:1 light, 1.2:1 dark, marked by
 	   color alone (WCAG 1.4.1, the live contrast check). Hover still turns it
 	   blood. */
-	border-bottom: 1px solid currentColor;
+	border-bottom: var(--wp--custom--line--thin) solid currentColor;
 	transition: color 0.2s ease, border-color 0.2s ease;
 }
 @media (hover: hover) {
@@ -92,7 +92,7 @@
 	gap: 1rem;
 	margin-bottom: var(--wp--custom--air--md);
 	padding-bottom: 0.5rem;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-catalog-section-label,
 .sn-catalog-section-count {
@@ -123,10 +123,10 @@
 	gap: 0.5rem;
 	margin-block: 0;
 	padding-block: var(--wp--custom--air--sm);
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .wp-block-group.sn-door:last-child {
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 @media (min-width: 782px) {
 	.wp-block-group.sn-door {
@@ -176,7 +176,7 @@
 	.sn-side + .sn-side {
 		margin-top: 0;
 		padding-inline: var(--wp--custom--air--lg) 0;
-		border-left: 1px solid var(--wp--preset--color--concrete);
+		border-left: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	}
 }
 .sn-side .sn-side-photo {
@@ -225,7 +225,7 @@
 	margin: 0 0 var(--wp--custom--air--xs);
 	padding: 0;
 	list-style: decimal-leading-zero; /* real markers: a list stays a list in Safari and VoiceOver */
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-tracks li {
 	position: relative;
@@ -244,7 +244,7 @@
 	position: absolute;
 	inset-inline: -2.5rem 0;
 	bottom: 0;
-	height: 1px;
+	height: var(--wp--custom--line--thin);
 	background-color: var(--wp--preset--color--concrete);
 }
 /* The note sits under the name, and beside it once a side has the room. */

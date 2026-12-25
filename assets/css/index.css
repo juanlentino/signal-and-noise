@@ -10,6 +10,12 @@
  * @since theme v10.7.0
  */
 
+/* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
+:where(:root) {
+	--wp--custom--line--thin: 1px;
+	--wp--custom--line--medium: 2px;
+}
+
 .sn-index-page {
 	max-width: 60rem; /* not a track: a reading page, as before 13.9.0 */
 	margin: 0 auto;
@@ -61,7 +67,7 @@
 	justify-content: space-between;
 	gap: 1rem;
 	padding-bottom: 0.6rem;
-	border-bottom: 2px solid var(--wp--preset--color--bone);
+	border-bottom: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
 	margin-bottom: 0.5rem;
 }
 .sn-index-section-label {
@@ -91,7 +97,7 @@
 	grid-template-columns: 1fr;
 	gap: 0.35rem;
 	padding: clamp(0.85rem, 1.6vw, 1.2rem) 0; /* not a step: clamp(0.85rem, 1.6vw, 1.2rem) is its own value; the nearest air step, air--xxs, would move it 1px */
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	transition: padding 0.2s ease;
 }
 .sn-index-row:last-child {
@@ -133,14 +139,14 @@
 	background-image: linear-gradient(currentColor, currentColor);
 	background-position: 0 100%;
 	background-repeat: no-repeat;
-	background-size: 0 1px;
+	background-size: 0 var(--wp--custom--line--thin);
 	transition: background-size 0.3s ease, color 0.2s ease;
 	padding-bottom: 2px;
 }
 @media (hover: hover) {
 	.sn-index-row-title a:hover {
 		color: var(--wp--preset--color--blood);
-		background-size: 100% 1px;
+		background-size: 100% var(--wp--custom--line--thin);
 	}
 }
 .sn-index-row-sub {

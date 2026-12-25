@@ -44,7 +44,7 @@
    stamp — which is the design intent for a brutalist hero. */
 .sn-hero-accent {
 	width: 120px;
-	height: 3px;
+	height: var(--wp--custom--line--thick);
 	background-color: var(--wp--preset--color--blood);
 	/* For the block editor: its own boxes keep the hero's child selector in
 	   critical.css from reaching the line. On the site that rule decides. */
@@ -167,7 +167,7 @@ main.wp-block-group {
 	text-transform: uppercase;
 	color: var(--wp--preset--color--bone);
 	background: var(--wp--preset--color--void);
-	border: 1px solid var(--wp--preset--color--bone);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
 }
 .sn-footer a[data-hint]:focus-visible::after {
 	content: attr(data-hint);

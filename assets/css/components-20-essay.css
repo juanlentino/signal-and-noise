@@ -29,7 +29,7 @@
 .sn-signal-path ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; }
 .sn-signal-path li { flex: 1; position: relative; padding: 16px 1em 0 0; color: var(--wp--preset--color--rust); }
 .sn-signal-path li::before { content: ""; position: absolute; top: 4px; left: 0; width: 9px; height: 9px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 50%; background: var(--wp--preset--color--void); }
-.sn-signal-path li::after { content: ""; position: absolute; top: 8px; left: 12px; right: 4px; border-top: 1px solid var(--wp--preset--color--concrete); }
+.sn-signal-path li::after { content: ""; position: absolute; top: 8px; left: 12px; right: 4px; border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete); }
 .sn-signal-path li:last-child::after { display: none; }
 .sn-signal-path li[aria-current] { color: var(--wp--preset--color--bone); }
 .sn-signal-path li[aria-current]::before { background: var(--wp--preset--color--blood); border-color: var(--wp--preset--color--blood); }
@@ -93,7 +93,7 @@ main:has(> .wp-block-post-content > .sn-provenance-section) > .wp-block-post-con
 	   patch line bridges the gutter to the column. At rest it is plain. */
 	@container scroll-state(stuck: top) {
 		.sn-provenance-section-eyebrow::before, p.has-blood-color::before { content: ""; display: inline-block; width: 0; height: 0; border: 3px solid var(--wp--preset--color--blood); border-radius: 50%; margin-right: 0.6em; vertical-align: 0.15em; }
-		.sn-provenance-section-eyebrow::after, p.has-blood-color::after { content: ""; position: absolute; left: calc(100% + 0.5rem); top: 50%; width: 1.25rem; border-top: 1px solid var(--wp--preset--color--blood); }
+		.sn-provenance-section-eyebrow::after, p.has-blood-color::after { content: ""; position: absolute; left: calc(100% + 0.5rem); top: 50%; width: 1.25rem; border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--blood); }
 	}
 	/* A figure breaks out across the column and the right lane, inside crop
 	   marks, like a proof on the cutting table. */
@@ -110,7 +110,7 @@ main:has(> .wp-block-post-content > .sn-provenance-section) > .wp-block-post-con
 /* Tracklist (2026.10): an essay's sections as the back of a sleeve, each with
    its length at the byline's reading rate. Where the browser supports scroll
    target groups, the section on screen lights, with no script. */
-.sn-essay-tracklist { font-family: var(--wp--preset--font-family--body); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wp--preset--color--rust); border-block: 1px solid var(--wp--preset--color--concrete); padding: 0.9rem 0; margin: 0 0 var(--wp--preset--spacing--50); }
+.sn-essay-tracklist { font-family: var(--wp--preset--font-family--body); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wp--preset--color--rust); border-block: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete); padding: 0.9rem 0; margin: 0 0 var(--wp--preset--spacing--50); }
 /* Where the tracklist renders, it stands in for an essay's own "Jump to" line:
    same links, plus lengths. Hidden on screen only; the signed text is unchanged,
    and the verifier reads the served HTML, not the painted page. */
@@ -131,8 +131,8 @@ main:has(> .wp-block-post-content > .sn-provenance-section) > .wp-block-post-con
    ring, then the signed record's own matrix line, real fields only. */
 .sn-essay-runout { display: flex; align-items: center; gap: 1rem; margin: var(--wp--preset--spacing--40) 0 0; font-family: var(--wp--preset--font-family--body); font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--wp--preset--color--rust); }
 .sn-essay-runout::before { content: ""; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid currentColor; outline: 1px solid currentColor; outline-offset: -6px; }
-.sn-essay-runout::after { content: ""; flex: 1; border-top: 1px solid var(--wp--preset--color--concrete); }
-.sn-essay-runout a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--wp--preset--color--concrete); }
+.sn-essay-runout::after { content: ""; flex: 1; border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete); }
+.sn-essay-runout a { color: inherit; text-decoration: none; border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete); }
 @media (hover: hover) {
 	.sn-essay-runout a:hover { border-bottom-color: currentColor; }
 }

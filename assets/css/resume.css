@@ -10,6 +10,12 @@
  * prefers-reduced-motion: reduce.
  */
 
+/* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
+:where(:root) {
+	--wp--custom--line--thin: 1px;
+	--wp--custom--line--medium: 2px;
+}
+
 /* ── Widths belong to the Page content, NOT this sheet ────────────────────
    The Page content declares its constrained widths directly (uniform
    1320px bands since plugin v10.35.0) and WordPress's constrained layout centers
@@ -60,7 +66,7 @@
 	display: block;
 	margin: 1.5rem 0 0;
 	padding: 0;
-	border-top: 2px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
 }
 .sn-resume-chips li {
 	font-family: var(--wp--preset--font-family--body);
@@ -68,7 +74,7 @@
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
 	color: var(--wp--preset--color--bone);
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding: 0.55rem 0;
 }
 
@@ -83,14 +89,14 @@
    with an h1) keeps the site-wide treatment. div-qualified so the
    selector can never reach the template's <main>. */
 body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
-	border-top: 2px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
 	padding-top: 1.1rem;
 }
 
 /* ── Stat strip ───────────────────────────────────────────────────────── */
 .sn-resume-stats {
-	border-top: 2px solid var(--wp--preset--color--bone);
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding: clamp(1.25rem, 3vw, 2rem) 0; /* not a step: clamp(1.25rem, 3vw, 2rem) is its own value; the nearest air step, air--sm, would move it 4px */
 }
 .sn-resume-stat-n {
@@ -188,8 +194,8 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 
 /* ── Early-career fold ────────────────────────────────────────────────── */
 .sn-resume-fold {
-	border-top: 2px solid var(--wp--preset--color--bone);
-	border-bottom: 2px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
+	border-bottom: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
 	padding: 0;
 	margin-top: var(--wp--custom--air--md);
 }
@@ -237,7 +243,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 
 /* ── Publication cards ────────────────────────────────────────────────── */
 .sn-resume-pub {
-	border: 1px solid var(--wp--preset--color--concrete);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding: clamp(1.1rem, 2.5vw, 1.6rem) clamp(1.1rem, 2.5vw, 1.75rem); /* not a step: clamp(1.1rem, 2.5vw, 1.6rem) is its own value; the nearest air step, air--xs, would move it 5px; clamp(1.1rem, 2.5vw, 1.75rem) is its own value; the nearest air step, air--xs, would move it 5px */
 	margin-top: 1rem;
 	transition: border-color 0.15s ease;
@@ -297,12 +303,12 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 }
 .sn-resume-skills td {
 	border: 0;
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding: 0.8rem 0;
 	vertical-align: top;
 }
 .sn-resume-skills tr:first-child td {
-	border-top: 2px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
 }
 .sn-resume-skills td:first-child {
 	font-family: var(--wp--preset--font-family--body);
@@ -336,7 +342,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	min-height: 44px;
 	background: transparent;
 	color: var(--wp--preset--color--bone);
-	border: 1px solid var(--wp--preset--color--bone);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
 	border-radius: 0;
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
@@ -397,7 +403,6 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	.sn-resume-lane i, .sn-resume-lane i.is-open { background: CanvasText; }
 }
 
-
 /* ── The hero's headline, receipts, "What I've Built", the formats line ──
    English /resume only (the plugin's inc/resume-page-lanes.php emits them;
    /cv carries none). Moved here from resume-switch.css and resume-marks.css
@@ -432,7 +437,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	display: inline-block;
 	margin-left: 0.4em;
 	padding: 0.3em 0.45em; /* about 24px tall: a target, not only a mark */
-	border: 1px solid color-mix( in srgb, var(--wp--preset--color--rust) 50%, transparent );
+	border: var(--wp--custom--line--thin) solid color-mix( in srgb, var(--wp--preset--color--rust) 50%, transparent );
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	font-weight: 400;

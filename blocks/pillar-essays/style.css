@@ -21,7 +21,7 @@
 	gap: 1rem;
 	margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
 	padding-bottom: 0.5rem;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-notes-pillars-section .sn-notes-section-label {
 	font-family: var(--wp--preset--font-family--body);
@@ -62,7 +62,7 @@
 	   body-text sizes: 3.80:1 on asphalt (fails AA), 5.01:1 on void. The
 	   border replaces the fill so the card keeps a visible boundary. */
 	background: var(--wp--preset--color--void);
-	border: 1px solid var(--wp--preset--color--concrete);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	color: var(--wp--preset--color--bone);
 	text-decoration: none;
 	overflow: hidden;
@@ -173,12 +173,12 @@
 	   cards in a hero column read as three competing objects. The
 	   first row keeps a top border so the run is closed at both ends. */
 	border: 0;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	background: transparent;
 	min-height: 44px; /* pointer target floor — the whole row is the link. */
 }
 .is-compact .sn-notes-pillar:first-child {
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .is-compact .sn-notes-pillar::before {
 	/* Rail sits inside the row's own box, not a card edge. */

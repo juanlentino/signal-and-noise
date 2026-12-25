@@ -4,6 +4,11 @@
    file. If this file deploys, the whole page deploys.
    ────────────────────────────────────────────────────────────── */
 
+/* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
+:where(:root) {
+	--wp--custom--line--thin: 1px;
+}
+
 /* The site's fixed `.sn-footer` (z-index 9990, ~76px desktop /
    ~120px mobile) sits over the bottom of the viewport. <main>
    needs enough padding-bottom to clear it — the global rule
@@ -142,7 +147,7 @@
 	text-transform: uppercase;
 	color: var(--wp--preset--color--blood);
 	text-decoration: none;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding-bottom: 0.2em;
 	transition: border-color 150ms ease;
 }
@@ -182,7 +187,7 @@
 	color: var(--wp--preset--color--blood);
 	text-decoration: none;
 	padding: 0.7rem 1.1rem;
-	border: 1px solid var(--wp--preset--color--blood);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--blood);
 	transition: background-color 150ms ease, color 150ms ease;
 }
 /* The second color of each var() serves a stored page without the two names. */
@@ -220,7 +225,7 @@
 
 .sn-notes-rule {
 	border: 0;
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	margin: clamp(2rem, 4vw, 3.5rem) 0; /* not a step: clamp(2rem, 4vw, 3.5rem) is its own value; the nearest air step, air--lg, would move it 8px */
 }
 
@@ -237,7 +242,7 @@
 	gap: 1rem;
 	margin-bottom: var(--wp--custom--air--md);
 	padding-bottom: 0.5rem;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-notes-section-label {
 	font-size: max(0.7rem, 11px);
@@ -274,7 +279,7 @@
 	   4-line excerpt made every row ~250px and buried the one thing that
 	   carries the argument: the titles, read in sequence. */
 	padding: 0.6rem 0;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	transition: background-color 0.2s ease;
 }
 .sn-notes-row:last-child {
@@ -347,7 +352,7 @@
 .sn-notes-row-meta a {
 	color: inherit;
 	text-decoration: none;
-	border-bottom: 1px solid transparent;
+	border-bottom: var(--wp--custom--line--thin) solid transparent;
 }
 .sn-notes-row-meta a:focus-visible {
 	color: var(--wp--preset--color--bone);
@@ -396,19 +401,19 @@
 	background-image: linear-gradient(currentColor, currentColor);
 	background-position: 0 100%;
 	background-repeat: no-repeat;
-	background-size: 0 1px;
+	background-size: 0 var(--wp--custom--line--thin);
 	transition: background-size 0.3s ease, color 0.2s ease;
 	padding-bottom: 2px;
 }
 .sn-notes-row-title a:focus-visible {
 	color: var(--wp--preset--color--blood);
-	background-size: 100% 1px;
+	background-size: 100% var(--wp--custom--line--thin);
 }
 
 @media (hover: hover) {
 	.sn-notes-row-title a:hover {
 		color: var(--wp--preset--color--blood);
-		background-size: 100% 1px;
+		background-size: 100% var(--wp--custom--line--thin);
 	}
 }
 
@@ -598,7 +603,7 @@ details.sn-notes-month > summary:focus-visible .sn-notes-month-band {
 	letter-spacing: 0.16em;
 	text-transform: uppercase;
 	color: var(--wp--preset--color--rust);
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding-bottom: 0.5rem;
 	margin: 0 0 0.25rem;
 }
@@ -647,7 +652,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	align-items: center;
 	gap: 0.5rem;
 	margin-bottom: var(--wp--custom--air--sm);
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	transition: border-color 0.2s ease;
 }
 .sn-notes-search:focus-within {
@@ -795,7 +800,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 .sn-notes-subscribe a {
 	color: var(--wp--preset--color--blood);
 	text-decoration: none;
-	border-bottom: 1px solid currentColor;
+	border-bottom: var(--wp--custom--line--thin) solid currentColor;
 	/* Not the accent at full strength: the resting rule states "link", the
 	   hover states "this one". */
 	border-bottom-color: color-mix(in srgb, var(--wp--preset--color--blood) 55%, transparent);
@@ -924,7 +929,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 .sn-tags-group-head {
 	margin: 0 0 1.25rem;
 	padding: 0 0 0.75rem;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-tags-group-title {
 	margin: 0;
@@ -949,7 +954,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	list-style: none;
 }
 .sn-tags-row + .sn-tags-row {
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-tags-link {
 	display: grid;
@@ -1037,7 +1042,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	height: 9px;
 	max-width: 28rem; /* not a track: a fixed-length timeline, so ticks compare across rows */
 	margin-top: 0.5em;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-notes-row-lane i {
 	position: absolute;

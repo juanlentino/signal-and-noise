@@ -1,0 +1,62 @@
+<?php
+/**
+ * Guard: the shape of things is set in theme.json, and the stylesheets read it.
+ *
+ * Lines: a border reads settings.custom.line. A mark drawn with borders keeps its
+ * own numbers: the play and pause marks, the dots and rings, the test card.
+ * Stored pages: a sheet that a page links by itself can meet a page stored before
+ * these names. It sets each one it reads at :where(:root), below WordPress's :root.
+ *
+ * Print, forced colors and keyframes are not read here. Today's values are in
+ * tests/look-of-today.php.
+ *
+ * Run: php tests/css-shape-names.php
+ */
+if ( PHP_SAPI !== 'cli' ) { exit; }
+$pass = 0; $fail = 0;
+function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m\n"; } else { $fail++; echo "FAIL: $m\n"; } }
+function none( array $bad, $m ) { ok( array() === $bad, $m . ( $bad ? ', not here:' . "\n  " . implode( "\n  ", $bad ) : '' ) ); }
+
+/** The rules of a stylesheet that count on screen: a list of selector and declarations. */
+function screen_rules( $css ) {
+	$css = (string) preg_replace( '#/\*.*?\*/#s', '', $css );
+	$css = (string) preg_replace( '/@(?:media[^{]*(?:\bprint\b|forced-colors)|[\w-]*keyframes|page)[^{]*(\{(?:[^{}]|(?1))*\})/', '', $css );
+	preg_match_all( '/([^{};]+)\{([^{}]*)\}/', $css, $m, PREG_SET_ORDER );
+	return array_map( static function ( $r ) {
+		preg_match_all( '/(?<![\w-])([a-z-]+)\s*:\s*([^;]+)/', $r[2], $d );
+		return array( trim( (string) preg_replace( '/\s+/', ' ', $r[1] ) ), array_combine( $d[1], array_map( static fn( $v ) => trim( str_replace( '!important', '', $v ) ), $d[2] ) ) );
+	}, $m );
+}
+
+const DRAWN  = '/sn-disco-play-circle|sn-disco-track__icon|sn-theme-toggle__dot|sn-404-digits/';
+const LINKED = array( 'accessibility', 'index', 'keyboard-nav', 'notes', 'now', 'resume', 'uses', 'workflow' );
+const SHAPE  = 'line--(?:thin|medium|thick)';
+
+$root  = dirname( __DIR__ );
+$files = array_diff( glob( "$root/{assets/css/,assets/css/blocks/,blocks/*/}*.css", GLOB_BRACE ), array( "$root/assets/css/print.css" ) );
+$rules = 0; $lines = 0; $typed_lines = array(); $unset = array();
+foreach ( $files as $file ) {
+	$name = basename( dirname( $file ) ) . '/' . basename( $file );
+	$css  = (string) file_get_contents( $file );
+	foreach ( screen_rules( $css ) as list( $sel, $d ) ) {
+		++$rules;
+		$where = "$name $sel";
+		$round = '50%' === ( $d['border-radius'] ?? '' );
+		foreach ( preg_grep( '/^border(-(top|right|bottom|left|block|inline))?(-width)?$/', array_keys( $d ) ) as $prop ) {
+			$lines += (int) str_contains( $d[ $prop ], '--wp--custom--line--' );
+			$typed  = (string) preg_replace( '/max\(var\([^)]*\), [\d.]+px\)|(?:var|color-mix)\((?:[^()]|\([^()]*\))*\)/', '', $d[ $prop ] );
+			if ( preg_match( '/[1-9][\d.]*(px|em|rem)/', $typed ) && ! $round && ! preg_match( DRAWN, $sel ) ) { $typed_lines[] = "$where { $prop: {$d[ $prop ]} }"; }
+		}
+	}
+	if ( in_array( basename( $file, '.css' ), LINKED, true ) ) {
+		preg_match_all( '/var\((--wp--custom--(?:' . SHAPE . '))\)/', $css, $m );
+		$at_root = preg_match( '/^:where\(:root\) \{([^}]*)\}/m', $css, $r ) ? $r[1] : '';
+		foreach ( array_unique( $m[1] ) as $var ) { if ( ! str_contains( $at_root, "\t$var: " ) ) { $unset[] = "$name $var"; } }
+	}
+}
+ok( $rules > 800, count( $files ) . " stylesheets, $rules rules read" );
+none( $typed_lines, "$lines borders read a line of theme.json" );
+none( $unset, count( LINKED ) . ' sheets that a page links by itself set the names of this kind for a stored page' );
+
+echo "\nResult: $pass passed, $fail failed.\n";
+exit( $fail > 0 ? 1 : 0 );
