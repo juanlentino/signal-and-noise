@@ -34,7 +34,7 @@
 .sn-signal-path li[aria-current] { color: var(--wp--preset--color--bone); }
 .sn-signal-path li[aria-current]::before { background: var(--wp--preset--color--blood); border-color: var(--wp--preset--color--blood); }
 .sn-signal-path a { color: inherit; text-decoration: none; }
-.sn-signal-path__no { display: block; font-weight: 500; }
+.sn-signal-path__no { display: block; font-weight: var(--wp--custom--font-weight--medium); }
 .sn-signal-path__title { display: block; margin-top: 0.2em; }
 @media (forced-colors: active) {
 	.sn-signal-path li[aria-current]::before { forced-color-adjust: none; background: Highlight; border-color: Highlight; }

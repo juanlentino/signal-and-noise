@@ -15,6 +15,8 @@
 	--wp--custom--line--thin: 1px;
 	--wp--custom--line--medium: 2px;
 	--wp--custom--text-case--label: uppercase;
+	--wp--custom--font-weight--heading: 400;
+	--wp--custom--font-weight--medium: 500;
 	--wp--custom--letter-spacing--label: 0.14em;
 	--wp--custom--letter-spacing--label-wide: 0.18em;
 }
@@ -104,7 +106,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 }
 .sn-resume-stat-n {
 	font-family: var(--wp--preset--font-family--heading);
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: clamp(2.75rem, 6vw, 4.5rem); /* not a step: clamp(2.75rem, 6vw, 4.5rem) is its own value; the nearest type token, font-size--page-section-label, would move it 40px */
 	line-height: 0.9;
 	font-variant-numeric: tabular-nums;
@@ -144,7 +146,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 }
 .sn-resume-role {
 	font-family: var(--wp--preset--font-family--heading);
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: clamp(1.5rem, 3vw, 2rem); /* not a step: clamp(1.5rem, 3vw, 2rem) is its own value; the nearest type token, font-size--page-section-label, would move it 2px */
 	letter-spacing: 0.02em;
 	line-height: 1;
@@ -154,7 +156,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 .sn-resume-title {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.95rem;
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 	letter-spacing: 0.08em;
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
@@ -237,7 +239,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 }
 .sn-resume-fold-co {
 	font-family: var(--wp--preset--font-family--heading);
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: 1.35rem;
 	letter-spacing: 0.02em;
 	color: var(--wp--preset--color--bone);
@@ -269,7 +271,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 .sn-resume-pub-title {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 1rem;
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 	line-height: 1.5;
 	letter-spacing: 0;
 	text-transform: none;
@@ -413,7 +415,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 /* The hero opens with its headline and subhead over the summary. */
 .sn-resume-headline {
 	font-family: var(--wp--preset--font-family--heading);
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: clamp(1.75rem, 3.5vw, 2.6rem); /* not a step: between the role heads and the section h2s */
 	letter-spacing: 0.02em;
 	line-height: 1;

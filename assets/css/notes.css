@@ -8,6 +8,8 @@
 :where(:root) {
 	--wp--custom--line--thin: 1px;
 	--wp--custom--text-case--label: uppercase;
+	--wp--custom--font-weight--heading: 400;
+	--wp--custom--font-weight--medium: 500;
 	--wp--custom--letter-spacing--label-wide: 0.18em;
 }
 
@@ -106,7 +108,7 @@
 }
 .sn-notes-headline {
 	font-family: var(--wp--preset--font-family--heading);
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 	/* v11.4.1: unified site-wide title scale (owner audit — "some titles
 	   are even larger than others"); was clamp(4rem, 14vw, 11rem). */
 	font-size: var(--wp--custom--font-size--page-headline);
@@ -319,7 +321,7 @@
 }
 .sn-notes-row-date {
 	color: var(--wp--preset--color--bone);
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 	white-space: nowrap;
 }
 .sn-notes-row:focus-within .sn-notes-row-date {
@@ -388,7 +390,7 @@
 }
 .sn-notes-row-title {
 	font-family: var(--wp--preset--font-family--heading);
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 	/* Was clamp(1.5rem, 2.4vw, 2rem). The titles are aphorisms that read as a
 	   manifesto in sequence, so they stay the loudest thing in the row — but a
 	   manifesto is read in a column, not one line per screen. */
@@ -611,7 +613,7 @@ details.sn-notes-month > summary:focus-visible .sn-notes-month-band {
 }
 .sn-notes-year-band .sn-notes-year-n {
 	color: var(--wp--preset--color--bone);
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 }
 details.sn-notes-year > summary {
 	cursor: pointer;
@@ -875,7 +877,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
    row is otherwise an ordinary .sn-notes-row. */
 .sn-notes-row-pin {
 	color: var(--wp--preset--color--blood);
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 }
 
 /* PAGINATION — numbered control below the notes index.

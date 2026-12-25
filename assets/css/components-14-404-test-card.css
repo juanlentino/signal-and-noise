@@ -113,7 +113,7 @@
 .sn-404-suggestions .sn-notes-row-title {
 	margin: 0;
 	font-family: var(--wp--preset--font-family--heading), sans-serif;
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: 1.2rem;
 	line-height: var(--wp--custom--line-height--tight);
 	letter-spacing: 0.01em;

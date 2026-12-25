@@ -193,6 +193,10 @@
 				"label": "uppercase",
 				"heading": "uppercase"
 			},
+			"font-weight": {
+				"heading": "400",
+				"medium": "500"
+			},
 			"lineHeight": {
 				"tight": 1.1,
 				"normal": 1.7,
@@ -251,7 +255,7 @@
 			"heading": {
 				"typography": {
 					"fontFamily": "var(--wp--preset--font-family--heading)",
-					"fontWeight": "400",
+					"fontWeight": "var(--wp--custom--font-weight--heading)",
 					"lineHeight": "var(--wp--custom--line-height--tight)",
 					"textTransform": "var(--wp--custom--text-case--heading)"
 				},

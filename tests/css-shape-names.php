@@ -6,6 +6,8 @@
  * own numbers: the play and pause marks, the dots and rings, the test card.
  * Capitals: text in the heading font reads text-case.heading, other text reads
  * text-case.label. The wordmark is the brand's own and stays in capitals.
+ * Weights: text in the heading font reads font-weight.heading, and a medium
+ * weight reads font-weight.medium.
  * Labels: small text in capitals takes its size and its letter spacing from
  * theme.json. The older labels that type their own are counted below, and their
  * number can only go down.
@@ -35,13 +37,13 @@ function screen_rules( $css ) {
 
 const DRAWN  = '/sn-disco-play-circle|sn-disco-track__icon|sn-theme-toggle__dot|sn-404-digits/';
 const LINKED = array( 'accessibility', 'index', 'keyboard-nav', 'notes', 'now', 'resume', 'uses', 'workflow' );
-const SHAPE  = 'line--(?:thin|medium|thick)|text-case--(?:label|heading)|letter-spacing--label(?:-wide)?';
+const SHAPE  = 'line--(?:thin|medium|thick)|text-case--(?:label|heading)|letter-spacing--label(?:-wide)?|font-weight--(?:heading|medium)';
 const TYPED_LABELS = array( 'font-size' => 22, 'letter-spacing' => 37 );
 const DOOR   = '/^\.sn-door-label$/'; // An h2, in the heading font of theme.json.
 
 $root  = dirname( __DIR__ );
 $files = array_diff( glob( "$root/{assets/css/,assets/css/blocks/,blocks/*/}*.css", GLOB_BRACE ), array( "$root/assets/css/print.css" ) );
-$rules = 0; $lines = 0; $typed_lines = array(); $cases = 0; $wrong_case = array(); $labels = 0; $own = array_fill_keys( array_keys( TYPED_LABELS ), array() ); $unset = array();
+$rules = 0; $lines = 0; $typed_lines = array(); $cases = 0; $wrong_case = array(); $labels = 0; $weights = 0; $typed_weights = array(); $own = array_fill_keys( array_keys( TYPED_LABELS ), array() ); $unset = array();
 foreach ( $files as $file ) {
 	$name = basename( dirname( $file ) ) . '/' . basename( $file );
 	$css  = (string) file_get_contents( $file );
@@ -61,6 +63,9 @@ foreach ( $files as $file ) {
 			++$cases;
 			if ( 'var(--wp--custom--text-case--' . ( $head ? 'heading' : 'label' ) . ')' !== $case ) { $wrong_case[] = "$where { text-transform: $case }"; }
 		}
+		$weight   = $d['font-weight'] ?? '';
+		$weights += (int) str_contains( $weight, '--wp--custom--font-weight--' );
+		if ( '500' === $weight || ( $head && '400' === $weight ) ) { $typed_weights[] = "$where { font-weight: $weight }"; }
 		if ( str_contains( $case, '--label' ) ) {
 			++$labels;
 			foreach ( array_keys( $own ) as $prop ) {
@@ -78,6 +83,7 @@ foreach ( $files as $file ) {
 ok( $rules > 800, count( $files ) . " stylesheets, $rules rules read" );
 none( $typed_lines, "$lines borders read a line of theme.json" );
 none( $wrong_case, "$cases rules read the case of a heading in the heading font, and of a label elsewhere" );
+none( $typed_weights, "$weights rules read the weight of a heading or the medium weight" );
 foreach ( TYPED_LABELS as $prop => $most ) {
 	ok( count( $own[ $prop ] ) <= $most, "$labels labels, " . count( $own[ $prop ] ) . " of them type their own $prop, at most $most" . ( count( $own[ $prop ] ) > $most ? ":\n  " . implode( "\n  ", $own[ $prop ] ) : '' ) );
 }

@@ -77,6 +77,8 @@ function bsrn_decls( $css ) {
 		'var(--wp--custom--font-size--micro)'           => '0.7rem',
 		'var(--wp--custom--letter-spacing--label)'      => '0.14em',
 		'var(--wp--custom--letter-spacing--label-wide)' => '0.18em',
+		'var(--wp--custom--font-weight--heading)'       => '400',
+		'var(--wp--custom--font-weight--medium)'        => '500',
 	) );
 	$css = (string) preg_replace( '/\s+/', ' ', $css );
 	return trim( $css );

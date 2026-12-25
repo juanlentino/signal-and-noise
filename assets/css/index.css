@@ -16,6 +16,7 @@
 	--wp--custom--line--medium: 2px;
 	--wp--custom--text-case--label: uppercase;
 	--wp--custom--text-case--heading: uppercase;
+	--wp--custom--font-weight--heading: 400;
 	--wp--custom--letter-spacing--label: 0.14em;
 	--wp--custom--letter-spacing--label-wide: 0.18em;
 }
@@ -38,7 +39,7 @@
 }
 .sn-index-headline {
 	font-family: var(--wp--preset--font-family--heading);
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: var(--wp--custom--font-size--page-headline);
 	line-height: 0.95;
 	letter-spacing: -0.01em;
@@ -76,7 +77,7 @@
 }
 .sn-index-section-label {
 	font-family: var(--wp--preset--font-family--heading);
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: var(--wp--custom--font-size--page-section-label);
 	letter-spacing: 0.02em;
 	text-transform: var(--wp--custom--text-case--heading);
@@ -131,7 +132,7 @@
 }
 .sn-index-row-title {
 	font-family: var(--wp--preset--font-family--heading);
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: clamp(1.35rem, 2.2vw, 1.75rem); /* not a step: clamp(1.35rem, 2.2vw, 1.75rem) is its own value; the nearest type token, font-size--page-section-label, would move it 8px */
 	line-height: 1.05;
 	letter-spacing: -0.005em;

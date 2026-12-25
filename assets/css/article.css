@@ -556,7 +556,7 @@
 	   leads. */
 	font-family: var(--wp--preset--font-family--heading);
 	font-size: 1.5rem;
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 	letter-spacing: 0.02em;
 	line-height: 1.15;
 }
@@ -690,7 +690,7 @@
 	color: var(--wp--preset--color--blood);
 	margin: 0.05em 0.35rem 0 -0.02em;
 	padding-top: 0.15rem;
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 }
 
 /* --- FOOTNOTES (core/footnotes block, brutalist styling) --- */
@@ -743,7 +743,7 @@
 	top: 0;
 	color: var(--wp--preset--color--blood);
 	letter-spacing: 0.1em;
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 }
 .single-post .wp-block-footnotes a[href^="#"] {
 	color: var(--wp--preset--color--blood);
@@ -810,7 +810,7 @@
 .sn-link-preview__title {
 	display: block;
 	font-size: var(--wp--preset--font-size--eyebrow-lg);
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 	letter-spacing: 0.04em;
 	text-transform: var(--wp--custom--text-case--label);
 	margin-bottom: 0.35rem;
@@ -913,7 +913,7 @@
    browser — smeared stems on a monospace face. */
 .wp-block-post-content .sn-correction strong {
 	color: var(--wp--preset--color--bone);
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 }
 
 @media (max-width: 600px) {
@@ -935,11 +935,11 @@
 	text-transform: var(--wp--custom--text-case--label);
 }
 .sn-post-frontmatter__date {
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 }
 .sn-post-frontmatter__updated {
 	color: var(--wp--preset--color--rust);
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 }
 /* 2026.10: with two or more signed versions the Updated line links to the
    /verify compare (inc/post-updated-date.php). Same colors as the tags beside
@@ -988,7 +988,7 @@
 .sn-post-frontmatter__pillar {
 	color: var(--wp--preset--color--bone);
 	text-decoration: none;
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 	margin-left: auto;
 	/* 0.28rem vertical (was 0.15): the bordered pill is the visible hit box,
 	   so it must itself clear ~24px; the negative margins keep row height. */

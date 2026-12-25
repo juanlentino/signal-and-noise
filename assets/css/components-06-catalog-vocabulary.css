@@ -138,7 +138,7 @@
 .sn-door-label {
 	margin: 0;
 	font-size: clamp(1.35rem, 2.2vw, 1.75rem); /* not a step: clamp(1.35rem, 2.2vw, 1.75rem) is its own value, the /index row title's */
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 	line-height: 1.05;
 	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--wp--preset--color--bone);
