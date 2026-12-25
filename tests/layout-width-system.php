@@ -42,8 +42,29 @@ $layout  = $tj['settings']['layout'] ?? array();
 $reading = (string) ( $layout['contentSize'] ?? '' );
 $wide    = (string) ( $layout['wideSize'] ?? '' );
 $allowed = array( $reading, $wide );
-$px      = static fn( $v ) => (float) $v * ( str_ends_with( $v, 'em' ) ? 16 : 1 );
-ok( $px( $reading ) > 0 && $px( $wide ) > $px( $reading ), "theme.json has a reading track ($reading) and a wider one ($wide)" );
+/** The px of a width on a screen of $vw px, with text of 16px. NAN when it holds a unit or a name that is not listed here: then every check of it is red. */
+function px_at( $width, $vw ) {
+	$unit  = array( 'px' => 1, 'rem' => 16, 'em' => 16, 'ch' => 8, 'vw' => $vw / 100, '%' => $vw / 100 ); // A ch is half an em, as CSS has it without a font.
+	$width = str_replace( 'var(--wp--style--global--wide-size)', '(' . $GLOBALS['wide'] . ')', $width );
+	$width = (string) preg_replace_callback( '/([\d.]+)(px|rem|em|ch|vw|%)/', static fn( $m ) => sprintf( '%.4F', $m[1] * $unit[ $m[2] ] ), $width );
+	if ( ! preg_match( '/^((min|max|clamp|calc)?\(|[\d\s.,)*\/+-])+$/', $width ) ) { return NAN; }
+	do {
+		$width = (string) preg_replace_callback( '/(min|max|clamp|calc|)\(([^()]*)\)/', static function ( $m ) {
+			$n = array_map( 'px_sum', explode( ',', $m[2] ) );
+			return sprintf( '%.4F', match ( $m[1] ) { 'min' => min( $n ), 'max' => max( $n ), 'clamp' => max( $n[0], min( $n[1], $n[2] ) ), default => $n[0] } );
+		}, $width, -1, $found );
+	} while ( $found );
+	return px_sum( $width );
+}
+/** A sum of plain numbers. CSS has a space on both sides of + and -. */
+function px_sum( $sum ) {
+	$sum = (string) preg_replace_callback( '/([\d.]+)\s*([*\/])\s*([\d.]+)/', static fn( $m ) => sprintf( '%.4F', '*' === $m[2] ? $m[1] * $m[3] : $m[1] / $m[3] ), trim( $sum ) );
+	return (float) array_sum( preg_split( '/\s+/', (string) preg_replace( array( '/\+\s+/', '/-\s+-/', '/-\s+/' ), array( '', '', '-' ), $sum ) ) );
+}
+ok( 900.0 === px_at( 'clamp(40rem, 100vw - (2 * 150px), 1000px)', 1200 ) && is_nan( px_at( 'min(100px, var(--x))', 1200 ) ), 'a width is worked out, and one with an unknown name is not read as a number' );
+$screens = array( 1440, 1920, 2560 );
+$wider   = static fn( $a, $b ) => array() === array_filter( $screens, static fn( $vw ) => ! ( px_at( $a, $vw ) > px_at( $b, $vw ) ) );
+ok( $wider( $reading, '0px' ) && $wider( $wide, $reading ), "theme.json has a reading track ($reading) and a wider one ($wide)" );
 
 // ── Every template contentSize override is on a track ────────────────
 $offenders = array();
@@ -70,7 +91,7 @@ ok( empty( $offenders ), 'every template contentSize is on a track' . ( $offende
 // content, and patterns/home-hero.php (the empty-Page fallback) carries a width of its own.
 $html = (string) file_get_contents( "$root/patterns/home-hero.php" );
 $hero = preg_match( '/"contentSize":"([^"]+)"/', $html, $m ) ? $m[1] : '';
-ok( $px( $hero ) > $px( $reading ), "the home hero is wider than the reading track ($hero); critical.css holds it to the page track" );
+ok( $wider( $hero, $reading ), "the home hero is wider than the reading track ($hero); critical.css holds it to the page track" );
 
 // ── Prose pages keep a readable measure (no width wider than the wide
 //    track, and the text-forward pages never exceed the reading track) ─
@@ -171,18 +192,16 @@ ok( ! str_contains( $gpad, '--sn-gutter' ), "theme.json padPage has its own side
 $pcrit = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( "$root/assets/css/critical.css" ) );
 ok( 1 === preg_match( '/body\.page main \.entry-content > \.is-layout-constrained > :where\(:not\(\.alignleft\):not\(\.alignright\):not\(\.alignfull\)\)\s*\{\s*max-width:\s*var\(--wp--custom--page-track\)\s*!important;/', $pcrit ), 'critical.css lifts the editor-built pages\' own 1320px to the shared track, scoped to body.page' );
 ok( ! preg_match( '/body\.page[^{]*\{[^}]*margin-(left|right):\s*0/', $pcrit ), 'and never pins them left: core keeps centring them' );
-// custom.pageTrack widens the frame only where the screen can afford it: one width
-// up to a certain screen (so every laptop keeps its margins), then growing to
-// wideSize. Evaluated here at real widths, not trusted as a string.
+// custom.pageTrack widens the frame only where the screen can afford it. It never
+// gets narrower on a wider screen, and it ends at wideSize. Worked out here at real
+// widths, not trusted as a string. Today's value is in tests/look-of-today.php.
 $ptrack = (string) ( json_decode( (string) file_get_contents( "$root/theme.json" ), true )['settings']['custom']['pageTrack'] ?? '' );
-$pwide  = $px( $wide );
-$track_at = static function ( $vw ) use ( $ptrack, $pwide ) {
-	return preg_match( '/^max\((\d+)px, min\(var\(--wp--style--global--wide-size\), 100vw - (\d+)px\)\)$/', $ptrack, $m ) ? max( (float) $m[1], min( $pwide, $vw - (float) $m[2] ) ) : null;
-};
-ok( null !== $track_at( 1440 ), "custom.pageTrack has the expected shape ($ptrack)" );
-$floor = (int) $track_at( 0 );
-ok( $floor === (int) $track_at( 1024 ) && $floor === (int) $track_at( 1440 ), "the page track is {$floor}px on a tablet and a laptop" );
-ok( max( $floor, (int) $pwide ) === (int) $track_at( 5000 ), 'and grows to wideSize on a large screen (' . var_export( $track_at( 5000 ), true ) . ')' );
+$tracks = array_map( static fn( $vw ) => px_at( $ptrack, $vw ), $screens );
+$rising = $tracks;
+sort( $rising );
+ok( $wider( $ptrack, $reading ) && $rising === $tracks, "custom.pageTrack is wider than the reading track and never narrower on a wider screen ($ptrack)" );
+$ends = px_at( $ptrack, 5000 );
+ok( abs( $ends - max( $tracks[0], px_at( $wide, 5000 ) ) ) < 1, 'and grows to wideSize on a large screen (' . var_export( $ends, true ) . ')' );
 
 // 14.1.1: /resume uses the frame. The summary and the credentials box get a
 // real gutter (core's was 10.7px), and from 1440px each entry's bullets set in
