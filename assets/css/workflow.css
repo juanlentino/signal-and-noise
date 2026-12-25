@@ -85,7 +85,7 @@
 }
 
 /* ── The sample: scrolls inside itself, never the page ────────────────── */
-/* Frame mirrors theme.json styles.blocks.core/code (void ground, 1px concrete
+/* Frame mirrors theme.json styles.blocks.core/code (void ground, thin concrete
    rule); the text stays bone so a long sample reads. */
 .sn-workflow-page pre {
 	max-width: 100%;

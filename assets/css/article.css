@@ -1111,7 +1111,7 @@
 
 /* ── Diagram labels: muted by rust, not opacity (2026-10-06) ─────────────
    Inline diagrams in the notes mute their secondary labels with opacity
-   (.5 to .7, from a class in the diagram's own \3c style> or an attribute),
+   (.5 to .7, from a class in the diagram's own <style> or an attribute),
    which measured 3.95:1 and below for 10-12px text (a computed contrast
    audit). The diagrams are part of the signed notes, so the fix lives here,
    not in them: the same labels render in rust at full strength, still
