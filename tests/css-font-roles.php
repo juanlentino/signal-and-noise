@@ -46,7 +46,7 @@ foreach ( $files as $file ) {
 ok( $roles > 100, "$roles font values read the heading or the body role" );
 ok( array() === $typed, 'no stylesheet names a font itself' . ( $typed ? ' (' . count( $typed ) . "):\n  " . implode( "\n  ", array_slice( $typed, 0, 12 ) ) : '' ) );
 $set = 0; $named = array();
-foreach ( array( "$root/theme.json", ...glob( "$root/styles/{,blocks/}*.json", GLOB_BRACE ) ) as $file ) {
+foreach ( array( "$root/theme.json", ...glob( "$root/styles/{,*/}*.json", GLOB_BRACE ) ) as $file ) {
 	$styles = json_decode( (string) file_get_contents( $file ), true )['styles'] ?? array();
 	array_walk_recursive( $styles, static function ( $value, $key ) use ( $file, &$set, &$named ) {
 		if ( 'fontFamily' !== $key ) { return; }
