@@ -781,7 +781,7 @@
 	   same token as this card's own hairline, so it flips with the palette and
 	   reads as a printed offset rather than a soft drop shadow. 4px, not 8:
 	   this is a 340px glance card, not a 36rem panel. */
-	box-shadow: 4px 4px 0 var(--wp--preset--color--concrete);
+	box-shadow: var(--wp--custom--shadow--card);
 	pointer-events: auto;
 }
 .sn-footnote-popover a {
@@ -810,7 +810,7 @@
 	   same token as this card's own hairline, so it flips with the palette and
 	   reads as a printed offset rather than a soft drop shadow. 4px, not 8:
 	   this is a 340px glance card, not a 36rem panel. */
-	box-shadow: 4px 4px 0 var(--wp--preset--color--concrete);
+	box-shadow: var(--wp--custom--shadow--card);
 }
 .sn-link-preview__title {
 	display: block;

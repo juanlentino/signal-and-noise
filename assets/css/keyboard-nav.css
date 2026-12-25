@@ -20,6 +20,7 @@
 	--wp--custom--text-case--label: uppercase;
 	--wp--custom--text-case--heading: uppercase;
 	--wp--custom--focus--ring: 2px;
+	--wp--custom--shadow--panel: 8px 8px 0 var(--sn-panel-shadow);
 }
 
 .sn-kbdn {
@@ -67,7 +68,7 @@
 	background: var(--sn-panel);
 	border: max(var(--wp--custom--line--medium), 2px) solid var(--sn-panel-edge); /* its focus sign, so 2px at least */
 	border-radius: var(--wp--custom--radius--panel);
-	box-shadow: 8px 8px 0 var(--sn-panel-shadow);
+	box-shadow: var(--wp--custom--shadow--panel);
 }
 
 /* The panel is the modal's programmatic focus target (it holds no interactive

@@ -70,7 +70,7 @@
 	background: var(--wp--custom--color--accent-fill);
 	/* The fill was already the token; the halo was still the light-mode literal,
 	   so in dark this circle turned #ff4c47 and kept a #e00404 shadow. */
-	box-shadow: 0 6px 22px color-mix( in srgb, var(--wp--custom--color--accent-fill) 40%, transparent );
+	box-shadow: var(--wp--custom--shadow--play);
 }
 .sn-disco-play-circle::after {
 	content: "";

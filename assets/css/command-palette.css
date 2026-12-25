@@ -117,7 +117,7 @@
 	background: var(--sn-panel);
 	border: var(--wp--custom--line--medium) solid var(--sn-panel-edge);
 	border-radius: var(--wp--custom--radius--panel);
-	box-shadow: 8px 8px 0 var(--sn-panel-shadow);
+	box-shadow: var(--wp--custom--shadow--panel);
 }
 
 .sn-cmdk-input {

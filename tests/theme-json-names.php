@@ -118,7 +118,7 @@ foreach ( $files as $file ) {
 		if ( $mark && str_contains( $rule[2], 'color--' ) && ! str_contains( $rule[2], 'outline: var(' ) ) {
 			$marks[] = $where;
 			$want    = ON_ACCENT[ (int) (bool) preg_match( '/::after|__icon/', $rule[1] ) ];
-			preg_match_all( '/--wp--([\w-]+)/', $rule[2], $colors );
+			preg_match_all( '/--wp--([a-z]+--color--[\w-]+)/', $rule[2], $colors );
 			if ( array( $want ) !== array_values( array_unique( $colors[1] ) ) ) { $bad_marks[] = $where; }
 		}
 	}

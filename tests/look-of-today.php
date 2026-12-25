@@ -19,6 +19,12 @@ $today = array(
 	'focus'         => array( 'ring' => '2px' ),
 	'motion'        => array( 'quick' => '0.15s', 'normal' => '0.2s', 'slow' => '0.3s', 'image' => '0.5s' ),
 	'radius'        => array( 'control' => '0px', 'panel' => '0px', 'media' => '0px' ),
+	'shadow'        => array(
+		'card'   => '4px 4px 0 var(--wp--preset--color--concrete)',
+		'panel'  => '8px 8px 0 var(--sn-panel-shadow)',
+		'button' => '0 4px 20px color-mix(in srgb, var(--wp--custom--color--accent-fill) 20%, transparent)',
+		'play'   => '0 6px 22px color-mix(in srgb, var(--wp--custom--color--accent-fill) 40%, transparent)',
+	),
 	'text-case'     => array( 'label' => 'uppercase', 'heading' => 'uppercase' ),
 	'font-weight'   => array( 'heading' => '400', 'medium' => '500' ),
 	'lineHeight'    => array( 'tight' => 1.1, 'normal' => 1.7, 'snug' => 1.6, 'loose' => 1.8, 'flat' => 1, 'display' => 1.02, 'headline' => 0.95, 'title' => 1.05, 'titleSmall' => 1.15 ),

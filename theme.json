@@ -203,6 +203,12 @@
 				"panel": "0px",
 				"media": "0px"
 			},
+			"shadow": {
+				"card": "4px 4px 0 var(--wp--preset--color--concrete)",
+				"panel": "8px 8px 0 var(--sn-panel-shadow)",
+				"button": "0 4px 20px color-mix(in srgb, var(--wp--custom--color--accent-fill) 20%, transparent)",
+				"play": "0 6px 22px color-mix(in srgb, var(--wp--custom--color--accent-fill) 40%, transparent)"
+			},
 			"text-case": {
 				"label": "uppercase",
 				"heading": "uppercase"
