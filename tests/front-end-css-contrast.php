@@ -455,7 +455,11 @@ foreach ( $palettes as $id => $p ) {
 	$map = array_merge( $p, $tokens_all['light'], str_ends_with( $id, ' dark' ) ? $tokens_all['dark'] : array() );
 	foreach ( array( '--sn-panel-ink' => 4.5, '--sn-panel-ink-dim' => 4.5, 'accent-fill' => 3.0 ) as $name => $least ) {
 		$r = sn_fecc_ratio( sn_fecc_resolve( $map[ $name ] ?? '', $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
-		ok( $r >= $least, sprintf( '%s: %s on the panel is %.2f:1 (needs %.1f)', $id, $name, $r, $least ) . ( $r < $least && '--sn-panel-ink-dim' === $name ? '. Raise settings.custom.color.panel-quiet-share' . ( str_ends_with( $id, ' dark' ) ? '-dark' : '' ) . ' of this look, up to 100%' : '' ) );
+		$fix = array(
+			'--sn-panel-ink'     => '. Choose a text color (bone) further from the ground (void)',
+			'--sn-panel-ink-dim' => '. Raise settings.custom.color.panel-quiet-share' . ( str_ends_with( $id, ' dark' ) ? '-dark' : '' ) . ' of this look. At 100% it is the text color of the panel',
+		);
+		ok( $r >= $least, sprintf( '%s: %s on the panel is %.2f:1 (needs %.1f)', $id, $name, $r, $least ) . ( $r < $least ? $fix[ $name ] ?? '' : '' ) );
 	}
 }
 // Gray text with white links is a look the pairs allow. With a bigger share its quiet text can be read as well.
