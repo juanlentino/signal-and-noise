@@ -104,6 +104,8 @@ ok( preg_match( '/@media\s*\(\s*prefers-reduced-motion[^)]*\)\s*\{[^}]*@keyframe
 	'@keyframes is gated inside the reduced-motion media query (animation only, not display)' );
 ok( preg_match( '/@media\s*\(\s*prefers-reduced-motion\s*\)\s*\{[^}]*display\s*:/s', $css ) !== 1, 'reduced-motion does NOT gate display/visibility' );
 ok( strpos( $css, '--wp--preset--color--' ) !== false, 'CSS uses theme preset color tokens (no bespoke palette)' );
+// The panel shows focus by its border alone, so a look with thinner lines keeps 2px of it.
+ok( 1 === preg_match( '/\.sn-kbdn-panel\s*\{[^}]*border:\s*max\(var\(--wp--custom--line--\w+\), 2px\) solid/', $css ), 'the border of the help panel is 2px at least' );
 
 // ── The visible prev/next links are in the post-closing part ──────────
 $closing = file_get_contents( __DIR__ . '/../parts/post-closing.html' );
