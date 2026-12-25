@@ -122,7 +122,7 @@ input[type="button"]:focus-visible,
 input[type="checkbox"]:focus-visible,
 input[type="radio"]:focus-visible,
 summary:focus-visible {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 3px;
 }
 
@@ -247,7 +247,7 @@ summary:focus-visible {
 	[role="link"]:focus-visible,
 	.wp-block-button__link:focus-visible,
 	summary:focus-visible {
-		outline-width: 3px;
+		outline-width: max(var(--wp--custom--focus--ring), 3px);
 	}
 }
 

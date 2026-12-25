@@ -288,7 +288,7 @@
 }
 /* The keyboard gets what the mouse gets: the whole side, and the title. */
 .sn-side:has(.sn-side-go a:focus-visible) {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 3px;
 }
 .sn-side:has(.sn-side-go a:focus-visible) .sn-side-title {

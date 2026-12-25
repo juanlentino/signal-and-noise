@@ -95,7 +95,7 @@ foreach ( $files as $file ) {
 		$mark  = preg_match( '/sn-disco-play-circle|sn-disco-track__play(:hover|:focus-visible|\.is-playing)/', $rule[1] );
 		if ( preg_match( '/(?<![\w-])(?:color|outline(?:-color)?|text-decoration(?:-color)?|fill|stroke):[^;]*--accent-fill(?![\w-])/', $rule[2] ) ) { $as_ink[] = $where; }
 		$focus = (string) current( preg_grep( '/:focus-visible$/', array_map( 'trim', explode( ',', $rule[1] ) ) ) );
-		if ( $fills && '' !== $focus && preg_match( '/outline:\s*(none|0)/', $rule[2] ) && ! preg_match( '/' . preg_quote( $focus, '/' ) . '\s*\{[^}]*outline:\s*[1-9]/', $text ) ) {
+		if ( $fills && '' !== $focus && preg_match( '/outline:\s*(none|0)/', $rule[2] ) && ! preg_match( '/' . preg_quote( $focus, '/' ) . '\s*\{[^}]*outline:\s*(?:[1-9]|var\()/', $text ) ) {
 			++$bare;
 			if ( array( ACCENT, 'preset--color--void' ) !== array( color_name( $fill[1] ), color_name( $ink ) ) ) { $bad_focus[] = $where; }
 			$hover = str_replace( ':focus-visible', ':hover', $focus );
@@ -115,7 +115,7 @@ foreach ( $files as $file ) {
 			if ( count( $two[1] ) !== count( array_unique( $two[1] ) ) ) { $bad_scopes[] = "$where: the fill and its text have one color"; }
 		}
 		// The play and pause marks are drawn with borders, so they have no text color to read.
-		if ( $mark && str_contains( $rule[2], 'color--' ) && ! str_contains( $rule[2], 'outline: 2px' ) ) {
+		if ( $mark && str_contains( $rule[2], 'color--' ) && ! str_contains( $rule[2], 'outline: var(' ) ) {
 			$marks[] = $where;
 			$want    = ON_ACCENT[ (int) (bool) preg_match( '/::after|__icon/', $rule[1] ) ];
 			preg_match_all( '/--wp--([\w-]+)/', $rule[2], $colors );

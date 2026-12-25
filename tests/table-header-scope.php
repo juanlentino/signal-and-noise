@@ -66,7 +66,7 @@ $hostile = sn_table_scroll_region( '<figure class="wp-block-table is-style-sn-ta
 preg_match( '/<figure[^>]*>/', $hostile, $fig );
 ok( false === strpos( $fig[0], 'onfocus="' ) && false !== strpos( $fig[0], 'aria-label="x&quot; onfocus=&quot;alert(1)"' ), 'a caption with a quote cannot break out of the figure\'s attribute (the HTML API escapes it): ' . $fig[0] );
 $css = (string) file_get_contents( __DIR__ . '/../assets/css/article.css' );
-ok( 1 === preg_match( '/\.wp-block-table\.is-style-sn-table:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--wp--preset--color--blood\)/', $css ), 'the focused region shows the house ring (2px blood), since base.css rings only links, buttons and their roles' );
+ok( 1 === preg_match( '/\.wp-block-table\.is-style-sn-table:focus-visible\s*\{[^}]*outline:\s*var\(--wp--custom--focus--ring\) solid var\(--wp--preset--color--blood\)/', $css ), 'the focused region shows the house ring (blood), since base.css rings only links, buttons and their roles' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

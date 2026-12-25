@@ -46,7 +46,7 @@
 	outline: none;
 }
 .sn-disco-liner__summary:focus-visible {
-	outline: 2px solid var(--wp--preset--color--bone);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--bone);
 	outline-offset: 2px;
 }
 .sn-disco-liner__count {
@@ -103,7 +103,7 @@
 	outline: none;
 }
 .sn-disco-track__play:focus-visible {
-	outline: 2px solid var(--wp--preset--color--bone);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--bone);
 	outline-offset: 2px;
 }
 .sn-disco-track__play.is-dead {

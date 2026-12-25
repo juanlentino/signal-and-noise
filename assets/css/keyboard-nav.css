@@ -19,6 +19,7 @@
 	--wp--custom--radius--panel: 0px;
 	--wp--custom--text-case--label: uppercase;
 	--wp--custom--text-case--heading: uppercase;
+	--wp--custom--focus--ring: 2px;
 }
 
 .sn-kbdn {
@@ -171,6 +172,6 @@
 }
 
 .sn-kbdn-toggle input:focus-visible {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 2px;
 }

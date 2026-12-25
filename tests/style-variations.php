@@ -175,6 +175,16 @@ foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/
 }
 ha_eq( array(), $bare, 'every line has a unit, also 0px' );
 
+// ─── The focus ring ────────────────────────────────────────────────────
+// Someone who uses the keyboard has only this ring to see where they are.
+echo "\nTest: the focus ring of theme.json and of every look is 2px at least\n";
+$rings = array();
+foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/}*.json', GLOB_BRACE ) ) as $path ) {
+	$ring = json_decode( (string) file_get_contents( $path ), true )['settings']['custom']['focus']['ring'] ?? null;
+	if ( null !== $ring && ( ! preg_match( '/^([\d.]+)px$/', $ring, $m ) || $m[1] < 2 ) ) { $rings[] = basename( $path ) . ": focus.ring is $ring"; }
+}
+ha_eq( array(), $rings, 'the ring is written in px, 2px at least' );
+
 // ─── The size of small labels ──────────────────────────────────────────
 // Some rules read these sizes with no floor of their own, among them the command, theme
 // and language buttons. So the value itself is 11px at least, at 16px for 1rem.

@@ -189,6 +189,9 @@
 				"medium": "2px",
 				"thick": "3px"
 			},
+			"focus": {
+				"ring": "2px"
+			},
 			"radius": {
 				"control": "0px",
 				"panel": "0px",
@@ -312,7 +315,7 @@
 				},
 				":focus-visible": {
 					"outline": {
-						"width": "2px",
+						"width": "var(--wp--custom--focus--ring)",
 						"style": "solid",
 						"color": "var(--wp--preset--color--blood)",
 						"offset": "3px"
@@ -349,7 +352,7 @@
 				},
 				":focus-visible": {
 					"outline": {
-						"width": "2px",
+						"width": "var(--wp--custom--focus--ring)",
 						"style": "solid",
 						"color": "var(--wp--preset--color--blood)",
 						"offset": "3px"

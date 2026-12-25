@@ -102,7 +102,7 @@
 .sn-lang-switch__seg.is-unavailable:focus-visible {
 	background: none;
 	color: var(--wp--preset--color--bone);
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 3px;
 }
 .wp-block-navigation-item__content[data-hint]::before,

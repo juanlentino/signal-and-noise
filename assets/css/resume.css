@@ -22,6 +22,7 @@
 	--wp--custom--letter-spacing--label: 0.14em;
 	--wp--custom--letter-spacing--label-wide: 0.18em;
 	--wp--custom--letter-spacing--title-wide: 0.02em;
+	--wp--custom--focus--ring: 2px;
 }
 
 /* ── Widths belong to the Page content, NOT this sheet ────────────────────
@@ -464,7 +465,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	content: none;
 }
 .sn-resume-receipt:focus-visible {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 2px;
 }
 @media (hover: hover) {

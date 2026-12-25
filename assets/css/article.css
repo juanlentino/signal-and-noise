@@ -495,7 +495,7 @@
    box on its own (Safari). base.css rings only links, buttons and their
    roles, so the region carries the same 2px blood ring itself. */
 .wp-block-table.is-style-sn-table:focus-visible {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 3px;
 }
 

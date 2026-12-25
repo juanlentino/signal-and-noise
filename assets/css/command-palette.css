@@ -53,7 +53,7 @@
 }
 
 .sn-cmdk-trigger:focus-visible {
-	outline: 2px solid var(--wp--preset--color--bone);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--bone);
 	outline-offset: 2px;
 }
 

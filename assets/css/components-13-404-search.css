@@ -23,7 +23,7 @@
 	color: var(--wp--preset--color--bone);
 }
 .sn-404-search__input:focus-visible {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 2px;
 	border-bottom-color: var(--wp--preset--color--blood);
 }

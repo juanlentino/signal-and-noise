@@ -49,7 +49,6 @@ function screen_rules( $css ) {
 function typed_in_json( array $node, $path ) {
 	$typed = array();
 	foreach ( $node as $key => $value ) {
-		if ( 'outline' === $key ) { continue; } // The focus ring.
 		if ( is_array( $value ) ) {
 			$typed = array_merge( $typed, typed_in_json( $value, "$path $key" ) );
 		} elseif ( preg_match( '/^(width|radius|(top|bottom)(Left|Right)|textTransform|fontWeight|lineHeight|letterSpacing)$/', $key ) && ( 'width' !== $key || '0' !== $value ) && ! preg_match( '/^var[(:]/', $value ) ) {
@@ -72,6 +71,7 @@ const STORED = array( // The look of the pages stored before these names.
 	'letter-spacing--label' => '0.14em', 'letter-spacing--label-wide' => '0.18em',
 	'letter-spacing--title' => '-0.005em', 'letter-spacing--title-wide' => '0.02em',
 	'line-height--headline' => '0.95', 'line-height--title' => '1.05', 'line-height--title-small' => '1.15',
+	'focus--ring' => '2px',
 );
 const MARKS  = 12;
 const JSON   = 9;

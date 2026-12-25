@@ -357,7 +357,7 @@ function sn_fecc_nontext_audit( $file, $palettes, $on_surface, $root, $local ) {
 
 		foreach ( $marks as list( $kind, $prop, $raw ) ) {
 			// Pull the color out of a shorthand like `2px solid var(--x)`. A thickness that is a name goes first.
-			$raw = (string) preg_replace( '/^var\(--wp--custom--line--\w+\)\s+/', '', $raw );
+			$raw = (string) preg_replace( '/^var\(--wp--custom--(?:line|focus)--\w+\)\s+/', '', $raw );
 			if ( preg_match( '/(var\(.*\)|color-mix\(.*\)|#[0-9a-fA-F]{3,8}|rgba?\([^)]*\))/', $raw, $m ) ) {
 				$value = $m[1];
 			} else {

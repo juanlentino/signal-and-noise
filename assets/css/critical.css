@@ -286,7 +286,7 @@ p.has-rust-color a:not(.wp-element-button),
 	letter-spacing: 0.1em;
 	text-transform: var(--wp--custom--text-case--heading);
 	text-decoration: none;
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 2px;
 }
 
