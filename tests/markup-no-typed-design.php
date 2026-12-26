@@ -1,12 +1,12 @@
 <?php
 /**
  * Guard: no template, part, pattern, block, PHP file or script types a color, a font,
- * capitals, a weight, a line, a corner or a shadow. It reads a name that theme.json
- * sets, so a new look needs no change here. css-no-typed-design holds the stylesheets.
+ * capitals, a weight, a line, a corner, a shadow or the time of a transition. It reads a
+ * name that theme.json sets. css-no-typed-design holds the stylesheets.
  *
  * Read are the attributes of blocks, and every property that stands with its value in
- * markup, in a drawing or in a string. Comments are not read. The word or the number of
- * another setting (a width, a place, a time in a script) is not a part of this.
+ * markup, in a drawing or in a string. Not read: comments, widths and places, and how
+ * long a script waits.
  * ALLOWED lists what stays typed, how often, and why. One more or one less is red.
  *
  * Run: php tests/markup-no-typed-design.php
@@ -128,7 +128,8 @@ $planted = array(
 	'line'     => array( 'border-top:1px solid', '{"border":{"width":"1px"}}' ),
 	'corner'   => array( 'border-radius:4px', '{"border":{"radius":"4px"}}' ),
 	'shadow'   => array( 'box-shadow:0 1px 3px var(--x)', '{"shadow":"0 1px 3px var(--x)"}' ),
-	''         => array( 'color:var(--x);font-family:var(--y);border:0 solid;box-shadow:none', '{"border":{"width":"var(--x)","radius":"var(--y)"},"color":{"text":"var:preset|color|bone"},"typography":{"fontWeight":"var(--z)"},"layout":{"width":"55%"}}' ),
+	'time'     => array( 'transition:color 0.2s', '{"transition":"color 0.2s"}' ),
+	''         => array( 'transition:color var(--x);color:var(--x);font-family:var(--y);border:0 solid;box-shadow:none', '{"border":{"width":"var(--x)","radius":"var(--y)"},"color":{"text":"var:preset|color|bone"},"typography":{"fontWeight":"var(--z)"},"layout":{"width":"55%"}}' ),
 );
 $written = array(
 	'html' => array( '<p style="%1$s">x</p>', '<!-- wp:group {"style":%2$s} -->', '<!-- wp:post-date {"textColor":"white","style":%2$s} /-->' ),
