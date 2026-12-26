@@ -99,8 +99,8 @@ node --test tests/js/*.test.cjs   # the scripts
 - **Quiet text on a panel too weak?** Raise the share. At 100% it is the text
   color.
 - **A browser without `color-mix()`** shows the panels in plain colors of the look.
-  Quiet text there is `asphalt` on the light side. On the dark side it is `rust`,
-  the panel is `void` and its edge is `concrete`.
+  Quiet text there is `asphalt` on the light side. On the dark side it is `rust`
+  like the edge of the panel, and the panel is `void`.
 - **A fill of the accent needs 3 to 1 against the panel** of the command palette,
   where it marks the selected row. On the light side that panel has the text
   color, so a black fill is refused while the text is black.
