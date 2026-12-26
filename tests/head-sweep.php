@@ -172,11 +172,13 @@ require __DIR__ . '/../inc/assets-frontend.php';
 
 require_once __DIR__ . '/lib/wp-inline-script.php';
 snt_require_wp_inline_script();
-/** What the site serves: two grounds that stand in no file. */
+$GLOBALS['__fonts'] = array( 'theme' => json_decode( (string) file_get_contents( __DIR__ . '/../theme.json' ), true )['settings']['typography']['fontFamilies'] );
+/** What the site serves: two grounds that stand in no file, and the fonts of theme.json. */
 function wp_get_global_settings( $path ) {
 	return array(
 		'color/palette'     => array( 'theme' => array( array( 'slug' => 'void', 'color' => '#ffffff' ) ), 'custom' => array( array( 'slug' => 'void', 'color' => '#FAFBFC' ) ) ),
 		'custom/color/dark' => array( 'void' => '#0B0C0D' ),
+		'typography/fontFamilies' => $GLOBALS['__fonts'],
 	)[ implode( '/', $path ) ];
 }
 require __DIR__ . '/../inc/abilities-diagnostics-design-tokens-helpers.php';
@@ -196,6 +198,18 @@ foreach ( $sn_tj['settings']['typography']['fontFamilies'] as $sn_fam ) {
 }
 preg_match_all( '/<link rel="preload" href="([^"]+)" as="font"/', $sn_heads, $sn_pre );
 ok( 2 === count( $sn_pre[1] ) && array() === array_diff( $sn_pre[1], $sn_srcs ), 'both font preloads match a URL core prints for a theme.json face' );
+/** The font preloads for a list of font families. */
+function sn_font_preloads( array $families ) {
+	$GLOBALS['__fonts'] = array( 'theme' => $families );
+	return implode( "\n", preg_grep( '/rel="preload"/', explode( "\n", render_wp_head_at( 1 ) ) ) );
+}
+$sn_tag  = static fn( $url, $type = 'woff2' ) => '<link rel="preload" href="' . $url . '" as="font" type="font/' . $type . '" crossorigin>';
+$sn_face = static fn( $slug, ...$src ) => array( 'slug' => $slug, 'fontFace' => array_map( static fn( $s ) => array( 'src' => $s ), $src ) );
+$sn_both = $GLOBALS['__fonts']['theme'];
+ok( $sn_tag( $sn_srcs[0] ) . "\n" . $sn_tag( get_theme_file_uri( substr( (string) current( (array) array_column( $sn_both, null, 'slug' )['body']['fontFace'][0]['src'] ), 7 ) ) ) === sn_font_preloads( $sn_both ), 'the first file of the heading font and of the body font are loaded early, in this order' );
+ok( $sn_tag( get_theme_file_uri( 'a/head.woff' ), 'woff' ) . "\n" . $sn_tag( 'https://example.org/text.woff2' ) === sn_font_preloads( array( $sn_face( 'body', 'https://example.org/text.woff2', 'file:./b.woff2' ), $sn_face( 'other', 'file:./c.woff2' ), $sn_face( 'heading', array( 'file:./a/head.woff', 'file:./d.woff2' ) ) ) ), 'other fonts bring their own files: by role, in any order, with a full address or a list of files' );
+ok( $sn_tag( get_theme_file_uri( 'one.woff2' ) ) === sn_font_preloads( array( $sn_face( 'heading', 'file:./one.woff2' ), $sn_face( 'body', 'file:./one.woff2' ) ) ) && '' === sn_font_preloads( array( array( 'slug' => 'heading', 'fontFamily' => 'serif' ) ) ), 'one file for both roles is loaded once, and a font without a file not at all' );
+$GLOBALS['__fonts'] = array( 'theme' => $sn_both );
 
 // 2026-11-10: critical.css goes through core's inline-style API at priority 50.
 $GLOBALS['__printed'] = array();

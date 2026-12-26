@@ -134,8 +134,16 @@ add_action( 'wp_head', function() {
 	// so no second value can disagree. v11.13.0 moved them there: a single
 	// brand-red bar read as a notification, and a single near-black icon could
 	// not be seen on a dark tab strip.
-	echo '<link rel="preload" href="' . esc_url( get_theme_file_uri( 'assets/fonts/bebas-neue-latin.woff2' ) ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
-	echo '<link rel="preload" href="' . esc_url( get_theme_file_uri( 'assets/fonts/dm-mono-300-latin.woff2' ) ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+	// The first file of each font role: theme.json lists the Latin letters first.
+	$fonts = sn_theme_served_fonts();
+	$files = array();
+	foreach ( array( 'heading', 'body' ) as $role ) {
+		$files[] = (string) current( (array) ( $fonts[ $role ]['fontFace'][0]['src'] ?? '' ) );
+	}
+	foreach ( array_unique( array_filter( $files ) ) as $file ) {
+		$url = str_starts_with( $file, 'file:./' ) ? get_theme_file_uri( substr( $file, 7 ) ) : $file;
+		echo '<link rel="preload" href="' . esc_url( $url ) . '" as="font" type="' . esc_attr( 'font/' . pathinfo( $file, PATHINFO_EXTENSION ) ) . '" crossorigin>' . "\n";
+	}
 }, 1 );
 
 /*

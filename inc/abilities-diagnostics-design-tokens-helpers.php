@@ -1,6 +1,6 @@
 <?php
 /**
- * Abilities API: design-token content check and preset-origin flattening.
+ * Abilities API: design-token content check, preset-origin flattening and the served fonts.
  *
  * Moved verbatim out of inc/abilities-diagnostics.php, which loads it.
  *
@@ -112,4 +112,13 @@ function sn_theme_flatten_preset_origins( $value ) {
 		}
 	}
 	return array_values( $merged );
+}
+
+/**
+ * The fonts the site serves, the saved copy of a look included.
+ *
+ * @return array<string,array> Role (heading, body) => its entry: name, fontFamily and the files in fontFace.
+ */
+function sn_theme_served_fonts() {
+	return array_column( sn_theme_flatten_preset_origins( wp_get_global_settings( array( 'typography', 'fontFamilies' ) ) ), null, 'slug' );
 }
