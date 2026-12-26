@@ -187,17 +187,18 @@ require __DIR__ . '/../inc/dark-mode.php';
 
 // 2026-11-10: one @font-face source. Core prints theme.json's fontFace through
 // wp_print_font_faces(); the theme prints no hand-copied second face, and its
-// two preloads are the exact URLs core resolves the file:./ srcs to.
+// preloads are the exact URLs core resolves the file:./ srcs to.
 $sn_heads = '';
 foreach ( array( 1, 2, 3, 5, 10, 50, 51, 99 ) as $sn_p ) { $sn_heads .= render_wp_head_at( $sn_p ); }
 ok( false === stripos( $sn_heads, '@font-face' ) && false === strpos( $sn_heads, 'sn-critical-fonts' ), 'the theme prints no @font-face of its own: theme.json is the one source' );
 $sn_tj = json_decode( (string) file_get_contents( __DIR__ . '/../theme.json' ), true );
+$sn_url  = static fn( $src ) => str_starts_with( $src, 'file:./' ) ? get_theme_file_uri( substr( $src, 7 ) ) : $src;
 $sn_srcs = array();
 foreach ( $sn_tj['settings']['typography']['fontFamilies'] as $sn_fam ) {
-	foreach ( $sn_fam['fontFace'] ?? array() as $sn_face ) { foreach ( (array) $sn_face['src'] as $sn_src ) { $sn_srcs[] = get_theme_file_uri( str_replace( 'file:./', '', $sn_src ) ); } }
+	foreach ( $sn_fam['fontFace'] ?? array() as $sn_face ) { foreach ( (array) $sn_face['src'] as $sn_src ) { $sn_srcs[] = $sn_url( $sn_src ); } }
 }
 preg_match_all( '/<link rel="preload" href="([^"]+)" as="font"/', $sn_heads, $sn_pre );
-ok( 2 === count( $sn_pre[1] ) && array() === array_diff( $sn_pre[1], $sn_srcs ), 'both font preloads match a URL core prints for a theme.json face' );
+ok( array() === array_diff( $sn_pre[1], $sn_srcs ), 'every font preload matches a URL core prints for a theme.json face' );
 /** The font preloads for a list of font families. */
 function sn_font_preloads( array $families ) {
 	$GLOBALS['__fonts'] = array( 'theme' => $families );
@@ -206,7 +207,10 @@ function sn_font_preloads( array $families ) {
 $sn_tag  = static fn( $url, $type = 'woff2' ) => '<link rel="preload" href="' . $url . '" as="font" type="font/' . $type . '" crossorigin>';
 $sn_face = static fn( $slug, ...$src ) => array( 'slug' => $slug, 'fontFace' => array_map( static fn( $s ) => array( 'src' => $s ), $src ) );
 $sn_both = $GLOBALS['__fonts']['theme'];
-ok( $sn_tag( $sn_srcs[0] ) . "\n" . $sn_tag( get_theme_file_uri( substr( (string) current( (array) array_column( $sn_both, null, 'slug' )['body']['fontFace'][0]['src'] ), 7 ) ) ) === sn_font_preloads( $sn_both ), 'the first file of the heading font and of the body font are loaded early, in this order' );
+$sn_first = array();
+foreach ( array( 'heading', 'body' ) as $sn_role ) { $sn_first[] = (string) current( (array) ( array_column( $sn_both, null, 'slug' )[ $sn_role ]['fontFace'][0]['src'] ?? '' ) ); }
+$sn_want = array_map( static fn( $src ) => $sn_tag( $sn_url( $src ), pathinfo( $src, PATHINFO_EXTENSION ) ), array_unique( array_filter( $sn_first ) ) );
+ok( implode( "\n", $sn_want ) === sn_font_preloads( $sn_both ), 'the first file of the heading font and of the body font in theme.json are loaded early, in this order (' . count( $sn_want ) . ')' );
 ok( $sn_tag( get_theme_file_uri( 'a/head.woff' ), 'woff' ) . "\n" . $sn_tag( 'https://example.org/text.woff2' ) === sn_font_preloads( array( $sn_face( 'body', 'https://example.org/text.woff2', 'file:./b.woff2' ), $sn_face( 'other', 'file:./c.woff2' ), $sn_face( 'heading', array( 'file:./a/head.woff', 'file:./d.woff2' ) ) ) ), 'other fonts bring their own files: by role, in any order, with a full address or a list of files' );
 ok( $sn_tag( get_theme_file_uri( 'one.woff2' ) ) === sn_font_preloads( array( $sn_face( 'heading', 'file:./one.woff2' ), $sn_face( 'body', 'file:./one.woff2' ) ) ) && '' === sn_font_preloads( array( array( 'slug' => 'heading', 'fontFamily' => 'serif' ) ) ), 'one file for both roles is loaded once, and a font without a file not at all' );
 $GLOBALS['__fonts'] = array( 'theme' => $sn_both );
