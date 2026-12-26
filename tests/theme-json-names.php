@@ -3,7 +3,8 @@
  * Guard: the names of theme.json and the rules that read them belong together.
  *
  * A rule that reads a name theme.json does not set has no value. A name under
- * settings.custom that no rule reads changes nothing. Text that stands on the
+ * settings.custom that no rule reads changes nothing. The same goes for a misspelled
+ * name in a look. Text that stands on the
  * accent reads the two names made for it, so a look can set that pair. The two
  * names go together: one of them beside another color is a pair nobody set, and
  * so is a fill that names no text color. The play button carries a drawn mark.
@@ -135,6 +136,11 @@ $unset = array_diff_key( $read, array_flip( $names ) );
 ok( array() === $unset, 'theme.json sets every name that is read' . implode( '', array_map( static fn( $name, $in ) => "\n  $name in $in[0]", array_keys( $unset ), $unset ) ) );
 $unread = array_diff( $custom, array_keys( $read ) );
 ok( array() === $unread, 'every name of settings.custom is read' . ( $unread ? ': not ' . implode( ', ', $unread ) : '' ) );
+$unknown = array();
+foreach ( glob( "$root/styles/{,*/}*.json", GLOB_BRACE ) as $file ) {
+	foreach ( array_diff( custom_names( json_decode( (string) file_get_contents( $file ), true )['settings']['custom'] ?? array() ), $custom ) as $name ) { $unknown[] = basename( $file ) . ": $name"; }
+}
+ok( array() === $unknown, 'a look sets only names of settings.custom that theme.json sets' . ( $unknown ? ', not ' . implode( ', ', $unknown ) : '' ) );
 ok( array() === preg_grep( '/[A-Z]/', array_keys( $set['custom']['color'] ) ), 'colors of settings.custom are spelled as in the variable, so the Styles screen can show which palette color they are' );
 ok( array() === $on_accent, 'text on the accent reads custom--color--accent-fill and custom--color--accent-fill-text' . ( $on_accent ? ', not here:' . "\n  " . implode( "\n  ", $on_accent ) : '' ) );
 ok( array() === $as_ink, 'words, lines and focus rings read the accent itself (blood), not its fill' . ( $as_ink ? ', not here:' . "\n  " . implode( "\n  ", $as_ink ) : '' ) );
