@@ -15,6 +15,9 @@
  * title. The heading styles of theme.json and of the block styles read a name too.
  * The looks in styles/ are not read here, so a look can type the size of a heading.
  *
+ * A stylesheet does not set a name of settings.custom either: it would win over every
+ * look. The lists at :where(:root) lose to WordPress's own and serve stored pages.
+ *
  * Not read: other sizes, spacing and widths (css-shape-names, air-scale and
  * layout-width-system), and the entrance animations, each made for one element.
  *
@@ -114,11 +117,14 @@ foreach ( $files as $file ) {
 		if ( preg_match( '/^--(?!wp--)/', $prop ) && 'color' !== typed_kind( $prop, $value ) ) { $own[ $prop ] = $value; } // A name of a stylesheet counts as its value.
 	}
 }
-$read = 0; $typed = array(); $used = array_fill( 0, count( ALLOWED ), array() );
+$read = 0; $set = array(); $typed = array(); $used = array_fill( 0, count( ALLOWED ), array() );
 foreach ( $all as $file => $list ) {
 	foreach ( $list as list( $place, $prop, $value ) ) {
 		++$read;
-		if ( ':where(:root)' === $place && str_starts_with( $prop, '--wp--custom--' ) ) { continue; } // For stored pages: css-shape-names holds these values.
+		if ( str_starts_with( $prop, '--wp--custom--' ) ) {
+			if ( ':where(:root)' !== $place ) { $set[] = substr( $file, strlen( $root ) + 1 ) . " $place { $prop: $value }"; } // The lists at :where(:root) are for stored pages: css-shape-names holds their values.
+			continue;
+		}
 		$known = (string) preg_replace_callback( '/var\(\s*(--[\w-]+)\s*(?:,(?:[^()]|(\((?:[^()]|(?2))*\)))*)?\)/', static fn( $m ) => $own[ $m[1] ] ?? $m[0], $value );
 		$kind  = typed_kind( $prop, $value ) ?: typed_kind( $prop, $known );
 		if ( '' === $kind || ( 'size' === $kind && ! is_title( $place, $fonts ) ) ) { continue; }
@@ -134,6 +140,9 @@ foreach ( array( 'font', 'capitals', 'line', 'corner', 'weight', 'shadow', 'colo
 	$bad = $typed[ $kind ] ?? array();
 	ok( ! $bad, "no stylesheet types a value of the kind $kind" . ( $bad ? ', not here:' . "\n  " . implode( "\n  ", $bad ) : '' ) );
 }
+$system = preg_grep( '/^assets\/css\/components-17-dark-figures\.css @media \(forced-colors: active\) .*--accent-fill(-text)?: Canvas(Text)? }$/', $set );
+$bad    = array_diff( $set, $system );
+ok( 2 === count( $system ) && ! $bad, 'no stylesheet sets a name of settings.custom, only the two accent names of a drawing in forced colors, to a system color' . ( $bad ? ', not here (set the value in theme.json or in a look):' . "\n  " . implode( "\n  ", $bad ) : '' ) );
 foreach ( ALLOWED as $i => list( $kind, $where, $count, $why ) ) {
 	ok( count( $used[ $i ] ) === $count, "$count typed ($kind): $why" . ( count( $used[ $i ] ) === $count ? '' : ', but ' . count( $used[ $i ] ) . " match $where:\n  " . implode( "\n  ", $used[ $i ] ) ) );
 }
