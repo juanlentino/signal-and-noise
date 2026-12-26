@@ -181,7 +181,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	padding: 0.45rem 0 0.45rem 1.4rem;
 	font-size: 0.95rem;
 	line-height: var(--wp--custom--line-height--snug);
-	max-width: var(--wp--custom--measure--full); /* not a track: at 0.95rem this is 730px, inside the 760px reading track; the 72ch prose tier would narrow these lines for no reason */
+	max-width: var(--wp--custom--measure--full); /* not a track: a line of a list may be longer than a line of prose */
 	color: var(--wp--preset--color--bone);
 }
 /* Once the frame is wide, each entry's bullets set in two columns: the
@@ -285,7 +285,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	line-height: 1.5;
 	letter-spacing: 0;
 	text-transform: none;
-	max-width: var(--wp--custom--measure--full); /* not a track: at 1rem this is 768px, the 760px reading track; the 72ch prose tier would narrow these lines for no reason */
+	max-width: var(--wp--custom--measure--full); /* not a track: a short line may be longer than a line of prose */
 	margin: 0;
 }
 .sn-resume-pub-title a {
