@@ -12,7 +12,9 @@
  * What this pins, over every stylesheet under assets/css (blocks/ included):
  *
  *   1. Every var(--wp--custom--air--*) and --wp--custom--font-size--* names a token
- *      that exists. A typo'd var resolves to nothing and the property silently drops.
+ *      that exists, and every token is read. A typo'd var resolves to nothing and the
+ *      property silently drops. Read here as well: the block sheets under blocks/, the
+ *      templates, parts and patterns, theme.json and the looks.
  *   2. No clamp() re-types a token's value. Writing the literal back is how the
  *      scale erodes: it renders the same today and drifts the day the token moves.
  *   3. Every other clamp(rem, vw, rem) carries a `/* not a step: <reason> *\/`
@@ -20,7 +22,8 @@
  *      how far it would move.
  *   4. Font-size clamps keep max <= 2.5x min, in CSS and in theme.json. Beyond
  *      that, text driven by vw stops honouring browser zoom (WCAG 1.4.4; the
- *      modern-web-guidance fluid-scaling guide states the same bound).
+ *      modern-web-guidance fluid-scaling guide states the same bound). The sizes
+ *      that a look sets are held to it too.
  *
  * Comments are stripped across the WHOLE file before any match. Several
  * stylesheets quote old clamp values inside multi-line comments, and a
@@ -81,13 +84,22 @@ foreach ( $type as $k => $v ) {
 		$token_vals[ implode( '|', $c ) ] = '--wp--custom--font-size--' . kebab( $k );
 	}
 }
-foreach ( (array) ( $custom['fontSize'] ?? array() ) as $k => $v ) {
-	$c = as_clamp( (string) $v );
-	if ( $c && ! str_starts_with( $k, 'page' ) ) {
-		ok( $c[2] <= 2.5 * $c[0], sprintf( 'fontSize.%s keeps max within 2.5x min (%.2fx)', $k, $c[2] / $c[0] ) );
+$looks = glob( $root . '/styles/*.json' );
+$names = array(); // File name => the names it sets.
+foreach ( array_merge( array( $root . '/theme.json' ), $looks ) as $file ) {
+	$set  = json_decode( (string) file_get_contents( $file ), true )['settings']['custom'] ?? array();
+	$name = basename( $file );
+	$names[ $name ] = array();
+	foreach ( array( 'air', 'fontSize' ) as $group ) {
+		foreach ( array_keys( $set[ $group ] ?? array() ) as $k ) { $names[ $name ][] = '--wp--custom--' . kebab( $group ) . '--' . kebab( $k ); }
+	}
+	foreach ( $set['fontSize'] ?? array() as $k => $v ) {
+		$c = as_clamp( (string) $v );
+		if ( $c && ( 'theme.json' !== $name || ! str_starts_with( $k, 'page' ) ) ) {
+			ok( $c[2] <= 2.5 * $c[0], sprintf( '%s: fontSize.%s keeps max within 2.5x min (%.2fx)', $name, $k, $c[2] / $c[0] ) );
+		}
 	}
 }
-$known_vars = array_merge( array_values( $token_vals ), array_map( static fn( $k ) => '--wp--custom--font-size--' . kebab( $k ), array_keys( (array) ( $custom['fontSize'] ?? array() ) ) ) );
 
 echo "\nGroup 2: every stylesheet, comments stripped across the whole file\n";
 $files = glob( $root . '/assets/css/{,blocks/}*.css', GLOB_BRACE );
@@ -116,15 +128,6 @@ foreach ( $files as $file ) {
 	// The names set for a stored page hold values, not uses (css-shape-names).
 	$code = (string) preg_replace_callback( '/^:where\(:root\) \{[^}]*\}/m', static fn( $m ) => preg_replace( '/[^\n]/', ' ', $m[0] ), $code );
 
-	if ( preg_match_all( '/var\((--wp--custom--(?:air--[a-z-]+|font-size--[a-z-]+))\)/', $code, $vm ) ) {
-		foreach ( $vm[1] as $v ) {
-			++$uses;
-			if ( ! in_array( $v, $known_vars, true ) ) {
-				$bad_var[] = "$name: $v";
-			}
-		}
-	}
-
 	if ( preg_match_all( '/clamp\(\s*[0-9.]+rem\s*,\s*[0-9.]+vw\s*,\s*[0-9.]+rem\s*\)/', $code, $cm, PREG_OFFSET_CAPTURE ) ) {
 		foreach ( $cm[0] as $hit ) {
 			++$clamps;
@@ -150,16 +153,31 @@ foreach ( $files as $file ) {
 		}
 	}
 }
+$read = array();
+foreach ( array_merge( $files, glob( $root . '/{blocks/*/*.css,templates/*.html,parts/*.html,patterns/*.php,theme.json,styles/blocks/*.json}', GLOB_BRACE ), $looks ) as $file ) {
+	$code = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( $file ) );
+	preg_match_all( '/var\(\s*(--wp--custom--(?:air|font-size)--[\w-]+)/', $code, $m );
+	foreach ( $m[1] as $v ) {
+		++$uses;
+		$read[ $v ] = true;
+		if ( ! in_array( $v, $names['theme.json'], true ) ) { $bad_var[] = substr( $file, strlen( $root ) + 1 ) . ": $v"; }
+	}
+}
+$unread = array();
+foreach ( $names as $file => $list ) {
+	foreach ( $list as $v ) { if ( ! isset( $read[ $v ] ) ) { $unread[] = "$file: $v"; } }
+}
 ok( $uses >= 30, "$uses declarations read a scale token (guard: the migration has consumers)" );
 ok( $clamps > 0, "$clamps literal clamp() one-offs were inspected (guard: the scan saw real CSS)" );
 
 echo "\nGroup 3: the rules\n";
-foreach ( array( 'bad_var' => $bad_var, 'retyped' => $retyped, 'bare' => $bare, 'zoom' => $zoom ) as $k => $list ) {
+foreach ( array( 'bad_var' => $bad_var, 'unread' => $unread, 'retyped' => $retyped, 'bare' => $bare, 'zoom' => $zoom ) as $k => $list ) {
 	foreach ( array_slice( $list, 0, 8 ) as $x ) {
 		echo "   -> [$k] $x\n";
 	}
 }
 ok( empty( $bad_var ), 'every scale var names a token that exists' . ( $bad_var ? ' (' . count( $bad_var ) . ')' : '' ) );
+ok( empty( $unread ), 'every name that theme.json or a look sets is read' . ( $unread ? ' (' . count( $unread ) . ')' : '' ) );
 ok( empty( $retyped ), 'no stylesheet re-types a token\'s value as a literal clamp()' . ( $retyped ? ' (' . count( $retyped ) . ')' : '' ) );
 ok( empty( $bare ), 'every other clamp(rem, vw, rem) says why it is not a step' . ( $bare ? ' (' . count( $bare ) . ')' : '' ) );
 ok( empty( $zoom ), 'every font-size clamp keeps max within 2.5x min, so it still honours browser zoom' . ( $zoom ? ' (' . count( $zoom ) . ')' : '' ) );

@@ -13,8 +13,10 @@
  *   - max(a, b, ...): the largest argument it can resolve, since the computed
  *     size is at least that;
  *   - clamp(MIN, ...): MIN.
+ * The names in settings.custom.fontSize of theme.json and of every look are held to
+ * the same floor, because a stylesheet that reads one shows no size here.
  * WHAT IT CANNOT SEE: em and % sizes (they depend on the parent, so only a
- * rendered page knows), custom-property values, and the `font` shorthand. The
+ * rendered page knows), other custom-property values, and the `font` shorthand. The
  * em-sized footnote marker in article.css is pinned by name below for that
  * reason.
  *
@@ -131,6 +133,13 @@ foreach ( $files as $file ) {
 		}
 	}
 	ok( array() === $hits, $rel . ' has no font-size under 11px' . ( $hits ? ' (line ' . implode( '; line ', $hits ) . ')' : '' ) );
+}
+
+// ── The sizes that theme.json and the looks set by name ───────────────
+foreach ( array_merge( array( $root . '/theme.json' ), glob( $root . '/styles/*.json' ) ) as $file ) {
+	$named = json_decode( (string) file_get_contents( $file ), true )['settings']['custom']['fontSize'] ?? array();
+	$low   = array_filter( $named, static fn( $size ) => null !== tf_min_px( $size ) && tf_min_px( $size ) < FLOOR_PX );
+	ok( array() === $low, basename( $file ) . ': ' . count( $named ) . ' sizes set by name, none under 11px' . ( $low ? ', but ' . json_encode( $low ) : '' ) );
 }
 
 // ── The em-sized footnote marker the scanner cannot resolve ───────────

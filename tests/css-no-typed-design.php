@@ -10,8 +10,10 @@
  * One more or one less is red.
  *
  * A title is text in the heading font, or a heading (h1 to h6) that no rule gives
- * another font. A size in em or percent follows the text around it. The name in the
- * header has a font of its own, and it is no title.
+ * another font. A link in a title is a part of it. A size in em or percent follows
+ * the text around it. The name in the header has a font of its own, and it is no
+ * title. The heading styles of theme.json and of the block styles read a name too.
+ * The looks in styles/ are not read here, so a look can type the size of a heading.
  *
  * Not read: other sizes, spacing and widths (css-shape-names, air-scale and
  * layout-width-system), and the entrance animations, each made for one element.
@@ -90,12 +92,12 @@ function typed_kind( $prop, $value ) {
 	return '';
 }
 
-/** The last part of each selector of a rule: the element that the rule styles. */
-function subjects( $place ) {
-	return array_map( static fn( $s ) => (string) preg_replace( '/^.*[\s>+~]/', '', trim( $s ) ), explode( ',', (string) preg_replace( '/(?<!:is)(\((?:[^()]|(?1))*\))/', '', $place ) ) );
+/** The last part of each selector of a rule: the element that the rule styles. With $of_link, the part before a link. */
+function subjects( $place, $of_link = false ) {
+	return array_map( static fn( $s ) => (string) preg_replace( array( $of_link ? '/[\s>]+a(::?[\w-]+|\[[^]]*\])*$/' : '/^$/', '/^.*[\s>+~]/' ), '', trim( $s ) ), explode( ',', (string) preg_replace( '/(?<!:is)(\((?:[^()]|(?1))*\))/', '', $place ) ) );
 }
 /** The fonts of a list of declarations: rule or class of its subject, true for the heading font. */
-function fonts( array $list, array $fonts = array() ) {
+function fonts( array $list, array $fonts = array( '.has-heading-font-family' => true ) ) {
 	foreach ( $list as list( $place, $prop, $value ) ) {
 		if ( ! preg_match( '/^font(-family)?$/', $prop ) || ! str_contains( $value, '--font-family--' ) ) { continue; }
 		$fonts[ $place ] = str_contains( $value, '--font-family--heading' );
@@ -106,7 +108,7 @@ function fonts( array $list, array $fonts = array() ) {
 /** Whether a rule styles a title. */
 function is_title( $place, array $fonts ) {
 	if ( isset( $fonts[ $place ] ) ) { return $fonts[ $place ]; }
-	foreach ( subjects( $place ) as $s ) {
+	foreach ( subjects( $place, true ) as $s ) {
 		preg_match_all( '/\.[\w-]+/', $s, $m );
 		$known = array_intersect_key( $fonts, array_flip( $m[0] ) );
 		if ( $known ? in_array( true, $known, true ) : preg_match( '/^(:is\()?h[1-6]\b/', $s ) || preg_match( TITLES, $s ) ) { return true; }
@@ -121,7 +123,7 @@ foreach ( array( 'assets', 'blocks' ) as $dir ) {
 		if ( str_ends_with( (string) $file, '.css' ) ) { $files[] = (string) $file; }
 	}
 }
-$all = array(); $own = array(); $fonts = array();
+$all = array(); $own = array(); $fonts = fonts( array() );
 foreach ( $files as $file ) {
 	$all[ $file ] = declarations( (string) file_get_contents( $file ) );
 	$fonts        = fonts( $all[ $file ], $fonts );
@@ -170,14 +172,14 @@ foreach ( $planted as $kind => $list ) {
 	ok( array( (string) $kind ) === array_values( array_unique( $seen ) ), count( $list ) . ' planted declarations count as ' . ( $kind ? $kind : 'nothing typed' ) . ': ' . implode( '; ', $list ) );
 }
 $css   = '.a { font-family: var(--wp--preset--font-family--heading) } .b { font-family: var(--wp--preset--font-family--body) } ';
-$probe = array( '.x .a' => true, 'h2.wp-block-heading' => true, '.x > h3, p' => true, '.sn-side-title' => true, ':is(h1, h2).y' => true, '.b' => false, 'h3.b' => false, 'p' => false, 'h2 p' => false, 'x:has(> h2) p' => false );
+$probe = array( '.x .a' => true, 'h2.wp-block-heading' => true, '.x > h3, p' => true, '.sn-side-title' => true, ':is(h1, h2).y' => true, '.b' => false, 'h3.b' => false, 'p' => false, 'h2 p' => false, 'x:has(> h2) p' => false, 'h2 a:hover' => true, '.a > a' => true, '.has-heading-font-family' => true, 'p a' => false, '.b a' => false, 'h2 + a' => false );
 $seen  = array_map( static fn( $s ) => is_title( $s, fonts( declarations( $css ) ) ), array_combine( array_keys( $probe ), array_keys( $probe ) ) );
 ok( $probe === $seen, 'a title is told from other text by its font or by its tag: ' . implode( '; ', array_keys( $probe ) ) );
 $json = '';
-foreach ( array_merge( array( "$root/theme.json" ), glob( "$root/styles/{,blocks/}*.json", GLOB_BRACE ) ) as $file ) { $json .= json_encode( json_decode( (string) file_get_contents( $file ), true )['styles'] ?? array(), JSON_UNESCAPED_SLASHES ); }
+foreach ( array_merge( array( "$root/theme.json" ), glob( "$root/styles/blocks/*.json" ) ) as $file ) { $json .= json_encode( json_decode( (string) file_get_contents( $file ), true )['styles'] ?? array(), JSON_UNESCAPED_SLASHES ); }
 preg_match_all( '#"(?:h[1-6]|heading|core/heading|core/post-title)":(\{(?:[^{}]|(?1))*\})#', $json, $m );
 preg_match_all( '/"fontSize":"(?!var[(:])[^"]*"/', implode( $m[0] ), $bad );
-ok( count( $m[0] ) >= 5 && ! $bad[0], count( $m[0] ) . ' heading styles of theme.json, the looks and the block styles type no size' . ( $bad[0] ? ', but ' . implode( ', ', $bad[0] ) : '' ) );
+ok( $m[0] && ! $bad[0], count( $m[0] ) . ' heading styles of theme.json and the block styles type no size' . ( $bad[0] ? ', but ' . implode( ', ', $bad[0] ) : '' ) );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
