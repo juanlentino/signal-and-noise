@@ -5,8 +5,8 @@ require_once __DIR__ . '/lib/components-source.php'; // the component layer, joi
  * the owner approved the rendered mockups.
  *
  *   1. House glyphs: arrows and the numero sign come from small generated
- *      fonts (tools/build-house-glyphs.py) declared as extra faces of DM Mono
- *      and Bebas with a unicode-range, instead of falling back to Courier New.
+ *      fonts (tools/build-house-glyphs.py) declared as extra faces, with a
+ *      unicode-range, of a font that lacks them (today DM Mono and Bebas).
  *   2. Section numerals on notes with three or more sections, and in the TOC.
  *   3. Prose list markers: rust 01. and en rules for plain lists in notes.
  *   5. Print running head and folio, plus orphans and widows.
@@ -86,33 +86,36 @@ function woff_cmap( $file ) {
 }
 
 echo "Group 1: house glyphs\n";
-$arrows = array( 0x2190, 0x2191, 0x2192, 0x2193, 0x2196, 0x2197, 0x2198, 0x2199 );
-foreach ( array( 300, 400, 500 ) as $w ) {
-	$got = woff_cmap( "$root/assets/fonts/sn-glyphs-dm-mono-$w.woff" );
-	ok( array() === array_diff( array_merge( $arrows, array( 0x2116 ) ), $got ), "DM Mono $w: all eight arrows and the numero sign have glyphs (" . count( $got ) . ' mapped)' );
-	ok( ! in_array( ord( 'A' ), $got, true ), "DM Mono $w: nothing else, so it can never stand in for a letter" );
-}
-$bebas = woff_cmap( "$root/assets/fonts/sn-glyphs-bebas.woff" );
-ok( array() === array_diff( array( 0x2190, 0x2192, 0x2196, 0x2197, 0x2198, 0x2199 ), $bebas ), 'Bebas: the six arrows it lacks' );
-ok( ! in_array( 0x2191, $bebas, true ) && ! in_array( 0x2193, $bebas, true ), 'Bebas: its own up and down arrows are left alone' );
-
-$theme = json_decode( (string) file_get_contents( "$root/theme.json" ), true );
+// A glyph file belongs to a font that has no arrows or no numero sign. A font with its own needs none.
 $faces = array();
-foreach ( $theme['settings']['typography']['fontFamilies'] as $fam ) {
-	foreach ( $fam['fontFace'] ?? array() as $i => $f ) {
-		$faces[] = array( 'family' => $fam['slug'], 'i' => $i ) + $f;
+foreach ( array_merge( array( "$root/theme.json" ), glob( "$root/styles/*.json" ) ) as $file ) {
+	foreach ( json_decode( (string) file_get_contents( $file ), true )['settings']['typography']['fontFamilies'] ?? array() as $fam ) {
+		foreach ( $fam['fontFace'] ?? array() as $i => $f ) {
+			$faces[] = array( 'family' => basename( $file ) . ' ' . $fam['slug'], 'i' => $i, 'file' => basename( (string) ( (array) $f['src'] )[0] ) ) + $f;
+		}
 	}
 }
-$glyph_faces = array_values( array_filter( $faces, static fn( $f ) => false !== strpos( implode( ' ', (array) $f['src'] ), 'sn-glyphs-' ) ) );
-ok( 4 === count( $glyph_faces ), 'theme.json declares the four glyph faces' );
-foreach ( $glyph_faces as $f ) {
-	$name = basename( (string) $f['src'][0] );
-	ok( isset( $f['unicodeRange'] ) && false !== strpos( $f['unicodeRange'], 'U+2190' ), "$name is limited by unicodeRange to the glyphs it carries" );
-	$main = array_filter( $faces, static fn( $g ) => $g['family'] === $f['family'] && false === strpos( implode( ' ', (array) $g['src'] ), 'sn-glyphs-' ) && ( $g['fontWeight'] ?? '' ) === ( $f['fontWeight'] ?? '' ) );
-	ok( array() !== $main && max( array_column( $main, 'i' ) ) < $f['i'], "$name is declared after its family's main face (the last declared face is checked first)" );
+$is_glyphs = static fn( $f ) => str_starts_with( $f['file'], 'sn-glyphs-' );
+foreach ( array_filter( $faces, $is_glyphs ) as $f ) {
+	$name  = "{$f['family']}: {$f['file']}";
+	$range = array();
+	preg_match_all( '/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/i', $f['unicodeRange'] ?? '', $m, PREG_SET_ORDER );
+	foreach ( $m as $r ) { $range = array_merge( $range, range( hexdec( $r[1] ), hexdec( $r[2] ?? $r[1] ) ) ); }
+	$got = woff_cmap( "$root/assets/fonts/{$f['file']}" );
+	sort( $range ); sort( $got );
+	ok( $range && $range === $got, "$name has a unicodeRange, and it lists the glyphs of the file (" . count( $got ) . ')' );
+	ok( array() === array_diff( $got, range( 0x2190, 0x2193 ), range( 0x2196, 0x2199 ), array( 0x2116 ) ), "$name has arrows and the numero sign only, so it can never stand in for a letter" );
+	$main = array_filter( $faces, static fn( $g ) => $g['family'] === $f['family'] && ! $is_glyphs( $g ) && ( $g['fontWeight'] ?? '' ) === ( $f['fontWeight'] ?? '' ) );
+	ok( array() !== $main && max( array_column( $main, 'i' ) ) < $f['i'], "$name has the weight of a main face of its row and is declared after it (the last declared face is checked first)" );
 }
 ok( 2 === substr_count( (string) file_get_contents( "$root/blocks/pillar-essays/render.php" ), 'aria-hidden="true">&#8470; ' ), 'the numero sign stays in the markup: the font draws it, nothing inside a signed region changes' );
-ok( is_file( "$root/tools/build-house-glyphs.py" ), 'the generator is in the repo, so the fonts can be rebuilt' );
+// The generator lists the fonts it draws for: such a font, as heading or body, brings its glyph file along.
+$drawn = preg_match_all( "/\('([\w-]+\.woff2)', '(sn-glyphs-[\w-]+\.woff)'/", (string) file_get_contents( "$root/tools/build-house-glyphs.py" ), $m ) ? array_combine( $m[1], $m[2] ) : array();
+ok( array() !== $drawn, 'the generator is in the repo, so the fonts can be rebuilt (' . count( $drawn ) . ')' );
+foreach ( $faces as $f ) {
+	if ( ! isset( $drawn[ $f['file'] ] ) || ! preg_match( '/ (heading|body)$/', $f['family'] ) ) { continue; }
+	ok( (bool) array_filter( $faces, static fn( $g ) => $g['family'] === $f['family'] && $g['file'] === $drawn[ $f['file'] ] ), "{$f['family']}: {$f['file']} lacks arrows, so {$drawn[ $f['file'] ]} is in the same row" );
+}
 
 echo "\nGroup 2: section numerals\n";
 $article = $css( 'article.css' );
