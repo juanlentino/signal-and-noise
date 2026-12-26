@@ -5,8 +5,8 @@
  * reads a name that theme.json sets. css-no-typed-design holds the stylesheets.
  *
  * Read are the attributes of blocks, and every property that stands with its value in
- * markup, in a drawing or in a string. Not read: comments, widths and places, a font
- * size without a unit in a drawing, how long a script waits or el.animate() runs, a color
+ * markup, in a drawing or in a string. Not read: comments, widths (layout-width-system
+ * has those of a layout) and places, a font size without a unit in a drawing, how long a script waits or el.animate() runs, a color
  * word that code picks from two, and the one-word name of a font in text that does not say
  * "font" or "typography" shortly before it.
  * ALLOWED lists what stays typed, how often, and why. One more or one less is red.
@@ -125,25 +125,7 @@ foreach ( ALLOWED as $i => list( $kind, $where, $count, $why ) ) {
 	ok( count( $used[ $i ] ) === $count, "$count typed ($kind): $why" . ( count( $used[ $i ] ) === $count ? '' : ', but ' . count( $used[ $i ] ) . " match $where:\n  " . implode( "\n  ", $used[ $i ] ) ) );
 }
 
-/** The same value as a declaration and as an attribute of a block. */
-$planted = array(
-	'color'    => array( 'color:#123', '{"color":{"text":"rgb(1 2 3)"}}' ),
-	'font'     => array( 'font-family:Georgia', '{"typography":{"fontFamily":"Georgia"}}' ),
-	'size'     => array( 'font-size:13px', '{"typography":{"fontSize":"13px"}}' ),
-	'capitals' => array( 'text-transform:uppercase', '{"typography":{"textTransform":"uppercase"}}' ),
-	'weight'   => array( 'font-weight:700', '{"typography":{"fontWeight":"700"}}' ),
-	'line'     => array( 'border-top:1px solid', '{"border":{"width":"1px"}}' ),
-	'corner'   => array( 'border-radius:4px', '{"border":{"radius":"4px"}}' ),
-	'shadow'   => array( 'box-shadow:0 1px 3px var(--x)', '{"shadow":"0 1px 3px var(--x)"}' ),
-	'time'     => array( 'transition:color 0.2s', '{"transition":"color 0.2s"}' ),
-	''         => array( 'transition:color var(--x);color:var(--x);font-family:var(--y);font-size:0.9em;border:0 solid;box-shadow:none', '{"border":{"width":"var(--x)","radius":"var(--y)"},"color":{"text":"var:preset|color|bone"},"typography":{"fontWeight":"var(--z)"},"layout":{"width":"55%"}}' ),
-);
-$written = array(
-	'html' => array( '<p style="%1$s">x</p>', '<!-- wp:group {"style":%2$s} -->', '<!-- wp:post-date {"textColor":"white","style":%2$s} /-->' ),
-	'php'  => array( '<?php echo \'<p style="\' . $a . \';%1$s">x</p>\';', '<?php $a = "%1$s";', '<?php ?><!-- wp:group {"style":%2$s} -->', '<?php $a = \'<!-- wp:group {"style":%2$s} -->\';' ),
-	'json' => array( '{"example":{"attributes":{"style":%2$s}}}', '{"attributes":{"style":{"type":"object","default":%2$s}}}' ),
-	'js'   => array( 'el.style.cssText = \'%1$s\';', 'x = { style: %2$s };', "/* it's */ el.innerHTML = '<p style=\"%1\$s\">';" ),
-);
+require __DIR__ . '/lib/typed-design-cases.php';
 foreach ( $written as $ext => $shapes ) {
 	$wrong = array();
 	foreach ( $planted as $kind => $two ) {
@@ -155,9 +137,11 @@ foreach ( $written as $ext => $shapes ) {
 	}
 	ok( ! $wrong, count( $shapes ) . " ways to write each kind in a .$ext file are seen, and names are not" . ( $wrong ? ', not here:' . "\n  " . implode( "\n  ", $wrong ) : '' ) );
 }
-$alone = array( 'color' => array( 'html' => '<path fill="red">', 'json' => '{"example":{"attributes":{"customGradient":"linear-gradient(90deg,red,tan)"}}}', 'js' => "x = on ? '#fff' : '';", 'php' => '<?php $a = array( "borderColor" => "#abcdef" );' ), 'weight' => array( 'php' => '<?php $a = array( "font-weight" => 700 );', 'html' => '<!-- wp:group {"style":{"typography":{"fontWeight":700}}} -->', 'js' => 'x.style.fontWeight = 700;' ), 'line' => array( 'html' => '<path stroke-width="2">', 'php' => '<?php $a = array( "border" => array( "width" => "1px" ) );', 'js' => "x.style.borderWidth = '2px';" ), 'font' => array( 'php' => '<?php $a = "Fonts: Inter";', 'html' => '<p>Set in DM Mono</p>', 'js' => "load( 'a/b.woff2' );" ), '' => array( 'js' => "// color: #fff\n/* font-weight: 700 */ go( '/#top', '&#8599;' );", 'php' => "<?php /* color: #fff */ // border: 1px\n# x\n\$a = '&#8470; Inter';", 'html' => '<a href="#add-to">x</a>', 'json' => '{"description":"A font for International, DM Monograph"}' ) );
 $wrong = array();
-foreach ( $alone as $kind => $texts ) { foreach ( $texts as $ext => $text ) { if ( array_filter( array( $kind ) ) !== array_unique( array_column( typed_in( $ext, $text, font_names( array( array( 'name' => 'Inter' ), array( 'name' => 'DM Mono' ), array( 'slug' => 'x' ) ) ) ), 0 ) ) ) { $wrong[] = $text; } } }
+$fonts = font_names( array( array( 'name' => 'Inter' ), array( 'name' => 'DM Mono' ), array( 'slug' => 'x' ) ) );
+foreach ( $alone as list( $kind, $ext, $text ) ) {
+	if ( array_filter( array( $kind ) ) !== array_unique( array_column( typed_in( $ext, $text, $fonts ), 0 ) ) ) { $wrong[] = $text; }
+}
 ok( ! $wrong, 'values in a drawing, in a list of settings and in a script are seen, and comments, places, characters, an ordinary word and a longer word are not' . ( $wrong ? ', not here: ' . implode( '; ', $wrong ) : '' ) );
 ok( '(?!)' === font_names( array( array( 'slug' => 'x' ) ) ), 'font rows without a name look for nothing' );
 
