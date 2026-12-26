@@ -28,7 +28,9 @@ in `settings.typography.fontSizes`.
 | Fonts | `settings.typography.fontFamilies` | `heading`: titles, menu, buttons. `body`: all other text |
 | Capitals and weight | `text-case`, `font-weight` | `label` and `heading` set the letter case, `heading` and `medium` the weight |
 | Labels | `fontSize.micro`, the presets `eyebrow` and `eyebrow-lg`, `letterSpacing.label`, `letterSpacing.labelWide`, `letterSpacing.wide` | size and letter spacing of small labels. `wide` also spaces the menu and the buttons |
-| Titles | the other names in `fontSize`, the presets `display-sm`, `display-md`, `display-lg`, and `medium` to `xxx-large` | one name for each kind of title: `displayXxl` home, `sideTitle` and `pageHeadline` pages, `display-lg` a note or a plain page, `rowTitle` and its variants lists, `resume...` the resume, `menuItem` the open menu |
+| Titles | the other names in `fontSize`, the presets `display-sm`, `display-md`, `display-lg`, and `large`, `x-large`, `xx-large`, `xxx-large` | one name for each kind of title: `displayXxl` home, `sideTitle` and `pageHeadline` pages, `display-lg` a note or a plain page, `rowTitle` and its variants lists, `resume...` the resume, `menuItem` the open menu. `large` to `xxx-large`: headings h4 to h1 with no size of their own |
+| Letter spacing of titles | `letterSpacing.displayTight`, `letterSpacing.tight`, `letterSpacing.snug`, `letterSpacing.title`, `letterSpacing.titleWide` | in this order: the home title; h1 and the titles of Notes and Provenance; h2 and the titles of other pages; titles in lists; section titles, the resume, the latest notes on the home page and the links from note to note |
+| Buttons and default text | the preset `medium` | buttons, the search field of the 404 page, the link to the next essay, and text with no size of its own |
 | Running text | the presets `prose`, `prose-lg`, `reading`, `caption`, `nav`, `small` | text of pages, notes and lists. `nav` is the menu |
 | Line height | `lineHeight` | `tight` to `titleSmall` titles, `normal`, `snug`, `loose` text |
 | Lines | `line.thin`, `line.medium`, `line.thick` | borders and rules |
@@ -44,8 +46,15 @@ in `settings.typography.fontSizes`.
 ## Order of work
 
 1. Put new font files in `assets/fonts/` and name them in the `fontFace` of their
-   row in `fontFamilies`. If `heading` gets another font, the font of the name in
-   the header (`fontFamily.brand`) needs a row of its own with its file.
+   row in `fontFamilies`, in `theme.json` or in the look. If `heading` gets
+   another font, the font of the name in the header (`fontFamily.brand`) needs a
+   row of its own with its file. Take out the files that no list names any more
+   (`assets/brand/og-image.html`, the source of a share image, reads two of DM Mono).
+   The `sn-glyphs-` files draw arrows and the numero sign for a font without them.
+   A font that has them needs none: take these files out too. For any other font,
+   name them after the main files of its row, each with its `unicodeRange` and the
+   weight of a main file. `tools/build-house-glyphs.py` draws them for a new font
+   once its list `FACES` names it.
 2. Set the colors, light and dark. Write the light ones in the look that the
    site uses too: its palette replaces the one of `theme.json`.
 3. Set capitals, weight, lines, corners, shadows, focus ring, motion.
@@ -54,7 +63,7 @@ in `settings.typography.fontSizes`.
 5. Change the arrangement in the templates, if you want another one.
 6. Bring three files up to date. `tests/look-of-today.php` holds today's values
    and says so when it is red. `tests/fluid-type-presets.php` holds the sizes
-   that grow with the screen; a red line prints the new value.
+   that grow with the screen. A red line in them prints the new value.
    `docs/ACCESSIBILITY.md` has the contrast tables; its suite prints the new
    ones, ready to paste.
 7. After the update, choose the look again on the site (see the limits).
@@ -96,10 +105,16 @@ node --test tests/js/*.test.cjs   # the scripts
 - **A line** is one number with its unit, `2px` or `0.1rem`. For no line, write `0px`.
 - **The focus ring** is in px, 2px or more.
 - **A label size** is 11px or more, in px or rem. From 14px a preset has no
-  `"fluid": false`. A size that can go lower has its floor in `clamp()`:
+  `"fluid": false`, except `reading`. A size that can go lower has its floor in `clamp()`:
   `clamp(11px, 0.6rem, 14px)`.
 - **A title size in `clamp()`** has both ends in rem or both in px, and the
   largest is at most 2.5 times the smallest, so the zoom of the browser works.
+- **`display-sm`, `display-md` and `display-lg`** are a `size` with `fluid`, where
+  `max` is the size. For one size on every screen, write it in `min` too.
+- **A step of `air`** is `clamp()` in rem, vw, rem. For a fixed step, repeat the
+  value: `clamp(3rem, 0vw, 3rem)`. When a stylesheet has the same `clamp()` for one
+  place, `tests/air-scale.php` names it: choose a value that differs.
+- **`pageTrack`** ends at the `wideSize` of `settings.layout` on a large screen.
 - **A wider heading font** makes titles run over more lines and the menu longer.
   Lower the title sizes, on the home page `fontSize.displayXxl` and
   `fontSize.displayXxlPhone`. From 900px the menu shares one row with the name: lower
