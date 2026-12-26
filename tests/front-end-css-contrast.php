@@ -540,6 +540,8 @@ foreach ( array(
 }
 $plain = sn_fecc_theme_tokens( $files, true );
 ok( $plain['dark']['--sn-panel'] !== $tokens_all['dark']['--sn-panel'], 'the plain values are measured, not the mixed ones' );
+// A plain color cannot be faint, and the scan lines lie over the text.
+ok( array( 'transparent', 'transparent' ) === array_column( $plain, '--sn-scanline' ), 'the plain scan lines are transparent on both sides' );
 ok( ! in_array( $plain['dark']['--sn-pulse'] ?? '', array( '', 'var(--wp--preset--color--void)' ), true ), 'the plain dark pulse does not have the color of the page' );
 foreach ( $palettes as $id => $p ) {
 	$map = array_merge( $p, $plain['light'], str_ends_with( $id, ' dark' ) ? $plain['dark'] : array() );
