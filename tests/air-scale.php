@@ -157,11 +157,13 @@ foreach ( $files as $file ) {
 $read = array();
 foreach ( array_merge( $files, glob( $root . '/{blocks/*/*.css,templates/*.html,parts/*.html,patterns/*.php,theme.json,styles/blocks/*.json}', GLOB_BRACE ), $looks ) as $file ) {
 	$code = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( $file ) );
-	preg_match_all( '/var\(\s*(--wp--custom--(?:air|font-size|room)--[\w-]+)/', $code, $m );
+	$known = array_merge( $names['theme.json'], in_array( $file, $looks, true ) ? $names[ basename( $file ) ] : array() ); // A look can read a name of its own.
+	preg_match_all( '/var(?:\(\s*--wp--|:)custom(?:--|\|)((?:air|font-size|room)(?:--|\|)[\w-]+)/', $code, $m );
 	foreach ( $m[1] as $v ) {
+		$v = '--wp--custom--' . str_replace( '|', '--', $v );
 		++$uses;
 		$read[ $v ] = true;
-		if ( ! in_array( $v, $names['theme.json'], true ) ) { $bad_var[] = substr( $file, strlen( $root ) + 1 ) . ": $v"; }
+		if ( ! in_array( $v, $known, true ) ) { $bad_var[] = substr( $file, strlen( $root ) + 1 ) . ": $v"; }
 	}
 }
 $unread = array();
