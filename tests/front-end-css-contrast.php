@@ -141,6 +141,9 @@ ok( $dark >= 2 && $looks === 2 * $dark, "theme.json and the looks in styles/ loa
 ok( array() === array_filter( $palettes, static fn( $p ) => count( $p ) < 7 ), 'each side has the seven colors of the palette' );
 ok( $palettes['root light']['void'] !== $palettes['root dark']['void'], 'the two sides differ (guard: the same colors twice would pass without a look at the dark side)' );
 
+/** The condition in front of a color-mix() that a custom property holds. */
+const SN_FECC_MIX = '@supports (color: color-mix(in srgb, red, blue)) ';
+
 // ── surfaces that are NOT the page ground ──────────────────────────────────
 // Each names the RULE THAT PAINTS the ground, never a colour: a colour here
 // would be a second copy of a fact the stylesheet already states, and copies
@@ -172,12 +175,15 @@ $skip_ink = array( 'currentcolor', 'inherit', 'transparent', 'unset', 'initial',
  * the sweep silently stopped measuring the very surfaces this theme's
  * ink-as-chrome bug lived on, and reported a clean run. Caught by mutation:
  * reintroducing the real v12.0.1 defect produced no finding at all.
+ *
+ * With $plain, the values of a browser that does not know color-mix().
  */
-function sn_fecc_theme_tokens( array $files ) {
+function sn_fecc_theme_tokens( array $files, $plain = false ) {
 	$local = array( 'light' => array(), 'dark' => array() );
 	foreach ( $files as $file ) {
 		foreach ( sn_fecc_rules( (string) file_get_contents( $file ) ) as $rule ) {
 			list( $sel, $body ) = $rule;
+			if ( $plain && str_starts_with( $sel, SN_FECC_MIX ) ) { continue; }
 			$is_dark = ( false !== strpos( $sel, 'data-theme="dark"' ) ) || ( false !== strpos( str_replace( ' ', '', $sel ), 'prefers-color-scheme:dark' ) );
 			if ( false === strpos( $sel, ':root' ) && ! $is_dark ) { continue; }
 			foreach ( sn_fecc_decls( $body ) as $p => $v ) {
@@ -481,6 +487,59 @@ foreach ( $tokens_all as $side => $names ) {
 	ok( $share <= 0.1, sprintf( 'the %s --sn-scanline of critical.css has %g%% of the text color (at most 10%%)', $side, 100 * $share ) );
 }
 ok( empty( $nt['contrast'] ), sprintf( 'no focus indicator or state mark falls below 3:1 (%d finding(s))', count( $nt['contrast'] ) ) );
+
+echo "\nGroup: a browser that does not know color-mix()\n";
+/**
+ * Custom properties that hold a color-mix() such a browser is left with. It keeps the value and every rule that reads
+ * it loses its own, so a mix stands under SN_FECC_MIX, after a plain value in the same at-rules and selector.
+ */
+function sn_fecc_bare_mixes( $css ) {
+	$out = array(); $plain = array();
+	foreach ( sn_fecc_rules( $css ) as list( $sel, $body ) ) {
+		$place = str_starts_with( $sel, SN_FECC_MIX ) ? substr( $sel, strlen( SN_FECC_MIX ) ) : $sel;
+		foreach ( sn_fecc_decls( $body ) as $p => $v ) {
+			if ( ! str_starts_with( $p, '--' ) ) { continue; }
+			if ( false === stripos( $v, 'color-mix(' ) ) { $plain[ "$sel $p" ] = 1; } elseif ( $place === $sel || ! isset( $plain[ "$place $p" ] ) ) { $out[] = "$sel { $p }"; }
+		}
+	}
+	return $out;
+}
+$bare = array(); $mixes = 0;
+foreach ( array_merge( glob( $root . '/assets/css/*.css' ), glob( $root . '/blocks/*/*.css' ), array( $root . '/style.css' ) ) as $file ) {
+	$css    = (string) file_get_contents( $file );
+	$mixes += substr_count( $css, SN_FECC_MIX );
+	foreach ( sn_fecc_bare_mixes( $css ) as $one ) { $bare[] = basename( $file ) . " $one"; }
+}
+ok( $mixes > 0 && ! $bare, 'every custom property with a color-mix() has a plain value before it' . ( $bare ? ', not: ' . implode( ' | ', $bare ) : '' ) );
+// A value of a design file cannot stand under a condition. Only a shadow may be mixed: without it, a box has no shadow.
+$bare = array();
+foreach ( array_merge( array( $root . '/theme.json' ), glob( $root . '/styles/*.json' ), glob( $root . '/styles/*/*.json' ) ) as $file ) {
+	$settings = json_decode( (string) file_get_contents( $file ), true )['settings'] ?? array();
+	unset( $settings['custom']['shadow'] );
+	array_walk_recursive( $settings, static function ( $v, $k ) use ( &$bare, $file ) { if ( is_string( $v ) && false !== stripos( $v, 'color-mix(' ) ) { $bare[] = basename( $file ) . " $k"; } } );
+}
+ok( ! $bare, 'no name of theme.json or a look holds a color-mix(), shadows apart' . ( $bare ? ', not: ' . implode( ' | ', $bare ) : '' ) );
+$mix = '--x: color-mix(in srgb, var(--a) 5%, var(--b))';
+foreach ( array(
+	'alone'                                => array( 1, ":root { $mix }" ),
+	'under the condition alone'            => array( 1, SN_FECC_MIX . "{ :root { $mix } }" ),
+	'plain for another selector'           => array( 1, ':root { --x: var(--b) } ' . SN_FECC_MIX . "{ @media screen { :root[data-theme=\"dark\"] { $mix } } }" ),
+	'plain after the mix'                  => array( 1, SN_FECC_MIX . "{ :root { $mix } } :root { --x: var(--b) }" ),
+	'plain and mixed in one rule'          => array( 1, ":root { --x: var(--b); $mix }" ),
+	'plain, then mixed under the condition' => array( 0, '@media screen { :root { --x: var(--b) } } ' . SN_FECC_MIX . "{ @media screen { :root { $mix } } }" ),
+	'a property that is not a custom one'  => array( 0, 'p { border-color: color-mix(in srgb, var(--a) 5%, transparent) }' ),
+) as $what => list( $count, $css ) ) {
+	ok( count( sn_fecc_bare_mixes( $css ) ) === $count, "planted, $what: " . ( $count ? 'caught' : 'accepted' ) );
+}
+$plain = sn_fecc_theme_tokens( $files, true );
+ok( $plain['dark']['--sn-panel'] !== $tokens_all['dark']['--sn-panel'], 'the plain values are measured, not the mixed ones' );
+foreach ( $palettes as $id => $p ) {
+	$map = array_merge( $p, $plain['light'], str_ends_with( $id, ' dark' ) ? $plain['dark'] : array() );
+	foreach ( array( '--sn-panel-ink' => 4.5, '--sn-panel-ink-dim' => 4.5, 'accent-fill' => 3.0, '--sn-panel-edge' => 1.5 ) as $name => $least ) {
+		$r = sn_fecc_ratio( sn_fecc_resolve( $map[ $name ] ?? '', $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
+		ok( $r >= $least, sprintf( '%s without color-mix(): %s on the panel is %.2f:1 (needs %.1f)', $id, $name, $r, $least ) );
+	}
+}
 
 // Controls for the alpha maths, on hand-computable values.
 ok( 0.38 === sn_fecc_alpha( 'color-mix( in srgb, var(--x) 38%, transparent )' ), 'alpha is read from a color-mix() against transparent — this theme\'s idiom for a token at partial alpha' );
