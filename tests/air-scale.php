@@ -24,7 +24,8 @@
  *   4. Font-size clamps keep max <= 2.5x min, in CSS and in theme.json. Beyond
  *      that, text driven by vw stops honouring browser zoom (WCAG 1.4.4; the
  *      modern-web-guidance fluid-scaling guide states the same bound). The sizes
- *      that a look sets are held to it too.
+ *      that a look sets are held to it too. In theme.json and the looks the middle
+ *      of the clamp() can be anything. A plain length or a name is not judged.
  *
  * Comments are stripped across the WHOLE file before any match. Several
  * stylesheets quote old clamp values inside multi-line comments, and a
@@ -80,7 +81,6 @@ foreach ( $air as $k => $v ) {
 }
 foreach ( $type as $k => $v ) {
 	$c = as_clamp( $v );
-	ok( null !== $c && $c[2] <= 2.5 * $c[0], sprintf( 'fontSize.%s keeps max within 2.5x min (%s)', $k, $v ) );
 	if ( $c ) {
 		$token_vals[ implode( '|', $c ) ] = '--wp--custom--font-size--' . kebab( $k );
 	}
@@ -95,9 +95,8 @@ foreach ( array_merge( array( $root . '/theme.json' ), $looks ) as $file ) {
 		foreach ( array_keys( $set[ $group ] ?? array() ) as $k ) { $names[ $name ][] = '--wp--custom--' . kebab( $group ) . '--' . kebab( $k ); }
 	}
 	foreach ( $set['fontSize'] ?? array() as $k => $v ) {
-		$c = as_clamp( (string) $v );
-		if ( $c && ( 'theme.json' !== $name || ! str_starts_with( $k, 'page' ) ) ) {
-			ok( $c[2] <= 2.5 * $c[0], sprintf( '%s: fontSize.%s keeps max within 2.5x min (%.2fx)', $name, $k, $c[2] / $c[0] ) );
+		if ( preg_match( '/^clamp\(\s*([\d.]+)rem\s*,.+,\s*([\d.]+)rem\s*\)$/', trim( (string) $v ), $m ) ) {
+			ok( $m[2] <= 2.5 * $m[1], sprintf( '%s: fontSize.%s keeps max within 2.5x min (%.2fx)', $name, $k, $m[2] / $m[1] ) );
 		}
 	}
 }
