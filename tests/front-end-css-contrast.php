@@ -519,7 +519,7 @@ $bare = array();
 foreach ( array_merge( array( $root . '/theme.json' ), glob( $root . '/styles/*.json' ), glob( $root . '/styles/*/*.json' ) ) as $file ) {
 	$design = json_decode( (string) file_get_contents( $file ), true );
 	unset( $design['settings']['custom']['shadow'] );
-	foreach ( array( 'settings' => '/color-mix\(/i', 'styles' => '/--[\w-]+\s*:[^;}]*color-mix\(/i' ) as $part => $mixed ) {
+	foreach ( array( 'settings' => '/color-mix\(/i', 'styles' => '/--[\w-]+\s*:[^;{}]*color-mix\(/i' ) as $part => $mixed ) {
 		$values = $design[ $part ] ?? array();
 		array_walk_recursive( $values, static function ( $v, $k ) use ( &$bare, $file, $part, $mixed ) { if ( is_string( $v ) && preg_match( $mixed, $v ) ) { $bare[] = basename( $file ) . " $part $k"; } } );
 	}
