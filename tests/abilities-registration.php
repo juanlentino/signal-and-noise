@@ -520,10 +520,10 @@ ha_true( strlen( sn_theme_brand_voice_system() ) > 200, 'the brand voice has sub
 $served = $GLOBALS['__test_global_settings'];
 $GLOBALS['__test_global_settings'] = array(
 	'color'      => array( 'palette' => array( 'theme' => array( array( 'slug' => 'blood', 'color' => '#111111' ) ), 'custom' => array( array( 'slug' => 'blood', 'color' => '#123456' ) ) ) ),
-	'typography' => array( 'fontFamilies' => array( 'theme' => array( array( 'slug' => 'heading', 'name' => 'Besley' ), array( 'slug' => 'body', 'name' => 'Inter' ), array( 'slug' => 'x', 'name' => 'Other' ) ) ) ),
+	'typography' => array( 'fontFamilies' => array( 'theme' => array( array( 'slug' => 'body', 'name' => 'Inter' ), array( 'slug' => 'heading', 'name' => 'Besley' ), array( 'slug' => 'x', 'name' => 'Other' ) ) ) ),
 );
 ha_true( str_contains( sn_theme_brand_voice_system(), '(#123456)' ), 'the brand voice names the accent the site serves, a saved copy included' );
-ha_true( str_contains( sn_theme_brand_voice_system(), '(Besley + Inter)' ), 'the brand voice names the two fonts the site serves' );
+ha_true( str_contains( sn_theme_brand_voice_system(), '(Besley + Inter)' ), 'the brand voice names the two fonts the site serves, the heading font first' );
 $GLOBALS['__test_global_settings'] = $served;
 ha_true( strlen( SN_THEME_NOTES_VOICE_SYSTEM ) > 200, 'notes voice constant has substantive content' );
 
