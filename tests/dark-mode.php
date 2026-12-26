@@ -86,6 +86,9 @@ ok( ! empty( $explicit ), 'the explicit-choice block exists' );
 ok( ! empty( $auto ), 'the prefers-color-scheme block exists' );
 ok( $explicit === $auto,
 	'THE TWO DARK BLOCKS ARE IDENTICAL — a token added to one and forgotten in the other would make the toggle and the OS setting disagree' );
+$mixes = (string) dm_block( $crit, '@supports (color: color-mix(' );
+$mixed = dm_decls( dm_block( $mixes, ':root[data-theme="dark"]' ) );
+ok( $mixed && $mixed === dm_decls( dm_block( $mixes, ':root:not([data-theme="light"])' ) ), 'the two dark blocks with the mixed colors are identical too' );
 
 // ── Every palette slug is redefined; a missed one inherits a LIGHT value ────
 // A half-inverted palette is worse than none: one light token on a dark ground

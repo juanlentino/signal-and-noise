@@ -101,7 +101,7 @@ ok( false === strpos( $rule, 'content' ), '...without content: only the inline r
 ok( 1 === preg_match( '/position:\s*absolute/', $rule ), '...absolutely, so it never moves the hero (the hero is a flex column)' );
 ok( false !== strpos( $rule, 'var(--sn-pulse, var(--wp--preset--color--concrete))' ), '...in its own token, falling back to concrete (light keeps concrete)' );
 preg_match_all( '/:root\\[data-theme="dark"\\]\\s*\\{[^}]*\\}|:root:not\\(\\[data-theme="light"\\]\\)\\s*\\{[^}]*\\}/', $crit, $dark );
-ok( 2 === count( $dark[0] ) && 2 === count( preg_grep( '/--sn-pulse:/', $dark[0] ) ), 'both dark blocks give the pulse a color of its own (tests/front-end-css-contrast.php measures its share)' );
+ok( 4 === count( $dark[0] ) && 4 === count( preg_grep( '/--sn-pulse:/', $dark[0] ) ), 'both dark blocks give the pulse a color of its own, plain and mixed (tests/front-end-css-contrast.php measures its share)' );
 ok( 0 === preg_match( '/(^|\\})\\s*:root\\s*\\{[^}]*--sn-pulse/', $crit ), 'light mode defines no pulse token, so it stays on concrete' );
 ok( 1 === preg_match( '/@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{[^{}]*\.sn-hero::after\s*\{[^}]*animation:\s*sn-pulse-draw[^}]*steps\(/s', $crit ), 'the one-time draw-in is stepped and gated on prefers-reduced-motion: no-preference' );
 ok( 1 === preg_match( '/@keyframes\s+sn-pulse-draw\s*\{[^}]*clip-path/s', $crit ), 'the draw-in animates clip-path only' );

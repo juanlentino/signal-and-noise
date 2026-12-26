@@ -30,7 +30,8 @@
    THE TWO BLOCKS MUST STAY IDENTICAL. One is the explicit choice, one
    is the OS default. Plain CSS gives no way to share them, so
    tests/dark-mode.php asserts they are the same declaration set. Add a
-   token to one, and the suite fails until it is in both.
+   token to one, and the suite fails until it is in both. The same holds
+   for the two dark blocks inside @supports.
    ============================================ */
 
 :root {
@@ -52,13 +53,12 @@
 	   of it. So in dark these become a raised dark surface, not white.
 
 	   Each one is worked out from the ground (void) and the text color (bone)
-	   of its side, so a look that changes the two changes these as well. */
+	   of its side, so a look that changes the two changes these as well. The
+	   mixes stand in the @supports block below. The values here are colors of
+	   the look, for a browser that does not know color-mix(). */
 	--sn-panel: var(--wp--preset--color--bone);
 	--sn-panel-ink: var(--wp--preset--color--void);
-	/* Secondary text ON a panel. Panel ink comes from the panel's own scale,
-	   never from another color of the page palette. Its share of the ink is set
-	   in theme.json: a look with weaker text can raise it, up to 100%. */
-	--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--void) var(--wp--custom--color--panel-quiet-share), var(--wp--preset--color--bone));
+	--sn-panel-ink-dim: var(--wp--preset--color--asphalt);
 	--sn-panel-edge: var(--wp--preset--color--void);
 	--sn-panel-shadow: var(--wp--preset--color--void);
 
@@ -74,7 +74,7 @@
 	   black page are nothing at all, so dark mode would have quietly dropped
 	   the second of the theme's two textures — the same way the grain would
 	   have gone had its blend mode not flipped. */
-	--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 4%, transparent);
+	--sn-scanline: transparent;
 
 	/* Page chrome: the fixed header's footprint (--sn-chrome-top, the body
 	   offset: header plus a gap) and the fixed utility bar's (--sn-chrome-
@@ -110,16 +110,16 @@
 @media screen {
 	:root[data-theme="dark"] {
 		color-scheme: dark;
-		--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 5%, transparent);
-		--sn-panel: color-mix(in srgb, var(--wp--preset--color--bone) 4.9%, var(--wp--preset--color--void));
+		--sn-scanline: transparent;
+		--sn-panel: var(--wp--preset--color--void);
 		--sn-panel-ink: var(--wp--preset--color--bone);
-		--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--bone) var(--wp--custom--color--panel-quiet-share-dark), var(--wp--preset--color--void));
-		--sn-panel-edge: color-mix(in srgb, var(--wp--preset--color--bone) 19.6%, var(--wp--preset--color--void));
+		--sn-panel-ink-dim: var(--wp--preset--color--rust);
+		--sn-panel-edge: var(--wp--preset--color--concrete);
 		--sn-panel-shadow: #000000;
 		--wp--preset--color--void: var(--wp--custom--color--dark--void);
 		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
 		--wp--preset--color--concrete: var(--wp--custom--color--dark--concrete);
-		--sn-pulse: color-mix(in srgb, var(--wp--preset--color--bone) 31%, var(--wp--preset--color--void));
+		--sn-pulse: var(--wp--preset--color--concrete);
 		--wp--preset--color--rust: var(--wp--custom--color--dark--rust);
 		--wp--preset--color--bone: var(--wp--custom--color--dark--bone);
 		--wp--preset--color--blood: var(--wp--custom--color--dark--blood);
@@ -131,22 +131,52 @@
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme="light"]) {
 		color-scheme: dark;
-		--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 5%, transparent);
-		--sn-panel: color-mix(in srgb, var(--wp--preset--color--bone) 4.9%, var(--wp--preset--color--void));
+		--sn-scanline: transparent;
+		--sn-panel: var(--wp--preset--color--void);
 		--sn-panel-ink: var(--wp--preset--color--bone);
-		--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--bone) var(--wp--custom--color--panel-quiet-share-dark), var(--wp--preset--color--void));
-		--sn-panel-edge: color-mix(in srgb, var(--wp--preset--color--bone) 19.6%, var(--wp--preset--color--void));
+		--sn-panel-ink-dim: var(--wp--preset--color--rust);
+		--sn-panel-edge: var(--wp--preset--color--concrete);
 		--sn-panel-shadow: #000000;
 		--wp--preset--color--void: var(--wp--custom--color--dark--void);
 		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
 		--wp--preset--color--concrete: var(--wp--custom--color--dark--concrete);
-		--sn-pulse: color-mix(in srgb, var(--wp--preset--color--bone) 31%, var(--wp--preset--color--void));
+		--sn-pulse: var(--wp--preset--color--concrete);
 		--wp--preset--color--rust: var(--wp--custom--color--dark--rust);
 		--wp--preset--color--bone: var(--wp--custom--color--dark--bone);
 		--wp--preset--color--blood: var(--wp--custom--color--dark--blood);
 		--wp--preset--color--signal: var(--wp--custom--color--dark--signal);
 		--sn-grain-blend: screen;
 		}
+}
+
+/* The mixed colors. A custom property keeps a value that the browser does not
+   know, and what reads it is then left without a color. So the plain values
+   above come first, and a mix replaces them only where it works.
+   The quiet text on a panel is a share of the panel's own ink. The share is set
+   in theme.json: a look with weaker text can raise it, up to 100%. */
+@supports (color: color-mix(in srgb, red, blue)) {
+	:root {
+		--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--void) var(--wp--custom--color--panel-quiet-share), var(--wp--preset--color--bone));
+		--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 4%, transparent);
+	}
+	@media screen {
+		:root[data-theme="dark"] {
+			--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 5%, transparent);
+			--sn-panel: color-mix(in srgb, var(--wp--preset--color--bone) 4.9%, var(--wp--preset--color--void));
+			--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--bone) var(--wp--custom--color--panel-quiet-share-dark), var(--wp--preset--color--void));
+			--sn-panel-edge: color-mix(in srgb, var(--wp--preset--color--bone) 19.6%, var(--wp--preset--color--void));
+			--sn-pulse: color-mix(in srgb, var(--wp--preset--color--bone) 31%, var(--wp--preset--color--void));
+		}
+	}
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme="light"]) {
+			--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 5%, transparent);
+			--sn-panel: color-mix(in srgb, var(--wp--preset--color--bone) 4.9%, var(--wp--preset--color--void));
+			--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--bone) var(--wp--custom--color--panel-quiet-share-dark), var(--wp--preset--color--void));
+			--sn-panel-edge: color-mix(in srgb, var(--wp--preset--color--bone) 19.6%, var(--wp--preset--color--void));
+			--sn-pulse: color-mix(in srgb, var(--wp--preset--color--bone) 31%, var(--wp--preset--color--void));
+		}
+	}
 }
 
 /* ============================================
