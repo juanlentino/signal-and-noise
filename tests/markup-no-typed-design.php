@@ -1,12 +1,13 @@
 <?php
 /**
- * Guard: no template, part, pattern, block, PHP file or script types a color, a font,
- * capitals, a weight, a line, a corner, a shadow or the time of a transition. It reads a
- * name that theme.json sets. css-no-typed-design holds the stylesheets.
+ * Guard: no template, part, pattern, block, PHP file or script types a color, a font, a
+ * size, capitals, a weight, a line, a corner, a shadow or the time of a transition. It
+ * reads a name that theme.json sets. css-no-typed-design holds the stylesheets.
  *
  * Read are the attributes of blocks, and every property that stands with its value in
- * markup, in a drawing or in a string. Not read: comments, widths and places, and how
- * long a script waits.
+ * markup, in a drawing or in a string. Not read: comments, widths and places, a font
+ * size without a unit in a drawing, how long a script waits or el.animate() runs, and a
+ * color word that code picks from two.
  * ALLOWED lists what stays typed, how often, and why. One more or one less is red.
  *
  * Run: php tests/markup-no-typed-design.php
@@ -26,7 +27,7 @@ const ALLOWED = array(
 	array( 'line', '/^inc\/editorial-conventions\.php$/', 1, 'the example of a figure: a line in the units of the drawing' ),
 	array( 'font', '/^inc\/editorial-conventions\.php$/', 1, 'a sentence that says a figure takes the font of the page' ),
 );
-const PROPERTY = '(?:font(?:-?family|-?weight)?|text-?(?:transform|decoration[\w-]*|shadow)|border[\w-]*|outline[\w-]*|(?:box-?)?shadow|[\w-]*radius|background[\w-]*|[\w-]*color|fill|stroke(?:-?width)?|filter|transition)';
+const PROPERTY = '(?:font(?:-?family|-?weight|-?size)?|text-?(?:transform|decoration[\w-]*|shadow)|border[\w-]*|outline[\w-]*|(?:box-?)?shadow|[\w-]*radius|background[\w-]*|[\w-]*color|fill|stroke(?:-?width)?|filter|transition)';
 
 /** The text of a file without its comments. In PHP the strings are put together, and a value that PHP works out counts as a name. */
 function readable( $ext, $text ) {
@@ -39,7 +40,7 @@ function readable( $ext, $text ) {
 		$out .= match ( true ) {
 			T_CONSTANT_ENCAPSED_STRING === $id => '"' === $piece[0] ? stripcslashes( substr( $piece, 1, -1 ) ) : strtr( substr( $piece, 1, -1 ), array( "\\'" => "'" ) ),
 			T_ENCAPSED_AND_WHITESPACE === $id  => stripcslashes( $piece ),
-			T_INLINE_HTML === $id              => $piece,
+			in_array( $id, array( T_INLINE_HTML, T_LNUMBER, T_DNUMBER ), true ) => $piece,
 			T_DOUBLE_ARROW === $id             => ':',
 			in_array( $piece, array( ';', ',', '[', ']', '{', '}', '(', ')' ), true ) || T_OPEN_TAG === $id => "\n",
 			'"' === $piece                     => '',
@@ -54,7 +55,7 @@ function of_block( array $attributes, $path = '' ) {
 	foreach ( $attributes as $key => $value ) {
 		$at = "$path.$key";
 		if ( is_array( $value ) ) { $out = array_merge( $out, of_block( $value, $at ) ); continue; }
-		if ( ! is_string( $value ) || ! preg_match( '/\.style\.|\.custom\w*Color/', $at ) ) { continue; } // The other attributes hold the slug of a preset.
+		if ( ! ( is_string( $value ) || is_int( $value ) ) || ! preg_match( '/\.style\.|\.custom\w*Color/', $at ) ) { continue; } // The other attributes hold the slug of a preset.
 		$property = match ( true ) {
 			str_contains( $at, 'radius' ) => 'border-radius',
 			1 === preg_match( '/\.(border|outline)\..*width$/i', $at ) => 'border-width',
@@ -62,7 +63,7 @@ function of_block( array $attributes, $path = '' ) {
 			1 === preg_match( '/color|duotone|gradient/i', $at ) => 'color',
 			default => strtolower( (string) preg_replace( '/[A-Z]/', '-$0', (string) $key ) ),
 		};
-		$out[] = array( $property, (string) preg_replace_callback( '/var:([\w|-]+)/', static fn( $m ) => 'var(--wp--' . str_replace( '|', '--', $m[1] ) . ')', $value ) );
+		$out[] = array( $property, (string) preg_replace_callback( '/var:([\w|-]+)/', static fn( $m ) => 'var(--wp--' . str_replace( '|', '--', $m[1] ) . ')', (string) $value ) );
 	}
 	return $out;
 }
@@ -111,7 +112,7 @@ foreach ( array( 'templates' => 15, 'parts' => 3, 'patterns' => 8, 'blocks' => 3
 	}
 	ok( $read >= $least, "$read files of $dir are read" );
 }
-foreach ( array( 'color', 'font', 'capitals', 'weight', 'line', 'corner', 'shadow', 'time' ) as $kind ) {
+foreach ( array( 'color', 'font', 'size', 'capitals', 'weight', 'line', 'corner', 'shadow', 'time' ) as $kind ) {
 	$bad = $typed[ $kind ] ?? array();
 	ok( ! $bad, "no file types a value of the kind $kind" . ( $bad ? ', not here:' . "\n  " . implode( "\n  ", $bad ) : '' ) );
 }
@@ -123,13 +124,14 @@ foreach ( ALLOWED as $i => list( $kind, $where, $count, $why ) ) {
 $planted = array(
 	'color'    => array( 'color:#123', '{"color":{"text":"rgb(1 2 3)"}}' ),
 	'font'     => array( 'font-family:Georgia', '{"typography":{"fontFamily":"Georgia"}}' ),
+	'size'     => array( 'font-size:13px', '{"typography":{"fontSize":"13px"}}' ),
 	'capitals' => array( 'text-transform:uppercase', '{"typography":{"textTransform":"uppercase"}}' ),
 	'weight'   => array( 'font-weight:700', '{"typography":{"fontWeight":"700"}}' ),
 	'line'     => array( 'border-top:1px solid', '{"border":{"width":"1px"}}' ),
 	'corner'   => array( 'border-radius:4px', '{"border":{"radius":"4px"}}' ),
 	'shadow'   => array( 'box-shadow:0 1px 3px var(--x)', '{"shadow":"0 1px 3px var(--x)"}' ),
 	'time'     => array( 'transition:color 0.2s', '{"transition":"color 0.2s"}' ),
-	''         => array( 'transition:color var(--x);color:var(--x);font-family:var(--y);border:0 solid;box-shadow:none', '{"border":{"width":"var(--x)","radius":"var(--y)"},"color":{"text":"var:preset|color|bone"},"typography":{"fontWeight":"var(--z)"},"layout":{"width":"55%"}}' ),
+	''         => array( 'transition:color var(--x);color:var(--x);font-family:var(--y);font-size:0.9em;border:0 solid;box-shadow:none', '{"border":{"width":"var(--x)","radius":"var(--y)"},"color":{"text":"var:preset|color|bone"},"typography":{"fontWeight":"var(--z)"},"layout":{"width":"55%"}}' ),
 );
 $written = array(
 	'html' => array( '<p style="%1$s">x</p>', '<!-- wp:group {"style":%2$s} -->', '<!-- wp:post-date {"textColor":"white","style":%2$s} /-->' ),
@@ -148,7 +150,7 @@ foreach ( $written as $ext => $shapes ) {
 	}
 	ok( ! $wrong, count( $shapes ) . " ways to write each kind in a .$ext file are seen, and names are not" . ( $wrong ? ', not here:' . "\n  " . implode( "\n  ", $wrong ) : '' ) );
 }
-$alone = array( 'color' => array( 'html' => '<path fill="red">', 'js' => "x = on ? '#fff' : '';", 'php' => '<?php $a = array( "borderColor" => "#abcdef" );' ), 'line' => array( 'html' => '<path stroke-width="2">', 'php' => '<?php $a = array( "border" => array( "width" => "1px" ) );', 'js' => "x.style.borderWidth = '2px';" ), 'font' => array( 'php' => '<?php $a = "Inter";', 'js' => "load( 'a/b.woff2' );" ), '' => array( 'js' => "// color: #fff\n/* font-weight: 700 */ go( '/#top', '&#8599;' );", 'php' => "<?php /* color: #fff */ // border: 1px\n# x\n\$a = '&#8470;';", 'html' => '<a href="#add-to">x</a>', 'json' => '{"description":"International"}' ) );
+$alone = array( 'color' => array( 'html' => '<path fill="red">', 'js' => "x = on ? '#fff' : '';", 'php' => '<?php $a = array( "borderColor" => "#abcdef" );' ), 'weight' => array( 'php' => '<?php $a = array( "font-weight" => 700 );', 'html' => '<!-- wp:group {"style":{"typography":{"fontWeight":700}}} -->', 'js' => 'x.style.fontWeight = 700;' ), 'line' => array( 'html' => '<path stroke-width="2">', 'php' => '<?php $a = array( "border" => array( "width" => "1px" ) );', 'js' => "x.style.borderWidth = '2px';" ), 'font' => array( 'php' => '<?php $a = "Inter";', 'js' => "load( 'a/b.woff2' );" ), '' => array( 'js' => "// color: #fff\n/* font-weight: 700 */ go( '/#top', '&#8599;' );", 'php' => "<?php /* color: #fff */ // border: 1px\n# x\n\$a = '&#8470;';", 'html' => '<a href="#add-to">x</a>', 'json' => '{"description":"International"}' ) );
 $wrong = array();
 foreach ( $alone as $kind => $texts ) { foreach ( $texts as $ext => $text ) { if ( array_filter( array( $kind ) ) !== array_unique( array_column( typed_in( $ext, $text, 'Inter' ), 0 ) ) ) { $wrong[] = $text; } } }
 ok( ! $wrong, 'values in a drawing, in a list of settings and in a script are seen, and comments, places, characters and a longer word are not' . ( $wrong ? ', not here: ' . implode( '; ', $wrong ) : '' ) );
