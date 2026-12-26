@@ -141,14 +141,14 @@ foreach ( ALLOWED as $i => list( $kind, $where, $count, $why ) ) {
 $planted = array(
 	'font'     => array( 'font-family: Georgia, serif', 'font: 700 1rem/1.2 Arial', 'font-family: var(--x, Georgia)' ),
 	'capitals' => array( 'text-transform: uppercase', 'text-transform: capitalize' ),
-	'line'     => array( 'border-top: 1px solid var(--x)', 'outline: 0.125rem solid currentColor', 'border-width: thick', 'border: max(var(--x), 2px) solid 3px', 'border: var(--x, 1px) solid' ),
+	'line'     => array( 'border-top: 1px solid var(--x)', 'outline: 0.125rem solid currentColor', 'border-width: thick', 'border: max(var(--x), 2px) solid 3px', 'border: var(--x, 1px) solid', 'border-top: 0.2vw solid var(--x)', 'outline: 0.1cm solid var(--x)' ),
 	'corner'   => array( 'border-radius: 4px', 'border-radius: 0', 'border-top-left-radius: 1em' ),
 	'weight'   => array( 'font-weight: 500', 'font-weight: bold', 'font-weight: var(--x, var(--y, 700))' ),
 	'shadow'   => array( 'box-shadow: 0 1px 3px var(--x)', 'filter: drop-shadow(0 0 2px var(--x))', 'text-shadow: 1px 1px var(--x)' ),
-	'color'    => array( 'color: #123', 'background: white', 'border-color: rgb(1 2 3)', '--x: hsl(1 2% 3%)', 'box-shadow: 0 0 2px rgba(0, 0, 0, 0.2)', 'color: var(--x, rgb(1 2 3))' ),
+	'color'    => array( 'color: #123', 'background: white', 'border-color: rgb(1 2 3)', '--x: hsl(1 2% 3%)', 'box-shadow: 0 0 2px rgba(0, 0, 0, 0.2)', 'color: var(--x, rgb(1 2 3))', 'color: firebrick', 'border-top: var(--x) solid GoldenRod', 'background: linear-gradient(to right, var(--x), var(--y, sienna))', '--x: 0 0 var(--y) red' ),
 	'time'     => array( 'transition: color 0.2s ease', 'transition-duration: 150ms' ),
 	'size'     => array( 'font-size: 1.5rem', 'font-size: clamp(1rem, 2vw, 2rem)', 'font-size: min(var(--x), 10vh)', 'font-size: var(--x, 20px)', 'font-size: large' ),
-	''         => array( 'font-size: var(--x)', 'font-size: max(var(--x), 11px)', 'font-size: 0.6em', 'font-size: 90%', 'font-family: var(--x), monospace', 'font-weight: var(--x, var(--y))', 'color: var(--x, inherit)', 'border: 0', 'border: var(--x) solid transparent', 'border-radius: 50%', 'color: currentColor', 'transition: color var(--x) ease, top 0s', 'box-shadow: none', 'background: color-mix(in srgb, var(--x) 20%, transparent)' ),
+	''         => array( 'font-size: var(--x)', 'font-size: max(var(--x), 11px)', 'font-size: 0.6em', 'font-size: 90%', 'font-family: var(--x), monospace', 'font-weight: var(--x, var(--y))', 'color: var(--x, inherit)', 'border: 0', 'border: var(--x) solid transparent', 'border-radius: 50%', 'color: currentColor', 'transition: color var(--x) ease, top 0s', 'box-shadow: none', 'background: color-mix(in srgb, var(--x) 20%, transparent)', 'background: url(sienna.png) no-repeat center', 'border: var(--x) solid CanvasText', 'border-bottom: var(--x) solid color-mix(in srgb, var(--y) 12%, transparent)' ),
 );
 foreach ( $planted as $kind => $list ) {
 	$seen = array_map( static fn( $d ) => typed_kind( ...array_slice( declarations( "@media (x) { a { $d } }" )[0], 1 ) ), $list );

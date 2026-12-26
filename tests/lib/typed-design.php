@@ -4,6 +4,9 @@
  * one: css-no-typed-design (stylesheets) and markup-no-typed-design (everything else).
  */
 const COLORS = '[a-z]*(?:white|black|gr[ae]y|red|green|blue|yellow|brown|pink|purple|orange|gold|violet|cyan|magenta|olive|salmon|coral|khaki|orchid|turquoise)|aqua|azure|beige|bisque|chocolate|crimson|fuchsia|indigo|ivory|lavender|lime|linen|maroon|navy|peru|plum|silver|snow|tan|teal|thistle|tomato|wheat';
+/** What takes a color. Every word in it counts as one, a picture left out, except these. The words of COLORS count in a picture and in a name of a stylesheet too. */
+const TAKES_COLOR = '/(^|-)color$|shadow$|filter$|^(fill|stroke|outline|text-decoration)$|^border(-image|-(top|right|bottom|left|block|inline)(-start|-end)?)?$|^(-webkit-)?(background|mask)(-image)?$/';
+const NO_COLOR    = 'NAME|inherit|initial|unset|revert(-layer)?|none|auto|transparent|currentcolor|canvas(text)?|linktext|visitedtext|activetext|button(face|text|border)|field(text)?|highlight(text)?|graytext|solid|dashed|dotted|double|thin|medium|thick|underline|line-through|no-repeat|cover|contain|center|top|right|bottom|left|at|to|in|srgb|oklab';
 
 /** The kind of design value that a declaration types itself, or an empty string. */
 function typed_kind( $prop, $value ) {
@@ -17,7 +20,9 @@ function typed_kind( $prop, $value ) {
 	if ( str_contains( $prop, 'radius' ) ) { return $plain || preg_match( '/^(NAME|50%)( (NAME|0))*$/', $value ) ? '' : 'corner'; }
 	if ( preg_match( '/^(transition|animation)(-duration)?$/', $prop ) ) { return str_starts_with( $prop, 'transition' ) && preg_match( '/(?<![\w.])(?=[\d.]*[1-9])[\d.]+m?s\b/', $value ) ? 'time' : ''; }
 	if ( preg_match( '/color|background|fill|stroke|border|outline|shadow|mask|decoration|filter|^--/', $prop ) && preg_match( '/#[0-9a-f]{3,8}\b|\b(rgb|hsl|hwb|lab|lch|oklab|oklch|color)a?\(|(?<![\w-])(' . COLORS . ')(?![\w-])/i', $value ) ) { return 'color'; }
+	$words = (string) preg_replace( '/url\(("[^"]*"|\'[^\']*\'|[^)]*)\)/', '', $value );
+	if ( preg_match( TAKES_COLOR, $prop ) && preg_match( '/(?<![\w.%#-])(?!(' . NO_COLOR . ')(?![\w-]))[a-z][\w-]*+(?!\()/i', $words ) ) { return 'color'; }
 	if ( str_ends_with( $prop, 'shadow' ) || str_contains( $value, 'drop-shadow(' ) ) { return $plain || 'NAME' === $value ? '' : 'shadow'; }
-	if ( preg_match( '/^(border(?!-(spacing|collapse|image))|outline(?!-offset)|column-rule|text-decoration)/', $prop ) && preg_match( '/(?<![\w.])(?=[\d.]*[1-9])[\d.]+(px|em|rem|pt|ch)|\b(thin|medium|thick)\b/', $value ) ) { return 'line'; }
+	if ( preg_match( '/^(border(?!-(spacing|collapse|image))|outline(?!-offset)|column-rule|text-decoration)/', $prop ) && preg_match( '/(?<![\w.])(?=[\d.]*[1-9])[\d.]+[a-z]+|\b(thin|medium|thick)\b/', $value ) ) { return 'line'; }
 	return '';
 }

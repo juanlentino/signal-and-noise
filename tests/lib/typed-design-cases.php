@@ -26,6 +26,8 @@ $written = array(
 /** Values that stand alone, in a drawing or in a list of settings: kind, kind of file, text. The fonts are Inter and DM Mono. */
 $alone = array(
 	array( 'color', 'html', '<path fill="red">' ),
+	array( 'color', 'html', '<path fill="sienna">' ),
+	array( 'color', 'html', '<!-- wp:group {"style":{"color":{"text":"sienna"}}} -->' ),
 	array( 'color', 'json', '{"example":{"attributes":{"customGradient":"linear-gradient(90deg,red,tan)"}}}' ),
 	array( 'color', 'js', "x = on ? '#fff' : '';" ),
 	array( 'color', 'php', '<?php $a = array( "borderColor" => "#abcdef" );' ),
@@ -38,6 +40,7 @@ $alone = array(
 	array( 'font', 'php', '<?php $a = "Fonts: Inter";' ),
 	array( 'font', 'html', '<p>Set in DM Mono</p>' ),
 	array( 'font', 'js', "load( 'a/b.woff2' );" ),
+	array( '', 'js', 'x = { color: on ? LIGHT : dark };' ),
 	array( '', 'js', "// color: #fff\n/* font-weight: 700 */ go( '/#top', '&#8599;' );" ),
 	array( '', 'php', "<?php /* color: #fff */ // border: 1px\n# x\n\$a = '&#8470; Inter';" ),
 	array( '', 'html', '<a href="#add-to">x</a>' ),
