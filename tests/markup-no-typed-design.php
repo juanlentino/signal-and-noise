@@ -84,7 +84,7 @@ function typed_in( $ext, $text, $fonts = '(?!)' ) {
 		$kind = 'stroke-width' === $property ? ( (float) $value > 0 ? 'line' : '' ) : typed_kind( $property, $value );
 		if ( '' !== $kind ) { $found[] = array( $kind, "$property: $value" ); }
 	}
-	foreach ( array( 'color' => '/(?<![&\w])#(?:[0-9a-f]{3,4}){1,2}(?![\w-])|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\([\s\d.]/i', 'font' => "/$fonts|[\w-]+\.(?:woff2?|ttf|otf)\b/" ) as $kind => $alone ) {
+	foreach ( array( 'color' => '/(?<![&\w])#(?:[0-9a-f]{3,4}){1,2}(?![\w-])|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\([\s\d.]/i', 'font' => "/(?<![\w-])(?:$fonts)(?![\w-])|[\w-]+\.(?:woff2?|ttf|otf)\b/" ) as $kind => $alone ) {
 		preg_match_all( $alone, $text, $m );
 		foreach ( $m[0] as $value ) { $found[] = array( $kind, $value ); }
 	}
@@ -148,10 +148,10 @@ foreach ( $written as $ext => $shapes ) {
 	}
 	ok( ! $wrong, count( $shapes ) . " ways to write each kind in a .$ext file are seen, and names are not" . ( $wrong ? ', not here:' . "\n  " . implode( "\n  ", $wrong ) : '' ) );
 }
-$alone = array( 'color' => array( 'html' => '<path fill="red">', 'js' => "x = on ? '#fff' : '';", 'php' => '<?php $a = array( "borderColor" => "#abcdef" );' ), 'line' => array( 'html' => '<path stroke-width="2">', 'php' => '<?php $a = array( "border" => array( "width" => "1px" ) );', 'js' => "x.style.borderWidth = '2px';" ), 'font' => array( 'php' => '<?php $a = "The Font";', 'js' => "load( 'a/b.woff2' );" ), '' => array( 'js' => "// color: #fff\n/* font-weight: 700 */ go( '/#top', '&#8599;' );", 'php' => "<?php /* color: #fff */ // border: 1px\n# x\n\$a = '&#8470;';", 'html' => '<a href="#add-to">x</a>' ) );
+$alone = array( 'color' => array( 'html' => '<path fill="red">', 'js' => "x = on ? '#fff' : '';", 'php' => '<?php $a = array( "borderColor" => "#abcdef" );' ), 'line' => array( 'html' => '<path stroke-width="2">', 'php' => '<?php $a = array( "border" => array( "width" => "1px" ) );', 'js' => "x.style.borderWidth = '2px';" ), 'font' => array( 'php' => '<?php $a = "Inter";', 'js' => "load( 'a/b.woff2' );" ), '' => array( 'js' => "// color: #fff\n/* font-weight: 700 */ go( '/#top', '&#8599;' );", 'php' => "<?php /* color: #fff */ // border: 1px\n# x\n\$a = '&#8470;';", 'html' => '<a href="#add-to">x</a>', 'json' => '{"description":"International"}' ) );
 $wrong = array();
-foreach ( $alone as $kind => $texts ) { foreach ( $texts as $ext => $text ) { if ( array_filter( array( $kind ) ) !== array_unique( array_column( typed_in( $ext, $text, 'The Font' ), 0 ) ) ) { $wrong[] = $text; } } }
-ok( ! $wrong, 'values in a drawing, in a list of settings and in a script are seen, and comments, places and characters are not' . ( $wrong ? ', not here: ' . implode( '; ', $wrong ) : '' ) );
+foreach ( $alone as $kind => $texts ) { foreach ( $texts as $ext => $text ) { if ( array_filter( array( $kind ) ) !== array_unique( array_column( typed_in( $ext, $text, 'Inter' ), 0 ) ) ) { $wrong[] = $text; } } }
+ok( ! $wrong, 'values in a drawing, in a list of settings and in a script are seen, and comments, places, characters and a longer word are not' . ( $wrong ? ', not here: ' . implode( '; ', $wrong ) : '' ) );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
