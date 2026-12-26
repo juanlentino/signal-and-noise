@@ -526,6 +526,16 @@ foreach ( array_merge( array( $root . '/theme.json' ), glob( $root . '/styles/*.
 	}
 }
 ok( ! $bare, 'no name of theme.json or a look and no custom property in their css holds a color-mix(), shadows apart' . ( $bare ? ', not: ' . implode( ' | ', $bare ) : '' ) );
+// CSS that PHP or a template prints: a mix in a custom property belongs in a stylesheet, where its plain value is checked.
+$bare = array(); $read = 0;
+foreach ( array( 'inc', 'templates', 'parts', 'patterns', 'blocks' ) as $dir ) {
+	foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( "$root/$dir", FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+		if ( ! in_array( $file->getExtension(), array( 'php', 'html' ), true ) ) { continue; }
+		++$read;
+		if ( preg_match( '/--[\w-]+\s*:[^;{}]*color-mix\(/i', (string) file_get_contents( (string) $file ) ) ) { $bare[] = substr( (string) $file, strlen( $root ) + 1 ); }
+	}
+}
+ok( $read > 100 && ! $bare, "no custom property in PHP or a template holds a color-mix() ($read files)" . ( $bare ? ', not: ' . implode( ' | ', $bare ) : '' ) );
 $mix = '--x: color-mix(in srgb, var(--a) 5%, var(--b))';
 foreach ( array(
 	'alone'                                => array( 1, ":root { $mix }" ),
