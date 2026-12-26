@@ -151,8 +151,7 @@ add_action( 'wp_head', function() {
 
 /*
  * No hand-printed @font-face: core prints theme.json's fontFace entries inline
- * in <head> through wp_print_font_faces(), at the URLs the two preloads above
- * name. A second, hand-copied Bebas face only duplicated it (2026-11-10).
+ * in <head> through wp_print_font_faces(), at the URLs the preloads above name.
  */
 
 /**
