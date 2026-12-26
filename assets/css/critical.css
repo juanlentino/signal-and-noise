@@ -114,7 +114,7 @@
 		--sn-panel: var(--wp--preset--color--void);
 		--sn-panel-ink: var(--wp--preset--color--bone);
 		--sn-panel-ink-dim: var(--wp--preset--color--rust);
-		--sn-panel-edge: var(--wp--preset--color--concrete);
+		--sn-panel-edge: var(--wp--preset--color--rust);
 		--sn-panel-shadow: #000000;
 		--wp--preset--color--void: var(--wp--custom--color--dark--void);
 		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
@@ -135,7 +135,7 @@
 		--sn-panel: var(--wp--preset--color--void);
 		--sn-panel-ink: var(--wp--preset--color--bone);
 		--sn-panel-ink-dim: var(--wp--preset--color--rust);
-		--sn-panel-edge: var(--wp--preset--color--concrete);
+		--sn-panel-edge: var(--wp--preset--color--rust);
 		--sn-panel-shadow: #000000;
 		--wp--preset--color--void: var(--wp--custom--color--dark--void);
 		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
