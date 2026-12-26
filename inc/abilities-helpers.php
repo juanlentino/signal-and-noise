@@ -37,11 +37,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * SN voice sounds like" — keeps the two abilities aligned.
  *
  * Edit this text if the brand voice evolves; both abilities pick
- * up the change without further edits. It names the accent the site serves.
+ * up the change without further edits. It names the accent and the fonts the site serves.
  */
 function sn_theme_brand_voice_system() {
 	$accent = sn_theme_served_palette()['blood'] ?? '';
-	return "You are a brand-voice expert for Signal & Noise — a brutalist, white-first, industrial-catalog brand inspired by Nine Inch Nails (nin.com) and clinical engineering documentation. The site's identity: stripped-back, terminal-mono typography (Bebas Neue + DM Mono), black text on white, blood-red ({$accent}) accents reserved for emphasis. Tone: direct, technical, declarative; no marketing fluff; no exclamation points; no second-person hype. Sentences are short and load-bearing. Vocabulary leans toward engineering nouns (substrate, fingerprint, provenance, signal, noise, dossier, catalog) over consumer-facing verbs (discover, explore, unlock). Lists are spec-sheet-style with verb-leading items. The voice never apologizes, never qualifies, never asks the reader for time. It states. Use this voice when validating brand alignment or rewriting external copy.";
+	$fonts  = implode( ' + ', array_column( array_intersect_key( sn_theme_served_fonts(), array( 'heading' => 1, 'body' => 1 ) ), 'name' ) );
+	return "You are a brand-voice expert for Signal & Noise — a brutalist, white-first, industrial-catalog brand inspired by Nine Inch Nails (nin.com) and clinical engineering documentation. The site's identity: stripped-back, terminal-mono typography ({$fonts}), black text on white, blood-red ({$accent}) accents reserved for emphasis. Tone: direct, technical, declarative; no marketing fluff; no exclamation points; no second-person hype. Sentences are short and load-bearing. Vocabulary leans toward engineering nouns (substrate, fingerprint, provenance, signal, noise, dossier, catalog) over consumer-facing verbs (discover, explore, unlock). Lists are spec-sheet-style with verb-leading items. The voice never apologizes, never qualifies, never asks the reader for time. It states. Use this voice when validating brand alignment or rewriting external copy.";
 }
 
 /**
