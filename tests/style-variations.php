@@ -170,10 +170,10 @@ $bare = array();
 foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/}*.json', GLOB_BRACE ) ) as $path ) {
 	$set = json_decode( (string) file_get_contents( $path ), true )['settings'] ?? array();
 	foreach ( $set['custom']['line'] ?? array() as $name => $value ) {
-		if ( ! preg_match( '/^[\d.]+[a-z]+$/', (string) $value ) ) { $bare[] = basename( $path ) . ": line.$name is \"$value\", no line is \"0px\""; }
+		if ( ! preg_match( '/^[\d.]+[a-z]+$/', (string) $value ) ) { $bare[] = basename( $path ) . ": line.$name is \"$value\". Write one number with its unit, like 2px or 0.1rem. For no line, write 0px"; }
 	}
 }
-ha_eq( array(), $bare, 'every line has a unit, also 0px' );
+ha_eq( array(), $bare, 'every line is one number with its unit' );
 
 // ─── The focus ring ────────────────────────────────────────────────────
 // Someone who uses the keyboard has only this ring to see where they are. In px it
@@ -208,7 +208,7 @@ foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/
 	$sizes = array_column( $set['typography']['fontSizes'] ?? array(), 'size', 'slug' ) + ( $set['custom']['fontSize'] ?? array() );
 	foreach ( array_intersect_key( $sizes, array( 'micro' => 1, 'eyebrow' => 1, 'eyebrow-lg' => 1 ) ) as $name => $size ) {
 		$px = preg_match( '/^(?:clamp\()?([\d.]+)(px|rem)\b/', $size, $m ) ? (float) $m[1] * ( 'rem' === $m[2] ? 16 : 1 ) : 0;
-		if ( $px < 11 ) { $small[] = basename( $path ) . ": $name is $size"; }
+		if ( $px < 11 ) { $small[] = basename( $path ) . ": $name is $size. Write px or rem, 11px at least. A floor is written clamp(11px, ...)"; }
 	}
 }
 ha_eq( array(), $small, 'micro, eyebrow and eyebrow-lg are 11px at least, written in px or rem' );
