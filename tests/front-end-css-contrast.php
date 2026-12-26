@@ -457,10 +457,12 @@ foreach ( $nt['contrast'] as $c ) { echo "  -> $c\n"; }
 ok( empty( $nt['unresolved'] ), sprintf( 'every non-text mark RESOLVED and was actually measured (%d unresolved)', count( $nt['unresolved'] ) ) );
 // What stands on a panel (the command palette, the keyboard help): its text, its quiet text, and the
 // accent fill of the selected row, which has no ring of its own. A look sets the share of the quiet text.
+$measured = array();
 foreach ( $palettes as $id => $p ) {
 	$map = array_merge( $p, $tokens_all['light'], str_ends_with( $id, ' dark' ) ? $tokens_all['dark'] : array() );
 	foreach ( array( '--sn-panel-ink' => 4.5, '--sn-panel-ink-dim' => 4.5, 'accent-fill' => 3.0 ) as $name => $least ) {
-		$r = sn_fecc_ratio( sn_fecc_resolve( $map[ $name ] ?? '', $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
+		$measured[ "$id $name" ] = array( sn_fecc_resolve( $map[ $name ] ?? '', $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
+		$r   = sn_fecc_ratio( ...$measured[ "$id $name" ] );
 		$fix = array(
 			'--sn-panel-ink'     => '. Choose a text color (bone) further from the ground (void)',
 			'--sn-panel-ink-dim' => '. Raise settings.custom.color.panel-quiet-share' . ( str_ends_with( $id, ' dark' ) ? '-dark' : '' ) . ' of this look. At 100% it is the text color of the panel',
@@ -505,20 +507,24 @@ function sn_fecc_bare_mixes( $css ) {
 	return $out;
 }
 $bare = array(); $mixes = 0;
-foreach ( array_merge( glob( $root . '/assets/css/*.css' ), glob( $root . '/blocks/*/*.css' ), array( $root . '/style.css' ) ) as $file ) {
+foreach ( array_merge( glob( $root . '/assets/css/*.css' ), glob( $root . '/assets/css/*/*.css' ), glob( $root . '/blocks/*/*.css' ), array( $root . '/style.css' ) ) as $file ) {
 	$css    = (string) file_get_contents( $file );
 	$mixes += substr_count( $css, SN_FECC_MIX );
 	foreach ( sn_fecc_bare_mixes( $css ) as $one ) { $bare[] = basename( $file ) . " $one"; }
 }
 ok( $mixes > 0 && ! $bare, 'every custom property with a color-mix() has a plain value before it' . ( $bare ? ', not: ' . implode( ' | ', $bare ) : '' ) );
-// A value of a design file cannot stand under a condition. Only a shadow may be mixed: without it, a box has no shadow.
+// A name of a design file cannot stand under a condition. Only a shadow may be mixed: without it, a box has no shadow.
+// The css of a design file may mix a color of its own, but not in a custom property.
 $bare = array();
 foreach ( array_merge( array( $root . '/theme.json' ), glob( $root . '/styles/*.json' ), glob( $root . '/styles/*/*.json' ) ) as $file ) {
-	$settings = json_decode( (string) file_get_contents( $file ), true )['settings'] ?? array();
-	unset( $settings['custom']['shadow'] );
-	array_walk_recursive( $settings, static function ( $v, $k ) use ( &$bare, $file ) { if ( is_string( $v ) && false !== stripos( $v, 'color-mix(' ) ) { $bare[] = basename( $file ) . " $k"; } } );
+	$design = json_decode( (string) file_get_contents( $file ), true );
+	unset( $design['settings']['custom']['shadow'] );
+	foreach ( array( 'settings' => '/color-mix\(/i', 'styles' => '/--[\w-]+\s*:[^;}]*color-mix\(/i' ) as $part => $mixed ) {
+		$values = $design[ $part ] ?? array();
+		array_walk_recursive( $values, static function ( $v, $k ) use ( &$bare, $file, $part, $mixed ) { if ( is_string( $v ) && preg_match( $mixed, $v ) ) { $bare[] = basename( $file ) . " $part $k"; } } );
+	}
 }
-ok( ! $bare, 'no name of theme.json or a look holds a color-mix(), shadows apart' . ( $bare ? ', not: ' . implode( ' | ', $bare ) : '' ) );
+ok( ! $bare, 'no name of theme.json or a look and no custom property in their css holds a color-mix(), shadows apart' . ( $bare ? ', not: ' . implode( ' | ', $bare ) : '' ) );
 $mix = '--x: color-mix(in srgb, var(--a) 5%, var(--b))';
 foreach ( array(
 	'alone'                                => array( 1, ":root { $mix }" ),
@@ -533,10 +539,13 @@ foreach ( array(
 }
 $plain = sn_fecc_theme_tokens( $files, true );
 ok( $plain['dark']['--sn-panel'] !== $tokens_all['dark']['--sn-panel'], 'the plain values are measured, not the mixed ones' );
+ok( ! in_array( $plain['dark']['--sn-pulse'] ?? '', array( '', 'var(--wp--preset--color--void)' ), true ), 'the plain dark pulse does not have the color of the page' );
 foreach ( $palettes as $id => $p ) {
 	$map = array_merge( $p, $plain['light'], str_ends_with( $id, ' dark' ) ? $plain['dark'] : array() );
 	foreach ( array( '--sn-panel-ink' => 4.5, '--sn-panel-ink-dim' => 4.5, 'accent-fill' => 3.0, '--sn-panel-edge' => 1.5 ) as $name => $least ) {
-		$r = sn_fecc_ratio( sn_fecc_resolve( $map[ $name ] ?? '', $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
+		$pair = array( sn_fecc_resolve( $map[ $name ] ?? '', $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
+		if ( $pair === ( $measured[ "$id $name" ] ?? null ) ) { continue; } // The same two colors as with color-mix(), measured above.
+		$r = sn_fecc_ratio( ...$pair );
 		ok( $r >= $least, sprintf( '%s without color-mix(): %s on the panel is %.2f:1 (needs %.1f)', $id, $name, $r, $least ) );
 	}
 }
