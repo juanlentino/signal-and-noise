@@ -41,7 +41,12 @@ $tj      = json_decode( (string) file_get_contents( "$root/theme.json" ), true )
 $layout  = $tj['settings']['layout'] ?? array();
 $reading = (string) ( $layout['contentSize'] ?? '' );
 $wide    = (string) ( $layout['wideSize'] ?? '' );
-$allowed = array( $reading, $wide );
+const TRACKS = array( 'var(--wp--style--global--content-size)', 'var(--wp--style--global--wide-size)' ); // Their names.
+/** The widths that the blocks of a file set. The editor writes -- as \u002d\u002d. */
+function widths_in( $file ) {
+	preg_match_all( '/"(?:content|wide)Size":("[^"]+")/', (string) file_get_contents( $file ), $m );
+	return array_map( 'json_decode', $m[1] );
+}
 /** The px of a width on a screen of $vw px, with text of 16px. NAN when it holds a unit or a name that is not listed here: then every check of it is red. */
 function px_at( $width, $vw ) {
 	$unit  = array( 'px' => 1, 'rem' => 16, 'em' => 16, 'ch' => 8, 'vw' => $vw / 100, '%' => $vw / 100 ); // A ch is half an em, as CSS has it without a font.
@@ -66,19 +71,17 @@ $screens = array( 1440, 1920, 2560 );
 $wider   = static fn( $a, $b ) => array() === array_filter( $screens, static fn( $vw ) => ! ( px_at( $a, $vw ) > px_at( $b, $vw ) ) );
 ok( $wider( $reading, '0px' ) && $wider( $wide, $reading ), "theme.json has a reading track ($reading) and a wider one ($wide)" );
 
-// ── Every template contentSize override is on a track ────────────────
+// ── The markup reads a track by its name ─────────────────────────────
+// A pattern may type a width that has no name in theme.json.
 $offenders = array();
-foreach ( glob( "$root/templates/*.html" ) as $t ) {
-	$html = (string) file_get_contents( $t );
-	if ( preg_match_all( '/"contentSize":"([^"]+)"/', $html, $m ) ) {
-		foreach ( $m[1] as $w ) {
-			if ( ! in_array( $w, $allowed, true ) ) {
-				$offenders[] = basename( $t ) . ' → ' . $w;
-			}
+foreach ( glob( "$root/{templates,parts,patterns}/*.{html,php}", GLOB_BRACE ) as $file ) {
+	foreach ( widths_in( $file ) as $w ) {
+		if ( str_ends_with( $file, '.php' ) ? in_array( $w, array( $reading, $wide ), true ) : ! in_array( $w, TRACKS, true ) ) {
+			$offenders[] = basename( $file ) . ': ' . $w;
 		}
 	}
 }
-ok( empty( $offenders ), 'every template contentSize is on a track' . ( $offenders ? ' (offenders: ' . implode( ', ', $offenders ) . ')' : '' ) );
+ok( empty( $offenders ), 'a template or part sets a width by the name of a track, and no pattern types the width of one' . ( $offenders ? ' (offenders: ' . implode( ', ', $offenders ) . ')' : '' ) );
 
 // ── The wide-content pages actually carry the wide track ─────────────
 // page-about is excluded here: its body now lives in the About Page's
@@ -89,19 +92,14 @@ ok( empty( $offenders ), 'every template contentSize is on a track' . ( $offende
 // template file, so the bare frame carries no contentSize override to check.
 // front-page moved the same way (14.3.0): its hero is the front-page Page's
 // content, and patterns/home-hero.php (the empty-Page fallback) has the wide track.
-$html = (string) file_get_contents( "$root/patterns/home-hero.php" );
-$hero = preg_match( '/"contentSize":"([^"]+)"/', $html, $m ) ? $m[1] : '';
+$hero = widths_in( "$root/patterns/home-hero.php" )[0] ?? '';
 ok( str_starts_with( $hero, 'var(--wp--' ), "the width of the home hero is a name of theme.json, not a number ($hero)" );
 ok( $wider( $hero, $reading ), "the home hero is wider than the reading track ($hero); critical.css holds it to the page track" );
 
 // ── Prose pages keep a readable measure (no width wider than the wide
 //    track, and the text-forward pages never exceed the reading track) ─
 foreach ( array( 'page-contact' ) as $page ) {
-	$html = (string) file_get_contents( "$root/templates/$page.html" );
-	ok(
-		preg_match( '/"contentSize":"(?!' . preg_quote( $reading, '/' ) . ')/', $html ) !== 1,
-		"$page (prose/form) stays on the reading track only"
-	);
+	ok( array() === array_diff( widths_in( "$root/templates/$page.html" ), array( TRACKS[0] ) ), "$page (prose/form) stays on the reading track only" );
 }
 
 // ── 13.9.0: every max-width in the stylesheets is a track, a tier, or says why ──
