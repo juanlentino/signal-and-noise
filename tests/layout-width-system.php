@@ -88,7 +88,7 @@ ok( empty( $offenders ), 'every template contentSize is on a track' . ( $offende
 // now lives in the Page post_content (moved by the pages-to-CMS flip), not in the
 // template file, so the bare frame carries no contentSize override to check.
 // front-page moved the same way (14.3.0): its hero is the front-page Page's
-// content, and patterns/home-hero.php (the empty-Page fallback) carries a width of its own.
+// content, and patterns/home-hero.php (the empty-Page fallback) has the wide track.
 $html = (string) file_get_contents( "$root/patterns/home-hero.php" );
 $hero = preg_match( '/"contentSize":"([^"]+)"/', $html, $m ) ? $m[1] : '';
 ok( $wider( $hero, $reading ), "the home hero is wider than the reading track ($hero); critical.css holds it to the page track" );
