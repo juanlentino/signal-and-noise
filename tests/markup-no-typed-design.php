@@ -6,8 +6,9 @@
  *
  * Read are the attributes of blocks, and every property that stands with its value in
  * markup, in a drawing or in a string. Not read: comments, widths and places, a font
- * size without a unit in a drawing, how long a script waits or el.animate() runs, and a
- * color word that code picks from two.
+ * size without a unit in a drawing, how long a script waits or el.animate() runs, a color
+ * word that code picks from two, and the one-word name of a font in text that does not say
+ * "font" or "typography" shortly before it.
  * ALLOWED lists what stays typed, how often, and why. One more or one less is red.
  *
  * Run: php tests/markup-no-typed-design.php
@@ -67,6 +68,11 @@ function of_block( array $attributes, $path = '' ) {
 	}
 	return $out;
 }
+/** What finds the names of these fonts in text. A name of one word can be an ordinary word too, so it counts only shortly after "font" or "typography". */
+function font_names( array $families ) {
+	$names = array_filter( array_column( $families, 'name' ) );
+	return implode( '|', array_map( static fn( $name ) => ( str_contains( $name, ' ' ) ? '' : '(?i:font|typograph)[^\n<>]{0,80}?\K(?<![\w-])' ) . preg_quote( $name, '/' ), $names ) ) ?: '(?!)';
+}
 /** Every design value that a file types itself: kind and place. */
 function typed_in( $ext, $text, $fonts = '(?!)' ) {
 	$pairs = array(); $found = array();
@@ -93,8 +99,7 @@ function typed_in( $ext, $text, $fonts = '(?!)' ) {
 }
 
 $root  = dirname( __DIR__ );
-$names = array();
-foreach ( json_decode( (string) file_get_contents( "$root/theme.json" ), true )['settings']['typography']['fontFamilies'] as $family ) { $names[] = preg_quote( $family['name'], '/' ); }
+$names = font_names( json_decode( (string) file_get_contents( "$root/theme.json" ), true )['settings']['typography']['fontFamilies'] );
 $typed = array(); $used = array_fill( 0, count( ALLOWED ), array() );
 foreach ( array( 'templates' => 15, 'parts' => 3, 'patterns' => 8, 'blocks' => 30, 'inc' => 120, 'assets/js' => 10 ) as $dir => $least ) {
 	$read = 0;
@@ -103,7 +108,7 @@ foreach ( array( 'templates' => 15, 'parts' => 3, 'patterns' => 8, 'blocks' => 3
 		if ( ! in_array( $ext, array( 'html', 'php', 'js', 'json' ), true ) ) { continue; }
 		++$read;
 		$place = substr( (string) $file, strlen( $root ) + 1 );
-		foreach ( typed_in( $ext, (string) file_get_contents( (string) $file ), implode( '|', $names ) ) as list( $kind, $what ) ) {
+		foreach ( typed_in( $ext, (string) file_get_contents( (string) $file ), $names ) as list( $kind, $what ) ) {
 			foreach ( ALLOWED as $i => $one ) {
 				if ( $kind === $one[0] && preg_match( $one[1], $place ) ) { $used[ $i ][] = "$place: $what"; continue 2; }
 			}
@@ -150,10 +155,11 @@ foreach ( $written as $ext => $shapes ) {
 	}
 	ok( ! $wrong, count( $shapes ) . " ways to write each kind in a .$ext file are seen, and names are not" . ( $wrong ? ', not here:' . "\n  " . implode( "\n  ", $wrong ) : '' ) );
 }
-$alone = array( 'color' => array( 'html' => '<path fill="red">', 'js' => "x = on ? '#fff' : '';", 'php' => '<?php $a = array( "borderColor" => "#abcdef" );' ), 'weight' => array( 'php' => '<?php $a = array( "font-weight" => 700 );', 'html' => '<!-- wp:group {"style":{"typography":{"fontWeight":700}}} -->', 'js' => 'x.style.fontWeight = 700;' ), 'line' => array( 'html' => '<path stroke-width="2">', 'php' => '<?php $a = array( "border" => array( "width" => "1px" ) );', 'js' => "x.style.borderWidth = '2px';" ), 'font' => array( 'php' => '<?php $a = "Inter";', 'js' => "load( 'a/b.woff2' );" ), '' => array( 'js' => "// color: #fff\n/* font-weight: 700 */ go( '/#top', '&#8599;' );", 'php' => "<?php /* color: #fff */ // border: 1px\n# x\n\$a = '&#8470;';", 'html' => '<a href="#add-to">x</a>', 'json' => '{"description":"International"}' ) );
+$alone = array( 'color' => array( 'html' => '<path fill="red">', 'js' => "x = on ? '#fff' : '';", 'php' => '<?php $a = array( "borderColor" => "#abcdef" );' ), 'weight' => array( 'php' => '<?php $a = array( "font-weight" => 700 );', 'html' => '<!-- wp:group {"style":{"typography":{"fontWeight":700}}} -->', 'js' => 'x.style.fontWeight = 700;' ), 'line' => array( 'html' => '<path stroke-width="2">', 'php' => '<?php $a = array( "border" => array( "width" => "1px" ) );', 'js' => "x.style.borderWidth = '2px';" ), 'font' => array( 'php' => '<?php $a = "Fonts: Inter";', 'html' => '<p>Set in DM Mono</p>', 'js' => "load( 'a/b.woff2' );" ), '' => array( 'js' => "// color: #fff\n/* font-weight: 700 */ go( '/#top', '&#8599;' );", 'php' => "<?php /* color: #fff */ // border: 1px\n# x\n\$a = '&#8470; Inter';", 'html' => '<a href="#add-to">x</a>', 'json' => '{"description":"A font for International, DM Monograph"}' ) );
 $wrong = array();
-foreach ( $alone as $kind => $texts ) { foreach ( $texts as $ext => $text ) { if ( array_filter( array( $kind ) ) !== array_unique( array_column( typed_in( $ext, $text, 'Inter' ), 0 ) ) ) { $wrong[] = $text; } } }
-ok( ! $wrong, 'values in a drawing, in a list of settings and in a script are seen, and comments, places, characters and a longer word are not' . ( $wrong ? ', not here: ' . implode( '; ', $wrong ) : '' ) );
+foreach ( $alone as $kind => $texts ) { foreach ( $texts as $ext => $text ) { if ( array_filter( array( $kind ) ) !== array_unique( array_column( typed_in( $ext, $text, font_names( array( array( 'name' => 'Inter' ), array( 'name' => 'DM Mono' ), array( 'slug' => 'x' ) ) ) ), 0 ) ) ) { $wrong[] = $text; } } }
+ok( ! $wrong, 'values in a drawing, in a list of settings and in a script are seen, and comments, places, characters, an ordinary word and a longer word are not' . ( $wrong ? ', not here: ' . implode( '; ', $wrong ) : '' ) );
+ok( '(?!)' === font_names( array( array( 'slug' => 'x' ) ) ), 'font rows without a name look for nothing' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
