@@ -513,12 +513,13 @@ foreach ( array_merge( glob( $root . '/assets/css/*.css' ), glob( $root . '/asse
 	foreach ( sn_fecc_bare_mixes( $css ) as $one ) { $bare[] = basename( $file ) . " $one"; }
 }
 ok( $mixes > 0 && ! $bare, 'every custom property with a color-mix() has a plain value before it' . ( $bare ? ', not: ' . implode( ' | ', $bare ) : '' ) );
-// A name of a design file cannot stand under a condition. Only a shadow may be mixed: without it, a box has no shadow.
+// A name of a design file cannot stand under a condition. Only a shadow may be mixed, in the group
+// of this theme and in the two lists of WordPress: without it, a box or a text has no shadow.
 // The css of a design file may mix a color of its own, but not in a custom property.
 $bare = array();
 foreach ( array_merge( array( $root . '/theme.json' ), glob( $root . '/styles/*.json' ), glob( $root . '/styles/*/*.json' ) ) as $file ) {
 	$design = json_decode( (string) file_get_contents( $file ), true );
-	unset( $design['settings']['custom']['shadow'] );
+	unset( $design['settings']['custom']['shadow'], $design['settings']['shadow'], $design['settings']['typography']['textShadowPresets'] );
 	foreach ( array( 'settings' => '/color-mix\(/i', 'styles' => '/--[\w-]+\s*:[^;{}]*color-mix\(/i' ) as $part => $mixed ) {
 		$values = $design[ $part ] ?? array();
 		array_walk_recursive( $values, static function ( $v, $k ) use ( &$bare, $file, $part, $mixed ) { if ( is_string( $v ) && preg_match( $mixed, $v ) ) { $bare[] = basename( $file ) . " $part $k"; } } );
