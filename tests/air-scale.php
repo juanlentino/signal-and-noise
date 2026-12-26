@@ -25,7 +25,8 @@
  *      that, text driven by vw stops honouring browser zoom (WCAG 1.4.4; the
  *      modern-web-guidance fluid-scaling guide states the same bound). The sizes
  *      that a look sets are held to it too. In theme.json and the looks the middle
- *      of the clamp() can be anything. A plain length or a name is not judged.
+ *      of the clamp() can be anything, and a size that follows the screen without
+ *      a clamp() is refused. A plain length or a name is not judged.
  *
  * Comments are stripped across the WHOLE file before any match. Several
  * stylesheets quote old clamp values inside multi-line comments, and a
@@ -95,8 +96,9 @@ foreach ( array_merge( array( $root . '/theme.json' ), $looks ) as $file ) {
 		foreach ( array_keys( $set[ $group ] ?? array() ) as $k ) { $names[ $name ][] = '--wp--custom--' . kebab( $group ) . '--' . kebab( $k ); }
 	}
 	foreach ( $set['fontSize'] ?? array() as $k => $v ) {
-		if ( preg_match( '/^clamp\(\s*([\d.]+)rem\s*,.+,\s*([\d.]+)rem\s*\)$/', trim( (string) $v ), $m ) ) {
-			ok( $m[2] <= 2.5 * $m[1], sprintf( '%s: fontSize.%s keeps max within 2.5x min (%.2fx)', $name, $k, $m[2] / $m[1] ) );
+		$is_clamp = preg_match( '/^clamp\(\s*([\d.]+)(rem|px)\s*,.+,\s*([\d.]+)\2\s*\)$/', trim( (string) $v ), $m );
+		if ( $is_clamp || preg_match( '/clamp\(|\d[dsl]?v[a-z]/', (string) $v ) ) {
+			ok( $is_clamp && $m[3] <= 2.5 * $m[1], sprintf( '%s: fontSize.%s is a clamp() with both ends in rem or both in px, and max within 2.5x min (%s)', $name, $k, $v ) );
 		}
 	}
 }
