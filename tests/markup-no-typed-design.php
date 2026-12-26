@@ -56,7 +56,7 @@ function of_block( array $attributes, $path = '' ) {
 	foreach ( $attributes as $key => $value ) {
 		$at = "$path.$key";
 		if ( is_array( $value ) ) { $out = array_merge( $out, of_block( $value, $at ) ); continue; }
-		if ( ! ( is_string( $value ) || is_int( $value ) ) || ! preg_match( '/\.style\.|\.custom\w*Color/', $at ) ) { continue; } // The other attributes hold the slug of a preset.
+		if ( ! ( is_string( $value ) || is_int( $value ) ) || ! preg_match( '/\.style\.|\.custom\w*(?:Color|Gradient)/', $at ) ) { continue; } // The other attributes hold the slug of a preset.
 		$property = match ( true ) {
 			str_contains( $at, 'radius' ) => 'border-radius',
 			1 === preg_match( '/\.(border|outline)\..*width$/i', $at ) => 'border-width',
@@ -155,7 +155,7 @@ foreach ( $written as $ext => $shapes ) {
 	}
 	ok( ! $wrong, count( $shapes ) . " ways to write each kind in a .$ext file are seen, and names are not" . ( $wrong ? ', not here:' . "\n  " . implode( "\n  ", $wrong ) : '' ) );
 }
-$alone = array( 'color' => array( 'html' => '<path fill="red">', 'js' => "x = on ? '#fff' : '';", 'php' => '<?php $a = array( "borderColor" => "#abcdef" );' ), 'weight' => array( 'php' => '<?php $a = array( "font-weight" => 700 );', 'html' => '<!-- wp:group {"style":{"typography":{"fontWeight":700}}} -->', 'js' => 'x.style.fontWeight = 700;' ), 'line' => array( 'html' => '<path stroke-width="2">', 'php' => '<?php $a = array( "border" => array( "width" => "1px" ) );', 'js' => "x.style.borderWidth = '2px';" ), 'font' => array( 'php' => '<?php $a = "Fonts: Inter";', 'html' => '<p>Set in DM Mono</p>', 'js' => "load( 'a/b.woff2' );" ), '' => array( 'js' => "// color: #fff\n/* font-weight: 700 */ go( '/#top', '&#8599;' );", 'php' => "<?php /* color: #fff */ // border: 1px\n# x\n\$a = '&#8470; Inter';", 'html' => '<a href="#add-to">x</a>', 'json' => '{"description":"A font for International, DM Monograph"}' ) );
+$alone = array( 'color' => array( 'html' => '<path fill="red">', 'json' => '{"example":{"attributes":{"customGradient":"linear-gradient(90deg,#123,#456)"}}}', 'js' => "x = on ? '#fff' : '';", 'php' => '<?php $a = array( "borderColor" => "#abcdef" );' ), 'weight' => array( 'php' => '<?php $a = array( "font-weight" => 700 );', 'html' => '<!-- wp:group {"style":{"typography":{"fontWeight":700}}} -->', 'js' => 'x.style.fontWeight = 700;' ), 'line' => array( 'html' => '<path stroke-width="2">', 'php' => '<?php $a = array( "border" => array( "width" => "1px" ) );', 'js' => "x.style.borderWidth = '2px';" ), 'font' => array( 'php' => '<?php $a = "Fonts: Inter";', 'html' => '<p>Set in DM Mono</p>', 'js' => "load( 'a/b.woff2' );" ), '' => array( 'js' => "// color: #fff\n/* font-weight: 700 */ go( '/#top', '&#8599;' );", 'php' => "<?php /* color: #fff */ // border: 1px\n# x\n\$a = '&#8470; Inter';", 'html' => '<a href="#add-to">x</a>', 'json' => '{"description":"A font for International, DM Monograph"}' ) );
 $wrong = array();
 foreach ( $alone as $kind => $texts ) { foreach ( $texts as $ext => $text ) { if ( array_filter( array( $kind ) ) !== array_unique( array_column( typed_in( $ext, $text, font_names( array( array( 'name' => 'Inter' ), array( 'name' => 'DM Mono' ), array( 'slug' => 'x' ) ) ) ), 0 ) ) ) { $wrong[] = $text; } } }
 ok( ! $wrong, 'values in a drawing, in a list of settings and in a script are seen, and comments, places, characters, an ordinary word and a longer word are not' . ( $wrong ? ', not here: ' . implode( '; ', $wrong ) : '' ) );
