@@ -21,6 +21,7 @@
  * Run: php tests/css-no-typed-design.php
  */
 if ( PHP_SAPI !== 'cli' ) { exit; }
+require __DIR__ . '/lib/typed-design.php';
 $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m\n"; } else { $fail++; echo "FAIL: $m\n"; } }
 
@@ -52,7 +53,6 @@ const ALLOWED = array(
 );
 /** Titles that take their font from an h1 or h2, which their selector does not name. A new class of that kind has to be added here. */
 const TITLES = '/\.sn-(door-label|hero-title|side-title)$/';
-const COLORS = '[a-z]*(?:white|black|gr[ae]y|red|green|blue|yellow|brown|pink|purple|orange|gold|violet|cyan|magenta|olive|salmon|coral|khaki|orchid|turquoise)|aqua|azure|beige|bisque|chocolate|crimson|fuchsia|indigo|ivory|lavender|lime|linen|maroon|navy|peru|plum|silver|snow|tan|teal|thistle|tomato|wheat';
 
 /** Every declaration of a stylesheet: at-rules and selector, property, value. */
 function declarations( $css ) {
@@ -73,23 +73,6 @@ function declarations( $css ) {
 		$text = '';
 	}
 	return $out;
-}
-
-/** The kind of design value that a declaration types itself, or an empty string. */
-function typed_kind( $prop, $value ) {
-	do { $value = (string) preg_replace( array( '/var\(\s*--[\w-]+\s*\)/', '/var\(\s*--[\w-]+\s*,\s*([^()]*?)\s*\)/' ), array( 'NAME', '$1' ), $value, -1, $n ); } while ( $n );
-	$value = (string) preg_replace( '/max\(NAME, [\d.]+px\)/', 'NAME', $value ); // A floor under a name.
-	$plain = in_array( strtolower( $value ), array( 'inherit', 'none' ), true );
-	if ( preg_match( '/^font(-family)?$/', $prop ) ) { return $plain || preg_match( '/^([\d.]+pt )?NAME(, (sans-serif|monospace))?$/', $value ) ? '' : 'font'; }
-	if ( 'text-transform' === $prop ) { return $plain || in_array( $value, array( 'NAME', 'lowercase' ), true ) ? '' : 'capitals'; }
-	if ( 'font-size' === $prop ) { return preg_match( '/(?<![\w.])[\d.]+(?!em\b|%)[a-z]+|^(x*-?(small|large)|medium)$/', $value ) ? 'size' : ''; }
-	if ( 'font-weight' === $prop ) { return $plain || 'NAME' === $value ? '' : 'weight'; }
-	if ( str_contains( $prop, 'radius' ) ) { return $plain || preg_match( '/^(NAME|50%)( (NAME|0))*$/', $value ) ? '' : 'corner'; }
-	if ( preg_match( '/^(transition|animation)(-duration)?$/', $prop ) ) { return str_starts_with( $prop, 'transition' ) && preg_match( '/(?<![\w.])(?=[\d.]*[1-9])[\d.]+m?s\b/', $value ) ? 'time' : ''; }
-	if ( preg_match( '/color|background|fill|stroke|border|outline|shadow|mask|decoration|filter|^--/', $prop ) && preg_match( '/#[0-9a-f]{3,8}\b|\b(rgb|hsl|hwb|lab|lch|oklab|oklch|color)a?\(|(?<![\w-])(' . COLORS . ')(?![\w-])/i', $value ) ) { return 'color'; }
-	if ( str_ends_with( $prop, 'shadow' ) || str_contains( $value, 'drop-shadow(' ) ) { return $plain || 'NAME' === $value ? '' : 'shadow'; }
-	if ( preg_match( '/^(border(?!-(spacing|collapse|image))|outline(?!-offset)|column-rule|text-decoration)/', $prop ) && preg_match( '/(?<![\w.])(?=[\d.]*[1-9])[\d.]+(px|em|rem|pt|ch)|\b(thin|medium|thick)\b/', $value ) ) { return 'line'; }
-	return '';
 }
 
 /** The last part of each selector of a rule: the element that the rule styles. With $of_link, the part before a link. */
