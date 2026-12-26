@@ -6,9 +6,9 @@
  *
  * Read are the attributes of blocks, and every property that stands with its value in
  * markup, in a drawing or in a string. Not read: comments, widths (layout-width-system
- * has those of a layout) and places, a font size without a unit in a drawing, how long a script waits or el.animate() runs, a color
- * word that code picks from two, and the one-word name of a font in text that does not say
- * "font" or "typography" shortly before it.
+ * has those of a layout) and places, a font size without a unit in a drawing, how long a
+ * script waits or el.animate() runs, a color word that code picks from two, and the
+ * one-word name of a font in text that does not say "font" or "typography" shortly before.
  * ALLOWED lists what stays typed, how often, and why. One more or one less is red.
  *
  * Run: php tests/markup-no-typed-design.php
