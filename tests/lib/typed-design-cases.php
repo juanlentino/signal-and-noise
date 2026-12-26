@@ -41,6 +41,8 @@ $alone = array(
 	array( 'font', 'html', '<p>Set in DM Mono</p>' ),
 	array( 'font', 'js', "load( 'a/b.woff2' );" ),
 	array( '', 'js', 'x = { color: on ? LIGHT : dark };' ),
+	array( 'color', 'html', '<p style="background: #ff0000 url(a.png?v=2)">' ),
+	array( 'color', 'html', '<p style="background: url(a.png?v=2) sienna">' ),
 	array( '', 'js', "// color: #fff\n/* font-weight: 700 */ go( '/#top', '&#8599;' );" ),
 	array( '', 'php', "<?php /* color: #fff */ // border: 1px\n# x\n\$a = '&#8470; Inter';" ),
 	array( '', 'html', '<a href="#add-to">x</a>' ),

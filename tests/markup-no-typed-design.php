@@ -84,7 +84,7 @@ function typed_in( $ext, $text, $fonts = '(?!)' ) {
 	$text = (string) preg_replace( '/\b(border|outline)["\']?\s*:[\s{]*(?:var\(--php\)\s*)?["\']?width\b/', '$1-width', $text ); // The width of a line in a list of settings.
 	$text = (string) preg_replace_callback( '/(?<![\w-])(' . PROPERTY . ')["\']?\s*[:=,]\s*["\']?((?:[^;,"\'}\n()<>]|\((?:[^()]|(?2))*\)|, )+)/i', static function ( $m ) use ( &$pairs ) {
 		$property = strtolower( (string) preg_replace( '/(?<=[a-z])[A-Z]/', '-$0', $m[1] ) );
-		if ( ! str_contains( $m[2], '?' ) && ( 'font' !== $property || preg_match( '/\d(px|r?em|pt|%)/', $m[2] ) ) ) { $pairs[] = array( $property, trim( $m[2] ) ); }
+		if ( 'font' !== $property || preg_match( '/\d(px|r?em|pt|%)/', $m[2] ) ) { $pairs[] = array( $property, trim( $m[2] ) ); }
 		return '';
 	}, $text );
 	foreach ( $pairs as list( $property, $value ) ) {
