@@ -264,6 +264,11 @@
 				"xxl": "clamp(2.5rem, 6vw, 5rem)"
 			},
 			"padPage": "var(--wp--custom--air--xxl) clamp(1.25rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem)",
+			"room": {
+				"headerTablet": "80px",
+				"headerPhone": "78px",
+				"footerPhone": "70px"
+			},
 			"measure": {
 				"short": "46ch",
 				"medium": "60ch",

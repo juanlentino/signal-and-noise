@@ -86,7 +86,8 @@
 	   consumer reads the variable. */
 	/* On a wide screen both bars take their padding above and below from a
 	   spacing step (parts/header.html, parts/footer.html). The plain numbers
-	   hold for the steps in the brackets. A new step moves the room with the bar. */
+	   hold for the steps in the brackets. A new step moves the room with the bar.
+	   On a tablet and a phone the room is settings.custom.room in theme.json. */
 	--sn-chrome-top: calc(118px + 2 * (var(--wp--preset--spacing--40) - 1rem));
 	--sn-chrome-bottom: calc(90px + 2 * (var(--wp--preset--spacing--20) - 0.44rem));
 
@@ -746,7 +747,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 		height: 48px;
 	}
 	:root {
-		--sn-chrome-top: 80px;
+		--sn-chrome-top: var(--wp--custom--room--header-tablet);
 		--sn-gutter: 1.25rem;
 	}
 	/* The second selector is not decoration: a bare `.sn-header` (0,1,0)
@@ -834,8 +835,8 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 		white-space: nowrap;
 	}
 	:root {
-		--sn-chrome-top: 78px;
-		--sn-chrome-bottom: 70px;
+		--sn-chrome-top: var(--wp--custom--room--header-phone);
+		--sn-chrome-bottom: var(--wp--custom--room--footer-phone);
 		--sn-gutter: 1rem;
 	}
 	.sn-hero {

@@ -105,8 +105,9 @@ $mark = (int) ( $mh[1] ?? 0 );
 ok( 64 === $mark, "desktop wordmark box is 64px, the old mark's height, so the header does not move (got {$mark})" );
 $header_h = 2 * $vpad + 2 * $clear + $mark;
 // 13.8.0: the body offset is --sn-chrome-top; its first definition is the base :root.
-/** The px of a room for a bar: a plain number, or a number plus twice the change of the step that pads the bar. */
+/** The px of a room for a bar: a name of settings.custom.room, or a number plus twice the change of the step that pads the bar. */
 function bm_room( $value, $slug, $step ) {
+	if ( preg_match( '/^var\(--wp--custom--room--([a-z]+)-([a-z]+)\)$/', $value, $m ) ) { $value = $GLOBALS['tj']['settings']['custom']['room'][ $m[1] . ucfirst( $m[2] ) ] ?? ''; }
 	if ( preg_match( '/^(\d+)px$/', $value, $m ) ) { return (float) $m[1]; }
 	$own = '/^calc\((\d+)px \+ 2 \* \(var\(--wp--preset--spacing--' . $slug . '\) - ([\d.]+)rem\)\)$/';
 	return preg_match( $own, $value, $m ) ? $m[1] + 2 * ( $step - (float) $m[2] ) * 16 : 0;
