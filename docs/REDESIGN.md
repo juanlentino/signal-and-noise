@@ -2,14 +2,17 @@
 
 Colors, fonts, sizes, corners, lines, capitals, spacing, shadows and motion are
 values in design files: `theme.json`, the looks in `styles/` and the fonts in
-`assets/fonts/`. The stylesheets read their names. A new look opens no
-stylesheet, no PHP and no JavaScript. The arrangement of a page is in
+`assets/fonts/`. The stylesheets read their names. A new look
+changes no stylesheet, no script and no PHP of the site; at the end, two tests
+and one document take over the new values. The arrangement of a page is in
 `templates/`, `parts/` and `patterns/`.
 
 A look is a file in `styles/`. It sets the values that differ from `theme.json`,
 under the same names. A list (`palette`, `fontFamilies`, `fontSizes`,
 `spacingSizes`) replaces the whole list of `theme.json`, so it holds every slug.
-The slugs stay as they are: saved pages use them.
+The slugs stay as they are: saved pages use them. The dark colors of a look are
+in its own `settings.custom.color.dark`, beside the two shares of the quiet text.
+One color there is enough: the others come from `theme.json`.
 
 ## What to change where
 
@@ -65,7 +68,8 @@ php tests/front-end-css-contrast.php    # text on every ground, and the panels
 php tests/theme-json-names.php          # names that nothing reads or sets
 php tests/accessibility-doc-parity.php  # prints the contrast tables
 bash tools/fetch-wp-test-core.sh /tmp/wp-includes
-SNT_WP_HTML_API=/tmp/wp-includes/html-api bash tests/run.sh   # everything
+SNT_WP_HTML_API=/tmp/wp-includes/html-api bash tests/run.sh   # every PHP suite
+node --test tests/js/*.test.cjs   # the scripts
 ```
 
 ## Limits
@@ -97,7 +101,8 @@ SNT_WP_HTML_API=/tmp/wp-includes/html-api bash tests/run.sh   # everything
 - **A title size in `clamp()`** has both ends in rem or both in px, and the
   largest is at most 2.5 times the smallest, so the zoom of the browser works.
 - **A wider heading font** makes titles run over more lines and the menu longer.
-  Lower the title sizes. From 900px the menu shares one row with the name: lower
+  Lower the title sizes, on the home page `fontSize.displayXxl` and
+  `fontSize.displayXxlPhone`. From 900px the menu shares one row with the name: lower
   `nav` or `letterSpacing.wide` until it fits, or the header covers the top of
   the page. If the header gets higher on a tablet or a phone, raise
   `room.headerTablet` and `room.headerPhone`.
@@ -105,7 +110,7 @@ SNT_WP_HTML_API=/tmp/wp-includes/html-api bash tests/run.sh   # everything
 ## What stays apart
 
 - The name in the header: its font is `fontFamily.brand`, its size and capitals
-  are in `critical.css` (docs/BRAND.md).
+  are in `assets/css/critical.css` (docs/BRAND.md).
 - The Spotify player: its corners are Spotify's.
 - Print: paper is black on white (docs/RESUME-PDF.md for the resume).
 - Forced colors: the system's colors, with lines that are always there.
