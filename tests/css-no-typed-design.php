@@ -1,15 +1,19 @@
 <?php
 /**
  * Guard: no stylesheet types a font name, capitals, the thickness of a line, a
- * corner, a weight, a shadow, a color or the time of a transition. It reads a name
- * that theme.json sets, so a new look needs no change here.
+ * corner, a weight, a shadow, a color, the time of a transition or the size of a
+ * title. It reads a name that theme.json sets, so a new look needs no change here.
  *
  * Every .css file of the theme is read, with print, forced colors and every other
  * at-rule. A name that a stylesheet sets itself counts as its value, and so does what
  * stands after the comma in var(). ALLOWED lists what stays typed, how often, and why.
  * One more or one less is red.
  *
- * Not read: sizes, spacing and widths (css-shape-names, air-scale and
+ * A title is text in the heading font, or a heading (h1 to h6) that no rule gives
+ * another font. A size in em or percent follows the text around it. The name in the
+ * header has a font of its own, and it is no title.
+ *
+ * Not read: other sizes, spacing and widths (css-shape-names, air-scale and
  * layout-width-system), and the entrance animations, each made for one element.
  *
  * Run: php tests/css-no-typed-design.php
@@ -39,7 +43,13 @@ const ALLOWED = array(
 	array( 'color', '/sn-music-featured__player$/', 1, 'a mask: only its opacity counts' ),
 	array( 'color', '/^assets\/css\/components-20-essay\.css iframe/', 1, 'gray words in a picture, which cannot read a name' ),
 	array( 'time', '/sn-disco-card$|sn-disco-play-badge$|sn-notes-pillar(::before)?$|sn-notes-row-excerpt-wrap$|::details-content$|\.wp-block-image img$| a:not/', 8, 'a move made for one element' ),
+	array( 'size', PAPER, 5, 'paper has a look of its own' ),
+	array( 'size', '/max-height.*\.sn-hero-title$/', 1, 'the name of this title, with a part of the height of a low screen as its ceiling' ),
+	array( 'size', '/p:first-of-type::first-letter$/', 1, 'the drop cap: one letter, set against the lines of the text beside it' ),
+	array( 'size', '/\.sn-(404-suggestions \.sn-notes-row-title|kbdn-title|resume-fold-co|provenance-caption-label)$/', 4, 'small titles, each of one element with a place of its own, where a longer line wraps' ),
 );
+/** Titles that take their font from an h1 or h2, which their selector does not name. */
+const TITLES = '/\.sn-(door-label|hero-title|side-title)$/';
 const COLORS = '[a-z]*(?:white|black|gr[ae]y|red|green|blue|yellow|brown|pink|purple|orange|gold|violet|cyan|magenta|olive|salmon|coral|khaki|orchid|turquoise)|aqua|azure|beige|bisque|chocolate|crimson|fuchsia|indigo|ivory|lavender|lime|linen|maroon|navy|peru|plum|silver|snow|tan|teal|thistle|tomato|wheat';
 
 /** Every declaration of a stylesheet: at-rules and selector, property, value. */
@@ -70,6 +80,7 @@ function typed_kind( $prop, $value ) {
 	$plain = in_array( strtolower( $value ), array( 'inherit', 'none' ), true );
 	if ( preg_match( '/^font(-family)?$/', $prop ) ) { return $plain || preg_match( '/^([\d.]+pt )?NAME(, (sans-serif|monospace))?$/', $value ) ? '' : 'font'; }
 	if ( 'text-transform' === $prop ) { return $plain || in_array( $value, array( 'NAME', 'lowercase' ), true ) ? '' : 'capitals'; }
+	if ( 'font-size' === $prop ) { return preg_match( '/(?<![\w.])[\d.]+(?!em\b|%)[a-z]+|^(x*-?(small|large)|medium)$/', $value ) ? 'size' : ''; }
 	if ( 'font-weight' === $prop ) { return $plain || 'NAME' === $value ? '' : 'weight'; }
 	if ( str_contains( $prop, 'radius' ) ) { return $plain || preg_match( '/^(NAME|50%)( (NAME|0))*$/', $value ) ? '' : 'corner'; }
 	if ( preg_match( '/^(transition|animation)(-duration)?$/', $prop ) ) { return str_starts_with( $prop, 'transition' ) && preg_match( '/(?<![\w.])(?=[\d.]*[1-9])[\d.]+m?s\b/', $value ) ? 'time' : ''; }
@@ -79,6 +90,30 @@ function typed_kind( $prop, $value ) {
 	return '';
 }
 
+/** The last part of each selector of a rule: the element that the rule styles. */
+function subjects( $place ) {
+	return array_map( static fn( $s ) => (string) preg_replace( '/^.*[\s>+~]/', '', trim( $s ) ), explode( ',', (string) preg_replace( '/(?<!:is)(\((?:[^()]|(?1))*\))/', '', $place ) ) );
+}
+/** The fonts of a list of declarations: rule or class of its subject, true for the heading font. */
+function fonts( array $list, array $fonts = array() ) {
+	foreach ( $list as list( $place, $prop, $value ) ) {
+		if ( ! preg_match( '/^font(-family)?$/', $prop ) || ! str_contains( $value, '--font-family--' ) ) { continue; }
+		$fonts[ $place ] = str_contains( $value, '--font-family--heading' );
+		foreach ( subjects( $place ) as $s ) { if ( preg_match( '/^\.[\w-]+$/', $s ) ) { $fonts[ $s ] = $fonts[ $place ] || ! empty( $fonts[ $s ] ); } }
+	}
+	return $fonts;
+}
+/** Whether a rule styles a title. */
+function is_title( $place, array $fonts ) {
+	if ( isset( $fonts[ $place ] ) ) { return $fonts[ $place ]; }
+	foreach ( subjects( $place ) as $s ) {
+		preg_match_all( '/\.[\w-]+/', $s, $m );
+		$known = array_intersect_key( $fonts, array_flip( $m[0] ) );
+		if ( $known ? in_array( true, $known, true ) : preg_match( '/^(:is\()?h[1-6]\b/', $s ) || preg_match( TITLES, $s ) ) { return true; }
+	}
+	return false;
+}
+
 $root  = dirname( __DIR__ );
 $files = array( "$root/style.css" );
 foreach ( array( 'assets', 'blocks' ) as $dir ) {
@@ -86,9 +121,10 @@ foreach ( array( 'assets', 'blocks' ) as $dir ) {
 		if ( str_ends_with( (string) $file, '.css' ) ) { $files[] = (string) $file; }
 	}
 }
-$all = array(); $own = array();
+$all = array(); $own = array(); $fonts = array();
 foreach ( $files as $file ) {
 	$all[ $file ] = declarations( (string) file_get_contents( $file ) );
+	$fonts        = fonts( $all[ $file ], $fonts );
 	foreach ( $all[ $file ] as list( , $prop, $value ) ) {
 		if ( preg_match( '/^--(?!wp--)/', $prop ) && 'color' !== typed_kind( $prop, $value ) ) { $own[ $prop ] = $value; } // A name of a stylesheet counts as its value.
 	}
@@ -100,7 +136,7 @@ foreach ( $all as $file => $list ) {
 		if ( ':where(:root)' === $place && str_starts_with( $prop, '--wp--custom--' ) ) { continue; } // For stored pages: css-shape-names holds these values.
 		$known = (string) preg_replace_callback( '/var\(\s*(--[\w-]+)\s*(?:,(?:[^()]|(\((?:[^()]|(?2))*\)))*)?\)/', static fn( $m ) => $own[ $m[1] ] ?? $m[0], $value );
 		$kind  = typed_kind( $prop, $value ) ?: typed_kind( $prop, $known );
-		if ( '' === $kind ) { continue; }
+		if ( '' === $kind || ( 'size' === $kind && ! is_title( $place, $fonts ) ) ) { continue; }
 		$place = substr( $file, strlen( $root ) + 1 ) . " $place";
 		foreach ( ALLOWED as $i => $one ) {
 			if ( $kind === $one[0] && preg_match( $one[1], $place ) ) { $used[ $i ][] = "$place { $prop: $value }"; continue 2; }
@@ -109,7 +145,7 @@ foreach ( $all as $file => $list ) {
 	}
 }
 ok( count( $files ) > 30 && $read > 3500, count( $files ) . " stylesheets, $read declarations read" );
-foreach ( array( 'font', 'capitals', 'line', 'corner', 'weight', 'shadow', 'color', 'time' ) as $kind ) {
+foreach ( array( 'font', 'capitals', 'line', 'corner', 'weight', 'shadow', 'color', 'time', 'size' ) as $kind ) {
 	$bad = $typed[ $kind ] ?? array();
 	ok( ! $bad, "no stylesheet types a value of the kind $kind" . ( $bad ? ', not here:' . "\n  " . implode( "\n  ", $bad ) : '' ) );
 }
@@ -126,12 +162,22 @@ $planted = array(
 	'shadow'   => array( 'box-shadow: 0 1px 3px var(--x)', 'filter: drop-shadow(0 0 2px var(--x))', 'text-shadow: 1px 1px var(--x)' ),
 	'color'    => array( 'color: #123', 'background: white', 'border-color: rgb(1 2 3)', '--x: hsl(1 2% 3%)', 'box-shadow: 0 0 2px rgba(0, 0, 0, 0.2)', 'color: var(--x, rgb(1 2 3))' ),
 	'time'     => array( 'transition: color 0.2s ease', 'transition-duration: 150ms' ),
-	''         => array( 'font-family: var(--x), monospace', 'font-weight: var(--x, var(--y))', 'color: var(--x, inherit)', 'border: 0', 'border: var(--x) solid transparent', 'border-radius: 50%', 'color: currentColor', 'transition: color var(--x) ease, top 0s', 'box-shadow: none', 'background: color-mix(in srgb, var(--x) 20%, transparent)' ),
+	'size'     => array( 'font-size: 1.5rem', 'font-size: clamp(1rem, 2vw, 2rem)', 'font-size: min(var(--x), 10vh)', 'font-size: var(--x, 20px)', 'font-size: large' ),
+	''         => array( 'font-size: var(--x)', 'font-size: max(var(--x), 11px)', 'font-size: 0.6em', 'font-size: 90%', 'font-family: var(--x), monospace', 'font-weight: var(--x, var(--y))', 'color: var(--x, inherit)', 'border: 0', 'border: var(--x) solid transparent', 'border-radius: 50%', 'color: currentColor', 'transition: color var(--x) ease, top 0s', 'box-shadow: none', 'background: color-mix(in srgb, var(--x) 20%, transparent)' ),
 );
 foreach ( $planted as $kind => $list ) {
 	$seen = array_map( static fn( $d ) => typed_kind( ...array_slice( declarations( "@media (x) { a { $d } }" )[0], 1 ) ), $list );
 	ok( array( (string) $kind ) === array_values( array_unique( $seen ) ), count( $list ) . ' planted declarations count as ' . ( $kind ? $kind : 'nothing typed' ) . ': ' . implode( '; ', $list ) );
 }
+$css   = '.a { font-family: var(--wp--preset--font-family--heading) } .b { font-family: var(--wp--preset--font-family--body) } ';
+$probe = array( '.x .a' => true, 'h2.wp-block-heading' => true, '.x > h3, p' => true, '.sn-side-title' => true, ':is(h1, h2).y' => true, '.b' => false, 'h3.b' => false, 'p' => false, 'h2 p' => false, 'x:has(> h2) p' => false );
+$seen  = array_map( static fn( $s ) => is_title( $s, fonts( declarations( $css ) ) ), array_combine( array_keys( $probe ), array_keys( $probe ) ) );
+ok( $probe === $seen, 'a title is told from other text by its font or by its tag: ' . implode( '; ', array_keys( $probe ) ) );
+$json = '';
+foreach ( array_merge( array( "$root/theme.json" ), glob( "$root/styles/{,blocks/}*.json", GLOB_BRACE ) ) as $file ) { $json .= json_encode( json_decode( (string) file_get_contents( $file ), true )['styles'] ?? array(), JSON_UNESCAPED_SLASHES ); }
+preg_match_all( '#"(?:h[1-6]|heading|core/heading|core/post-title)":(\{(?:[^{}]|(?1))*\})#', $json, $m );
+preg_match_all( '/"fontSize":"(?!var[(:])[^"]*"/', implode( $m[0] ), $bad );
+ok( count( $m[0] ) >= 5 && ! $bad[0], count( $m[0] ) . ' heading styles of theme.json, the looks and the block styles type no size' . ( $bad[0] ? ', but ' . implode( ', ', $bad[0] ) : '' ) );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

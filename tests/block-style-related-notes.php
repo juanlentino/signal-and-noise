@@ -75,6 +75,7 @@ function bsrn_decls( $css ) {
 		'var(--wp--custom--line--thin)'                 => '1px',
 		'var(--wp--custom--text-case--label)'           => 'uppercase',
 		'var(--wp--custom--font-size--micro)'           => '0.7rem',
+		'var(--wp--custom--font-size--row-title-related)' => 'clamp(1.35rem, 2vw, 1.75rem)',
 		'var(--wp--custom--letter-spacing--label)'      => '0.14em',
 		'var(--wp--custom--letter-spacing--label-wide)' => '0.18em',
 		'var(--wp--custom--line-height--title)'         => '1.05',

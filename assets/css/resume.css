@@ -25,6 +25,9 @@
 	--wp--custom--focus--ring: 2px;
 	--wp--custom--motion--quick: 0.15s;
 	--wp--custom--measure--full: 80ch;
+	--wp--custom--font-size--resume-headline: clamp(1.75rem, 3.5vw, 2.6rem);
+	--wp--custom--font-size--resume-role: clamp(1.5rem, 3vw, 2rem);
+	--wp--custom--font-size--resume-number: clamp(2.75rem, 6vw, 4.5rem);
 }
 
 /* ── Widths belong to the Page content, NOT this sheet ────────────────────
@@ -113,7 +116,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 .sn-resume-stat-n {
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: var(--wp--custom--font-weight--heading);
-	font-size: clamp(2.75rem, 6vw, 4.5rem); /* not a step: clamp(2.75rem, 6vw, 4.5rem) is its own value; the nearest type token, font-size--page-section-label, would move it 40px */
+	font-size: var(--wp--custom--font-size--resume-number);
 	line-height: 0.9;
 	font-variant-numeric: tabular-nums;
 	color: var(--wp--preset--color--bone);
@@ -153,7 +156,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 .sn-resume-role {
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: var(--wp--custom--font-weight--heading);
-	font-size: clamp(1.5rem, 3vw, 2rem); /* not a step: clamp(1.5rem, 3vw, 2rem) is its own value; the nearest type token, font-size--page-section-label, would move it 2px */
+	font-size: var(--wp--custom--font-size--resume-role);
 	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
 	line-height: var(--wp--custom--line-height--flat);
 	color: var(--wp--preset--color--bone);
@@ -423,7 +426,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 .sn-resume-headline {
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: var(--wp--custom--font-weight--heading);
-	font-size: clamp(1.75rem, 3.5vw, 2.6rem); /* not a step: between the role heads and the section h2s */
+	font-size: var(--wp--custom--font-size--resume-headline);
 	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
 	line-height: var(--wp--custom--line-height--flat);
 	color: var(--wp--preset--color--bone);

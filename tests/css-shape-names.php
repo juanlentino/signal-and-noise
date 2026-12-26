@@ -73,6 +73,8 @@ const STORED = array( // The look of the pages stored before these names.
 	'motion--quick' => '0.15s', 'motion--normal' => '0.2s', 'motion--slow' => '0.3s',
 	'shadow--panel' => '8px 8px 0 var(--sn-panel-shadow)',
 	'measure--short' => '46ch', 'measure--medium' => '60ch', 'measure--long' => '72ch', 'measure--full' => '80ch',
+	'font-size--row-title' => 'clamp(1.35rem, 2.2vw, 1.75rem)', 'font-size--row-title-notes' => 'clamp(1.15rem, 1.5vw, 1.45rem)',
+	'font-size--resume-headline' => 'clamp(1.75rem, 3.5vw, 2.6rem)', 'font-size--resume-role' => 'clamp(1.5rem, 3vw, 2rem)', 'font-size--resume-number' => 'clamp(2.75rem, 6vw, 4.5rem)',
 );
 const MARKS  = 12;
 const JSON   = 9;

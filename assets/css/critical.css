@@ -693,7 +693,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 }
 .sn-home-latest__t {
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.15rem;
+	font-size: var(--wp--custom--font-size--row-title-home);
 	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
 	color: var(--wp--preset--color--bone);
 }
@@ -962,7 +962,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	border-bottom: none !important;
 }
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a {
-	font-size: 2.4rem !important;
+	font-size: var(--wp--custom--font-size--menu-item) !important;
 	font-family: var(--wp--preset--font-family--heading) !important;
 	letter-spacing: 0.04em !important;
 	text-transform: var(--wp--custom--text-case--heading) !important;

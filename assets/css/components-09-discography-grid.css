@@ -102,7 +102,7 @@
 .sn-disco-title {
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: var(--wp--custom--font-weight--heading);
-	font-size: clamp(1.45rem, 2.4vw, 1.9rem); /* not a step: clamp(1.45rem, 2.4vw, 1.9rem) is its own value; the nearest type token, font-size--page-section-label, would move it 6px */
+	font-size: var(--wp--custom--font-size--album-title);
 	line-height: var(--wp--custom--line-height--flat);
 	letter-spacing: var(--wp--custom--letter-spacing--title);
 	color: var(--wp--preset--color--bone);

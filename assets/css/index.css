@@ -27,6 +27,7 @@
 	--wp--custom--motion--slow: 0.3s;
 	--wp--custom--measure--short: 46ch;
 	--wp--custom--measure--medium: 60ch;
+	--wp--custom--font-size--row-title: clamp(1.35rem, 2.2vw, 1.75rem);
 }
 
 .sn-index-page {
@@ -141,7 +142,7 @@
 .sn-index-row-title {
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: var(--wp--custom--font-weight--heading);
-	font-size: clamp(1.35rem, 2.2vw, 1.75rem); /* not a step: clamp(1.35rem, 2.2vw, 1.75rem) is its own value; the nearest type token, font-size--page-section-label, would move it 8px */
+	font-size: var(--wp--custom--font-size--row-title);
 	line-height: var(--wp--custom--line-height--title);
 	letter-spacing: var(--wp--custom--letter-spacing--title);
 	margin: 0;

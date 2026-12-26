@@ -137,7 +137,7 @@
 }
 .sn-door-label {
 	margin: 0;
-	font-size: clamp(1.35rem, 2.2vw, 1.75rem); /* not a step: clamp(1.35rem, 2.2vw, 1.75rem) is its own value, the /index row title's */
+	font-size: var(--wp--custom--font-size--row-title);
 	font-weight: var(--wp--custom--font-weight--heading);
 	line-height: var(--wp--custom--line-height--title);
 	text-transform: var(--wp--custom--text-case--heading);
@@ -210,7 +210,7 @@
 }
 .sn-side-title {
 	margin: 0.5rem 0;
-	font-size: clamp(2.75rem, 5.4vw, 5rem); /* not a step: the mid display size the two sides share */
+	font-size: var(--wp--custom--font-size--side-title);
 	line-height: var(--wp--custom--line-height--headline);
 	color: var(--wp--preset--color--bone);
 }

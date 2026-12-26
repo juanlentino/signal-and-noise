@@ -280,7 +280,24 @@
 				"pageItem": "clamp(0.95rem, 1.4vw, 1.05rem)",
 				"pageDek": "clamp(1rem, 1.4vw, 1.15rem)",
 				"pageSectionLabel": "clamp(1.4rem, 3vw, 2rem)",
-				"pageHeadline": "clamp(3rem, 8vw, 7rem)"
+				"pageHeadline": "clamp(3rem, 8vw, 7rem)",
+				"displayXxlPhone": "clamp(2.2rem, 10vw, 3rem)",
+				"headingPhone": "1.3rem",
+				"menuItem": "2.4rem",
+				"sideTitle": "clamp(2.75rem, 5.4vw, 5rem)",
+				"rowTitle": "clamp(1.35rem, 2.2vw, 1.75rem)",
+				"rowTitleNotes": "clamp(1.15rem, 1.5vw, 1.45rem)",
+				"rowTitleRelated": "clamp(1.35rem, 2vw, 1.75rem)",
+				"rowTitleHome": "1.15rem",
+				"albumTitle": "clamp(1.45rem, 2.4vw, 1.9rem)",
+				"pillarTitle": "clamp(1.4rem, 2.4vw, 1.9rem)",
+				"pillarTitleCompact": "clamp(1.05rem, 1.5vw, 1.25rem)",
+				"noteHeading": "clamp(1.5rem, 2.5vw, 2.25rem)",
+				"noteHeadingSmall": "clamp(1.25rem, 2vw, 1.75rem)",
+				"nextTitle": "1.5rem",
+				"resumeHeadline": "clamp(1.75rem, 3.5vw, 2.6rem)",
+				"resumeRole": "clamp(1.5rem, 3vw, 2rem)",
+				"resumeNumber": "clamp(2.75rem, 6vw, 4.5rem)"
 			}
 		}
 	},

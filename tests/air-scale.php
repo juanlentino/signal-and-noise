@@ -11,13 +11,13 @@
  *
  * What this pins, over every stylesheet under assets/css (blocks/ included):
  *
- *   1. Every var(--wp--custom--air--*) and page font-size var names a token that
- *      exists. A typo'd var resolves to nothing and the property silently drops.
+ *   1. Every var(--wp--custom--air--*) and --wp--custom--font-size--* names a token
+ *      that exists. A typo'd var resolves to nothing and the property silently drops.
  *   2. No clamp() re-types a token's value. Writing the literal back is how the
  *      scale erodes: it renders the same today and drifts the day the token moves.
  *   3. Every other clamp(rem, vw, rem) carries a `/* not a step: <reason> *\/`
- *      comment on its declaration. 28 one-offs do today, each naming the nearest
- *      token and how far it would move.
+ *      comment on its declaration. Most of them name the nearest token and
+ *      how far it would move.
  *   4. Font-size clamps keep max <= 2.5x min, in CSS and in theme.json. Beyond
  *      that, text driven by vw stops honouring browser zoom (WCAG 1.4.4; the
  *      modern-web-guidance fluid-scaling guide states the same bound).
@@ -87,7 +87,7 @@ foreach ( (array) ( $custom['fontSize'] ?? array() ) as $k => $v ) {
 		ok( $c[2] <= 2.5 * $c[0], sprintf( 'fontSize.%s keeps max within 2.5x min (%.2fx)', $k, $c[2] / $c[0] ) );
 	}
 }
-$known_vars = array_values( $token_vals );
+$known_vars = array_merge( array_values( $token_vals ), array_map( static fn( $k ) => '--wp--custom--font-size--' . kebab( $k ), array_keys( (array) ( $custom['fontSize'] ?? array() ) ) ) );
 
 echo "\nGroup 2: every stylesheet, comments stripped across the whole file\n";
 $files = glob( $root . '/assets/css/{,blocks/}*.css', GLOB_BRACE );
@@ -113,8 +113,10 @@ foreach ( $files as $file ) {
 		}
 		return preg_replace( '/[^\n]/', ' ', $m[0] );
 	}, $src );
+	// The names set for a stored page hold values, not uses (css-shape-names).
+	$code = (string) preg_replace_callback( '/^:where\(:root\) \{[^}]*\}/m', static fn( $m ) => preg_replace( '/[^\n]/', ' ', $m[0] ), $code );
 
-	if ( preg_match_all( '/var\((--wp--custom--(?:air--[a-z-]+|font-size--page-[a-z-]+))\)/', $code, $vm ) ) {
+	if ( preg_match_all( '/var\((--wp--custom--(?:air--[a-z-]+|font-size--[a-z-]+))\)/', $code, $vm ) ) {
 		foreach ( $vm[1] as $v ) {
 			++$uses;
 			if ( ! in_array( $v, $known_vars, true ) ) {

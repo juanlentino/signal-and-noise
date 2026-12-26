@@ -38,7 +38,7 @@ ok( '' !== $all && false !== strpos( $all, '.sn-resume-lane' ), 'the role-timeli
 
 echo "\nThe hero's headline and subhead\n";
 $head = $rule( $css, '.sn-resume-headline' );
-ok( null !== $head && 1 === preg_match( '/font-size:\s*clamp\(1\.75rem, 3\.5vw, 2\.6rem\)/', $head ) && 1 === preg_match( '/color:\s*var\(--wp--preset--color--bone\)/', $head ), 'the headline is the Bebas step between the role heads and the section h2s, bone' );
+ok( null !== $head && 1 === preg_match( '/font-size:\s*var\(--wp--custom--font-size--resume-headline\)/', $head ) && 1 === preg_match( '/color:\s*var\(--wp--preset--color--bone\)/', $head ), 'the headline is the Bebas step between the role heads and the section h2s, bone' );
 $box_sel = '.sn-resume-hero-split .sn-resume-headline.wp-block-heading';
 $box     = $rule( $css, $box_sel );
 $crit    = $strip( file_get_contents( "$root/assets/css/critical.css" ) );
