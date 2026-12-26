@@ -48,13 +48,14 @@ in `settings.typography.fontSizes`.
 1. Put new font files in `assets/fonts/` and name them in the `fontFace` of their
    row in `fontFamilies`, in `theme.json` or in the look. If `heading` gets
    another font, the font of the name in the header (`fontFamily.brand`) needs a
-   row of its own with its file. Take out the files that no list names any more
-   (`assets/brand/og-image.html`, the source of a share image, reads two of DM Mono).
+   row of its own with its file. Take out the files that no list names any more.
+   When DM Mono goes, change its two addresses in `assets/brand/og-image.html` too,
+   the source of a share image.
    The `sn-glyphs-` files draw arrows and the numero sign for a font without them.
    A font that has them needs none: take these files out too. For any other font,
    name them after the main files of its row, each with its `unicodeRange` and the
-   weight of a main file. `tools/build-house-glyphs.py` draws them for a new font
-   once its list `FACES` names it.
+   weight of a main file. Today's are drawn by `tools/build-house-glyphs.py`, whose
+   list `FACES` names the fonts.
 2. Set the colors, light and dark. Write the light ones in the look that the
    site uses too: its palette replaces the one of `theme.json`.
 3. Set capitals, weight, lines, corners, shadows, focus ring, motion.
@@ -109,6 +110,8 @@ node --test tests/js/*.test.cjs   # the scripts
   `clamp(11px, 0.6rem, 14px)`.
 - **A title size in `clamp()`** has both ends in rem or both in px, and the
   largest is at most 2.5 times the smallest, so the zoom of the browser works.
+- **The sizes that grow** do so between the two widths of
+  `settings.typography.fluid`. Both stay written there: other widths change every such size.
 - **`display-sm`, `display-md` and `display-lg`** are a `size` with `fluid`, where
   `max` is the size. For one size on every screen, write it in `min` too.
 - **A step of `air`** is `clamp()` in rem, vw, rem. For a fixed step, repeat the
