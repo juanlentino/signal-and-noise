@@ -23,8 +23,8 @@
 
 	/* Content group padding */
 	.wp-block-group.has-background {
-		padding-left: 1.5rem !important;
-		padding-right: 1.5rem !important;
+		padding-left: var(--wp--preset--spacing--50) !important;
+		padding-right: var(--wp--preset--spacing--50) !important;
 	}
 
 	/* Services section spacing */
@@ -182,7 +182,7 @@
 
 	/* Button padding scales up */
 	.wp-block-button__link {
-		padding: 1rem 2.25rem;
+		padding: var(--wp--preset--spacing--40) var(--wp--preset--spacing--60);
 	}
 
 	/* Hero subtitle breathes more */

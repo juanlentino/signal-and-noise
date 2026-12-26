@@ -766,16 +766,16 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	.sn-hero {
 		padding-top: 4rem !important;
 		padding-bottom: 4rem !important;
-		padding-left: 1.5rem !important;
-		padding-right: 1.5rem !important;
+		padding-left: var(--wp--preset--spacing--50) !important;
+		padding-right: var(--wp--preset--spacing--50) !important;
 	}
 	.sn-hero::after {
-		left: 1.5rem;
-		right: 1.5rem;
+		left: var(--wp--preset--spacing--50);
+		right: var(--wp--preset--spacing--50);
 		height: 2.5rem;
 	}
 	/* The pulse's geometry for the playhead and the latest line. */
-	body:has(.sn-hero) { --sn-pulse-x: 1.5rem; --sn-pulse-h: 2.5rem; --sn-latest-h: 4.5rem; }
+	body:has(.sn-hero) { --sn-pulse-x: var(--wp--preset--spacing--50); --sn-pulse-h: 2.5rem; --sn-latest-h: 4.5rem; }
 	.sn-home-latest { justify-content: flex-start; }
 	.sn-hero-cta.wp-block-buttons {
 		flex-direction: row !important;

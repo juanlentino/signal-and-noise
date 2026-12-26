@@ -899,10 +899,10 @@
 	width: calc(100% + 2rem);
 	max-width: none;
 	margin: 2.5rem 0;
-	/* 1.5rem, not the siblings' 2rem 1.5rem: a correction is one to three
-	   sentences, and 2rem of vertical padding around two lines reads as a
-	   display block rather than a note. */
-	padding: 1.5rem;
+	/* The same step on all sides, less than the siblings have above and below: a
+	   correction is one to three sentences, and more air around two lines reads as
+	   a display block rather than a note. */
+	padding: var(--wp--preset--spacing--50);
 	background: var(--wp--preset--color--asphalt);
 	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
