@@ -208,10 +208,10 @@ $sn_tag  = static fn( $url, $type = 'woff2' ) => '<link rel="preload" href="' . 
 $sn_face = static fn( $slug, ...$src ) => array( 'slug' => $slug, 'fontFace' => array_map( static fn( $s ) => array( 'src' => $s ), $src ) );
 $sn_both = $GLOBALS['__fonts']['theme'];
 $sn_first = array();
-foreach ( array( 'heading', 'body' ) as $sn_role ) { $sn_first[] = (string) current( (array) ( array_column( $sn_both, null, 'slug' )[ $sn_role ]['fontFace'][0]['src'] ?? '' ) ); }
+foreach ( array( 'heading', 'body' ) as $sn_role ) { $sn_src = (array) ( array_column( $sn_both, null, 'slug' )[ $sn_role ]['fontFace'][0]['src'] ?? '' ); $sn_first[] = (string) current( preg_grep( '/\.woff2$/', $sn_src ) ?: $sn_src ); }
 $sn_want = array_map( static fn( $src ) => $sn_tag( $sn_url( $src ), pathinfo( $src, PATHINFO_EXTENSION ) ), array_unique( array_filter( $sn_first ) ) );
-ok( implode( "\n", $sn_want ) === sn_font_preloads( $sn_both ), 'the first file of the heading font and of the body font in theme.json are loaded early, in this order (' . count( $sn_want ) . ')' );
-ok( $sn_tag( get_theme_file_uri( 'a/head.woff' ), 'woff' ) . "\n" . $sn_tag( 'https://example.org/text.woff2' ) === sn_font_preloads( array( $sn_face( 'body', 'https://example.org/text.woff2', 'file:./b.woff2' ), $sn_face( 'other', 'file:./c.woff2' ), $sn_face( 'heading', array( 'file:./a/head.woff', 'file:./d.woff2' ) ) ) ), 'other fonts bring their own files: by role, in any order, with a full address or a list of files' );
+ok( implode( "\n", $sn_want ) === sn_font_preloads( $sn_both ), 'one file of the first face of the heading font and of the body font in theme.json is loaded early, in this order (' . count( $sn_want ) . ')' );
+ok( $sn_tag( get_theme_file_uri( 'a/head.woff2' ) ) . "\n" . $sn_tag( 'https://example.org/text.woff', 'woff' ) === sn_font_preloads( array( $sn_face( 'body', 'https://example.org/text.woff', 'file:./b.woff2' ), $sn_face( 'other', 'file:./c.woff2' ), $sn_face( 'heading', array( 'file:./a/head.woff', 'file:./a/head.woff2' ) ) ) ), 'other fonts bring their own files: by role, in any order, with a full address, and the .woff2 file of a list' );
 ok( $sn_tag( get_theme_file_uri( 'one.woff2' ) ) === sn_font_preloads( array( $sn_face( 'heading', 'file:./one.woff2' ), $sn_face( 'body', 'file:./one.woff2' ) ) ) && '' === sn_font_preloads( array( array( 'slug' => 'heading', 'fontFamily' => 'serif' ) ) ), 'one file for both roles is loaded once, and a font without a file not at all' );
 $GLOBALS['__fonts'] = array( 'theme' => $sn_both );
 

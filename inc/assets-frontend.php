@@ -12,7 +12,8 @@
  *   - the modular stylesheets ship as ONE combined render-blocking file
  *     (inc/asset-combine.php), with per-file enqueues as the fail-open
  *     fallback
- *   - Bebas Neue @font-face inlined and preloaded; browser uses it immediately
+ *   - one file of the heading font and one of the body font preloaded; core
+ *     prints the @font-face rules
  *   - core's per-block CSS inlined by core itself, with the budget raised to
  *     64 KB (styles_inline_size_limit) so the navigation sheet lands in the
  *     same inline block instead of a separate render-blocking request
@@ -134,11 +135,13 @@ add_action( 'wp_head', function() {
 	// so no second value can disagree. v11.13.0 moved them there: a single
 	// brand-red bar read as a notification, and a single near-black icon could
 	// not be seen on a dark tab strip.
-	// The first file of each font role: theme.json lists the Latin letters first.
+	// The first face of each font role: theme.json lists the Latin letters first.
+	// Of its files the .woff2 one, which core puts first in the @font-face rule.
 	$fonts = sn_theme_served_fonts();
 	$files = array();
 	foreach ( array( 'heading', 'body' ) as $role ) {
-		$files[] = (string) current( (array) ( $fonts[ $role ]['fontFace'][0]['src'] ?? '' ) );
+		$src     = (array) ( $fonts[ $role ]['fontFace'][0]['src'] ?? '' );
+		$files[] = (string) current( preg_grep( '/\.woff2$/', $src ) ?: $src );
 	}
 	foreach ( array_unique( array_filter( $files ) ) as $file ) {
 		$url = str_starts_with( $file, 'file:./' ) ? get_theme_file_uri( substr( $file, 7 ) ) : $file;
