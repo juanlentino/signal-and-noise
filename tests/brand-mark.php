@@ -84,9 +84,9 @@ $rem  = 16;
 // The block padding is READ from parts/header.html and resolved through theme.json's
 // spacing scale, never written here as a number: 13.7.1 changed it (0.44rem to 1rem)
 // and a literal would have pinned the old header as correct.
-/** A step of the scale in rem on a 1280px screen: one length, or a clamp() of three. */
-function bm_rem( $size ) {
-	$one = static fn( $sum ) => array_sum( array_map( static fn( $t ) => (float) $t * ( str_contains( $t, 'vw' ) ? 0.8 : ( str_contains( $t, 'px' ) ? 1 / 16 : 1 ) ), explode( '+', $sum ) ) );
+/** A length in rem on a screen of $wide px: one length, a sum, or a clamp() of three. */
+function bm_rem( $size, $wide = 1280 ) {
+	$one = static fn( $sum ) => array_sum( array_map( static fn( $t ) => (float) $t * ( str_contains( $t, 'vw' ) ? $wide / 1600 : ( str_contains( $t, 'px' ) ? 1 / 16 : 1 ) ), explode( '+', $sum ) ) );
 	return preg_match( '/^clamp\(([^,()]+),([^,()]+),([^,()]+)\)$/', $size, $m ) ? max( $one( $m[1] ), min( $one( $m[2] ), $one( $m[3] ) ) ) : $one( $size );
 }
 $tj_sp  = array();
@@ -105,10 +105,10 @@ $mark = (int) ( $mh[1] ?? 0 );
 ok( 64 === $mark, "desktop wordmark box is 64px, the old mark's height, so the header does not move (got {$mark})" );
 $header_h = 2 * $vpad + 2 * $clear + $mark;
 // 13.8.0: the body offset is --sn-chrome-top; its first definition is the base :root.
-/** The px of a room for a bar: a name of settings.custom.room, or a number plus twice the change of the step that pads the bar. */
-function bm_room( $value, $slug, $step ) {
-	if ( preg_match( '/^var\(--wp--custom--room--([a-z]+)-([a-z]+)\)$/', $value, $m ) ) { $value = $GLOBALS['tj']['settings']['custom']['room'][ $m[1] . ucfirst( $m[2] ) ] ?? ''; }
-	if ( preg_match( '/^(\d+)px$/', $value, $m ) ) { return (float) $m[1]; }
+/** The px of a room for a bar: a length as bm_rem() reads it, or a number plus twice the change of the step that pads the bar. 0 for another form. */
+function bm_room( $value, $slug, $step, $wide = 1280 ) {
+	$sum = '[\d.]+(?:px|rem|vw)(?: \+ [\d.]+(?:px|rem|vw))*';
+	if ( preg_match( "/^(?:$sum|calc\(($sum)\)|clamp\($sum, ?$sum, ?$sum\))$/", $value, $m ) ) { return 16 * bm_rem( $m[1] ?? $value, $wide ); }
 	$own = '/^calc\((\d+)px \+ 2 \* \(var\(--wp--preset--spacing--' . $slug . '\) - ([\d.]+)rem\)\)$/';
 	return preg_match( $own, $value, $m ) ? $m[1] + 2 * ( $step - (float) $m[2] ) * 16 : 0;
 }
@@ -129,7 +129,10 @@ echo "\nGroup 7: at every breakpoint the body pads for the WHOLE header\n";
 // Found live on 2026-09-22: at 375px the header was 69px tall and the body padded 65, so
 // the header covered the top of every page on phones. Group 5 only checks desktop; this
 // walks each context. Header = 2 * vertical padding (the breakpoint's override, else the
-// part's) + 2 * clear space + that breakpoint's wordmark box height.
+// part's) + 2 * clear space + that breakpoint's wordmark box height. The room is a name of
+// settings.custom.room, with the values of theme.json and then of each look that sets one.
+// A room that grows with the screen is measured where it is smallest: the narrowest screen
+// of that breakpoint.
 function bm_contexts( $css ) {
 	$css = (string) preg_replace( '#/\*.*?\*/#s', '', $css );
 	$out = array( 'base' => $css );
@@ -146,20 +149,33 @@ function bm_contexts( $css ) {
 }
 $ctx     = bm_contexts( $crit );
 $checked = 0;
-foreach ( array( 'base', '781', '480' ) as $bp ) {
+$rooms   = array( 'theme.json' => $tj['settings']['custom']['room'] );
+foreach ( glob( $root . '/styles/*.json' ) as $file ) {
+	$set = json_decode( (string) file_get_contents( $file ), true )['settings']['custom']['room'] ?? null;
+	if ( $set ) { $rooms[ basename( $file ) ] = array_merge( $rooms['theme.json'], $set ); }
+}
+foreach ( array( 'base' => 782, '781' => 481, '480' => 320 ) as $bp => $wide ) {
 	$chunk = $ctx[ $bp ] ?? '';
 	if ( 'base' === $bp ) {
 		$chunk = (string) preg_replace( '/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/s', '', $chunk );
 	}
 	$bmark = preg_match( '/\.sn-wordmark\s*\{[^}]*height:\s*(\d+)px/s', $chunk, $mm ) ? (int) $mm[1] : null;
-	$bpad  = preg_match( '/:root\s*\{[^}]*--sn-chrome-top:\s*([^;]+);/s', $chunk, $pp ) ? (int) round( bm_room( $pp[1], $vp[1] ?? '', $vpad / $rem ) ) : null;
+	$bpad  = preg_match( '/:root\s*\{[^}]*--sn-chrome-top:\s*([^;]+);/s', $chunk, $pp ) ? $pp[1] : null;
 	$bv    = preg_match( '/\.sn-header[^{]*\{[^}]*padding-top:\s*([0-9.]+)rem\s*!important/s', $chunk, $vv ) ? (float) $vv[1] * $rem : $vpad;
 	if ( null === $bmark || null === $bpad ) {
 		continue;
 	}
 	++$checked;
 	$hh = 2 * $bv + 2 * $clear + $bmark;
-	ok( $bpad >= $hh, sprintf( '[%s] body pads %dpx for a %.0fpx header (%.1f padding x2 + %.0f clear + %dpx box)%s', $bp, $bpad, $hh, $bv, 2 * $clear, $bmark, $bpad >= $hh ? '' : ' -- the header covers the top of the page' ) );
+	foreach ( $rooms as $file => $set ) {
+		$value = (string) preg_replace_callback( '/^var\(--wp--custom--room--([a-z]+)-([a-z]+)\)$/', static fn( $m ) => $set[ $m[1] . ucfirst( $m[2] ) ] ?? $m[0], $bpad );
+		$px    = (int) round( bm_room( $value, $vp[1] ?? '', $vpad / $rem, $wide ) );
+		if ( ! $px ) {
+			ok( false, "$file [$bp] this test cannot read the room $value: write a length, a sum or a clamp() in px, rem and vw" );
+			continue;
+		}
+		ok( $px >= $hh, sprintf( '%s [%s] body pads %dpx for a %.0fpx header (%.1f padding x2 + %.0f clear + %dpx box)%s', $file, $bp, $px, $hh, $bv, 2 * $clear, $bmark, $px >= $hh ? '' : ' -- the header covers the top of the page' ) );
+	}
 }
 ok( 3 === $checked, "all three breakpoints were measured (got {$checked}; fewer would pass vacuously)" );
 

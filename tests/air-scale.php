@@ -13,7 +13,8 @@
  *
  *   1. Every var(--wp--custom--air--*) and --wp--custom--font-size--* names a token
  *      that exists, and every token is read. A typo'd var resolves to nothing and the
- *      property silently drops. Read here as well: the block sheets under blocks/, the
+ *      property silently drops. The names of settings.custom.room are held to this
+ *      too. Read here as well: the block sheets under blocks/, the
  *      templates, parts and patterns, theme.json and the looks.
  *   2. No clamp() re-types a token's value. Writing the literal back is how the
  *      scale erodes: it renders the same today and drifts the day the token moves.
@@ -90,7 +91,7 @@ foreach ( array_merge( array( $root . '/theme.json' ), $looks ) as $file ) {
 	$set  = json_decode( (string) file_get_contents( $file ), true )['settings']['custom'] ?? array();
 	$name = basename( $file );
 	$names[ $name ] = array();
-	foreach ( array( 'air', 'fontSize' ) as $group ) {
+	foreach ( array( 'air', 'fontSize', 'room' ) as $group ) {
 		foreach ( array_keys( $set[ $group ] ?? array() ) as $k ) { $names[ $name ][] = '--wp--custom--' . kebab( $group ) . '--' . kebab( $k ); }
 	}
 	foreach ( $set['fontSize'] ?? array() as $k => $v ) {
@@ -156,7 +157,7 @@ foreach ( $files as $file ) {
 $read = array();
 foreach ( array_merge( $files, glob( $root . '/{blocks/*/*.css,templates/*.html,parts/*.html,patterns/*.php,theme.json,styles/blocks/*.json}', GLOB_BRACE ), $looks ) as $file ) {
 	$code = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( $file ) );
-	preg_match_all( '/var\(\s*(--wp--custom--(?:air|font-size)--[\w-]+)/', $code, $m );
+	preg_match_all( '/var\(\s*(--wp--custom--(?:air|font-size|room)--[\w-]+)/', $code, $m );
 	foreach ( $m[1] as $v ) {
 		++$uses;
 		$read[ $v ] = true;
