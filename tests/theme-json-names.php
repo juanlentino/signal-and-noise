@@ -80,8 +80,8 @@ foreach ( array( 'assets', 'blocks', 'inc', 'parts', 'patterns', 'styles', 'temp
 $read = array(); $on_accent = array(); $as_ink = array(); $bare = 0; $bad_focus = array(); $marks = array(); $bad_marks = array(); $scopes = 0; $bad_scopes = array();
 $from_palette = array_map( 'color_name', array_filter( $set['custom']['color'], 'is_string' ) );
 foreach ( $files as $file ) {
-	$text = (string) file_get_contents( $file );
-	if ( str_ends_with( $file, '.css' ) ) { $text = (string) preg_replace( '#/\*.*?\*/#s', '', $text ); }
+	$text = str_ends_with( $file, '.php' ) ? php_strip_whitespace( $file ) : (string) file_get_contents( $file );
+	if ( preg_match( '/\.(css|js)$/', $file ) ) { $text = (string) preg_replace( '#/\*.*?\*/|(?<=\s)//\s[^\n]*#s', '', $text ); } // A name in a comment is not read.
 	// Both spellings: var(--wp--custom--air--lg), and "var:custom|air|lg" in the saved settings of a block.
 	// A rule that sets a name (--wp--custom--air--lg: 1rem) does not read it.
 	preg_match_all( '/(?:--wp--|var:)((?:preset|custom)(?:--|\|)[\w|-]*\w)(?![\w-]|\s*:)/', $text, $m );
