@@ -50,17 +50,11 @@ foreach ( $theme['settings']['typography']['fontSizes'] ?? array() as $fs ) {
 foreach ( array( 'eyebrow', 'prose', 'eyebrow-lg', 'caption', 'nav', 'prose-lg' ) as $slug ) {
 	ok( isset( $sizes[ $slug ] ), "preset '$slug' exists" );
 }
-// The three display presets are core fluid { min, max } since #387 (the old
-// hand-written clamp() literals are the floor and cap here; the computed
-// strings and their px are pinned in tests/fluid-type-presets.php).
-foreach ( array(
-	'display-lg' => array( '2.5rem', '5rem' ),
-	'display-md' => array( '2rem', '2.8rem' ),
-	'display-sm' => array( '1.8rem', '2.5rem' ),
-) as $slug => list( $min, $max ) ) {
-	ok( isset( $sizes[ $slug ] ), "preset '$slug' exists" );
-	ok( ( $sizes[ $slug ]['size'] ?? '' ) === $max && ( $sizes[ $slug ]['fluid'] ?? null ) === array( 'min' => $min, 'max' => $max ),
-		"preset '$slug' is size $max with fluid { $min, $max }" );
+// The three display presets grow with the screen: a floor, and the size as the cap.
+// Their values are held in tests/fluid-type-presets.php.
+foreach ( array( 'display-lg', 'display-md', 'display-sm' ) as $slug ) {
+	$fluid = $sizes[ $slug ]['fluid'] ?? null;
+	ok( isset( $fluid['min'], $fluid['max'] ) && $fluid['max'] === $sizes[ $slug ]['size'], "preset '$slug' has a floor and its size as the cap" );
 }
 
 // THE FLUID FLOOR RULE — v12.6.1, and the reason it exists.
