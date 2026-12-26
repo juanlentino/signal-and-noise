@@ -50,7 +50,7 @@ const ALLOWED = array(
 	array( 'size', '/p:first-of-type::first-letter$/', 1, 'the drop cap: one letter, set against the lines of the text beside it' ),
 	array( 'size', '/\.sn-(404-suggestions \.sn-notes-row-title|kbdn-title|resume-fold-co|provenance-caption-label)$/', 4, 'small titles, each of one element with a place of its own, where a longer line wraps' ),
 );
-/** Titles that take their font from an h1 or h2, which their selector does not name. */
+/** Titles that take their font from an h1 or h2, which their selector does not name. A new class of that kind has to be added here. */
 const TITLES = '/\.sn-(door-label|hero-title|side-title)$/';
 const COLORS = '[a-z]*(?:white|black|gr[ae]y|red|green|blue|yellow|brown|pink|purple|orange|gold|violet|cyan|magenta|olive|salmon|coral|khaki|orchid|turquoise)|aqua|azure|beige|bisque|chocolate|crimson|fuchsia|indigo|ivory|lavender|lime|linen|maroon|navy|peru|plum|silver|snow|tan|teal|thistle|tomato|wheat';
 
