@@ -63,7 +63,9 @@ mixed again from its colors when the page, the text or the accent changes. Its l
 their letter spacing, its line heights, its spacing, the square frames of its two forms and the lines
 that mark a state are its own. Its dark side is warmer than `color.dark`: each color stays its own
 until that color of `color.dark` differs from today's. So change all six, or some warmer ones stay
-beside the new ones. The red of a failure is the light `blood` on both sides.
+beside the new ones. These keep the light `blood` on both sides: the bar under the title, the band of
+a failure, the frames of a retraction, the large number of a failed check and the tint behind added
+words. The stamp of a failed check and all other red text take the dark `blood` on the dark side.
 
 ## Order of work
 
