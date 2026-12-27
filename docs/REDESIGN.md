@@ -42,7 +42,7 @@ in `settings.typography.fontSizes`.
 | Texture | `texture` | film grain and scan lines over the page, from 0 (none) to 0.1 |
 | Spacing | `settings.spacing.spacingSizes`, `air`, `padPage` | steps inside boxes, air between sections, edges of a page. From 1440px the button padding is steps 40 and 60; below, it is in `styles.elements.button` |
 | Widths | `settings.layout`, `pageTrack`, `measure` | the reading column, the wide pages, the length of a line of text |
-| Room for the bars | `room.headerTablet`, `room.headerPhone`, `room.footerPhone` | the space a page keeps free for the header and the footer. On a wide screen it follows the spacing steps 40 and 20 |
+| Room for the bars | `room.headerDesktop`, `room.headerTablet`, `room.headerPhone`, `room.footerDesktop`, `room.footerPhone` | the space a page keeps free for the header and the footer: from 782px, from 481px, and below. `footerDesktop` starts at 481px. The two for a wide screen follow the spacing steps 40 and 20; a plain length works too |
 
 ## Order of work
 
@@ -77,6 +77,7 @@ php tests/style-variations.php          # lists, lines, ring, labels, texture
 php tests/contrast-baseline.php         # colors of every look, light and dark
 php tests/front-end-css-contrast.php    # text on every ground, and the panels
 php tests/theme-json-names.php          # names that nothing reads or sets
+php tests/brand-mark.php                # room for the header and the footer
 php tests/accessibility-doc-parity.php  # prints the contrast tables
 bash tools/fetch-wp-test-core.sh /tmp/wp-includes
 SNT_WP_HTML_API=/tmp/wp-includes/html-api bash tests/run.sh   # every PHP suite
@@ -126,8 +127,10 @@ node --test tests/js/*.test.cjs   # the scripts
   Lower the title sizes, on the home page `fontSize.displayXxl` and
   `fontSize.displayXxlPhone`. From 900px the menu shares one row with the name: lower
   `nav` or `letterSpacing.wide` until it fits, or the header covers the top of
-  the page. If the header gets higher on a tablet or a phone, raise
-  `room.headerTablet` and `room.headerPhone`.
+  the page. For a header of two rows, or a longer name, raise `room.headerDesktop`,
+  `room.headerTablet` and `room.headerPhone`. `tests/brand-mark.php` counts the
+  height from the files and names the one to raise. It does not know how wide the
+  letters of a new font are, so look at the page as well.
 
 ## What stays apart
 

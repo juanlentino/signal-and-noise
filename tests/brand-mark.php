@@ -81,114 +81,81 @@ echo "\nGroup 4: the corner of a button\n";
 $tj = json_decode( (string) file_get_contents( $root . '/theme.json' ), true );
 ok( 'var(--wp--custom--radius--control)' === ( $tj['styles']['elements']['button']['border']['radius'] ?? '' ), 'theme.json: a button reads the corner of a control' );
 
-echo "\nGroup 5: the header mark's heights and the offsets keyed to them\n";
-$crit = (string) file_get_contents( $root . '/assets/css/critical.css' );
-$rem  = 16;
-// header = 2 * (the part's block padding) + 2 * (link clear space) + mark; body offset keeps a 14px gap.
-// The block padding is READ from parts/header.html and resolved through theme.json's
-// spacing scale, never written here as a number: 13.7.1 changed it (0.44rem to 1rem)
-// and a literal would have pinned the old header as correct.
-/** A length in rem on a screen of $wide px: one length, a sum, or a clamp() of three. */
-function bm_rem( $size, $wide = 1280 ) {
-	$one = static fn( $sum ) => array_sum( array_map( static fn( $t ) => (float) $t * ( str_contains( $t, 'vw' ) ? $wide / 1600 : ( str_contains( $t, 'px' ) ? 1 / 16 : 1 ) ), explode( '+', $sum ) ) );
-	return preg_match( '/^clamp\(([^,()]+),([^,()]+),([^,()]+)\)$/', $size, $m ) ? max( $one( $m[1] ), min( $one( $m[2] ), $one( $m[3] ) ) ) : $one( $size );
-}
-$tj_sp  = array();
-foreach ( (array) ( json_decode( (string) file_get_contents( $root . '/theme.json' ), true )['settings']['spacing']['spacingSizes'] ?? array() ) as $sz ) {
-	$tj_sp[ (string) $sz['slug'] ] = bm_rem( (string) $sz['size'] );
-}
-$hdr_part = (string) file_get_contents( $root . '/parts/header.html' );
-preg_match( '/"padding":\{"top":"var:preset\|spacing\|(\d+)"/', $hdr_part, $vp );
-$vpad = isset( $vp[1], $tj_sp[ $vp[1] ] ) ? $tj_sp[ $vp[1] ] * $rem : 0;
-ok( $vpad > 0, sprintf( 'the header part\'s vertical padding resolves through theme.json (spacing-%s = %.1fpx)', $vp[1] ?? '?', $vpad ) );
-preg_match( '/\.sn-logo-link\s*\{[^}]*padding-block:\s*([0-9.]+)rem/s', $crit, $pb );
-ok( isset( $pb[1] ), 'the home link carries clear-space padding' );
-$clear = isset( $pb[1] ) ? (float) $pb[1] * $rem : 0;
-preg_match( '/\.sn-wordmark\s*\{[^}]*height:\s*(\d+)px/s', $crit, $mh );
-$mark = (int) ( $mh[1] ?? 0 );
-ok( 64 === $mark, "desktop wordmark box is 64px, the old mark's height, so the header does not move (got {$mark})" );
-$header_h = 2 * $vpad + 2 * $clear + $mark;
-// 13.8.0: the body offset is --sn-chrome-top; its first definition is the base :root.
-/** The px of a room for a bar: a length as bm_rem() reads it, or a number plus twice the change of the step that pads the bar. 0 for another form. */
-function bm_room( $value, $slug, $step, $wide = 1280 ) {
-	$sum = '[\d.]+(?:px|rem|vw)(?: \+ [\d.]+(?:px|rem|vw))*';
-	if ( preg_match( "/^(?:$sum|calc\(($sum)\)|clamp\($sum, ?$sum, ?$sum\))$/", $value, $m ) ) { return 16 * bm_rem( $m[1] ?? $value, $wide ); }
-	$own = '/^calc\((\d+)px \+ 2 \* \(var\(--wp--preset--spacing--' . $slug . '\) - ([\d.]+)rem\)\)$/';
-	return preg_match( $own, $value, $m ) ? $m[1] + 2 * ( $step - (float) $m[2] ) * 16 : 0;
-}
-preg_match( '/--sn-chrome-top:\s*([^;]+);/', $crit, $bp );
-$room = bm_room( $bp[1] ?? '', $vp[1] ?? '', $vpad / $rem );
-ok( (int) round( $room ) === (int) round( $header_h + 14 ), sprintf( 'the desktop body offset --sn-chrome-top (%.0f) = header %.0f + 14px gap', $room, $header_h ) );
-$bigger = bm_room( $bp[1] ?? '', $vp[1] ?? '', $vpad / $rem + 1 );
-ok( (int) round( $bigger ) === (int) round( $header_h + 2 * $rem + 14 ), sprintf( 'with that step 1rem larger the gap is the same (%.0f for a header of %.0f)', $bigger, $header_h + 2 * $rem ) );
-$foot = preg_match( '/"padding":\{"top":"var:preset\|spacing\|(\d+)"/', (string) file_get_contents( $root . '/parts/footer.html' ), $fp ) ? $fp[1] : '';
-preg_match( '/--sn-chrome-bottom:\s*([^;]+);/', $crit, $bb );
-$steps = array_map( static fn( $more ) => bm_room( $bb[1] ?? '', $foot, ( $tj_sp[ $foot ] ?? 0 ) + $more ), array( 0, 1 ) );
-ok( $steps[0] >= 44 + 2 * ( $tj_sp[ $foot ] ?? 0 ) * $rem && 2.0 * $rem === round( $steps[1] - $steps[0], 3 ), sprintf( 'the room of the bottom bar (%.0f) holds its 44px icons and its padding, and follows the step of that padding', $steps[0] ) );
-$base = (string) file_get_contents( $root . '/assets/css/base.css' );
-ok( 1 === preg_match( '/scroll-padding-top:\s*calc\(var\(--sn-chrome-top\)\s*\+\s*16px\)/', $base ), 'scroll-padding-top stays 16px past the body offset (it reads the variable)' );
-
-
-echo "\nGroup 7: at every breakpoint the body pads for the WHOLE header\n";
-// Found live on 2026-09-22: at 375px the header was 69px tall and the body padded 65, so
-// the header covered the top of every page on phones. Group 5 only checks desktop; this
-// walks each context. Header = 2 * vertical padding (the breakpoint's override, else the
-// part's) + 2 * clear space + that breakpoint's wordmark box height. The room is a name of
-// settings.custom.room, with the values of theme.json and then of each look that sets one.
-// A room that grows with the screen is measured where it is smallest: the narrowest screen
-// of that breakpoint.
+echo "\nGroup 5: at every width a page keeps enough room for the two bars\n";
+// Both bars are fixed, so a page starts below the header and ends above the footer. The room is a
+// name of settings.custom.room for each bar and width, in theme.json or in a look. The header is
+// the one of parts/header.html with the padding and the box of the name of that width: its rows,
+// also when a part of it takes a row of its own or a long name pushes the menu to a second one
+// (tests/lib/header-height.php).
+require_once __DIR__ . '/lib/custom-colors.php';
+require_once __DIR__ . '/lib/header-height.php';
+const NAME = 'Juan Lentino';
+/** The rules of critical.css for a wide screen (base) and those of each max-width. */
 function bm_contexts( $css ) {
 	$css = (string) preg_replace( '#/\*.*?\*/#s', '', $css );
-	$out = array( 'base' => $css );
-	if ( preg_match_all( '/@media\s*\(max-width:\s*(\d+)px\)\s*\{/', $css, $m, PREG_OFFSET_CAPTURE ) ) {
-		foreach ( $m[0] as $k => $hit ) {
-			$start = $hit[1] + strlen( $hit[0] );
-			for ( $i = $start, $d = 1; $i < strlen( $css ) && $d > 0; $i++ ) {
-				$d += ( '{' === $css[ $i ] ) - ( '}' === $css[ $i ] );
-			}
-			$out[ $m[1][ $k ][0] ] = ( $out[ $m[1][ $k ][0] ] ?? '' ) . substr( $css, $start, $i - $start );
-		}
-	}
+	$out = array( 'base' => (string) preg_replace( '/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/s', '', $css ) );
+	preg_match_all( '/@media\s*\(max-width:\s*(\d+)px\)\s*(\{(?:[^{}]|(?2))*\})/', $css, $m, PREG_SET_ORDER );
+	foreach ( $m as $one ) { $out[ $one[1] ] = ( $out[ $one[1] ] ?? '' ) . $one[2]; }
 	return $out;
 }
-$ctx     = bm_contexts( $crit );
-$checked = 0;
-$rooms   = array( 'theme.json' => $tj['settings']['custom']['room'] );
+$ctx    = bm_contexts( $crit );
+$footer = (string) file_get_contents( $root . '/parts/footer.html' );
+$styles = array( 'gap' => $tj['styles']['spacing']['blockGap'] );
+$names  = array( 'theme.json' => hh_names( $tj['settings'] ) + $styles );
 foreach ( glob( $root . '/styles/*.json' ) as $file ) {
-	$set = json_decode( (string) file_get_contents( $file ), true )['settings']['custom']['room'] ?? null;
-	if ( $set ) { $rooms[ basename( $file ) ] = array_merge( $rooms['theme.json'], $set ); }
+	$look = json_decode( (string) file_get_contents( $file ), true );
+	$names[ basename( $file ) ] = hh_names( $tj['settings'], $look['settings'] ?? array() ) + array( 'gap' => $look['styles']['spacing']['blockGap'] ?? $styles['gap'] );
 }
-foreach ( array( 'base' => 782, '781' => 481, '480' => 320 ) as $bp => $wide ) {
-	$chunk = $ctx[ $bp ] ?? '';
-	if ( 'base' === $bp ) {
-		$chunk = (string) preg_replace( '/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/s', '', $chunk );
+$clear = preg_match( '/\.sn-logo-link\s*\{[^}]*padding-block:\s*([0-9.]+)rem/s', $crit, $m ) ? 16 * (float) $m[1] : 0;
+/** The header of a part on a screen, with what critical.css sets there, and the room for it: height, room, name of the room. */
+$measure = static function ( $part, $name, $bp, $wide, array $names ) use ( $ctx, $clear ) {
+	$read = static fn( $rule ) => preg_match( $rule, $ctx[ $bp ] ?? '', $m ) ? $m[1] : null;
+	$room = $read( '/--sn-chrome-top:\s*var\(--wp--custom--room--([\w-]+)\);/' );
+	$pad  = $read( '/\.sn-header[^{]*\{[^}]*padding-top:\s*([^;!]+)!important/s' );
+	$css  = array( 'box' => (float) $read( '/\.sn-wordmark\s*\{[^}]*height:\s*(\d+)px/s' ), 'clear' => $clear, 'side' => 'base' === $bp ? null : hh_px( (string) $read( '/--sn-gutter:\s*([^;]+);/' ), $wide, $names ), 'pad' => null === $pad ? null : hh_px( trim( $pad ), $wide, $names ) );
+	return array( $css['box'] ? hh_height( $part, $name, $wide, $names, $css ) : INF, hh_px( $names[ "--wp--custom--room--$room" ] ?? '', $wide, $names ), 'room.' . lcfirst( str_replace( ' ', '', ucwords( str_replace( '-', ' ', (string) $room ) ) ) ) );
+};
+/** The narrowest screens of each breakpoint, where the header has the least width: from 900px the menu stands in the row, from 375px the language switch does. */
+const SCREENS = array( array( 'base', 900 ), array( 'base', 782 ), array( '781', 481 ), array( '480', 375 ), array( '480', 320 ) );
+foreach ( $names as $file => $look ) {
+	foreach ( SCREENS as list( $bp, $wide ) ) {
+		list( $high, $room, $which ) = $measure( $header, NAME, $bp, $wide, $look );
+		ok( null !== $room && $room >= $high, sprintf( '%s at %dpx: %s is %s for a header of %.0fpx', $file, $wide, $which, null === $room ? 'no length this test can read' : round( $room ) . 'px', $high ) . ( null !== $room && $room >= $high ? '' : sprintf( '. The header covers the top of the page: raise %s to %dpx or more, or make the header lower', $which, ceil( $high ) ) ) );
 	}
-	$bmark = preg_match( '/\.sn-wordmark\s*\{[^}]*height:\s*(\d+)px/s', $chunk, $mm ) ? (int) $mm[1] : null;
-	$bpad  = preg_match( '/:root\s*\{[^}]*--sn-chrome-top:\s*([^;]+);/s', $chunk, $pp ) ? $pp[1] : null;
-	$bv    = preg_match( '/\.sn-header[^{]*\{[^}]*padding-top:\s*([0-9.]+)rem\s*!important/s', $chunk, $vv ) ? (float) $vv[1] * $rem : $vpad;
-	if ( null === $bmark || null === $bpad ) {
-		continue;
-	}
-	++$checked;
-	$hh = 2 * $bv + 2 * $clear + $bmark;
-	foreach ( $rooms as $file => $set ) {
-		$value = (string) preg_replace_callback( '/^var\(--wp--custom--room--([a-z]+)-([a-z]+)\)$/', static fn( $m ) => $set[ $m[1] . ucfirst( $m[2] ) ] ?? $m[0], $bpad );
-		$px    = (int) round( bm_room( $value, $vp[1] ?? '', $vpad / $rem, $wide ) );
-		if ( ! $px ) {
-			ok( false, "$file [$bp] this test cannot read the room $value: write a length, a sum or a clamp() in px, rem and vw" );
-			continue;
-		}
-		ok( $px >= $hh, sprintf( '%s [%s] body pads %dpx for a %.0fpx header (%.1f padding x2 + %.0f clear + %dpx box)%s', $file, $bp, $px, $hh, $bv, 2 * $clear, $bmark, $px >= $hh ? '' : ' -- the header covers the top of the page' ) );
-	}
+	$room = (float) hh_px( $look['--wp--custom--room--footer-desktop'] ?? '', 1280, $look );
+	$high = 44 + 2 * (float) hh_px( preg_match( '/"padding":\{"top":"(var:[^"]+)"/', $footer, $m ) ? sn_css_var( $m[1] ) : '', 1280, $look );
+	ok( $room >= $high, sprintf( '%s: room.footerDesktop is %.0fpx for a footer of %.0fpx in one row', $file, $room, $high ) . ( $room >= $high ? '' : '. The footer covers the end of the page: raise room.footerDesktop' ) );
 }
-ok( 3 === $checked, "all three breakpoints were measured (got {$checked}; fewer would pass vacuously)" );
+// Planted headers. Part and values are written here, so a new look does not change them. The heights are those a browser gives, the last one is added up.
+$row    = '"layout":{"type":"flex","flexWrap":"wrap"}';
+$own    = '"layout":{"selfStretch":"fixed","flexSize":"clamp(0px, (100vw - 899px) * 9999, 100%)"},';
+$plant  = static fn( $row, $own = '' ) => '<!-- wp:group {"style":{"spacing":{"padding":{"top":"1rem","left":"2.25rem"}}},' . $row . '} --><!-- wp:group {} --><!-- wp:navigation {"style":{' . $own . '"spacing":{"blockGap":"1rem"}}} -->'
+	. implode( '', array_map( static fn( $word ) => '<!-- wp:navigation-link {"label":"' . $word . '"} /-->', array( 'Home', 'About', 'Resume', 'Music', 'Services', 'Notes', 'Contact' ) ) );
+$values = array( 'gap' => '0.67rem' ) + hh_names( array(
+	'custom'     => array( 'fontFamily' => array( 'brand' => "'Bebas Neue', Impact" ), 'fontSize' => array( 'brand' => 'clamp(2rem, 10vw, 2.875rem)' ), 'letterSpacing' => array( 'brand' => '0.04em', 'wide' => '0.15em' ), 'room' => array( 'headerDesktop' => 'calc(118px + 2 * (var(--wp--preset--spacing--40) - 1rem))', 'headerTablet' => '80px', 'headerPhone' => '78px' ) ),
+	'spacing'    => array( 'spacingSizes' => array( array( 'slug' => '40', 'size' => '1rem' ) ) ),
+	'typography' => array( 'fontSizes' => array( array( 'slug' => 'nav', 'size' => '1.125rem' ) ), 'fontFamilies' => array( array( 'slug' => 'heading', 'fontFamily' => "'Bebas Neue', Impact" ) ) ),
+) );
+foreach ( array(
+	'one row'                         => array( $plant( $row ), NAME, 'base', 900, 104, 118 ),
+	'a menu on a row of its own'      => array( $plant( $row, $own ), NAME, 'base', 900, 142, 118 ),
+	'the same header under 900px'     => array( $plant( $row, $own ), NAME, 'base', 782, 104, 118 ),
+	'a longer name'                   => array( $plant( $row ), 'Juan Lentino Studio', 'base', 900, 142, 118 ),
+	'a longer name on a tablet'       => array( $plant( $row ), 'Juan Lentino Studio', '781', 481, 125, 80 ),
+	'a longer name on a phone'        => array( $plant( $row ), 'Juan Lentino Studio', '480', 375, 123, 78 ),
+	'parts that stand below each other' => array( $plant( '"layout":{"type":"default"}' ), NAME, 'base', 782, 208, 118 ),
+) as $what => list( $part, $name, $bp, $screen, $real, $room ) ) {
+	list( $high, $now, $which ) = $measure( $part, $name, $bp, $screen, $values );
+	ok( abs( $high - $real ) <= 3 && $room === (int) $now, sprintf( 'planted, %s: %.0fpx, %s than %s', $what, $high, $high > $now ? 'more' : 'less', $which ) );
+}
+$css = (string) file_get_contents( $root . '/assets/css/base.css' );
+ok( 1 === preg_match( '/scroll-padding-top:\s*calc\(var\(--sn-chrome-top\)\s*\+\s*16px\)/', $css ), 'scroll-padding-top stays 16px past the body offset (it reads the variable)' );
 
 echo "\nGroup 6: the brand appears once, top-left\n";
 // Owner, 2026-09-22: the brand top-left already signs the page, and a second
 // version of it bottom-left (13.6.0's stamp + wordmark + descriptor lockup) read
 // as repetition, not as a signature. The footer carries no brand mark; its
 // left edge belongs to the social links again, as it did before 13.6.0.
-$footer = (string) file_get_contents( $root . '/parts/footer.html' );
 ok( ! str_contains( $footer, 'footer-signature' ) && ! str_contains( $footer, 'jl-mark' ) && ! str_contains( $footer, 'jl-stamp' ), 'the footer part carries no brand mark, stamp or signature block' );
 $first_block = preg_match( '/<div class="wp-block-group sn-footer[^>]*>\s*(?:<!--(?! wp:).*?-->\s*)*<!-- wp:([a-z0-9\/-]+)/s', $footer, $fb ) ? $fb[1] : '';
 ok( 'social-links' === $first_block, "the social links are the footer's first block, so they sit at its left edge (got: {$first_block})" );

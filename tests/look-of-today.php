@@ -35,7 +35,7 @@ $today = array(
 	'font-weight'   => array( 'heading' => '400', 'medium' => '500' ),
 	'lineHeight'    => array( 'tight' => 1.1, 'normal' => 1.7, 'snug' => 1.6, 'loose' => 1.8, 'flat' => 1, 'display' => 1.02, 'headline' => 0.95, 'title' => 1.05, 'titleSmall' => 1.15 ),
 	'letterSpacing' => array( 'tight' => '-0.02em', 'wide' => '0.15em', 'snug' => '-0.01em', 'displayTight' => '-0.03em', 'label' => '0.14em', 'labelWide' => '0.18em', 'title' => '-0.005em', 'titleWide' => '0.02em', 'brand' => '0.04em', 'smallTextScale' => 1 ),
-	'room'          => array( 'headerTablet' => '80px', 'headerPhone' => '78px', 'footerPhone' => '70px' ),
+	'room'          => array( 'headerDesktop' => 'calc(118px + 2 * (var(--wp--preset--spacing--40) - 1rem))', 'headerTablet' => '80px', 'headerPhone' => '78px', 'footerDesktop' => 'calc(90px + 2 * (var(--wp--preset--spacing--20) - 0.44rem))', 'footerPhone' => '70px' ),
 	'measure'       => array( 'short' => '46ch', 'medium' => '60ch', 'long' => '72ch', 'full' => '80ch' ),
 	'fontSize'      => array(
 		'micro'              => '0.7rem',

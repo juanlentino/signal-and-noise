@@ -268,8 +268,10 @@
 			},
 			"padPage": "var(--wp--custom--air--xxl) clamp(1.25rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem)",
 			"room": {
+				"headerDesktop": "calc(118px + 2 * (var(--wp--preset--spacing--40) - 1rem))",
 				"headerTablet": "80px",
 				"headerPhone": "78px",
+				"footerDesktop": "calc(90px + 2 * (var(--wp--preset--spacing--20) - 0.44rem))",
 				"footerPhone": "70px"
 			},
 			"measure": {

@@ -84,12 +84,11 @@
 	   four files, which is how 13.7.0's hero fix reached the vh line and not
 	   the dvh one. tests/critical-deferred-parity.php Group 2 pins that every
 	   consumer reads the variable. */
-	/* On a wide screen both bars take their padding above and below from a
-	   spacing step (parts/header.html, parts/footer.html). The plain numbers
-	   hold for the steps in the brackets. A new step moves the room with the bar.
-	   On a tablet and a phone the room is settings.custom.room in theme.json. */
-	--sn-chrome-top: calc(118px + 2 * (var(--wp--preset--spacing--40) - 1rem));
-	--sn-chrome-bottom: calc(90px + 2 * (var(--wp--preset--spacing--20) - 0.44rem));
+	/* The room is settings.custom.room in theme.json: one name for each bar and
+	   width. On a wide screen today's value follows the spacing step that pads
+	   the bar (parts/header.html, parts/footer.html). */
+	--sn-chrome-top: var(--wp--custom--room--header-desktop);
+	--sn-chrome-bottom: var(--wp--custom--room--footer-desktop);
 
 	/* The page gutter: where the header's mark starts, and so where every
 	   left-aligned text page starts under it (owner, 2026-09-22: the text
@@ -791,7 +790,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 		padding-right: var(--sn-gutter) !important;
 		/* The part pads 16px top and bottom for desktop air (13.7.1); tablets
 		   keep the tighter 0.44rem they had, so the header stays 70px under
-		   the 80px body offset. Pinned by tests/brand-mark.php Group 7. */
+		   the 80px body offset. Pinned by tests/brand-mark.php Group 5. */
 		padding-top: 0.44rem !important;
 		padding-bottom: 0.44rem !important;
 	}

@@ -132,8 +132,8 @@ if ( preg_match_all( '/@media\s*\(max-width:\s*(\d+)px\)\s*\{/', $crit_nc, $mq, 
 	}
 }
 $want_def = array(
-	'base' => array( '--sn-chrome-top' => 'calc\(\d+px ', '--sn-chrome-bottom' => 'calc\(\d+px ' ), // desktop: 118 / 90 with the spacing steps of today
-	'781'  => array( '--sn-chrome-top' => 'var\(--wp--custom--room--header-tablet\);' ),            // tablet top (bottom stays 90)
+	'base' => array( '--sn-chrome-top' => 'var\(--wp--custom--room--header-desktop\);', '--sn-chrome-bottom' => 'var\(--wp--custom--room--footer-desktop\);' ),
+	'781'  => array( '--sn-chrome-top' => 'var\(--wp--custom--room--header-tablet\);' ),            // the bottom stays that of a wide screen
 	'480'  => array( '--sn-chrome-top' => 'var\(--wp--custom--room--header-phone\);', '--sn-chrome-bottom' => 'var\(--wp--custom--room--footer-phone\);' ),
 );
 foreach ( $want_def as $bp => $vars ) {
