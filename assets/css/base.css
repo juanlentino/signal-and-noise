@@ -256,34 +256,6 @@ summary:focus-visible {
 }
 
 /* ============================================
-   VIEW TRANSITIONS — declared in article.css, NOT here (v12.1.1)
-   ============================================
-
-   There is deliberately no @view-transition rule in this file. The opt-in, the
-   persistent-shell names (.sn-header/.sn-footer/main) and the reduced-motion
-   guard all live together in assets/css/article.css, which despite its name is
-   one of the shared styles and lands LAST in the combined cascade — so its
-   declaration is the one in effect.
-
-   This block used to carry a second @view-transition opt-in, added at v11.9.2,
-   three versions AFTER the real one had already moved from critical.css to
-   article.css in v10.49.0. Two at-rules for one decision, in two files, with
-   different conditional shapes: article.css declares navigation: auto and
-   overrides to none under `reduce`; this file gated auto behind
-   `no-preference`. They agreed today only by accident of cascade order, and
-   editing either one would have silently stopped mattering.
-
-   Its comment also asserted that named element morphs were "NOT" being done
-   "yet" and belonged with the notes-index redesign. That redesign shipped in
-   v11.10.0, orphaned the naming, and v11.12.0 fixed it: the index emits a
-   distinct `sn-note-<slug>` per row from PHP and the note hero carries the
-   match — verified live on three pairs. The comment described shipped
-   behaviour as future work, which is how working code gets deleted as dead.
-
-   Pinned by tests/view-transitions.php (Test 6) and
-   tests/view-transition-names.php, both of which read article.css. */
-
-/* ============================================
    TEXT-WRAP — display headings (v11.13.0)
    ============================================
 
