@@ -74,7 +74,8 @@ beside the new ones. The red of a failure is the light `blood` on both sides.
    - A font that every computer has, such as Georgia, needs no file and no `fontFace`. End its row
      with `serif`, `sans-serif` or `monospace`.
    - Take out a file that no list names: `tests/font-files.php` finds it. Keep `og/`: its fonts draw
-     the share images. `assets/brand/og-image.html` reads two files of DM Mono.
+     the share images. `assets/brand/og-image.html` reads two files of DM Mono until you change it
+     (step 6).
    - The `sn-glyphs-` files draw arrows and the numero sign for a font without them.
      `tools/build-house-glyphs.py` draws them: add the font to its list `FACES` (Python with
      `fonttools` and `brotli`). Name them after the main files of the row, each with its
