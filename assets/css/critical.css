@@ -724,8 +724,10 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 }
 .sn-home-latest__t {
 	font-family: var(--wp--preset--font-family--heading);
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: var(--wp--custom--font-size--row-title-home);
 	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
+	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--wp--preset--color--bone);
 }
 @media (hover: hover) {
