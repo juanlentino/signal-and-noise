@@ -84,8 +84,8 @@
 	letter-spacing: calc(0.02em * var(--wp--custom--letter-spacing--small-text-scale));
 	overflow-wrap: anywhere;
 }
-/* As wide as its longest label (COPY BIBTEX, COPY FAILED) in DM Mono, so the
-   COPIED / COPY FAILED swap never reflows the citation beside it. */
+/* As wide as its longest label ("Copy BibTeX", "Copy failed") in DM Mono, so the
+   "Copied" / "Copy failed" swap never reflows the citation beside it. */
 .sn-note-cite__copy {
 	min-width: 10.75em;
 }

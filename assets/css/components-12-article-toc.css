@@ -176,8 +176,8 @@
 
 /* ── SECTION LINKS (2026-10-31) ─────────────────────────────────────────
    The copy-link button article-toc.js draws inside each H2 the contents list
-   names: a quiet "#" after the heading text. After a copy, COPIED (or COPY
-   FAILED) shows for 1.6 s as a label above it, out of flow, so the heading
+   names: a quiet "#" after the heading text. After a copy, "Copied" (or
+   "Copy failed") shows for 1.6 s as a label above it, out of flow, so the heading
    never reflows. Its own small label type, whatever the heading's size; 24px
    target (WCAG 2.5.8); never selected along with the heading's text (Safari
    reads only the prefixed property). */
