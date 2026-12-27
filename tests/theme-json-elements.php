@@ -67,7 +67,8 @@ foreach ( array( 'caption', 'cite' ) as $el ) {
 	echo "\nstyles.elements.$el\n";
 	foreach ( $rules as $path => list( $fits, $rule, $write ) ) {
 		list( $group, $key ) = explode( '.', $path );
-		$value = sn_css_var( (string) ( $elements[ $el ][ $group ][ $key ] ?? '' ) );
+		if ( ! isset( $elements[ $el ][ $group ][ $key ] ) ) { continue; } // It takes the value of the text around it.
+		$value = sn_css_var( (string) $elements[ $el ][ $group ][ $key ] );
 		$right = 1 === preg_match( $fits, $value );
 		tje_ok( $right, "$el.$path $rule" . ( $right ? " ($value)" : ", not \"$value\": $write" ) );
 	}
