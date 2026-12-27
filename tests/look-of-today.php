@@ -2,7 +2,8 @@
 /**
  * The look of today, in one place: the values of theme.json that give the site its
  * colors, its fonts and its shape, the line between two blocks, the letter spacing of
- * the menu, the colors of the looks in styles/, seven block styles in styles/blocks/ and the title of the home page. The other suites
+ * the menu, the captions and the sources of quotes, the colors of the looks in styles/,
+ * seven block styles in styles/blocks/ and the title of the home page. The other suites
  * check rules and pass with any readable look.
  * One more holds values: fluid-type-presets.php, for the sizes that grow with the screen.
  *
@@ -108,6 +109,8 @@ $today = array(
 	'block eyebrow-lg' => array( 'typography.fontSize' => 'var:preset|font-size|eyebrow-lg', 'typography.letterSpacing' => 'var:custom|letter-spacing|wide', 'typography.textTransform' => 'var:custom|text-case|label' ),
 	'menu'          => array( 'letterSpacing' => 'var(--wp--custom--letter-spacing--wide)' ),
 	'separator'     => array( 'color.text' => 'var(--wp--preset--color--concrete)', 'border.width' => 'var(--wp--custom--line--thin)', 'border.color' => 'var(--wp--preset--color--concrete)', 'css' => 'opacity:0.6' ),
+	'caption'       => array( 'color.text' => 'var(--wp--preset--color--rust)', 'typography.fontFamily' => 'var(--wp--preset--font-family--body)', 'typography.fontSize' => 'max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 11px)', 'typography.textTransform' => 'var(--wp--custom--text-case--label)', 'typography.letterSpacing' => 'calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale))' ),
+	'cite'          => array( 'color.text' => 'var(--wp--preset--color--rust)', 'typography.fontFamily' => 'var(--wp--preset--font-family--body)', 'typography.fontSize' => 'max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 11px)', 'typography.textTransform' => 'var(--wp--custom--text-case--label)', 'typography.letterSpacing' => 'calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale))' ),
 	'home'          => array( 'title' => 'I BUILD THINGS<br>THAT SOUND RIGHT.' ),
 );
 $json     = static fn( $file ) => json_decode( (string) file_get_contents( dirname( __DIR__ ) . "/$file" ), true );
@@ -127,6 +130,7 @@ foreach ( preg_grep( '/^block /', array_keys( $today ) ) as $group ) {
 	ok( array() === $new, "$file has no other value" . ( $new ? ' than those here, but it has ' . implode( ', ', array_keys( $new ) ) . '. A wanted change of the look belongs in this file too' : '' ) );
 }
 $now_all['separator'] = $flat( $json( 'theme.json' )['styles']['blocks']['core/separator'] );
+foreach ( array( 'caption', 'cite' ) as $el ) { $now_all[ $el ] = $flat( $json( 'theme.json' )['styles']['elements'][ $el ] ?? array() ); }
 $now_all['menu'] = preg_match( '/<!-- wp:navigation (\{.*?\}) -->/s', (string) file_get_contents( dirname( __DIR__ ) . '/parts/header.html' ), $m ) ? json_decode( $m[1], true )['style']['typography'] : array();
 $now_all['home'] = array( 'title' => preg_match( '/<h1[^>]*>(.*?)<\/h1>/s', (string) file_get_contents( dirname( __DIR__ ) . '/patterns/home-hero.php' ), $m ) ? $m[1] : null );
 foreach ( $today as $group => $values ) {

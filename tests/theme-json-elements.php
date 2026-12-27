@@ -1,7 +1,8 @@
 <?php
 /**
- * Standalone PHP test asserting theme.json declares brutalist element styles
- * for the `caption` (figcaption) and `cite` HTML elements.
+ * Standalone PHP test: the styles of theme.json for a caption (figcaption) and for the
+ * source of a quote (`cite`) read names of theme.json, and the focus ring of theme.json
+ * is the one of base.css.
  *
  * WP core's WP_Theme_JSON::ELEMENTS maps these element keys to real CSS
  * selectors (verified vs wp-includes/class-wp-theme-json.php master):
@@ -14,11 +15,6 @@
  * schema (stylesElementsPropertiesComplete -> stylesProperties), so the
  * typography/color we declare here is emitted to those selectors.
  *
- * The expected vocabulary mirrors the existing brutalist caption vocabulary
- * in assets/css/components.css (.sn-provenance-caption-sub): mono body family
- * (DM Mono), fontSize 0.75rem times the number for small text, 11px or more, honouring the 11px type floor,
- * uppercase, tracked letter-spacing, rust text color.
- *
  * @since theme v9.10.0
  */
 
@@ -26,6 +22,8 @@ if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) {
 	http_response_code( 404 );
 	exit;
 }
+
+require_once __DIR__ . '/lib/custom-colors.php';
 
 // ─── Load theme.json ───────────────────────────────────────────────
 
@@ -52,59 +50,27 @@ function tje_ok( $cond, $msg ) {
 	}
 }
 
-function tje_eq( $actual, $expected, $msg ) {
-	global $pass, $fail;
-	if ( $actual === $expected ) {
-		$pass++;
-		echo "  PASS: $msg (= " . var_export( $actual, true ) . ")\n";
-	} else {
-		$fail++;
-		echo "  FAIL: $msg (expected " . var_export( $expected, true ) .
-			", got " . var_export( $actual, true ) . ")\n";
-	}
-}
-
-echo "theme.json caption/cite element-style suite — theme v9.10.0\n";
+echo "theme.json: caption, cite and the focus ring\n";
 
 $elements = $theme_json['styles']['elements'] ?? array();
 tje_ok( is_array( $elements ) && ! empty( $elements ), 'styles.elements exists and is non-empty' );
 
-$mono_family = 'var(--wp--preset--font-family--body)'; // DM Mono — the brand mono.
-$rust_color  = 'var(--wp--preset--color--rust)';
-$font_size   = 'max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 11px)'; // honours the 11px floor.
-
-// ─── Test 1: caption element ───────────────────────────────────────
-echo "\nTest 1: styles.elements.caption (figcaption vocabulary)\n";
-$caption = $elements['caption'] ?? null;
-tje_ok( is_array( $caption ), 'styles.elements.caption exists' );
-if ( is_array( $caption ) ) {
-	$ctypo = $caption['typography'] ?? array();
-	tje_ok( is_array( $ctypo ), 'caption.typography is an object' );
-	tje_eq( $ctypo['fontFamily'] ?? null, $mono_family, 'caption.typography.fontFamily is the mono (body) family' );
-	tje_eq( $ctypo['fontSize'] ?? null, $font_size, 'caption.typography.fontSize honours the 11px floor' );
-	tje_eq( $ctypo['textTransform'] ?? null, 'var(--wp--custom--text-case--label)', 'caption.typography.textTransform reads the case of a label' );
-	tje_ok(
-		isset( $ctypo['letterSpacing'] ) && '' !== (string) $ctypo['letterSpacing'],
-		'caption.typography.letterSpacing is tracked (non-empty)'
-	);
-	tje_eq( $caption['color']['text'] ?? null, $rust_color, 'caption.color.text is rust' );
-}
-
-// ─── Test 2: cite element ──────────────────────────────────────────
-echo "\nTest 2: styles.elements.cite (quote attribution)\n";
-$cite = $elements['cite'] ?? null;
-tje_ok( is_array( $cite ), 'styles.elements.cite exists' );
-if ( is_array( $cite ) ) {
-	$ctypo = $cite['typography'] ?? array();
-	tje_ok( is_array( $ctypo ), 'cite.typography is an object' );
-	tje_eq( $ctypo['fontFamily'] ?? null, $mono_family, 'cite.typography.fontFamily is the mono (body) family' );
-	tje_eq( $ctypo['fontSize'] ?? null, $font_size, 'cite.typography.fontSize honours the 11px floor' );
-	tje_eq( $ctypo['textTransform'] ?? null, 'var(--wp--custom--text-case--label)', 'cite.typography.textTransform reads the case of a label' );
-	tje_ok(
-		isset( $ctypo['letterSpacing'] ) && '' !== (string) $ctypo['letterSpacing'],
-		'cite.typography.letterSpacing is tracked (non-empty)'
-	);
-	tje_eq( $cite['color']['text'] ?? null, $rust_color, 'cite.color.text is rust' );
+// ─── Tests 1 and 2: a caption and the source of a quote ────────────
+// Which color, font and size they have today is in tests/look-of-today.php.
+$rules = array(
+	'color.text'               => array( '/^var\(--wp--(?:preset|custom)--color--[\w-]+\)$/', 'is a color of theme.json', 'write var(--wp--preset--color--...)' ),
+	'typography.fontFamily'    => array( '/^var\(--wp--(?:preset|custom)--font-family--[\w-]+\)$/', 'is a font of theme.json', 'write var(--wp--preset--font-family--...)' ),
+	'typography.fontSize'      => array( '/^(?:var\(--wp--(?:preset|custom)--font-size--[\w-]+\)|max\(.+, ?(?:1[1-9]|[2-9]\d)(?:\.\d+)?px\))$/', 'is a size of theme.json or stops at 11px or more', 'write var(--wp--preset--font-size--...) or max(calc(0.8rem * var(--wp--custom--font-size--small-text-scale)), 11px)' ),
+	'typography.textTransform' => array( '/^var\(--wp--custom--text-case--label\)$/', 'reads the case of a label', 'write var(--wp--custom--text-case--label), and the case in text-case.label' ),
+);
+foreach ( array( 'caption', 'cite' ) as $el ) {
+	echo "\nstyles.elements.$el\n";
+	foreach ( $rules as $path => list( $fits, $rule, $write ) ) {
+		list( $group, $key ) = explode( '.', $path );
+		$value = sn_css_var( (string) ( $elements[ $el ][ $group ][ $key ] ?? '' ) );
+		$right = 1 === preg_match( $fits, $value );
+		tje_ok( $right, "$el.$path $rule" . ( $right ? " ($value)" : ", not \"$value\": $write" ) );
+	}
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -159,7 +125,7 @@ tje_ok( '' !== $css_outline && '' !== $css_offset, 'the CSS ring declares both o
 
 foreach ( array( 'link', 'button' ) as $el ) {
 	$o = $tj['styles']['elements'][ $el ][':focus-visible']['outline'] ?? array();
-	$composed = trim( ( $o['width'] ?? '' ) . ' ' . ( $o['style'] ?? '' ) . ' ' . ( $o['color'] ?? '' ) );
+	$composed = trim( sn_css_var( $o['width'] ?? '' ) . ' ' . ( $o['style'] ?? '' ) . ' ' . sn_css_var( $o['color'] ?? '' ) );
 	tje_ok( $composed === $css_outline, "elements.$el ring matches base.css: '$composed' vs '$css_outline'" );
 	tje_ok( ( $o['offset'] ?? '' ) === $css_offset, "elements.$el offset matches base.css ('$css_offset')" );
 }

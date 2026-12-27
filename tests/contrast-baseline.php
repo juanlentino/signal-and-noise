@@ -483,7 +483,9 @@ foreach ( glob( __DIR__ . '/../styles/blocks/*.json' ) as $file ) {
 	$blocks += pairs_of_json( $styles_of( 'styles/blocks/' . basename( $file ) ), basename( $file ), array(), 'var:preset|color|void' );
 }
 foreach ( $looks as $label => $look ) {
-	$pairs = pairs_of_json( array_replace_recursive( $styles_of( 'theme.json' ), $styles_of( $look['file'] ) ), 'theme.json' ) + $blocks;
+	$node  = array_replace_recursive( $styles_of( 'theme.json' ), $styles_of( $look['file'] ) );
+	unset( $node['blocks']['core/separator'] ); // Its text color is a line too.
+	$pairs = pairs_of_json( $node, 'theme.json', array(), 'var:preset|color|void' ) + $blocks;
 	cb_gte( count( $pairs ), 5, "$label: pairs read" );
 	foreach ( $pairs as $where => $pair ) {
 		$known = array();
