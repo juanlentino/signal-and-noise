@@ -18,24 +18,24 @@
 	display: grid;
 	grid-template-columns: 1fr auto;
 	align-items: end;
-	gap: 1rem;
+	gap: var(--wp--preset--spacing--40);
 	margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
 	padding-bottom: 0.5rem;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-notes-pillars-section .sn-notes-section-label {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0;
 }
 .sn-notes-pillars-section .sn-notes-section-count {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }
 
@@ -62,7 +62,8 @@
 	   body-text sizes: 3.80:1 on asphalt (fails AA), 5.01:1 on void. The
 	   border replaces the fill so the card keeps a visible boundary. */
 	background: var(--wp--preset--color--void);
-	border: 1px solid var(--wp--preset--color--concrete);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--panel);
 	color: var(--wp--preset--color--bone);
 	text-decoration: none;
 	overflow: hidden;
@@ -85,11 +86,11 @@
 }
 .sn-notes-pillar-number {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+	font-size: max(calc(clamp(0.95rem, 1.4vw, 1.15rem) * var(--wp--custom--font-size--small-text-scale)), 11px);
 	color: var(--wp--preset--color--blood);
 	padding: clamp(1.1rem, 2vw, 1.4rem) 0.9rem 0 1.1rem;
-	letter-spacing: 0.05em;
-	font-weight: 500;
+	letter-spacing: calc(0.05em * var(--wp--custom--letter-spacing--small-text-scale));
+	font-weight: var(--wp--custom--font-weight--medium);
 	white-space: nowrap;
 }
 .sn-notes-pillar-body {
@@ -97,23 +98,23 @@
 }
 .sn-notes-pillar-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.7rem;
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-size: var(--wp--custom--font-size--micro);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	margin: 0 0 0.5rem;
 }
 .sn-notes-pillar-title {
 	font-family: var(--wp--preset--font-family--heading);
-	font-weight: 400;
-	font-size: clamp(1.4rem, 2.4vw, 1.9rem);
-	line-height: 1;
-	letter-spacing: -0.005em;
+	font-weight: var(--wp--custom--font-weight--heading);
+	font-size: var(--wp--custom--font-size--pillar-title);
+	line-height: var(--wp--custom--line-height--flat);
+	letter-spacing: var(--wp--custom--letter-spacing--title);
 	margin: 0 0 0.65rem;
 	color: var(--wp--preset--color--bone);
 }
 .sn-notes-pillar-dek {
-	font-size: clamp(0.85rem, 1vw, 0.95rem);
+	font-size: max(calc(clamp(0.85rem, 1vw, 0.95rem) * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.5;
 	color: var(--wp--preset--color--rust);
 	margin: 0 0 0.85rem;
@@ -121,9 +122,9 @@
 }
 .sn-notes-pillar-cta {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.75rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-size: max(var(--wp--preset--font-size--eyebrow), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 	text-decoration: none;
 	display: inline-flex;
@@ -131,12 +132,12 @@
 	gap: 0.5rem;
 	min-height: 44px;
 	padding: 0.6rem 0;
-	transition: color 0.2s ease, gap 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease, gap var(--wp--custom--motion--normal) ease;
 }
 .sn-notes-pillar-cta::after {
 	content: '→';
 	display: inline-block;
-	transition: transform 0.2s ease;
+	transition: transform var(--wp--custom--motion--normal) ease;
 }
 .sn-notes-pillar-cta:hover {
 	color: var(--wp--preset--color--blood);
@@ -173,23 +174,24 @@
 	   cards in a hero column read as three competing objects. The
 	   first row keeps a top border so the run is closed at both ends. */
 	border: 0;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: 0; /* A row between two lines, not a box: a round corner would bend their ends. */
 	background: transparent;
 	min-height: 44px; /* pointer target floor — the whole row is the link. */
 }
 .is-compact .sn-notes-pillar:first-child {
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .is-compact .sn-notes-pillar::before {
 	/* Rail sits inside the row's own box, not a card edge. */
-	width: 2px;
+	width: var(--wp--custom--line--medium);
 }
 .is-compact .sn-notes-pillar:hover::before {
-	width: 5px;
+	width: calc(var(--wp--custom--line--medium) * 2.5);
 }
 
 .is-compact .sn-notes-pillar-number {
-	font-size: max(0.75rem, 11px);
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	padding: 0 0.85rem 0 0.9rem;
 	align-self: center;
 }
@@ -205,10 +207,10 @@
 .is-compact .sn-notes-pillar-title {
 	/* A <span> in compact, so the card's h2 margins do not apply. */
 	font-family: var(--wp--preset--font-family--heading);
-	font-weight: 400;
-	font-size: clamp(1.05rem, 1.5vw, 1.25rem);
-	line-height: 1.15;
-	letter-spacing: -0.005em;
+	font-weight: var(--wp--custom--font-weight--heading);
+	font-size: var(--wp--custom--font-size--pillar-title-compact);
+	line-height: var(--wp--custom--line-height--title-small);
+	letter-spacing: var(--wp--custom--letter-spacing--title);
 	margin: 0;
 	color: var(--wp--preset--color--bone);
 }
@@ -216,7 +218,7 @@
 .is-compact .sn-notes-pillar-eyebrow {
 	/* Reading time only — "Pillar Essay" is already the section label. */
 	margin: 0;
-	font-size: max(0.6875rem, 11px);
+	font-size: max(calc(0.6875rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	color: var(--wp--preset--color--rust);
 	white-space: nowrap;
 }
@@ -263,7 +265,7 @@
 	text-decoration: none;
 }
 .sn-notes-pillar:focus-visible {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: -2px;
 }
 

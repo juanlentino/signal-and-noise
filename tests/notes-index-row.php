@@ -86,7 +86,7 @@ $row = cap( function () { sn_notes_render_row( mk( 10, 'The master never moves',
 ok( false !== strpos( $row, 'A master is delivered once.' ), 'THE EXCERPT IS IN THE DOM — collapsed by CSS, never dropped from the markup' );
 ok( false !== strpos( $row, 'sn-notes-row-excerpt-wrap' ), 'excerpt sits in the collapsible wrapper' );
 ok( false !== strpos( $row, 'The master never moves' ), 'title present' );
-ok( false !== strpos( $row, '07 MIN' ), 'reading time present, from the REAL helper (zero-padded)' );
+ok( false !== strpos( $row, '07 min' ), 'reading time present, from the REAL helper (zero-padded)' );
 ok( false !== strpos( $row, 'Provenance' ) && false !== strpos( $row, 'Music Rights' ), 'up to two tags present' );
 ok( false === strpos( $row, 'Third' ), 'the third tag is dropped — the stamp is a signal, not a tag cloud' );
 ok( false !== strpos( $row, '>v3<' ), 'provenance version renders at v3' );

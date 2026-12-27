@@ -132,8 +132,8 @@ sn_music_featured_shortcode();
 ok( array() === $GLOBALS['__enq'], 'no player, no script' );
 ok( function_exists( 'sn_register_frame_focus' ), 'the handle is registered by a named function' );
 $css = (string) preg_replace( '#/\*.*?\*/#s', '', snt_components_source() );
-$ring = '/\.sn-music-featured:has\(> \.sn-music-featured__player:focus-within\),\s*\.sn-music-featured\.is-frame-focus\s*\{[^}]*outline:\s*2px solid var\(--wp--preset--color--blood\);[^}]*outline-offset:\s*3px/';
-ok( 1 === preg_match( $ring, $css ), 'the wrapper wears the house ring (2px blood, 3px offset) on :focus-within and on .is-frame-focus' );
+$ring = '/\.sn-music-featured:has\(> \.sn-music-featured__player:focus-within\),\s*\.sn-music-featured\.is-frame-focus\s*\{[^}]*outline:\s*var\(--wp--custom--focus--ring\) solid var\(--wp--preset--color--blood\);[^}]*outline-offset:\s*3px/';
+ok( 1 === preg_match( $ring, $css ), 'the wrapper wears the house ring (focus.ring, blood, 3px offset) on :focus-within and on .is-frame-focus' );
 ok( is_file( __DIR__ . '/../assets/js/frame-focus.js' ), 'assets/js/frame-focus.js exists' );
 
 echo "\nResult: $pass passed, $fail failed.\n";

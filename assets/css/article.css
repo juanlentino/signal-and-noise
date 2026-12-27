@@ -132,17 +132,18 @@
 	margin: 2.5rem 0;
 	padding: 2rem 1.5rem;
 	background: var(--wp--preset--color--asphalt);
-	border-top: 3px solid var(--wp--preset--color--bone);
-	border-bottom: 3px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--thick) solid var(--wp--custom--color--line-strong);
+	border-bottom: var(--wp--custom--line--thick) solid var(--wp--custom--color--line-strong);
+	border-radius: var(--wp--custom--radius--panel);
 }
 
 .sn-pull-quote__body,
 .wp-block-pullquote.is-style-pull-quote blockquote p {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 1.5rem;
+	font-size: max(calc(1.5rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.4;
 	font-style: italic;
-	margin: 0 0 1rem 0;
+	margin: 0 0 var(--wp--preset--spacing--40) 0;
 	color: var(--wp--preset--color--bone);
 }
 
@@ -150,9 +151,9 @@
 .wp-block-pullquote.is-style-pull-quote cite {
 	display: block; /* a cite is inline; the attribution line is a block */
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	margin: 0;
 	color: var(--wp--preset--color--rust);
 }
@@ -168,8 +169,9 @@
 	max-width: none;
 	margin: 2.5rem 0;
 	background: var(--wp--preset--color--asphalt);
-	border-top: 1px solid var(--wp--preset--color--concrete);
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--panel);
 }
 
 .sn-pattern-compare-columns .wp-block-columns {
@@ -179,16 +181,16 @@
 }
 
 /* Vertical black divider between the two columns. ::before on the
-   wrapper places a 1px line centered horizontally. Disabled on mobile
+   wrapper places a thin line centered horizontally. Disabled on mobile
    where columns stack vertically. */
 .sn-pattern-compare-columns .wp-block-columns::before {
 	content: "";
 	position: absolute;
-	top: 1.5rem;
-	bottom: 1.5rem;
+	top: var(--wp--preset--spacing--50);
+	bottom: var(--wp--preset--spacing--50);
 	left: 50%;
-	width: 1px;
-	background: var(--wp--preset--color--bone);
+	width: var(--wp--custom--line--thin);
+	background: var(--wp--custom--color--line-strong);
 }
 
 @media (max-width: 768px) {
@@ -200,21 +202,21 @@
 	   (flex-basis 100%) grow to 100% + 3rem, so at 375px each card was 423px
 	   and body's overflow-x: hidden chopped its text (2026.10). */
 	box-sizing: border-box;
-	padding: 1.5rem !important;
+	padding: var(--wp--preset--spacing--50) !important;
 }
 
 .sn-compare__label {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	margin: 0 0 0.75rem 0;
 	color: var(--wp--preset--color--rust);
 }
 
 .sn-compare__title {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 1.1rem;
+	font-size: max(calc(1.1rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	font-weight: 600;
 	margin: 0 0 0.5rem 0;
 	color: var(--wp--preset--color--bone);
@@ -222,7 +224,7 @@
 
 .sn-compare__body {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.95rem;
+	font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.5;
 	color: var(--wp--preset--color--rust);
 	margin: 0;
@@ -240,14 +242,15 @@
 	margin: 2.5rem 0;
 	padding: 2rem 1.5rem;
 	background: var(--wp--preset--color--asphalt);
+	border-radius: var(--wp--custom--radius--panel);
 }
 
 .sn-steps__label {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	margin: 0 0 1.5rem 0;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
+	margin: 0 0 var(--wp--preset--spacing--50) 0;
 	color: var(--wp--preset--color--rust);
 }
 
@@ -273,7 +276,7 @@
 	padding-left: 4.5rem;
 	margin: 0 0 1.25rem 0;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 1.05rem;
+	font-size: max(calc(1.05rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.5;
 	color: var(--wp--preset--color--bone);
 }
@@ -285,9 +288,9 @@
 	top: 0;
 	/* line-height 1 keeps the 1.5rem numeral's baseline near the first
 	   text line's — the inherited 1.5 would push it ~0.4rem below. */
-	line-height: 1;
+	line-height: var(--wp--custom--line-height--flat);
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 1.5rem;
+	font-size: max(calc(1.5rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	font-weight: 600;
 	color: var(--wp--preset--color--bone);
 }
@@ -322,7 +325,7 @@
 }
 .sn-steps__list--plain li::before {
 	content: "\2013";
-	font-size: 1.05rem;
+	font-size: max(calc(1.05rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	font-weight: 400;
 	color: var(--wp--preset--color--rust);
 }
@@ -344,9 +347,9 @@
 
 .sn-timeline__label,
 .sn-checklist__label {
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	margin: 0 0 1.25rem 0;
 	color: currentColor;
 }
@@ -371,10 +374,10 @@
 .sn-timeline__list li::before {
 	content: "";
 	position: absolute;
-	left: calc(0.3125rem - 0.5px);
+	left: calc(0.3125rem - var(--wp--custom--line--thin) / 2);
 	top: 0.35em;
 	bottom: -0.35em;
-	border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+	border-left: var(--wp--custom--line--thin) solid color-mix(in srgb, currentColor 35%, transparent);
 }
 
 .sn-timeline__list li:last-child::before {
@@ -399,10 +402,10 @@
    a glance which kind of sequence it is. */
 .sn-timeline__list li strong {
 	display: block;
-	font-size: max(0.75rem, 11px);
+	font-size: max(var(--wp--preset--font-size--eyebrow), 11px);
 	font-weight: 600;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	font-variant-numeric: tabular-nums;
 	margin-bottom: 0.15rem;
 }
@@ -416,7 +419,7 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.sn-timeline__list li::after {
 			animation: sn-timeline-mark linear both;
-			animation-timeline: view();
+			animation-timeline: view(auto 0); /* The end is the edge of the window, not the scroll padding above the footer (base.css). */
 			animation-range: entry 10% cover 45%;
 		}
 	}
@@ -460,16 +463,15 @@
    zebra. Strokes are currentColor so both palettes follow. The figure is
    core's overflow-x:auto scroll box; with the partial's 30rem min-width a
    phone scrolls the table inside it and the page never moves. */
-/* Prose size, not the figure's larger inherited base (16.8px measured
-   against 14.4px prose on a note). */
+/* The size of the reading text, not the figure's larger inherited base. */
 .wp-block-table.is-style-sn-table {
-	font-size: max(0.9rem, 11px);
+	font-size: max(var(--wp--preset--font-size--reading), 11px);
 }
 
 .wp-block-table.is-style-sn-table th,
 .wp-block-table.is-style-sn-table td {
 	border: 0;
-	border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+	border-bottom: var(--wp--custom--line--thin) solid color-mix(in srgb, currentColor 30%, transparent);
 	padding: 0.6rem 1rem 0.6rem 0;
 	text-align: left;
 	vertical-align: top;
@@ -481,11 +483,11 @@
 }
 
 .wp-block-table.is-style-sn-table thead th {
-	border-bottom: 1px solid currentColor;
-	font-size: max(0.7rem, 11px);
+	border-bottom: var(--wp--custom--line--thin) solid currentColor;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
 	font-weight: 600;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 }
 
 /* The figure is focusable and named (inc/table-header-scope.php) so a keyboard
@@ -493,7 +495,7 @@
    box on its own (Safari). base.css rings only links, buttons and their
    roles, so the region carries the same 2px blood ring itself. */
 .wp-block-table.is-style-sn-table:focus-visible {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 3px;
 }
 
@@ -505,9 +507,9 @@
 	position: sticky;
 	left: 0;
 	margin-top: 0.75rem;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	text-align: left;
 }
 
@@ -520,12 +522,12 @@
 
 .sn-post-closing__rule {
 	border: 0;
-	border-top: 1px solid var(--wp--preset--color--bone);
-	margin: 0 0 1.5rem 0;
+	border-top: var(--wp--custom--line--thin) solid var(--wp--custom--color--line-strong);
+	margin: 0 0 var(--wp--preset--spacing--50) 0;
 	background: none;
 	/* The base separator rule (theme.json styles.blocks.core/separator, printed
 	   in global-styles at 0,1,0) sets concrete at 0.6; this sheet prints after
-	   it at the same specificity, so bone at 1 wins on source order (#320, #390). */
+	   it at the same specificity, so this color at 1 wins on source order (#320, #390). */
 	opacity: 1;
 }
 
@@ -534,17 +536,17 @@
 
 .sn-post-closing__next,
 .sn-post-closing__prev {
-	margin-top: 1.5rem;
+	margin-top: var(--wp--preset--spacing--50);
 }
 
 .sn-post-closing__next-label,
 .sn-post-closing__prev-label {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
-	margin: 0 0 0.3rem 0;
+	margin: 0 0 var(--wp--preset--spacing--10) 0;
 }
 
 .sn-post-closing__next-link a,
@@ -556,10 +558,10 @@
 	   next/previous. Body font would feel disconnected from where the link
 	   leads. */
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.5rem;
-	font-weight: 400;
-	letter-spacing: 0.02em;
-	line-height: 1.15;
+	font-size: var(--wp--custom--font-size--next-title);
+	font-weight: var(--wp--custom--font-weight--heading);
+	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
+	line-height: var(--wp--custom--line-height--title-small);
 }
 
 @media (hover: hover) {
@@ -639,14 +641,14 @@
 }
 
 .single-post .wp-block-post-content h3.wp-block-heading {
-	font-size: clamp(1.5rem, 2.5vw, 2.25rem); /* not a step: clamp(1.5rem, 2.5vw, 2.25rem) is its own value; the nearest type token, font-size--page-section-label, would move it 5px */
+	font-size: var(--wp--custom--font-size--note-heading);
 	line-height: 1.2;
 	margin-top: 1.6em;
 	margin-bottom: 0.5em;
 }
 
 .single-post .wp-block-post-content h4.wp-block-heading {
-	font-size: clamp(1.25rem, 2vw, 1.75rem); /* not a step: clamp(1.25rem, 2vw, 1.75rem) is its own value; the nearest type token, font-size--page-dek, would move it 10px */
+	font-size: var(--wp--custom--font-size--note-heading-small);
 	line-height: 1.25;
 	margin-top: 1.4em;
 	margin-bottom: 0.4em;
@@ -669,7 +671,7 @@
    alone — so the next heading-level change cannot silently re-break this the
    way the last one would have. */
 .single-post .wp-block-post-content .wp-block-heading.sn-compare__title {
-	font-size: 1.1rem;
+	font-size: max(calc(1.1rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	margin: 0 0 0.5rem 0;
 }
 
@@ -684,14 +686,14 @@
    that open with a heading/blockquote/pull-quote skip the drop cap. */
 
 .single-post .wp-block-post-content > p:first-of-type::first-letter {
-	font-family: 'Bebas Neue', Impact, sans-serif;
+	font-family: var(--wp--preset--font-family--heading);
 	font-size: 2.5rem;
 	line-height: 0.85;
 	float: left;
 	color: var(--wp--preset--color--blood);
 	margin: 0.05em 0.35rem 0 -0.02em;
 	padding-top: 0.15rem;
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 }
 
 /* --- FOOTNOTES (core/footnotes block, brutalist styling) --- */
@@ -705,12 +707,12 @@
    selector stays for hand-authored anchors. */
 .single-post .wp-block-post-content sup a[href^="#footnote-"],
 .single-post .wp-block-post-content sup[data-fn] a {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.75em, 11px); /* 11px floor: 0.75em alone can compute under it */
 	color: var(--wp--preset--color--blood);
 	text-decoration: none;
 	margin: 0 0.1em;
-	letter-spacing: 0.05em;
+	letter-spacing: calc(0.05em * var(--wp--custom--letter-spacing--small-text-scale));
 }
 @media (hover: hover) {
 	.single-post .wp-block-post-content sup a[href^="#footnote-"]:hover,
@@ -720,8 +722,8 @@
 }
 
 .single-post .wp-block-footnotes {
-	border-top: 1px solid var(--wp--preset--color--bone);
-	padding-top: 1.5rem;
+	border-top: var(--wp--custom--line--thin) solid var(--wp--custom--color--line-strong);
+	padding-top: var(--wp--preset--spacing--50);
 	margin-top: 3rem;
 	counter-reset: sn-footnote;
 	list-style: none;
@@ -731,8 +733,8 @@
 	counter-increment: sn-footnote;
 	position: relative;
 	padding-left: 3rem;
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: 0.85rem;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.85rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.55;
 	margin-bottom: 0.85rem;
 	color: var(--wp--preset--color--bone);
@@ -743,8 +745,8 @@
 	left: 0;
 	top: 0;
 	color: var(--wp--preset--color--blood);
-	letter-spacing: 0.1em;
-	font-weight: 500;
+	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
+	font-weight: var(--wp--custom--font-weight--medium);
 }
 .single-post .wp-block-footnotes a[href^="#"] {
 	color: var(--wp--preset--color--blood);
@@ -767,10 +769,11 @@
 	   concrete hairline and drop shadow carry the surface identity instead of
 	   a fill, so it still reads as a raised layer over void page content. */
 	background: var(--wp--preset--color--void);
-	border: 1px solid var(--wp--preset--color--concrete);
-	border-top: 2px solid var(--wp--preset--color--blood);
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: 0.8rem;
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--blood);
+	border-radius: var(--wp--custom--radius--panel);
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.8rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.5;
 	color: var(--wp--preset--color--bone);
 	/* Hard offset, no blur: the theme's own raised-surface device (the command
@@ -778,7 +781,7 @@
 	   same token as this card's own hairline, so it flips with the palette and
 	   reads as a printed offset rather than a soft drop shadow. 4px, not 8:
 	   this is a 340px glance card, not a 36rem panel. */
-	box-shadow: 4px 4px 0 var(--wp--preset--color--concrete);
+	box-shadow: var(--wp--custom--shadow--card);
 	pointer-events: auto;
 }
 .sn-footnote-popover a {
@@ -796,9 +799,10 @@
 	max-width: 340px; /* not a track: a link-preview glance card, not a page track */
 	padding: 0.75rem 1rem;
 	background: var(--wp--preset--color--void);
-	border: 1px solid var(--wp--preset--color--concrete);
-	border-top: 2px solid var(--wp--preset--color--blood);
-	font-family: 'DM Mono', 'Courier New', monospace;
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--blood);
+	border-radius: var(--wp--custom--radius--panel);
+	font-family: var(--wp--preset--font-family--body);
 	line-height: 1.5;
 	color: var(--wp--preset--color--bone);
 	/* Hard offset, no blur: the theme's own raised-surface device (the command
@@ -806,26 +810,26 @@
 	   same token as this card's own hairline, so it flips with the palette and
 	   reads as a printed offset rather than a soft drop shadow. 4px, not 8:
 	   this is a 340px glance card, not a 36rem panel. */
-	box-shadow: 4px 4px 0 var(--wp--preset--color--concrete);
+	box-shadow: var(--wp--custom--shadow--card);
 }
 .sn-link-preview__title {
 	display: block;
-	font-size: 0.85rem;
-	font-weight: 500;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
+	font-size: var(--wp--preset--font-size--eyebrow-lg);
+	font-weight: var(--wp--custom--font-weight--medium);
+	letter-spacing: calc(0.04em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	margin-bottom: 0.35rem;
 }
 .sn-link-preview__summary {
 	margin: 0 0 0.35rem;
-	font-size: 0.8rem;
+	font-size: max(calc(0.8rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	color: var(--wp--preset--color--bone);
 }
 .sn-link-preview__meta {
 	display: block;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }
 
@@ -842,7 +846,7 @@
 .wp-block-post-content .sn-lead {
 	font-size: 1.125em;
 	line-height: 1.55;
-	margin: 0 0 2.25rem;
+	margin: 0 0 var(--wp--preset--spacing--60);
 	color: var( --wp--preset--color--bone, inherit );
 }
 
@@ -895,15 +899,16 @@
 	width: calc(100% + 2rem);
 	max-width: none;
 	margin: 2.5rem 0;
-	/* 1.5rem, not the siblings' 2rem 1.5rem: a correction is one to three
-	   sentences, and 2rem of vertical padding around two lines reads as a
-	   display block rather than a note. */
-	padding: 1.5rem;
+	/* The same step on all sides, less than the siblings have above and below: a
+	   correction is one to three sentences, and more air around two lines reads as
+	   a display block rather than a note. */
+	padding: var(--wp--preset--spacing--50);
 	background: var(--wp--preset--color--asphalt);
-	border-top: 1px solid var(--wp--preset--color--concrete);
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.8rem, 11px);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--panel);
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.8rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.55;
 	color: var(--wp--preset--color--rust);
 }
@@ -914,7 +919,7 @@
    browser — smeared stems on a monospace face. */
 .wp-block-post-content .sn-correction strong {
 	color: var(--wp--preset--color--bone);
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 }
 
 @media (max-width: 600px) {
@@ -933,14 +938,14 @@
 .sn-post-frontmatter > * {
 	font-size: max(var(--wp--preset--font-size--eyebrow), 11px);
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 }
 .sn-post-frontmatter__date {
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 }
 .sn-post-frontmatter__updated {
 	color: var(--wp--preset--color--rust);
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 }
 /* 2026.10: with two or more signed versions the Updated line links to the
    /verify compare (inc/post-updated-date.php). Same colors as the tags beside
@@ -989,21 +994,22 @@
 .sn-post-frontmatter__pillar {
 	color: var(--wp--preset--color--bone);
 	text-decoration: none;
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 	margin-left: auto;
 	/* 0.28rem vertical (was 0.15): the bordered pill is the visible hit box,
 	   so it must itself clear ~24px; the negative margins keep row height. */
 	padding: 0.28rem 0.5rem;
 	margin-top: -0.13rem;
 	margin-bottom: -0.13rem;
-	border: 1px solid var(--wp--preset--color--bone);
-	transition: color 0.15s ease, background 0.15s ease;
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
+	border-radius: var(--wp--custom--radius--control);
+	transition: color var(--wp--custom--motion--quick) ease, background var(--wp--custom--motion--quick) ease;
 }
 @media (hover: hover) {
 	.sn-post-frontmatter__pillar:hover {
-		color: var(--wp--preset--color--void);
-		background: var(--wp--preset--color--blood);
-		border-color: var(--wp--preset--color--blood);
+		color: var(--wp--custom--color--accent-fill-text);
+		background: var(--wp--custom--color--accent-fill);
+		border-color: var(--wp--custom--color--accent-fill);
 	}
 }
 @media (max-width: 600px) {
@@ -1094,12 +1100,13 @@
    emitted on the front end. */
 .sn-block-placeholder {
 	padding: 0.5em 0.75em;
-	border: 1px dashed var(--wp--preset--color--rust);
+	border: var(--wp--custom--line--thin) dashed var(--wp--preset--color--rust);
+	border-radius: var(--wp--custom--radius--panel);
 	color: var(--wp--preset--color--rust);
 	font-family: var(--wp--preset--font-family--body);
 	font-size: var(--wp--preset--font-size--eyebrow);
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 }
 
 /* ── Diagram labels: muted by rust, not opacity (2026-10-06) ─────────────
@@ -1121,14 +1128,14 @@
 /* Signal lock (2026.10): a prose link keeps its resting look, color only (the
    settled design; blood on bone text is 4.2:1). On hover and keyboard focus
    its underline tunes in: it drops from a loose 8px to the house 3px offset
-   and thickens to 2px in three hard steps. The resting underline is drawn
-   transparent so there is something to tune. Rust paragraphs and sidenotes are
+   and thickens to 2px in three hard steps. The resting underline has the color
+   color.link-line of theme.json, transparent, so there is something to tune. Rust paragraphs and sidenotes are
    underlined at rest already and keep their rules (the sidenote by its block
    class: .sn-sidenote stays out of this sheet); footnote markers have their
    own. Hover only where the pointer hovers, so a tap never sticks. The global reduced-motion reset makes it a plain swap. */
 .wp-block-post-content p:not(.has-rust-color, .wp-block-signal-noise-sidenote) a:not(.wp-element-button, sup a) {
 	text-decoration-line: underline;
-	text-decoration-color: transparent;
+	text-decoration-color: var(--wp--custom--color--link-line);
 	text-decoration-thickness: 1px;
 	text-underline-offset: 8px;
 	transition: text-underline-offset 0.18s steps(3, end), text-decoration-thickness 0.18s steps(3, end);
@@ -1162,8 +1169,8 @@ body.single-post .wp-block-post-content:has(> h2.wp-block-heading:nth-of-type(3)
 	display: block;
 	margin-bottom: 0.9em;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 11px;
-	letter-spacing: 0.2em;
+	font-size: max(calc(11px * var(--wp--custom--font-size--small-text-scale)), 11px);
+	letter-spacing: calc(0.2em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--rust);
 }
 /* The arrival bar (assets/css/base.css) draws in a heading's ::before, which a
@@ -1181,13 +1188,13 @@ body.single-post .wp-block-post-content:has(> h2.wp-block-heading:nth-of-type(3)
 	content: "";
 	position: absolute;
 	inset-block: 0;
-	inset-inline-start: calc(-1 * (2px + 0.6em));
-	width: 2px;
+	inset-inline-start: calc(-1 * (var(--wp--custom--line--medium) + 0.6em));
+	width: var(--wp--custom--line--medium);
 	background-color: var(--wp--preset--color--blood);
 }
 @media (max-width: 781px) {
 	body.single-post .wp-block-post-content:has(> h2.wp-block-heading:nth-of-type(3)) > h2.wp-block-heading:not(#references):is(:target, [data-sn-arrived])::after {
-		inset-inline-start: max(calc(-1 * (2px + 0.6em)), -14px);
+		inset-inline-start: max(calc(-1 * (var(--wp--custom--line--medium) + 0.6em)), -14px);
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1212,26 +1219,26 @@ body.single-post:has(.wp-block-post-content > h2.wp-block-heading:nth-of-type(3)
 	counter-reset: sn-toc;
 }
 /* A wrapped entry hangs under its text, not under the numeral: the li pads by
-   the slot (2.6em of the slot's 11px) and pulls its first line back by it. The
+   the slot (2.6em of the slot's size) and pulls its first line back by it. The
    slot itself must not inherit that outdent. */
 body.single-post:has(.wp-block-post-content > h2.wp-block-heading:nth-of-type(3)) .sn-article-toc__list > li {
-	padding-left: calc(11px * 2.6);
-	text-indent: calc(-11px * 2.6);
+	padding-left: calc(max(11px * var(--wp--custom--font-size--small-text-scale), 11px) * 2.6);
+	text-indent: calc(max(11px * var(--wp--custom--font-size--small-text-scale), 11px) * -2.6);
 }
 body.single-post:has(.wp-block-post-content > h2.wp-block-heading:nth-of-type(3)) .sn-article-toc__list > li::before {
 	content: "" / "";
 	display: inline-block;
 	width: 2.6em;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 11px;
+	font-size: max(calc(11px * var(--wp--custom--font-size--small-text-scale)), 11px);
 	text-indent: 0;
 }
 body.single-post:has(.wp-block-post-content > h2.wp-block-heading:nth-of-type(3)) .sn-article-toc__list > li:not(:has(> a[href="#references"]))::before {
 	counter-increment: sn-toc;
 	content: counter(sn-toc, decimal-leading-zero) / "";
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 11px;
-	letter-spacing: 0.12em;
+	font-size: max(calc(11px * var(--wp--custom--font-size--small-text-scale)), 11px);
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--rust);
 }
 

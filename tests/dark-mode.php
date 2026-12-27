@@ -86,18 +86,23 @@ ok( ! empty( $explicit ), 'the explicit-choice block exists' );
 ok( ! empty( $auto ), 'the prefers-color-scheme block exists' );
 ok( $explicit === $auto,
 	'THE TWO DARK BLOCKS ARE IDENTICAL — a token added to one and forgotten in the other would make the toggle and the OS setting disagree' );
+$mixes = (string) dm_block( $crit, '@supports (color: color-mix(' );
+$mixed = dm_decls( dm_block( $mixes, ':root[data-theme="dark"]' ) );
+ok( $mixed && $mixed === dm_decls( dm_block( $mixes, ':root:not([data-theme="light"])' ) ), 'the two dark blocks with the mixed colors are identical too' );
 
 // ── Every palette slug is redefined; a missed one inherits a LIGHT value ────
 // A half-inverted palette is worse than none: one light token on a dark ground
 // is invisible text, not a cosmetic slip.
-foreach ( array( 'void', 'asphalt', 'concrete', 'rust', 'bone', 'blood', 'signal' ) as $slug ) {
-	ok( isset( $explicit[ '--wp--preset--color--' . $slug ] ),
-		"dark redefines every palette slug, including: $slug" );
-}
+$theme      = json_decode( (string) file_get_contents( $root . '/theme.json' ), true )['settings'];
+$theme_dark = $theme['custom']['color']['dark'] ?? array();
+$slugs      = array_column( $theme['color']['palette'], 'slug' );
+ok( count( $slugs ) >= 7 && array() === array_diff( $slugs, array_keys( $theme_dark ) ) && array() === array_diff( array_keys( $theme_dark ), $slugs ), 'theme.json gives each color of the palette a dark one, and none besides' );
 
 // ── The inversion is real, not a tint ──────────────────────────────────────
-ok( strtolower( $explicit['--wp--preset--color--void'] ) !== '#ffffff', 'void is no longer white' );
-ok( strtolower( $explicit['--wp--preset--color--bone'] ) === '#ffffff', 'bone (primary text) is white' );
+// tests/contrast-baseline.php holds the dark side dark; here each name takes its own dark color.
+foreach ( array_keys( $theme_dark ) as $slug ) {
+	ok( "var(--wp--custom--color--dark--$slug)" === ( $explicit[ "--wp--preset--color--$slug" ] ?? '' ), "$slug takes settings.custom.color.dark.$slug" );
+}
 
 // ── color-scheme is set, or the browser keeps painting light UI ────────────
 // Without it, form controls, the scrollbar and the <select> popup stay light
@@ -378,80 +383,17 @@ foreach ( array(
 		"$sel no longer shares one selector list between hover and focus" );
 }
 
-// ── PANEL INK MUST BE READABLE ON THE PANEL, IN BOTH SCHEMES (v12.0.3) ─────
-// v12.0.1 introduced --sn-panel and converted the SURFACES to it — and left
-// the ink behind. The command-palette rows kept `color: var(--…--void)`, which
-// is white on a black panel in light and #0a0a0a on a #161616 panel in dark, so
-// every row went invisible. The secondary label and the input placeholder kept
-// `asphalt`, near-white in light and #171717 in dark: invisible too, and not
-// even visible in the screenshot that reported the first one.
-//
-// Converting a surface without converting the ink that sits on it is the same
-// half-migration as the whole ink-as-chrome class. This computes the actual
-// contrast of each panel ink against the panel in BOTH schemes, so the pairing
-// is checked rather than assumed.
-echo "\nGroup: panel ink clears AA on the panel, light and dark\n";
+// ── Panel ink ───────────────────────────────────────────────────────────────
+// tests/front-end-css-contrast.php measures the panel inks on the panel.
+echo "\nGroup: panel ink comes from the panel\n";
 
-function dm_lum( $hex ) {
-	$hex = ltrim( $hex, '#' );
-	$c   = array();
-	foreach ( array( 0, 2, 4 ) as $i ) {
-		$v = hexdec( substr( $hex, $i, 2 ) ) / 255;
-		$c[] = ( $v <= 0.03928 ) ? $v / 12.92 : pow( ( $v + 0.055 ) / 1.055, 2.4 );
-	}
-	return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
-}
-function dm_ratio( $a, $b ) {
-	$l1 = dm_lum( $a ); $l2 = dm_lum( $b );
-	if ( $l1 < $l2 ) { $t = $l1; $l1 = $l2; $l2 = $t; }
-	return ( $l1 + 0.05 ) / ( $l2 + 0.05 );
-}
-
-$schemes = array(
-	'light' => dm_decls( dm_block( $crit, ':root {' ) ),
-	'dark'  => dm_decls( dm_block( $crit, ':root[data-theme="dark"]' ) ),
-);
-foreach ( $schemes as $name => $decls ) {
-	$panel = $decls['--sn-panel'] ?? '';
-	ok( '' !== $panel, "$name: --sn-panel is defined" );
-	foreach ( array( '--sn-panel-ink', '--sn-panel-ink-dim' ) as $ink ) {
-		$v = $decls[ $ink ] ?? '';
-		ok( '' !== $v, "$name: $ink is defined" );
-		if ( '' !== $v && '' !== $panel ) {
-			$r = dm_ratio( $v, $panel );
-			ok( $r >= 4.5, sprintf( '%s: %s on --sn-panel is %.2f:1 (AA needs 4.5)', $name, $ink, $r ) );
-		}
-	}
-}
-
-// And no panel descendant may draw its text from the PAGE palette. `void` and
-// `asphalt` are page colours; on a panel they mean nothing.
+// No panel descendant may draw its text from the PAGE palette. `void` and
+// `asphalt` are page colors; on a panel they mean nothing. The selected row
+// and the key caps stand on the accent fill and read the text made for it.
 foreach ( array( 'assets/css/command-palette.css', 'assets/css/keyboard-nav.css' ) as $rel ) {
 	$css = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( $root . '/' . $rel ) );
 	$bad = array();
 	foreach ( explode( '}', $css ) as $chunk ) {
-		// Text sitting on a nested BLOOD surface legitimately keeps --void:
-		// there the page palette IS the right source, and void-on-blood is
-		// 5.01:1 light / 6.01:1 dark (asserted in tests/contrast-baseline.php).
-		// Listed explicitly rather than pattern-matched, because the background
-		// is often declared in a DIFFERENT rule from the colour — the selector
-		// alone cannot tell you what it is sitting on.
-		$on_blood = array(
-			'.sn-cmdk-option.is-active',   // the selected row is blood-filled
-			'.sn-cmdk-trigger:hover',      // fills blood on hover
-			'.sn-cmdk-trigger:focus-visible',
-			'.sn-kbdn-list kbd',           // blood-filled key cap
-		);
-		$skip = false;
-		foreach ( $on_blood as $sel_on_blood ) {
-			if ( strpos( $chunk, $sel_on_blood ) !== false ) {
-				$skip = true;
-				break;
-			}
-		}
-		if ( $skip || strpos( $chunk, 'background: var(--wp--preset--color--blood)' ) !== false ) {
-			continue;
-		}
 		if ( preg_match( '/(?<!-)\bcolor:\s*var\(--wp--preset--color--(void|asphalt)\)/', $chunk, $m ) ) {
 			$sel = trim( substr( $chunk, 0, (int) strpos( $chunk, '{' ) ) );
 			$bad[] = substr( str_replace( "\n", ' ', $sel ), -46 ) . ' -> ' . $m[1];

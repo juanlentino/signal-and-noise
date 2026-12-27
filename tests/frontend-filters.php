@@ -129,7 +129,7 @@ foreach ( array( 'page-notes-render', 'page-index-render', 'page-notes-tags-rend
 	ok( false !== strpos( $src, '<main class="' ) && false !== strpos( $src, 'id="wp--skip-link--target"' ), "$r: its <main> is the target" );
 }
 $crit = (string) file_get_contents( __DIR__ . '/../assets/css/critical.css' );
-ok( 1 === preg_match( '/#wp-skip-link:focus\s*\{[^}]*clip-path:\s*none;[^}]*background:\s*var\(--sn-panel\);[^}]*color:\s*var\(--sn-panel-ink\);[^}]*outline:\s*2px solid var\(--wp--preset--color--blood\)/s', $crit ), 'on focus the link shows: unclipped, the panel and its ink, the blood outline' );
+ok( 1 === preg_match( '/#wp-skip-link:focus\s*\{[^}]*clip-path:\s*none;[^}]*background:\s*var\(--sn-panel\);[^}]*color:\s*var\(--sn-panel-ink\);[^}]*outline:\s*var\(--wp--custom--focus--ring\) solid var\(--wp--preset--color--blood\)/s', $crit ), 'on focus the link shows: unclipped, the panel and its ink, the blood outline' );
 ok( false === strpos( $crit, "#wp-skip-link {\n\tdisplay: none;" ) && 1 === preg_match( '/\.screen-reader-text\s*\{[^}]*clip-path:\s*inset\(50%\)/s', $crit ), "core's link is no longer hidden; .screen-reader-text keeps it off screen until focus" );
 
 echo "\nResult: $pass passed, $fail failed.\n";

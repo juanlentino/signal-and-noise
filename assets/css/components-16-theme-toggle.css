@@ -26,22 +26,21 @@
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.4rem 0.8rem;
-	border: 1px solid color-mix( in srgb, var(--wp--preset--color--bone) 38%, transparent );
+	border: var(--wp--custom--line--thin) solid color-mix( in srgb, var(--wp--preset--color--bone) 38%, transparent );
+	border-radius: var(--wp--custom--radius--control);
 	background: transparent;
 	color: var(--wp--preset--color--bone);
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 0.7rem;
-	line-height: 1;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	font-size: var(--wp--custom--font-size--micro);
+	line-height: var(--wp--custom--line-height--flat);
+	letter-spacing: calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--heading);
 	cursor: pointer;
-	transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease, border-color var(--wp--custom--motion--normal) ease, background-color var(--wp--custom--motion--normal) ease;
 }
 
-/* void, not bone — the same pairing note as .sn-cmdk-trigger. On hover the
-   background IS blood, and bone-on-blood is 4.19:1, under the 4.5 floor at
-   this size. void on blood is 5.01:1 under the light palettes and 6.01:1
-   under dark, and matches theme.json's own text-on-blood convention. */
+/* The accent fill and the text on it, the same pair as on .sn-cmdk-trigger.
+   tests/contrast-baseline.php measures it in every look. */
 /* HOVER IS GUARDED FOR TOUCH. On iOS a tap applies :hover and KEEPS it until
    you tap somewhere else, so an unguarded hover state does not read as feedback
    — it reads as the control's resting appearance. The theme toggle showed this
@@ -52,11 +51,13 @@
    must work on every device. */
 @media (hover: hover) {
 	.sn-theme-toggle:hover {
-		background: var(--wp--preset--color--blood);
-		border-color: var(--wp--preset--color--blood);
-		color: var(--wp--preset--color--void);
+		background: var(--wp--custom--color--accent-fill);
+		border-color: var(--wp--custom--color--accent-fill);
+		color: var(--wp--custom--color--accent-fill-text);
 	}
 }
+/* The fill is the only sign of focus here, so it is the accent itself: every
+   look keeps that readable on the page. The fill above can be any color. */
 .sn-theme-toggle:focus-visible {
 	background: var(--wp--preset--color--blood);
 	border-color: var(--wp--preset--color--blood);
@@ -76,7 +77,7 @@
 	flex: none;
 	background: currentColor;
 	border: 1px solid currentColor;
-	transition: background-color 0.2s ease;
+	transition: background-color var(--wp--custom--motion--normal) ease;
 }
 .sn-theme-toggle[aria-pressed="true"] .sn-theme-toggle__dot {
 	background: transparent;

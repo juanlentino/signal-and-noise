@@ -4,12 +4,12 @@
  *
  * Registers [sn_note_share] — rendered in the single-note footer
  * (parts/post-closing.html). Emits a static, valid-by-construction row:
- *   - a COPY LINK <button> carrying the permalink + title as data-attrs
- *   - a SHARE <button> that ships `hidden` and is revealed by JS only when
+ *   - a "Copy link" <button> carrying the permalink + title as data-attrs
+ *   - a "Share" <button> that ships `hidden` and is revealed by JS only when
  *     navigator.share exists.
  *
- * Progressive enhancement: with JS disabled the COPY button no-ops and the
- * SHARE button stays hidden — nothing breaks, nothing misleads. The JS in
+ * Progressive enhancement: with JS disabled the copy button no-ops and the
+ * share button stays hidden: nothing breaks, nothing misleads. The JS in
  * assets/js/note-share.js wires clipboard copy + the Web Share API.
  *
  * Placed by the signal-noise/note-share PHP-only block since 13.1.0; the
@@ -62,8 +62,8 @@ function sn_note_share_shortcode() {
 			. '</div>',
 		esc_url( $permalink . $sep . 'utm_source=share&utm_medium=copy' ),
 		esc_attr( $title ),
-		esc_html__( 'COPY LINK', 'signal-and-noise' ),
-		esc_html__( 'SHARE', 'signal-and-noise' ),
+		esc_html__( 'Copy link', 'signal-and-noise' ),
+		esc_html__( 'Share', 'signal-and-noise' ),
 		esc_url( $permalink . $sep . 'utm_source=share&utm_medium=native' )
 	);
 }

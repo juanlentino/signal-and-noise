@@ -22,7 +22,8 @@
 	aspect-ratio: 1;
 	overflow: hidden;
 	background-color: var(--wp--preset--color--concrete);
-	border: 1px solid var(--wp--preset--color--concrete);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--media);
 	cursor: pointer;
 }
 .sn-disco-cover-wrap--static {
@@ -33,7 +34,7 @@
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	transition: transform 0.5s ease, filter 0.3s ease;
+	transition: transform var(--wp--custom--motion--image) ease, filter var(--wp--custom--motion--slow) ease;
 }
 .sn-disco-art--none {
 	background-color: var(--wp--preset--color--concrete);
@@ -66,10 +67,10 @@
 	width: 58px;
 	height: 58px;
 	border-radius: 50%;
-	background: var(--wp--preset--color--blood);
+	background: var(--wp--custom--color--accent-fill);
 	/* The fill was already the token; the halo was still the light-mode literal,
 	   so in dark this circle turned #ff4c47 and kept a #e00404 shadow. */
-	box-shadow: 0 6px 22px color-mix( in srgb, var(--wp--preset--color--blood) 40%, transparent );
+	box-shadow: var(--wp--custom--shadow--play);
 }
 .sn-disco-play-circle::after {
 	content: "";
@@ -77,7 +78,7 @@
 	top: 50%;
 	left: 53%;
 	transform: translate(-50%, -50%);
-	border-left: 17px solid var(--wp--preset--color--void);
+	border-left: 17px solid var(--wp--custom--color--accent-fill-text);
 	border-top: 10px solid transparent;
 	border-bottom: 10px solid transparent;
 }
@@ -99,41 +100,41 @@
 	padding: 0.85rem 0 0;
 }
 .sn-disco-title {
-	font-family: 'Bebas Neue', Impact, sans-serif;
-	font-weight: 400;
-	font-size: clamp(1.45rem, 2.4vw, 1.9rem); /* not a step: clamp(1.45rem, 2.4vw, 1.9rem) is its own value; the nearest type token, font-size--page-section-label, would move it 6px */
-	line-height: 1.0;
-	letter-spacing: -0.005em;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: var(--wp--custom--font-weight--heading);
+	font-size: var(--wp--custom--font-size--album-title);
+	line-height: var(--wp--custom--line-height--flat);
+	letter-spacing: var(--wp--custom--letter-spacing--title);
 	color: var(--wp--preset--color--bone);
 	margin: 0;
 }
 .sn-disco-artist {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.78rem, 12px);
+	font-size: max(calc(0.78rem * var(--wp--custom--font-size--small-text-scale)), 12px);
 	color: var(--wp--preset--color--bone);
-	margin: 0.3rem 0 0;
+	margin: var(--wp--preset--spacing--10) 0 0;
 }
 .sn-disco-roles {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.66rem, 11px);
-	letter-spacing: 0.13em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.66rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	letter-spacing: calc(0.13em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0.45rem 0 0;
 }
 .sn-disco-note {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.74rem, 12px);
+	font-size: max(calc(0.74rem * var(--wp--custom--font-size--small-text-scale)), 12px);
 	font-style: italic;
 	color: var(--wp--preset--color--bone);
 	margin: 0.35rem 0 0;
 }
 .sn-disco-credits {
 	display: inline-block;
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.66rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.66rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	text-decoration: none;
 	/* Hit-area, not layout: the bare 11px line measured ~19px tall — under the
@@ -141,7 +142,7 @@
 	   margins keep the card's visual rhythm exactly where it was. */
 	padding: 0.45rem 0.25rem;
 	margin: 0.1rem 0 -0.45rem -0.25rem;
-	transition: color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease;
 }
 @media (hover: hover) {
 	.sn-disco-credits:hover {

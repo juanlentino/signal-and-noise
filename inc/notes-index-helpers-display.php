@@ -27,7 +27,7 @@ function sn_notes_render_date( $post ) {
  * Format a post's reading time, padded for visual rhythm in the
  * spec column.
  *
- *   03 MIN
+ *   03 min
  *
  * Reads cached value from sn_reading_time post meta if available;
  * computes on the fly otherwise. Two-digit zero-padded for
@@ -48,7 +48,7 @@ function sn_notes_render_reading_time( $post_id ) {
 			? (int) sn_get_reading_time( $post_id )
 			: 1;
 	}
-	return sprintf( '%02d MIN', $mins );
+	return sprintf( '%02d min', $mins );
 }
 
 /**

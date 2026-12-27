@@ -1,27 +1,15 @@
 <?php
 /**
- * Tests: docs/ACCESSIBILITY.md agrees with the palettes it claims to measure.
+ * Tests: the contrast tables of docs/ACCESSIBILITY.md are the ones that the
+ * design files give.
  *
- * WHY. The previous version of that doc recorded ratios for ONE palette,
- * described itself as covering "every brand color × background pairing in the
- * current palette" — singular — and went on saying so through the High Contrast
- * variation becoming the served one and through dark mode shipping in v12.0.0.
- * Every number in it was correct for `root` and irrelevant to what readers met.
- * Nothing contradicted it, because nothing read it.
- *
- * A document that asserts measurements is a claim like any other, and this repo
- * has a rule about those: a claim of enforcement is not enforcement. This file
- * is the enforcement. Every ratio in the doc is recomputed from
- * theme.json, styles/high-contrast.json and the dark override in critical.css,
- * and any disagreement fails — including a stale hex, a stale verdict, or a row
- * quietly deleted.
+ * Each table is written here from theme.json and styles/*.json and has to stand
+ * in the document word for word. If one does not, the test prints it, ready to
+ * paste over the old one.
  *
  * WHAT IT CANNOT SEE: whether a pairing is REACHED by a reader. That is a fact
- * about CSS and HTML, and the doc's "which of these actually occur" section is
- * prose backed by a scan done by hand. This file checks the arithmetic, not the
- * relevance.
- *
- * @since 2026-08-20
+ * about CSS and HTML, and the document's "which of these actually occur"
+ * section is prose.
  */
 if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) { http_response_code( 404 ); exit; }
 
@@ -51,63 +39,39 @@ function adp_verdict( $r ) {
 	return $r >= 3.0 ? 'large-only' : 'FAIL';
 }
 
-// ── the palettes, from source ──────────────────────────────────────────────
-$palettes = array();
-foreach ( array( 'root' => '/theme.json', 'high-contrast' => '/styles/high-contrast.json' ) as $id => $rel ) {
-	$json = json_decode( (string) @file_get_contents( $root . $rel ), true );
-	foreach ( (array) ( $json['settings']['color']['palette'] ?? array() ) as $e ) {
-		$palettes[ $id ][ (string) $e['slug'] ] = strtolower( (string) $e['color'] );
-	}
-}
-$palettes['dark'] = $palettes['root'] ?? array();
-$crit = (string) file_get_contents( $root . '/assets/css/critical.css' );
-if ( preg_match( '/:root\[data-theme="dark"\]\s*\{(.*?)\n\}/s', $crit, $m ) ) {
-	foreach ( explode( ';', $m[1] ) as $d ) {
-		$at = strpos( $d, ':' );
-		if ( false === $at ) { continue; }
-		$k = trim( substr( $d, 0, $at ) );
-		if ( 0 === strpos( $k, '--wp--preset--color--' ) ) {
-			$palettes['dark'][ substr( $k, 21 ) ] = strtolower( trim( substr( $d, $at + 1 ) ) );
-		}
-	}
-}
-ok( 7 === count( $palettes['root'] ) && 7 === count( $palettes['high-contrast'] ), 'root and high-contrast each load 7 colours' );
-ok( '#0a0a0a' === ( $palettes['dark']['void'] ?? '' ), 'the dark override loads (dark void is #0a0a0a — a copy of root would pass this file vacuously)' );
+require_once __DIR__ . '/lib/custom-colors.php';
 
-// ── the doc's rows ─────────────────────────────────────────────────────────
+/** The rows of a table: the ink, then the ground. */
+const ROWS = array( 'bone void', 'bone asphalt', 'rust void', 'rust asphalt', 'blood void', 'blood asphalt', 'signal void', 'signal asphalt', 'void blood', 'bone blood' );
+/** The table of one palette, as the document has it. */
+function adp_table( $name, array $colors ) {
+	$out = "| palette | foreground | background | resolved | ratio | verdict |\n|---|---|---|---|---|---|\n";
+	foreach ( ROWS as $row ) {
+		list( $ink, $ground ) = explode( ' ', $row );
+		$ratio = adp_ratio( $colors[ $ink ], $colors[ $ground ] );
+		$out  .= sprintf( "| `%s` | `%s` | `%s` | `%s` on `%s` | **%.2f : 1** | %s |\n", $name, $ink, $ground, $colors[ $ink ], $colors[ $ground ], $ratio, adp_verdict( $ratio ) );
+	}
+	return $out;
+}
+
+// One table for the light side of each look, and one for each dark set: the looks that set none share theme.json's.
+$tables = array();
+$shared = array_slice( sn_looks()['root dark']['colors'], 0, 7 );
+foreach ( sn_looks() as $label => $look ) {
+	$own  = array_slice( $look['colors'], 0, 7 ) !== $shared;
+	$name = $look['dark'] ? ( $own ? $label : 'dark' ) : substr( $label, 0, -strlen( ' light' ) );
+	$tables[ $name ] = adp_table( $name, $look['colors'] );
+}
+ok( isset( $tables['root'], $tables['dark'] ) && count( $tables ) >= 3, 'the looks load from the design files: ' . implode( ', ', array_keys( $tables ) ) );
+ok( str_replace( '`root`', '`dark`', $tables['root'] ) !== $tables['dark'], 'the dark table has colors of its own' );
+
 $doc = (string) file_get_contents( $root . '/docs/ACCESSIBILITY.md' );
-$re  = '/^\|\s*`([a-z-]+)`\s*\|\s*`([a-z]+)`\s*\|\s*`([a-z]+)`\s*\|\s*`(#[0-9a-f]{6})`\s+on\s+`(#[0-9a-f]{6})`\s*\|\s*\*\*([0-9.]+)\s*:\s*1\*\*\s*\|\s*([A-Za-z-]+)\s*\|/mi';
-preg_match_all( $re, $doc, $rows, PREG_SET_ORDER );
-
-// A parity check over an empty set passes. Pin the shape first.
-ok( count( $rows ) >= 30, sprintf( 'the doc has at least 30 measured rows (%d parsed) — a deleted table would otherwise pass silently', count( $rows ) ) );
-$seen_pal = array_unique( array_map( function ( $r ) { return $r[1]; }, $rows ) );
-sort( $seen_pal );
-ok( array( 'dark', 'high-contrast', 'root' ) === $seen_pal, 'all three palettes appear in the tables (' . implode( ', ', $seen_pal ) . ')' );
-
-$bad_hex = array(); $bad_ratio = array(); $bad_verdict = array(); $unknown = array();
-foreach ( $rows as $r ) {
-	list( , $pal, $fg, $bg, $fg_hex, $bg_hex, $ratio, $verdict ) = $r;
-	if ( ! isset( $palettes[ $pal ][ $fg ], $palettes[ $pal ][ $bg ] ) ) { $unknown[] = "$pal $fg/$bg"; continue; }
-	$real_fg = $palettes[ $pal ][ $fg ];
-	$real_bg = $palettes[ $pal ][ $bg ];
-	if ( strtolower( $fg_hex ) !== $real_fg || strtolower( $bg_hex ) !== $real_bg ) {
-		$bad_hex[] = sprintf( '%s %s/%s: doc says %s on %s, palette says %s on %s', $pal, $fg, $bg, $fg_hex, $bg_hex, $real_fg, $real_bg );
-		continue;
-	}
-	$computed = adp_ratio( $real_fg, $real_bg );
-	if ( abs( $computed - (float) $ratio ) >= 0.005 ) {
-		$bad_ratio[] = sprintf( '%s %s on %s: doc says %s, computes %.2f', $pal, $fg, $bg, $ratio, $computed );
-	}
-	if ( adp_verdict( $computed ) !== $verdict ) {
-		$bad_verdict[] = sprintf( '%s %s on %s (%.2f): doc says "%s", rule says "%s"', $pal, $fg, $bg, $computed, $verdict, adp_verdict( $computed ) );
-	}
+foreach ( $tables as $name => $table ) {
+	$there = str_contains( $doc, $table );
+	ok( $there, "the document has the table of `$name`" );
+	if ( ! $there ) { echo "\nPaste this table into docs/ACCESSIBILITY.md, over the one of `$name` if there is one:\n\n$table\n"; }
 }
-foreach ( array_merge( $unknown, $bad_hex, $bad_ratio, $bad_verdict ) as $b ) { echo "  -> $b\n"; }
-ok( empty( $unknown ), 'every row names tokens that exist in that palette (' . count( $unknown ) . ' unknown)' );
-ok( empty( $bad_hex ), 'every row\'s resolved hexes match the palette (' . count( $bad_hex ) . ' stale)' );
-ok( empty( $bad_ratio ), 'every recorded ratio matches the computed one (' . count( $bad_ratio ) . ' drifted)' );
-ok( empty( $bad_verdict ), 'every verdict matches the threshold rule (' . count( $bad_verdict ) . ' wrong)' );
+ok( count( $tables ) * count( ROWS ) === preg_match_all( '/^\| `[^`|]+` \| `[a-z]+` \| `[a-z]+` \| `#/m', $doc ), 'and no row of another palette' );
 
 // ── the doc must not misname what enforces it ──────────────────────────────
 echo "\nGroup: the enforcement list names files that exist\n";
@@ -123,16 +87,8 @@ ok( in_array( 'tests/accessibility-doc-parity.php', $named, true ), 'the doc nam
 echo "\nGroup: negative controls\n";
 ok( abs( adp_ratio( '#000000', '#ffffff' ) - 21.0 ) < 0.01, 'the maths agrees with the spec boundary: 21:1' );
 ok( 'PASS' === adp_verdict( 4.5 ) && 'large-only' === adp_verdict( 3.0 ) && 'FAIL' === adp_verdict( 2.99 ), 'the verdict rule sits exactly on the AA and large-text boundaries' );
-// Doctor a row and prove the parser would catch it.
-$doctored = preg_replace( '/\*\*21\.00 : 1\*\*/', '**99.00 : 1**', $doc, 1 );
-preg_match_all( $re, $doctored, $drows, PREG_SET_ORDER );
-$caught = false;
-foreach ( $drows as $r ) {
-	if ( '99.00' === $r[6] ) {
-		$caught = abs( adp_ratio( $palettes[ $r[1] ][ $r[2] ], $palettes[ $r[1] ][ $r[3] ] ) - 99.0 ) >= 0.005;
-	}
-}
-ok( $caught, 'NEGATIVE CONTROL: a doctored ratio in the doc IS caught by the same comparison' );
+$wrong = preg_replace( '/\*\*[\d.]+ : 1\*\*/', '**99.00 : 1**', $tables['root'], 1 );
+ok( ! str_contains( str_replace( $tables['root'], $wrong, $doc ), $tables['root'] ), 'a changed ratio in the document is found' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

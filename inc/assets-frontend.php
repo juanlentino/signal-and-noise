@@ -12,7 +12,8 @@
  *   - the modular stylesheets ship as ONE combined render-blocking file
  *     (inc/asset-combine.php), with per-file enqueues as the fail-open
  *     fallback
- *   - Bebas Neue @font-face inlined and preloaded; browser uses it immediately
+ *   - one file of the heading font and one of the body font preloaded; core
+ *     prints the @font-face rules
  *   - core's per-block CSS inlined by core itself, with the budget raised to
  *     64 KB (styles_inline_size_limit) so the navigation sheet lands in the
  *     same inline block instead of a separate render-blocking request
@@ -134,14 +135,23 @@ add_action( 'wp_head', function() {
 	// so no second value can disagree. v11.13.0 moved them there: a single
 	// brand-red bar read as a notification, and a single near-black icon could
 	// not be seen on a dark tab strip.
-	echo '<link rel="preload" href="' . esc_url( get_theme_file_uri( 'assets/fonts/bebas-neue-latin.woff2' ) ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
-	echo '<link rel="preload" href="' . esc_url( get_theme_file_uri( 'assets/fonts/dm-mono-300-latin.woff2' ) ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+	// The first face of each font role: theme.json lists the Latin letters first.
+	// Of its files the .woff2 one, which core puts first in the @font-face rule.
+	$fonts = sn_theme_served_fonts();
+	$files = array();
+	foreach ( array( 'heading', 'body' ) as $role ) {
+		$src     = (array) ( $fonts[ $role ]['fontFace'][0]['src'] ?? '' );
+		$files[] = (string) current( preg_grep( '/\.woff2$/', $src ) ?: $src );
+	}
+	foreach ( array_unique( array_filter( $files ) ) as $file ) {
+		$url = str_starts_with( $file, 'file:./' ) ? get_theme_file_uri( substr( $file, 7 ) ) : $file;
+		echo '<link rel="preload" href="' . esc_url( $url ) . '" as="font" type="' . esc_attr( 'font/' . pathinfo( (string) wp_parse_url( $file, PHP_URL_PATH ), PATHINFO_EXTENSION ) ) . '" crossorigin>' . "\n";
+	}
 }, 1 );
 
 /*
  * No hand-printed @font-face: core prints theme.json's fontFace entries inline
- * in <head> through wp_print_font_faces(), at the URLs the two preloads above
- * name. A second, hand-copied Bebas face only duplicated it (2026-11-10).
+ * in <head> through wp_print_font_faces(), at the URLs the preloads above name.
  */
 
 /**

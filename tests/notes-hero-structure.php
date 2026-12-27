@@ -112,10 +112,8 @@ ok( false !== $p_start_here && $p_start_here < $p_side,
 // future hero edit cannot silently reintroduce the 176px outlier.
 // 13.8.0 named that scale: theme.json settings.custom.fontSize.pageHeadline, the
 // value all five text-page headlines share. The pin is the RELATIONSHIP: the
-// headline reads the token, and the token is still the uniform scale.
-$sn_tj_fs = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/theme.json' ), true )['settings']['custom']['fontSize'] ?? array();
-ok( false !== strpos( $css, 'font-size: var(--wp--custom--font-size--page-headline)' ) && 'clamp(3rem, 8vw, 7rem)' === ( $sn_tj_fs['pageHeadline'] ?? '' ),
-	'headline reads the page-headline token, and that token is the uniform title scale clamp(3rem, 8vw, 7rem)' );
+// headline reads the token. Its value of today is in tests/look-of-today.php.
+ok( false !== strpos( $css, 'font-size: var(--wp--custom--font-size--page-headline)' ), 'headline reads the page-headline token' );
 // Declaration form only, so a comment that names the old value does not trip it.
 ok( false === strpos( $src, 'font-size: clamp(4rem' ), 'the pre-v11.4.1 176px outlier is not a live declaration' );
 

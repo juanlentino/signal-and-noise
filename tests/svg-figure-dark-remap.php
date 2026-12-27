@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/lib/components-source.php'; // the component layer, joined (2026-10-31 split)
+require_once __DIR__ . '/lib/custom-colors.php';
 /**
  * Tests: the hand-authored SVG figures follow the palette into dark.
  *
@@ -50,21 +51,11 @@ function svg_ratio( $a, $b ) {
 
 $root = dirname( __DIR__ );
 $css  = snt_components_source();
-$crit = (string) file_get_contents( $root . '/assets/css/critical.css' );
-ok( '' !== $css && '' !== $crit, 'both stylesheets load (a missing file must never read as "no findings")' );
+ok( '' !== $css, 'the component styles load (a missing file must never read as "no findings")' );
 
-/* ── the dark palette, read from source ── */
-$dark = array();
-if ( preg_match( '/:root\[data-theme="dark"\]\s*\{(.*?)\n\}/s', $crit, $m ) ) {
-	foreach ( explode( ';', $m[1] ) as $d ) {
-		if ( preg_match( '/(--wp--preset--color--[a-z-]+)\s*:\s*(#[0-9a-fA-F]{3,6})/', $d, $dm ) ) {
-			$dark[ $dm[1] ] = strtolower( $dm[2] );
-		}
-	}
-}
-ok( count( $dark ) >= 7, 'dark palette parsed from critical.css (' . count( $dark ) . ' tokens) — a zero here would make every ratio below meaningless' );
-$ground = $dark['--wp--preset--color--void'] ?? '';
-ok( '#0a0a0a' === $ground, "the dark ground parses as #0a0a0a (got '$ground')" );
+/* ── the dark palettes, read from source ── */
+$looks = array_filter( sn_looks(), static fn( $look ) => $look['dark'] );
+ok( count( $looks ) >= 2, 'the dark sides of the looks load (' . count( $looks ) . ')' );
 
 /* ── the remap, parsed out of both blocks ── */
 function svg_map( $css, $prefix ) {
@@ -88,26 +79,29 @@ ok( $a === $b, 'BOTH dark blocks carry an IDENTICAL map — editing one alone is
 /* ── every remap must be justified, and must land somewhere legible ── */
 // concrete carries rules/hairlines (non-text, AA 3:1); void IS the ground.
 $thresh = array( 'concrete' => 3.0, 'bone' => 4.5, 'rust' => 4.5, 'blood' => 4.5 );
-foreach ( $a as $key => $token ) {
-	list( $prop, $lit ) = explode( '|', $key, 2 );
-	$slug = substr( $token, strlen( '--wp--preset--color--' ) );
-	$val  = $dark[ $token ] ?? '';
-	ok( '' !== $val, "remap target $token resolves in the dark palette (for $prop=\"$lit\")" );
-	if ( 'void' === $slug ) {
-		ok( $val === $ground, "$prop=\"$lit\" maps to the GROUND itself — these are the figures' own local surfaces, which must disappear into the page, not contrast with it" );
-		continue;
+foreach ( $looks as $label => $look ) {
+	$ground = $look['colors']['void'];
+	foreach ( $a as $key => $token ) {
+		list( $prop, $lit ) = explode( '|', $key, 2 );
+		$slug = substr( $token, strlen( '--wp--preset--color--' ) );
+		$val  = $look['colors'][ $slug ] ?? '';
+		ok( '' !== $val, "$label: remap target $token resolves (for $prop=\"$lit\")" );
+		// void is the ground itself: the figures' own local surfaces disappear into the page.
+		if ( 'void' === $slug ) { continue; }
+		$before = svg_ratio( $lit, $ground );
+		$after  = svg_ratio( $val, $ground );
+		$min    = $thresh[ $slug ] ?? 4.5;
+		ok( null !== $before && $before < $min, sprintf( '%s: %s="%s" is JUSTIFIED: it measures %.1f:1 on the dark ground, under its %.1f threshold', $label, $prop, $lit, (float) $before, $min ) );
+		ok( null !== $after && $after >= $min, sprintf( '%s: %s="%s" -> %s lands at %.1f:1, clearing %.1f', $label, $prop, $lit, $slug, (float) $after, $min ) );
 	}
-	$before = svg_ratio( $lit, $ground );
-	$after  = svg_ratio( $val, $ground );
-	$min    = $thresh[ $slug ] ?? 4.5;
-	ok( null !== $before && $before < $min, sprintf( '%s="%s" is JUSTIFIED — it measures %.1f:1 on the dark ground, under its %.1f threshold', $prop, $lit, (float) $before, $min ) );
-	ok( null !== $after && $after >= $min, sprintf( '%s="%s" -> %s lands at %.1f:1, clearing %.1f', $prop, $lit, $slug, (float) $after, $min ) );
+	// The green is not remapped, because it can be read as it is.
+	$green = svg_ratio( '#16a34a', $ground );
+	ok( $green >= 4.5, "$label: #16a34a, which is not remapped, clears AA on the dark ground" . ( $green >= 4.5 ? '' : sprintf( ', but has %.2f:1 on %s. Choose a darker ground (settings.custom.color.dark.void)', $green, $ground ) ) );
 }
 
 /* ── documented exclusions ── */
 ok( ! isset( $a['fill|currentColor'] ) && ! isset( $a['stroke|currentColor'] ), 'currentColor is NOT remapped — 65 declarations already follow the cascade' );
 ok( ! isset( $a['fill|#16a34a'] ) && ! isset( $a['stroke|#16a34a'] ), 'the green is NOT remapped — it clears AA on the dark ground and this palette has no green to map it to' );
-ok( svg_ratio( '#16a34a', $ground ) >= 4.5, 'and that exclusion is measured, not assumed: #16a34a clears AA on the dark ground' );
 
 /* ── the CONTAINER, pinned. v12.7.4 shipped this remap scoped to
  *    `.wp-block-html`, which does not exist: core/html is a PASSTHROUGH block
@@ -133,12 +127,9 @@ ok( false !== strpos( $css, '.sn-note-single .entry-content svg' ), 'it scopes t
 /* ── white text in a drawing. A drawing brings its own classes, and a class that
  *    colors its rows also colors a white label on a filled badge, because a rule
  *    beats a presentation attribute: the label takes the color of its badge. This
- *    rule gives it the ground color, which is white in both light palettes. ── */
+ *    rule gives it the ground color, which is light on the light side of every look
+ *    (tests/contrast-baseline.php). ── */
 ok( 1 === preg_match( '/\}\s*\.sn-note-single \.entry-content svg text\[fill="#fff"\],\s*\.sn-note-single \.entry-content svg text\[fill="white"\]\s*\{\s*fill:\s*var\(--wp--preset--color--void\);\s*\}/', $css_rules ), 'white text in a drawing takes the ground color, outside any dark condition' );
-foreach ( array( 'theme.json', 'styles/high-contrast.json' ) as $file ) {
-	$void = array_column( json_decode( (string) file_get_contents( "$root/$file" ), true )['settings']['color']['palette'] ?? array(), 'color', 'slug' )['void'] ?? '';
-	ok( '#ffffff' === strtolower( $void ), "$file: the ground color is white, so a white label stays white (got '$void')" );
-}
 
 /* ── on paper the figures keep their light colors: what the dark switch changes
  *    stands inside a plain `@media screen { }`, as the palette does ── */

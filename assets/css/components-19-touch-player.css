@@ -98,7 +98,7 @@
    gets .is-frame-focus from assets/js/frame-focus.js. */
 .sn-music-featured:has(> .sn-music-featured__player:focus-within),
 .sn-music-featured.is-frame-focus {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 3px;
 }
 

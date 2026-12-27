@@ -25,6 +25,7 @@ if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/lib/custom-colors.php';
 $theme_root = realpath( __DIR__ . '/..' );
 $pass = 0; $fail = 0;
 function ok( $cond, $label ) {
@@ -36,47 +37,9 @@ function ok( $cond, $label ) {
 $theme = json_decode( file_get_contents( "$theme_root/theme.json" ), true );
 ok( is_array( $theme ), 'theme.json parses' );
 
-$custom = $theme['settings']['custom'] ?? array();
+// The values of settings.custom are held in tests/look-of-today.php.
 
-// 1. Line-height tokens.
-foreach ( array( 'snug' => 1.6, 'loose' => 1.8, 'flat' => 1, 'display' => 1.02 ) as $k => $v ) {
-	ok( isset( $custom['lineHeight'][ $k ] ) && (float) $custom['lineHeight'][ $k ] === (float) $v,
-		"custom.lineHeight.$k === $v" );
-}
-
-// 2. The pre-existing tokens are untouched.
-ok( (float) ( $custom['lineHeight']['normal'] ?? 0 ) === 1.7, 'lineHeight.normal still 1.7' );
-ok( (float) ( $custom['lineHeight']['tight'] ?? 0 ) === 1.1, 'lineHeight.tight still 1.1' );
-ok( ( $custom['letterSpacing']['wide'] ?? '' ) === '0.15em', 'letterSpacing.wide still 0.15em' );
-
-// 3. NEAR-MISS REGISTER. These pairs are close and must stay distinct. Folding
-//    either one would silently resize live sites: snug/normal differ by 0.1 and
-//    govern 8 blocks; displayTight/tight differ by 0.01em.
-ok( isset( $custom['lineHeight']['snug'], $custom['lineHeight']['normal'] )
-	&& (float) $custom['lineHeight']['snug'] !== (float) $custom['lineHeight']['normal'],
-	'near-miss: lineHeight.snug (1.6) is NOT lineHeight.normal (1.7)' );
-// Both keys must EXIST before the inequality means anything. With `?? 'x'`
-// and `?? 'y'` defaults this assertion passed while both were absent — a
-// vacuous pass that would have stayed green through the regression it exists
-// to catch.
-ok( isset( $custom['letterSpacing']['displayTight'], $custom['letterSpacing']['tight'] )
-	&& $custom['letterSpacing']['displayTight'] !== $custom['letterSpacing']['tight'],
-	'near-miss: letterSpacing.displayTight (-0.03em) is NOT tight (-0.02em)' );
-ok( ( $custom['letterSpacing']['displayTight'] ?? '' ) === '-0.03em', 'letterSpacing.displayTight === -0.03em' );
-
-// 4. Single-use font-size tokens. These stay block attributes referencing
-//    var(), so they never enter the editor's font-size picker.
-foreach ( array(
-	'micro' => '0.7rem',
-	'displayXs' => 'clamp(1.5rem, 3vw, 2.5rem)',
-	'displayXl' => 'clamp(3rem, 7vw, 5.5rem)',
-	'displayXxl' => 'clamp(3rem, 9vw, 7rem)',
-	'displayHero' => 'clamp(5rem, 15vw, 12rem)',
-) as $k => $v ) {
-	ok( ( $custom['fontSize'][ $k ] ?? '' ) === $v, "custom.fontSize.$k === $v" );
-}
-
-// 5. New presets exist, carry fluid:false, and hold the exact authored value.
+// 5. New presets exist. Their sizes are held in tests/look-of-today.php.
 //    fluid:false is what makes adoption non-breaking. With fluid on, WordPress
 //    RE-DERIVES the value at generation time: measured on this very site,
 //    0.8rem became 13px and 1rem became clamp(14px … 20px). Adopting presets
@@ -85,24 +48,14 @@ $sizes = array();
 foreach ( $theme['settings']['typography']['fontSizes'] ?? array() as $fs ) {
 	$sizes[ $fs['slug'] ] = $fs;
 }
-foreach ( array(
-	'eyebrow' => '0.75rem', 'prose' => '1rem', 'eyebrow-lg' => '0.85rem',
-	'caption' => '0.9rem', 'nav' => '1.125rem', 'prose-lg' => '1.15rem',
-) as $slug => $size ) {
+foreach ( array( 'eyebrow', 'prose', 'eyebrow-lg', 'caption', 'nav', 'prose-lg' ) as $slug ) {
 	ok( isset( $sizes[ $slug ] ), "preset '$slug' exists" );
-	ok( ( $sizes[ $slug ]['size'] ?? '' ) === $size, "preset '$slug' size === $size" );
 }
-// The three display presets are core fluid { min, max } since #387 (the old
-// hand-written clamp() literals are the floor and cap here; the computed
-// strings and their px are pinned in tests/fluid-type-presets.php).
-foreach ( array(
-	'display-lg' => array( '2.5rem', '5rem' ),
-	'display-md' => array( '2rem', '2.8rem' ),
-	'display-sm' => array( '1.8rem', '2.5rem' ),
-) as $slug => list( $min, $max ) ) {
-	ok( isset( $sizes[ $slug ] ), "preset '$slug' exists" );
-	ok( ( $sizes[ $slug ]['size'] ?? '' ) === $max && ( $sizes[ $slug ]['fluid'] ?? null ) === array( 'min' => $min, 'max' => $max ),
-		"preset '$slug' is size $max with fluid { $min, $max }" );
+// The three display presets grow with the screen: a floor, and the size as the cap.
+// Their values are held in tests/fluid-type-presets.php.
+foreach ( array( 'display-lg', 'display-md', 'display-sm' ) as $slug ) {
+	$fluid = $sizes[ $slug ]['fluid'] ?? null;
+	ok( isset( $fluid['min'], $fluid['max'] ) && $fluid['max'] === $sizes[ $slug ]['size'], "preset '$slug' has a floor and its size as the cap" );
 }
 
 // THE FLUID FLOOR RULE — v12.6.1, and the reason it exists.
@@ -118,7 +71,10 @@ foreach ( array(
 // whose size is a BARE LENGTH at or above 0.875rem (14px) must NOT opt out.
 // Below the floor WordPress skips fluid anyway, so opting out there is honest
 // and keeps the value verbatim. Clamps are never fluidised either way.
-foreach ( $sizes as $slug => $fs ) {
+//
+// The reading text of the notes stands apart. Its rules never scaled, so it may
+// keep one size on every screen.
+foreach ( array_diff_key( $sizes, array( 'reading' => 0 ) ) as $slug => $fs ) {
 	$size = (string) ( $fs['size'] ?? '' );
 	if ( ! preg_match( '/^([0-9.]+)rem$/', $size, $mm ) ) {
 		continue; // a clamp() or other function: fluid does not touch it
@@ -130,6 +86,13 @@ foreach ( $sizes as $slug => $fs ) {
 	} else {
 		ok( true, "preset '$slug' ($size = {$px}px) is below the fluid floor — opting out is inert" );
 	}
+}
+
+// The reading text takes its size from theme.json, and a comparison table takes
+// the size of the text around it. The 11px floor stays in the rule.
+foreach ( array( 'components-04-notes.css' => '.sn-note-single .wp-block-post-content li', 'article.css' => '.wp-block-table.is-style-sn-table' ) as $sheet => $sel ) {
+	ok( 1 === preg_match( '/' . preg_quote( $sel, '/' ) . '\s*\{[^}]*font-size:\s*max\(var\(--wp--preset--font-size--reading\), 11px\);/', (string) file_get_contents( "$theme_root/assets/css/$sheet" ) ),
+		"$sel reads the size 'reading'" );
 }
 
 // 6. The six pre-existing slugs are KEPT. Theme CSS references small, medium
@@ -154,25 +117,18 @@ foreach ( array_keys( $sizes ) as $slug ) {
 //    directory and reconciled against the map, and every file is checked
 //    generically whether or not it is listed.
 //
-//    Since #390 the map also carries the four styles inc/block-styles.php used
-//    to register (Hairline, Signal, Epigraph, References), ported as partials.
-//    Their typography is the one-off set the PHP strings carried: 11px-floored
-//    max() sizes, a 0.08em tracking, weights. No token names those values and
-//    minting tokens is a vocabulary change the port does not make, so each
-//    literal is GOVERNED HERE instead: listed per file under `literals`, and
-//    the generic check below accepts a literal only when this map names it.
-//    tests/block-styles.php pins the values themselves against the PHP output.
+//    Hairline, Signal, Epigraph and References have sizes, spacings and weights
+//    that no name holds. $literal below says how such a value is written, so that
+//    it stays readable and follows the numbers of theme.json for small text. The
+//    values of today are in tests/look-of-today.php.
 $variations = array(
-	'eyebrow'    => array( 'title' => 'Eyebrow',         'block' => 'core/paragraph', 'fontSize' => 'var:preset|font-size|eyebrow' ),
-	'eyebrow-lg' => array( 'title' => 'Eyebrow (Large)', 'block' => 'core/paragraph', 'fontSize' => 'var:preset|font-size|eyebrow-lg' ),
-	'caption'    => array( 'title' => 'Caption',         'block' => 'core/paragraph', 'fontSize' => 'var:preset|font-size|caption' ),
+	'eyebrow'    => array( 'title' => 'Eyebrow',         'block' => 'core/paragraph' ),
+	'eyebrow-lg' => array( 'title' => 'Eyebrow (Large)', 'block' => 'core/paragraph' ),
+	'caption'    => array( 'title' => 'Caption',         'block' => 'core/paragraph' ),
 	'hairline'   => array( 'title' => 'Hairline',        'block' => 'core/separator' ),
-	'signal'     => array( 'title' => 'Signal',          'block' => 'core/quote',
-		'literals' => array( 'fontWeight' => '600', 'elements.cite.fontWeight' => '400', 'elements.cite.fontSize' => 'max(0.75rem,11px)', 'elements.cite.letterSpacing' => '0.08em' ) ),
-	'epigraph'   => array( 'title' => 'Epigraph',        'block' => 'core/quote',
-		'literals' => array( 'fontSize' => 'max(0.95rem,14px)', 'elements.cite.fontSize' => 'max(0.7rem,11px)', 'elements.cite.letterSpacing' => '0.08em' ) ),
-	'references' => array( 'title' => 'References',      'block' => 'core/list',
-		'literals' => array( 'fontSize' => 'max(0.85rem,12px)' ) ),
+	'signal'     => array( 'title' => 'Signal',          'block' => 'core/quote' ),
+	'epigraph'   => array( 'title' => 'Epigraph',        'block' => 'core/quote' ),
+	'references' => array( 'title' => 'References',      'block' => 'core/list' ),
 	// The 2026-10 reading aids: their type lives in the `css` string (boxes,
 	// hairlines, the small-caps header row), so no typography key to govern.
 	'checklist'  => array( 'title' => 'Checklist',       'block' => 'core/list' ),
@@ -194,78 +150,84 @@ ok( $on_disk === $listed,
 	'the expectation map COVERS styles/blocks/ - on disk [' . implode( ', ', $on_disk )
 	. '] vs listed [' . implode( ', ', $listed ) . ']. A new variation must be described here, not shipped unchecked.' );
 
-// The vocabularies a variation may reference. Resolved from theme.json, never
-// restated: "an invented name is silent" - WP emits no rule for a preset slug
-// that does not exist, so the block renders at the inherited value and nothing
-// anywhere reports an error.
-$known_font_sizes = array();
-foreach ( $theme['settings']['typography']['fontSizes'] ?? array() as $fs ) { $known_font_sizes[] = $fs['slug']; }
-$known_letter_spacing = array_keys( $theme['settings']['custom']['letterSpacing'] ?? array() );
-$known_line_height    = array_keys( $theme['settings']['custom']['lineHeight'] ?? array() );
-ok( count( $known_font_sizes ) > 5 && count( $known_letter_spacing ) > 1,
-	'the reference vocabularies resolved from theme.json (' . count( $known_font_sizes ) . ' font sizes, '
-	. count( $known_letter_spacing ) . ' letter-spacings) - empty ones would make every check below vacuous' );
-
 /**
- * Does a `var:preset|font-size|x` / `var:custom|letter-spacing|x` reference
- * name something that exists? Returns true for a non-reference (a keyword
- * value like `uppercase` is checked elsewhere).
+ * How the value of a block style is written. A name of theme.json fits in both spellings, if
+ * it is of the kind of the property: a color is no size. tests/theme-json-names.php checks that
+ * theme.json sets it. Without a name: a size in rem that follows the number for small text and
+ * stops at 11px or more, a letter spacing in em that follows its number, a weight. A font and a
+ * line height are always names. Any other property (alignment, underline, italic ...) is free.
+ * Returns '' for a value that fits, and what to write for any other.
  */
-$resolves = static function ( $val ) use ( $known_font_sizes, $known_letter_spacing, $known_line_height ) {
-	if ( 0 !== strpos( (string) $val, 'var:' ) ) { return true; }
-	if ( preg_match( '#^var:preset\|font-size\|(.+)$#', (string) $val, $m ) ) {
-		return in_array( $m[1], $known_font_sizes, true );
+$literal = static function ( $prop, $val ) {
+	$num = '\d*\.?\d+';
+	$val = sn_css_var( $val );
+	$kind = array( 'fontSize' => 'font-size', 'fontFamily' => 'font-family', 'fontWeight' => 'font-weight', 'letterSpacing' => 'letter-spacing', 'lineHeight' => 'line-height', 'textTransform' => 'text-case' )[ $prop ] ?? '';
+	// The number for small text is a factor, not a value.
+	if ( $kind && preg_match( "/^var\(--wp--(?:preset|custom)--$kind--(?!small-text-scale\))[\w-]+\)$/", $val ) ) { return ''; }
+	if ( 'fontSize' === $prop ) {
+		$is = preg_match( "/^max\(calc\({$num}rem \* var\(--wp--custom--font-size--small-text-scale\)\), ?({$num})px\)$/", $val, $m ) && (float) $m[1] >= 11;
+		return $is ? '' : 'write a preset (var:preset|font-size|...) or max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)),11px), with 11px or more at the end';
 	}
-	if ( preg_match( '#^var:custom\|letter-spacing\|(.+)$#', (string) $val, $m ) ) {
-		return in_array( $m[1], $known_letter_spacing, true );
+	if ( 'letterSpacing' === $prop ) {
+		return preg_match( "/^calc\(-?{$num}em \* var\(--wp--custom--letter-spacing--small-text-scale\)\)$/", $val ) ? '' : 'write var:custom|letter-spacing|... or calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale))';
 	}
-	if ( preg_match( '#^var:custom\|line-height\|(.+)$#', (string) $val, $m ) ) {
-		return in_array( $m[1], $known_line_height, true );
+	if ( 'fontWeight' === $prop ) {
+		return preg_match( '/^[1-9]00$/', $val ) ? '' : 'write a weight from 100 to 900, or var:custom|font-weight|...';
 	}
-	return true; // a reference shape this suite does not model yet
+	return array( 'fontFamily' => 'write var:preset|font-family|body or another font of theme.json', 'lineHeight' => 'write var:custom|line-height|snug or another line height of theme.json', 'textTransform' => str_starts_with( $val, 'var(' ) ? 'write var:custom|text-case|label, or the case itself' : '' )[ $prop ] ?? '';
 };
+foreach ( array(
+	array( 'fontSize', 'max(calc(0.9rem * var(--wp--custom--font-size--small-text-scale)),12px)', true ),
+	array( 'fontSize', 'max(calc(0.6rem * var(--wp--custom--font-size--small-text-scale)),10px)', false ),
+	array( 'fontSize', 'max(0.75rem,11px)', false ),
+	array( 'fontSize', '1rem', false ),
+	array( 'letterSpacing', 'calc(0.02em * var(--wp--custom--letter-spacing--small-text-scale))', true ),
+	array( 'letterSpacing', '0.08em', false ),
+	array( 'fontWeight', '400', true ),
+	array( 'fontWeight', '450', false ),
+	array( 'lineHeight', '1.6', false ),
+	array( 'lineHeight', 'var:custom|line-height|snug', true ),
+	array( 'fontFamily', 'Georgia, serif', false ),
+	array( 'fontFamily', 'var(--wp--preset--font-family--heading)', true ),
+	array( 'textAlign', 'center', true ),
+	array( 'fontSize', 'var:preset|font-size|caption', true ),
+	array( 'fontSize', 'var:preset|color|rust', false ),
+	array( 'fontSize', 'var(--wp--custom--font-size--small-text-scale)', false ),
+	array( 'fontFamily', 'var:preset|font-size|caption', false ),
+	array( 'fontWeight', 'var:custom|line-height|snug', false ),
+	array( 'letterSpacing', 'var:custom|air|xs', false ),
+	array( 'lineHeight', 'var:custom|font-weight|medium', false ),
+	array( 'textTransform', 'var:custom|text-case|heading', true ),
+	array( 'textTransform', 'var:preset|color|rust', false ),
+	array( 'textTransform', 'none', true ),
+) as list( $prop, $val, $fits ) ) {
+	ok( $fits === ( '' === $literal( $prop, $val ) ), "planted: $prop $val is " . ( $fits ? 'accepted' : 'refused' ) );
+}
 
-// EVERY file on disk, listed or not. The block's own typography and any
-// element's (a variation may style `elements.cite` etc.) are both checked.
+// EVERY file on disk, listed or not. The block's own typography, any element's
+// (a variation may style `elements.cite` etc.) and that of its states are checked.
 foreach ( $variation_files as $path ) {
 	$name = basename( $path, '.json' );
 	$v    = json_decode( (string) file_get_contents( $path ), true );
 	ok( is_array( $v ), "$name.json parses" );
 	if ( ! is_array( $v ) ) { continue; }
 	ok( ( $v['slug'] ?? '' ) === $name, "$name slug === $name" );
-	$governed = $variations[ $name ]['literals'] ?? array();
 	$typo_sets = array( '' => $v['styles']['typography'] ?? array() );
 	foreach ( $v['styles']['elements'] ?? array() as $el => $node ) {
 		$typo_sets[ "elements.$el." ] = $node['typography'] ?? array();
+		foreach ( preg_grep( '/^:/', array_keys( $node ) ) as $state ) { $typo_sets[ "elements.$el.$state." ] = $node[ $state ]['typography'] ?? array(); }
 	}
 
 	foreach ( $typo_sets as $prefix => $typo ) {
 		foreach ( $typo as $prop => $val ) {
-			// Keyword properties are exempt because 'uppercase' and 'italic' ARE
-			// the value; there is no token form of them.
-			if ( in_array( $prop, array( 'textTransform', 'fontStyle' ), true ) ) { continue; }
-			$key = $prefix . $prop;
-			if ( array_key_exists( $key, $governed ) ) {
-				ok( $governed[ $key ] === (string) $val,
-					"$name.$key is the literal the map governs (got: $val)" );
-				continue;
-			}
-			ok( strpos( (string) $val, 'var:' ) === 0,
-				"$name.$key is a token reference, not a literal (got: $val)" );
-			ok( $resolves( $val ),
-				"$name.$key RESOLVES to something theme.json defines (got: $val) - a phantom slug paints nothing and errors nowhere" );
+			$write = $literal( $prop, (string) $val );
+			ok( '' === $write, "$name.$prefix$prop follows theme.json or has no name there ($val)" . ( $write ? ": $write" : '' ) );
 		}
-	}
-	// A governed literal that the file no longer carries is a stale entry.
-	foreach ( $governed as $key => $lit ) {
-		$parts = explode( '.', $key );
-		$node  = 'elements' === $parts[0] ? ( $v['styles']['elements'][ $parts[1] ]['typography'] ?? array() ) : ( $v['styles']['typography'] ?? array() );
-		$prop  = end( $parts );
-		ok( isset( $node[ $prop ] ), "$name.$key: the governed literal is still in the file (a stale entry hides finished work)" );
 	}
 }
 
-// The listed ones additionally pin their designed intent.
+// The listed ones have the title and the block that the editor shows. Their sizes of today
+// are in tests/look-of-today.php.
 foreach ( $variations as $name => $expect ) {
 	$path = "$theme_root/styles/blocks/$name.json";
 	ok( file_exists( $path ), "styles/blocks/$name.json exists" );
@@ -273,20 +235,17 @@ foreach ( $variations as $name => $expect ) {
 	$v = json_decode( (string) file_get_contents( $path ), true );
 	ok( ( $v['title'] ?? '' ) === $expect['title'], "$name title === {$expect['title']}" );
 	ok( in_array( $expect['block'], $v['blockTypes'] ?? array(), true ), "$name applies to {$expect['block']}" );
-	if ( isset( $expect['fontSize'] ) ) {
-		ok( ( $v['styles']['typography']['fontSize'] ?? '' ) === $expect['fontSize'], "$name fontSize is a preset reference" );
-	}
 }
 
-// 9. The eyebrow pair carries the shared letter-spacing token and uppercase.
-//    They share one token, so the 21 eyebrow sites cannot drift apart again.
+// 9. The eyebrow pair reads the case of a label and, if it has a letter spacing, one of
+//    theme.json. Which spacing it is today is in tests/look-of-today.php.
+$spacing = static fn( $value ) => 1 === preg_match( '/^$|^var\(--wp--custom--letter-spacing--(?!small-text-scale\))[\w-]+\)$/', sn_css_var( (string) $value ) );
 foreach ( array( 'eyebrow', 'eyebrow-lg' ) as $name ) {
 	$path = "$theme_root/styles/blocks/$name.json";
 	$v = file_exists( $path ) ? json_decode( file_get_contents( $path ), true ) : array();
 	$typo = $v['styles']['typography'] ?? array();
-	ok( ( $typo['letterSpacing'] ?? '' ) === 'var:custom|letter-spacing|wide',
-		"$name uses the shared letterSpacing.wide token" );
-	ok( ( $typo['textTransform'] ?? '' ) === 'uppercase', "$name is uppercase" );
+	ok( $spacing( $typo['letterSpacing'] ?? '' ), "$name has no letter spacing or one of theme.json: letterSpacing is var:custom|letter-spacing|..." );
+	ok( 'var(--wp--custom--text-case--label)' === sn_css_var( $typo['textTransform'] ?? '' ), "$name reads the case of a label: textTransform is var:custom|text-case|label, and the case is in text-case.label" );
 }
 
 // 10. The four block styles the PHP module registered are partials now (#390).
@@ -363,15 +322,11 @@ foreach ( $files as $f ) {
 
 echo "\n  -- declared exemptions still standing: " . count( $exempt ) . " file(s) --\n";
 
-// 12. THE ONE DECLARED VISUAL CHANGE. parts/header.html's navigation carried
-//     letter-spacing:0.14em against 0.15em at the other twenty sites. It now
-//     points at the shared token. Measured before the change: +0.176px per
-//     character, ~7px across the nav, against 16px of slack at 1280px and
-//     259.9px at 800px. No wrap at any width.
-$header = (string) file_get_contents( "$theme_root/parts/header.html" );
-ok( false === strpos( $header, '0.14em' ), 'the 0.14em nav drift is gone' );
-ok( false !== strpos( $header, 'var(--wp--custom--letter-spacing--wide)' ),
-	'the nav now uses the same letter-spacing token as every other eyebrow' );
+// 12. A letter spacing of the menu in the header is one of theme.json.
+//     Which one it is today is in tests/look-of-today.php.
+preg_match( '/<!-- wp:navigation (\{.*?\}) -->/s', (string) file_get_contents( "$theme_root/parts/header.html" ), $nav );
+ok( $spacing( json_decode( $nav[1] ?? '', true )['style']['typography']['letterSpacing'] ?? '' ),
+	'the menu in parts/header.html has no letter spacing or one of theme.json: letterSpacing is var(--wp--custom--letter-spacing--...)' );
 
 // 13. NO PHANTOM TOKEN. Every var(--wp--...) reference in block markup must
 //     resolve to something theme.json actually defines. A reference to a token

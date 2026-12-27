@@ -38,7 +38,7 @@ ok( '' !== $all && false !== strpos( $all, '.sn-resume-lane' ), 'the role-timeli
 
 echo "\nThe hero's headline and subhead\n";
 $head = $rule( $css, '.sn-resume-headline' );
-ok( null !== $head && 1 === preg_match( '/font-size:\s*clamp\(1\.75rem, 3\.5vw, 2\.6rem\)/', $head ) && 1 === preg_match( '/color:\s*var\(--wp--preset--color--bone\)/', $head ), 'the headline is the Bebas step between the role heads and the section h2s, bone' );
+ok( null !== $head && 1 === preg_match( '/font-size:\s*var\(--wp--custom--font-size--resume-headline\)/', $head ) && 1 === preg_match( '/color:\s*var\(--wp--preset--color--bone\)/', $head ), 'the headline is the Bebas step between the role heads and the section h2s, bone' );
 $box_sel = '.sn-resume-hero-split .sn-resume-headline.wp-block-heading';
 $box     = $rule( $css, $box_sel );
 $crit    = $strip( file_get_contents( "$root/assets/css/critical.css" ) );
@@ -51,24 +51,24 @@ ok( 1 === preg_match( '/body:has\(\.sn-resume-hero-split\) main \.sn-resume-head
 echo "\nReceipts\n";
 $receipt = $rule( $css, '.sn-resume-receipt,.sn-resume-pub-title a.sn-resume-receipt' );
 ok( null !== $receipt && 1 === preg_match( '/padding:\s*0\.3em 0\.45em;/', $receipt ), 'a receipt is about a 24px target' );
-ok( null !== $receipt && 1 === preg_match( '/border:\s*1px solid color-mix\(\s*in srgb,\s*var\(--wp--preset--color--rust\) 50%,\s*transparent\s*\);/', $receipt ), 'a receipt\'s border is half rust in both themes' );
+ok( null !== $receipt && 1 === preg_match( '/border:\s*var\(--wp--custom--line--thin\) solid color-mix\(\s*in srgb,\s*var\(--wp--preset--color--rust\) 50%,\s*transparent\s*\);/', $receipt ), 'a receipt\'s border is half rust in both themes' );
 ok( 1 === preg_match( '/\.sn-resume-pub-title a\.sn-resume-receipt::after\s*\{\s*content:\s*none/', $css ), 'a receipt inside a card title drops the title link\'s arrow' );
 $in_p    = '.wp-block-post-content .wp-block-group p a.sn-resume-receipt:not(.wp-element-button)';
 $in_p_r  = $rule( $css, $in_p );
 $article = $strip( file_get_contents( "$root/assets/css/article.css" ) );
 $prose   = 1 === preg_match( '/(?:^|\})\s*([^{}]*a:not\(\.wp-element-button, sup a\))\s*\{[^}]*text-decoration-line:\s*underline/', $article, $am ) ? trim( $am[1] ) : null;
 $states  = preg_match_all( '/(?:^|[{}])\s*([^{}]*a:not\(\.wp-element-button, sup a\):(?:hover|focus-visible))\s*\{([^}]*)\}/', $article, $sm ) ? $sm[2] : array();
-ok( null !== $in_p_r && 1 === preg_match( '/text-decoration:\s*none/', $in_p_r ) && 1 === preg_match( '/transition:\s*color 0\.15s ease, border-color 0\.15s ease;/', $in_p_r ) && 0 === preg_match( '/(^|;)\s*color:/', $in_p_r ), 'a receipt in a paragraph keeps the line off and its own fade, and leaves color to its hover and focus rules' );
+ok( null !== $in_p_r && 1 === preg_match( '/text-decoration:\s*none/', $in_p_r ) && 1 === preg_match( '/transition:\s*color [^;]+, border-color [^;]+;/', $in_p_r ) && 0 === preg_match( '/(^|;)\s*color:/', $in_p_r ), 'a receipt in a paragraph keeps the line off and its own fade, and leaves color to its hover and focus rules' );
 ok( null !== $prose && sn_css_specificity( $in_p ) > sn_css_specificity( $prose ), 'it outranks article.css\'s prose link (' . ( $prose ? implode( ',', sn_css_specificity( $prose ) ) : 'not found' ) . '), so no underline draws inside a receipt\'s box' );
 ok( 2 === count( $states ) && 0 === preg_match( '/text-decoration(-line)?:/', implode( ';', $states ) ), 'the prose link\'s hover and focus rules only recolor and thicken the line, so the line kept off at rest stays off' );
 $rail_sel = '.sn-resume-rail a.sn-resume-receipt:not(.wp-element-button)';
 ok( null !== $rule( $css, $rail_sel ) && sn_css_specificity( $rail_sel ) > sn_css_specificity( '.sn-resume-rail a:not(.wp-element-button)' ) && 1 === preg_match( '/(?:^|\})\s*[^{}]*\.sn-resume-rail a:not\(\.wp-element-button\)\s*\{[^}]*text-decoration-line:\s*underline/', $crit ), 'a receipt on a rail outranks critical.css\'s rail underline' );
 
 echo "\nWhat I've Built, the formats line\n";
-ok( 1 === preg_match( '/\}\s*\.sn-resume-built-grid \{\s*margin-top: 1rem;\s*\}\s*@media \(min-width: 1280px\)/', $css ), 'the intro-to-first-card gap is 1rem at every width, set outside the three-across query' );
+ok( 1 === preg_match( '/\}\s*\.sn-resume-built-grid \{\s*margin-top: var\(--wp--preset--spacing--40\);\s*\}\s*@media \(min-width: 1280px\)/', $css ), 'the intro-to-first-card gap is one step at every width, set outside the three-across query' );
 ok( 1 === preg_match( '/@media \(min-width: 1280px\)\s*\{\s*\.sn-resume-built-grid\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);[^}]*\}\s*\.sn-resume-built-grid > \.sn-resume-built\s*\{\s*margin:\s*0;/', $css ), '"What I\'ve Built" sits three across from 1280px, stacked below' );
 $tier = $rule( $css, '.sn-resume-formats' );
-ok( null !== $tier && 1 === preg_match( '/font-size:\s*max\(0\.7rem, 11px\)/', $tier ) && 1 === preg_match( '/letter-spacing:\s*0\.14em/', $tier ) && 1 === preg_match( '/color:\s*var\(--wp--preset--color--rust\)/', $tier ), 'the formats line speaks in the caption\'s tier: mono, 11px floor, .14em, rust' );
+ok( null !== $tier && 1 === preg_match( '/font-size:\s*max\(var\(--wp--custom--font-size--micro\), 11px\)/', $tier ) && 1 === preg_match( '/letter-spacing:\s*var\(--wp--custom--letter-spacing--label\)/', $tier ) && 1 === preg_match( '/color:\s*var\(--wp--preset--color--rust\)/', $tier ), 'the formats line speaks in the caption\'s tier: mono, 11px floor, the letter spacing of a label, rust' );
 ok( 1 === preg_match( '/color:\s*var\(--wp--preset--color--bone\)/', (string) $rule( $css, '.sn-resume-formats a' ) ), 'the formats line\'s links are bone' );
 ok( 1 === preg_match( '/\.sn-resume-formats,\s*\.sn-resume-receipt,\s*\.sn-resume-download\s*\{\s*display:\s*none !important/', $print ), 'paper drops the formats line, the receipts and the Download' );
 ok( 1 === preg_match( '/body:has\(\.sn-resume-hero-split\) \.sn-resume-rail a::after\s*\{\s*content:\s*""/', $print ), 'paper does not spell a contact-rail link\'s URL after its text' );

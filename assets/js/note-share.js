@@ -7,7 +7,7 @@
  *   .sn-note-share__native (hidden)  — revealed + wired only when the
  *                                      browser supports navigator.share
  *
- * Without JS: COPY no-ops, SHARE stays hidden. Nothing breaks. The
+ * Without JS: "Copy link" no-ops, "Share" stays hidden. Nothing breaks. The
  * clipboard comes from sn-copy.js (window.snCopy), the announcement from
  * core's wp.a11y.speak() (sn-copy's dependency, 2026-11-10).
  *
@@ -46,7 +46,7 @@
 			}
 			window.snCopy.text( url ).then(
 				function () {
-					btn.textContent = 'COPIED';
+					btn.textContent = 'Copied';
 					btn.classList.add( 'is-copied' );
 					announce( btn.getAttribute( 'data-sn-copied' ) || 'Link copied to clipboard' );
 					if ( timer ) {
@@ -58,7 +58,7 @@
 					}, COPIED_MS );
 				},
 				function () {
-					btn.textContent = 'COPY FAILED';
+					btn.textContent = 'Copy failed';
 					btn.classList.remove( 'is-copied' ); // a failure right after a success is not drawn as one.
 					announce( 'Copy failed' );
 					if ( timer ) {
@@ -102,7 +102,7 @@
 				wireNativeShare( nativeBtn );
 			}
 		}
-		// Without the copy helper the buttons stay unwired, like COPY above.
+		// Without the copy helper the buttons stay unwired, like "Copy link" above.
 		var cites = window.snCopy ? document.querySelectorAll( '.sn-note-cite' ) : [];
 		for ( var j = 0; j < cites.length; j++ ) {
 			var buttons = cites[ j ].querySelectorAll( '.sn-note-cite__copy' );

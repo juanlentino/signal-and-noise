@@ -4,7 +4,7 @@
 /* core/search (inc/search-404.php): .sn-404-search is the <search> landmark,
    and core's inside-wrapper holds the field and the button in a flex row. */
 .sn-404-search {
-	max-width: 760px;
+	max-width: var(--wp--style--global--content-size);
 	margin: 0 0 var(--wp--preset--spacing--40);
 }
 .sn-404-search .wp-block-search__inside-wrapper {
@@ -16,14 +16,14 @@
 	min-width: 0;
 	padding: 0.4rem 0;
 	border: 0;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	background: transparent;
 	font-family: var(--wp--preset--font-family--body), monospace;
 	font-size: var(--wp--preset--font-size--medium);
 	color: var(--wp--preset--color--bone);
 }
 .sn-404-search__input:focus-visible {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 2px;
 	border-bottom-color: var(--wp--preset--color--blood);
 }
@@ -38,25 +38,26 @@
 	flex: 0 0 auto;
 	margin-left: 0; /* core's .wp-block-search__button sets 10px; the row gap spaces it */
 	padding: 0.4rem 1rem;
-	border: 1px solid var(--wp--preset--color--bone);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
+	border-radius: var(--wp--custom--radius--control);
 	background: transparent;
 	font-family: var(--wp--preset--font-family--heading), sans-serif;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--heading);
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
 	color: var(--wp--preset--color--bone);
 	cursor: pointer;
 }
 @media (hover: hover) {
 	.sn-404-search__submit:hover {
-		color: var(--wp--preset--color--void);
-		background: var(--wp--preset--color--blood);
-		border-color: var(--wp--preset--color--blood);
+		color: var(--wp--custom--color--accent-fill-text);
+		background: var(--wp--custom--color--accent-fill);
+		border-color: var(--wp--custom--color--accent-fill);
 	}
 }
 
 .sn-404-search__submit:focus-visible {
-	color: var(--wp--preset--color--void);
-	background: var(--wp--preset--color--blood);
-	border-color: var(--wp--preset--color--blood);
+	color: var(--wp--custom--color--accent-fill-text);
+	background: var(--wp--custom--color--accent-fill);
+	border-color: var(--wp--custom--color--accent-fill);
 }
 

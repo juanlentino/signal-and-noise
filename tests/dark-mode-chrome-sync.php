@@ -54,8 +54,8 @@ function attrEl(a) {
 		setAttribute: function (n, v) { this._a[n] = v; }
 	};
 }
-var metaLight = attrEl({ content: '#ffffff', media: '(prefers-color-scheme: light)' });
-var metaDark  = attrEl({ content: '#0a0a0a', media: '(prefers-color-scheme: dark)' });
+var metaLight = attrEl({ content: '#fafbfc', media: '(prefers-color-scheme: light)' });
+var metaDark  = attrEl({ content: '#0b0c0d', media: '(prefers-color-scheme: dark)' });
 var docElAttrs = {};
 globalThis.document = {
 	documentElement: {
@@ -103,11 +103,11 @@ $result = json_decode( (string) $out, true );
 ok( is_array( $result ), "node harness ran and returned JSON — raw output: " . var_export( $out, true ) );
 
 if ( is_array( $result ) ) {
-	ok( '#0a0a0a' === ( $result['metaLight'] ?? null ),
+	ok( '#0b0c0d' === ( $result['metaLight'] ?? null ),
 		'after choosing dark: the LIGHT-media meta (the one the light-OS browser actually reads) now carries the DARK colour' );
-	ok( '#0a0a0a' === ( $result['metaDark'] ?? null ), 'the dark-media meta agrees, so an OS scheme change mid-session cannot un-override the choice' );
+	ok( '#0b0c0d' === ( $result['metaDark'] ?? null ), 'the dark-media meta agrees, so an OS scheme change mid-session cannot un-override the choice' );
 	ok( 'dark' === ( $result['dataTheme'] ?? null ) && true === ( $result['isDark'] ?? null ), 'the page and the store agree: data-theme=dark, state.isDark true' );
-	ok( '#ffffff' === ( $result['metaLight_afterRevert'] ?? null ), 'a second toggle reverts the chrome to light — it follows, it does not stick' );
+	ok( '#fafbfc' === ( $result['metaLight_afterRevert'] ?? null ), 'a second toggle reverts the chrome to light — it follows, it does not stick' );
 }
 
 echo "\nResult: $pass passed, $fail failed.\n";

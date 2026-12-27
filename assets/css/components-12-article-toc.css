@@ -5,12 +5,13 @@
 .sn-article-toc {
 	margin: 0 0 var(--wp--preset--spacing--40);
 	padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
-	border: 1px solid var(--wp--preset--color--bone);
+	border: var(--wp--custom--line--thin) solid var(--wp--custom--color--line-strong);
+	border-radius: var(--wp--custom--radius--panel);
 }
 .sn-article-toc__label {
 	margin: 0 0 0.5rem;
 	font-family: var(--wp--preset--font-family--heading), sans-serif;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--heading);
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
 	font-size: var(--wp--preset--font-size--small);
 	color: var(--wp--preset--color--rust);
@@ -83,6 +84,7 @@
 
 		.wp-block-post-content {
 			view-timeline: --sn-article block;
+			view-timeline-inset: auto 0; /* The end is the edge of the window, not the scroll padding above the footer (base.css). */
 		}
 
 		/* TOC jumps land below the dial as well as the header (base.css sets
@@ -103,7 +105,7 @@
 			padding: 0 var(--wp--preset--spacing--30);
 			overflow: hidden;
 			background: var(--wp--preset--color--void);
-			border-bottom: 1px solid var(--wp--preset--color--concrete);
+			border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 			color: var(--wp--preset--color--rust);
 			pointer-events: none;
 		}
@@ -116,9 +118,9 @@
 			position: relative;
 			height: 14px;
 			font-family: var(--wp--preset--font-family--body);
-			font-size: 11px;
+			font-size: max(calc(11px * var(--wp--custom--font-size--small-text-scale)), 11px);
 			line-height: 14px;
-			letter-spacing: 0.04em;
+			letter-spacing: calc(0.04em * var(--wp--custom--letter-spacing--small-text-scale));
 		}
 
 		.sn-article-dial__scale span {
@@ -152,7 +154,7 @@
 		.sn-article-dial__needle {
 			position: absolute;
 			inset: 0;
-			border-right: 2px solid var(--wp--preset--color--blood);
+			border-right: var(--wp--custom--line--medium) solid var(--wp--preset--color--blood);
 			background: color-mix(in srgb, var(--wp--preset--color--blood) 6%, transparent);
 			transform: translateX(-100%);
 			animation: sn-dial-sweep linear both;
@@ -168,24 +170,24 @@
 }
 @media (max-width: 480px) {
 	/* TOC: tighten + allow hyphenation so long headings don't overflow the ~240px rail. */
-	.sn-article-toc__list { line-height: 1.6; hyphens: auto; }
+	.sn-article-toc__list { line-height: var(--wp--custom--line-height--snug); hyphens: auto; }
 }
 
 
 /* ── SECTION LINKS (2026-10-31) ─────────────────────────────────────────
    The copy-link button article-toc.js draws inside each H2 the contents list
-   names: a quiet "#" after the heading text. After a copy, COPIED (or COPY
-   FAILED) shows for 1.6 s as a label above it, out of flow, so the heading
+   names: a quiet "#" after the heading text. After a copy, "Copied" (or
+   "Copy failed") shows for 1.6 s as a label above it, out of flow, so the heading
    never reflows. Its own small label type, whatever the heading's size; 24px
    target (WCAG 2.5.8); never selected along with the heading's text (Safari
    reads only the prefixed property). */
 .sn-section-link {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	font-weight: 500;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	line-height: 1;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	font-weight: var(--wp--custom--font-weight--medium);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	text-transform: var(--wp--custom--text-case--label);
+	line-height: var(--wp--custom--line-height--flat);
 	vertical-align: middle;
 	min-width: 24px;
 	min-height: 24px;
@@ -193,8 +195,8 @@
 	padding: 0.3rem 0.4rem;
 	color: var(--wp--preset--color--rust);
 	background: transparent;
-	border: 1px solid transparent;
-	border-radius: 0;
+	border: var(--wp--custom--line--thin) solid transparent;
+	border-radius: var(--wp--custom--radius--control);
 	cursor: pointer;
 	-webkit-user-select: none;
 	user-select: none;
@@ -207,11 +209,12 @@
 	margin-bottom: 0.25rem;
 	padding: 0.2rem 0.4rem;
 	white-space: nowrap;
-	text-transform: uppercase;
-	letter-spacing: 0.14em;
-	font-size: max(0.7rem, 11px);
-	color: var(--wp--preset--color--void);
-	background: var(--wp--preset--color--blood);
+	text-transform: var(--wp--custom--text-case--label);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	color: var(--wp--custom--color--accent-fill-text);
+	background: var(--wp--custom--color--accent-fill);
+	border-radius: var(--wp--custom--radius--control);
 	pointer-events: none;
 }
 .sn-section-link[data-sn-state="copied"]::after {

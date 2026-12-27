@@ -26,12 +26,12 @@
    centering intact. */
 .sn-catalog-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	margin-top: 0;
-	margin-bottom: 1rem;
+	margin-bottom: var(--wp--preset--spacing--40);
 }
 
 /* v11.11.0 — the provenance badge as a BROW SEGMENT, not a pill.
@@ -57,8 +57,8 @@
 	   the rust link sat in a blood line at 2.5:1 light, 1.2:1 dark, marked by
 	   color alone (WCAG 1.4.1, the live contrast check). Hover still turns it
 	   blood. */
-	border-bottom: 1px solid currentColor;
-	transition: color 0.2s ease, border-color 0.2s ease;
+	border-bottom: var(--wp--custom--line--thin) solid currentColor;
+	transition: color var(--wp--custom--motion--normal) ease, border-color var(--wp--custom--motion--normal) ease;
 }
 @media (hover: hover) {
 	.sn-prov-brow-link:hover {
@@ -77,9 +77,9 @@
 
 .sn-catalog-meta {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin-top: var(--wp--custom--air--xs);
 	margin-bottom: 0;
@@ -89,17 +89,17 @@
 	display: grid;
 	grid-template-columns: 1fr auto;
 	align-items: end;
-	gap: 1rem;
+	gap: var(--wp--preset--spacing--40);
 	margin-bottom: var(--wp--custom--air--md);
 	padding-bottom: 0.5rem;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-catalog-section-label,
 .sn-catalog-section-count {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	/* Inside a grid container — margins don't affect grid placement,
 	   so this is safe without the inline-margin caveat above. */
@@ -109,8 +109,8 @@
 .sn-catalog-number {
 	display: block;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.85rem;
-	letter-spacing: 0.05em;
+	font-size: max(calc(0.85rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	letter-spacing: calc(0.05em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--blood);
 	margin: 0 0 0.5rem;
 }
@@ -123,10 +123,10 @@
 	gap: 0.5rem;
 	margin-block: 0;
 	padding-block: var(--wp--custom--air--sm);
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .wp-block-group.sn-door:last-child {
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 @media (min-width: 782px) {
 	.wp-block-group.sn-door {
@@ -137,17 +137,17 @@
 }
 .sn-door-label {
 	margin: 0;
-	font-size: clamp(1.35rem, 2.2vw, 1.75rem); /* not a step: clamp(1.35rem, 2.2vw, 1.75rem) is its own value, the /index row title's */
-	font-weight: 400;
-	line-height: 1.05;
-	text-transform: uppercase;
+	font-size: var(--wp--custom--font-size--row-title);
+	font-weight: var(--wp--custom--font-weight--heading);
+	line-height: var(--wp--custom--line-height--title);
+	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--wp--preset--color--bone);
 }
 .sn-door-line {
 	margin: 0;
-	max-width: 60ch;
-	font-size: 0.9rem;
-	line-height: 1.7;
+	max-width: var(--wp--custom--measure--medium);
+	font-size: max(var(--wp--preset--font-size--reading), 11px);
+	line-height: var(--wp--custom--line-height--normal);
 	color: var(--wp--preset--color--rust);
 }
 
@@ -176,7 +176,7 @@
 	.sn-side + .sn-side {
 		margin-top: 0;
 		padding-inline: var(--wp--custom--air--lg) 0;
-		border-left: 1px solid var(--wp--preset--color--concrete);
+		border-left: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	}
 }
 .sn-side .sn-side-photo {
@@ -188,7 +188,7 @@
 	aspect-ratio: 16 / 9;
 	object-fit: cover;
 	filter: grayscale(40%) contrast(1.1);
-	transition: filter 0.5s ease; /* non-vestibular; stays ungated */
+	transition: filter var(--wp--custom--motion--image) ease; /* non-vestibular; stays ungated */
 }
 @media (hover: hover) {
 	.sn-side:hover .sn-side-photo img {
@@ -203,39 +203,39 @@
 }
 .sn-side-key {
 	margin: 0;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.3em;
-	text-transform: uppercase;
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: calc(0.3em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 }
 .sn-side-title {
 	margin: 0.5rem 0;
-	font-size: clamp(2.75rem, 5.4vw, 5rem); /* not a step: the mid display size the two sides share */
-	line-height: 0.95;
+	font-size: var(--wp--custom--font-size--side-title);
+	line-height: var(--wp--custom--line-height--headline);
 	color: var(--wp--preset--color--bone);
 }
 .sn-side-line {
 	margin: 0 0 var(--wp--custom--air--xs);
-	max-width: 46ch;
-	font-size: 0.9rem;
-	line-height: 1.7;
+	max-width: var(--wp--custom--measure--short);
+	font-size: max(var(--wp--preset--font-size--reading), 11px);
+	line-height: var(--wp--custom--line-height--normal);
 	color: var(--wp--preset--color--rust);
 }
 .sn-tracks {
 	margin: 0 0 var(--wp--custom--air--xs);
 	padding: 0;
 	list-style: decimal-leading-zero; /* real markers: a list stays a list in Safari and VoiceOver */
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-tracks li {
 	position: relative;
 	margin-inline-start: 2.5rem;
 	padding-block: 0.6rem;
-	font-size: 0.9rem;
+	font-size: max(var(--wp--preset--font-size--reading), 11px);
 	color: var(--wp--preset--color--bone);
 }
 .sn-tracks li::marker {
-	font-size: 0.75rem;
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	color: var(--wp--preset--color--rust);
 }
 /* The rule runs under the marker too, so it sits on the row, not the item's box. */
@@ -244,13 +244,13 @@
 	position: absolute;
 	inset-inline: -2.5rem 0;
 	bottom: 0;
-	height: 1px;
+	height: var(--wp--custom--line--thin);
 	background-color: var(--wp--preset--color--concrete);
 }
 /* The note sits under the name, and beside it once a side has the room. */
 .sn-tracks em {
 	display: block;
-	font-size: 0.75rem;
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	font-style: normal;
 	color: var(--wp--preset--color--rust);
 }
@@ -262,12 +262,12 @@
 		position: absolute;
 		inset-inline-end: 0;
 		top: 0.6rem;
-		line-height: 1.8;
+		line-height: var(--wp--custom--line-height--loose);
 	}
 }
 .sn-side-go {
 	margin: auto 0 0;
-	font-size: 0.85rem;
+	font-size: max(calc(0.85rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 }
 .sn-side-go a {
 	display: inline-block;
@@ -288,7 +288,7 @@
 }
 /* The keyboard gets what the mouse gets: the whole side, and the title. */
 .sn-side:has(.sn-side-go a:focus-visible) {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 3px;
 }
 .sn-side:has(.sn-side-go a:focus-visible) .sn-side-title {

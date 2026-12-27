@@ -10,6 +10,29 @@
  * prefers-reduced-motion: reduce.
  */
 
+/* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
+:where(:root) {
+	--wp--custom--line--thin: 1px;
+	--wp--custom--line--medium: 2px;
+	--wp--custom--color--line-strong: var(--wp--preset--color--bone);
+	--wp--custom--radius--control: 0px;
+	--wp--custom--radius--panel: 0px;
+	--wp--custom--text-case--label: uppercase;
+	--wp--custom--font-weight--heading: 400;
+	--wp--custom--font-weight--medium: 500;
+	--wp--custom--letter-spacing--label: 0.14em;
+	--wp--custom--letter-spacing--label-wide: 0.18em;
+	--wp--custom--letter-spacing--title-wide: 0.02em;
+	--wp--custom--letter-spacing--small-text-scale: 1;
+	--wp--custom--focus--ring: 2px;
+	--wp--custom--motion--quick: 0.15s;
+	--wp--custom--measure--full: 80ch;
+	--wp--custom--font-size--resume-headline: clamp(1.75rem, 3.5vw, 2.6rem);
+	--wp--custom--font-size--resume-role: clamp(1.5rem, 3vw, 2rem);
+	--wp--custom--font-size--resume-number: clamp(2.75rem, 6vw, 4.5rem);
+	--wp--custom--font-size--small-text-scale: 1;
+}
+
 /* ── Widths belong to the Page content, NOT this sheet ────────────────────
    The Page content declares its constrained widths directly (uniform
    1320px bands since plugin v10.35.0) and WordPress's constrained layout centers
@@ -58,17 +81,17 @@
 .sn-resume-chips {
 	list-style: none;
 	display: block;
-	margin: 1.5rem 0 0;
+	margin: var(--wp--preset--spacing--50) 0 0;
 	padding: 0;
-	border-top: 2px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
 }
 .sn-resume-chips li {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding: 0.55rem 0;
 }
 
@@ -83,45 +106,45 @@
    with an h1) keeps the site-wide treatment. div-qualified so the
    selector can never reach the template's <main>. */
 body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
-	border-top: 2px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
 	padding-top: 1.1rem;
 }
 
 /* ── Stat strip ───────────────────────────────────────────────────────── */
 .sn-resume-stats {
-	border-top: 2px solid var(--wp--preset--color--bone);
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding: clamp(1.25rem, 3vw, 2rem) 0; /* not a step: clamp(1.25rem, 3vw, 2rem) is its own value; the nearest air step, air--sm, would move it 4px */
 }
 .sn-resume-stat-n {
-	font-family: 'Bebas Neue', Impact, sans-serif;
-	font-weight: 400;
-	font-size: clamp(2.75rem, 6vw, 4.5rem); /* not a step: clamp(2.75rem, 6vw, 4.5rem) is its own value; the nearest type token, font-size--page-section-label, would move it 40px */
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: var(--wp--custom--font-weight--heading);
+	font-size: var(--wp--custom--font-size--resume-number);
 	line-height: 0.9;
 	font-variant-numeric: tabular-nums;
 	color: var(--wp--preset--color--bone);
 	margin: 0;
 }
 .sn-resume-stat-l {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0.4rem 0 0;
 }
 
 /* ── Experience rows ──────────────────────────────────────────────────── */
 .sn-resume-rail {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	line-height: 1.8;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	text-transform: var(--wp--custom--text-case--label);
+	line-height: var(--wp--custom--line-height--loose);
 	font-variant-numeric: tabular-nums;
 	color: var(--wp--preset--color--rust);
 	margin: 0.4rem 0 0;
-	transition: color 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease;
 }
 /* A contact rail's link is one address: it wraps whole, never inside itself. */
 .sn-resume-rail a {
@@ -134,20 +157,20 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	}
 }
 .sn-resume-role {
-	font-family: 'Bebas Neue', Impact, sans-serif;
-	font-weight: 400;
-	font-size: clamp(1.5rem, 3vw, 2rem); /* not a step: clamp(1.5rem, 3vw, 2rem) is its own value; the nearest type token, font-size--page-section-label, would move it 2px */
-	letter-spacing: 0.02em;
-	line-height: 1;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: var(--wp--custom--font-weight--heading);
+	font-size: var(--wp--custom--font-size--resume-role);
+	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
+	line-height: var(--wp--custom--line-height--flat);
 	color: var(--wp--preset--color--bone);
 	margin: 0 0 0.35rem;
 }
 .sn-resume-title {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: 0.95rem;
-	font-weight: 500;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	font-weight: var(--wp--custom--font-weight--medium);
+	letter-spacing: calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 	margin: 1.25rem 0 0.75rem;
 }
@@ -159,9 +182,9 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 .sn-resume-list li {
 	position: relative;
 	padding: 0.45rem 0 0.45rem 1.4rem;
-	font-size: 0.95rem;
-	line-height: 1.6;
-	max-width: 80ch; /* not a track: at 0.95rem this is 730px, inside the 760px reading track; the 72ch prose tier would narrow these lines for no reason */
+	font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	line-height: var(--wp--custom--line-height--snug);
+	max-width: var(--wp--custom--measure--full); /* not a track: a line of a list may be longer than a line of prose */
 	color: var(--wp--preset--color--bone);
 }
 /* Once the frame is wide, each entry's bullets set in two columns: the
@@ -188,8 +211,8 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 
 /* ── Early-career fold ────────────────────────────────────────────────── */
 .sn-resume-fold {
-	border-top: 2px solid var(--wp--preset--color--bone);
-	border-bottom: 2px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
+	border-bottom: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
 	padding: 0;
 	margin-top: var(--wp--custom--air--md);
 }
@@ -199,14 +222,14 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	display: flex;
 	justify-content: space-between;
 	align-items: baseline;
-	gap: 1rem;
+	gap: var(--wp--preset--spacing--40);
 	padding: var(--wp--custom--air--xxs) 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
-	transition: color 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease;
 }
 .sn-resume-fold summary::-webkit-details-marker {
 	display: none;
@@ -227,20 +250,21 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	margin-bottom: var(--wp--custom--air--xs);
 }
 .sn-resume-fold-co {
-	font-family: 'Bebas Neue', Impact, sans-serif;
-	font-weight: 400;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: 1.35rem;
-	letter-spacing: 0.02em;
+	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
 	color: var(--wp--preset--color--bone);
 	margin: 1.25rem 0 0;
 }
 
 /* ── Publication cards ────────────────────────────────────────────────── */
 .sn-resume-pub {
-	border: 1px solid var(--wp--preset--color--concrete);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--panel);
 	padding: clamp(1.1rem, 2.5vw, 1.6rem) clamp(1.1rem, 2.5vw, 1.75rem); /* not a step: clamp(1.1rem, 2.5vw, 1.6rem) is its own value; the nearest air step, air--xs, would move it 5px; clamp(1.1rem, 2.5vw, 1.75rem) is its own value; the nearest air step, air--xs, would move it 5px */
-	margin-top: 1rem;
-	transition: border-color 0.15s ease;
+	margin-top: var(--wp--preset--spacing--40);
+	transition: border-color var(--wp--custom--motion--quick) ease;
 }
 /* A "What I've Built" card is not a link (its receipt is), so only a
    publication card answers the pointer. */
@@ -250,27 +274,27 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	}
 }
 .sn-resume-pub-meta {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0 0 0.5rem;
 }
 .sn-resume-pub-title {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: 1rem;
-	font-weight: 500;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(1rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	font-weight: var(--wp--custom--font-weight--medium);
 	line-height: 1.5;
 	letter-spacing: 0;
 	text-transform: none;
-	max-width: 80ch; /* not a track: at 1rem this is 768px, the 760px reading track; the 72ch prose tier would narrow these lines for no reason */
+	max-width: var(--wp--custom--measure--full); /* not a track: a short line may be longer than a line of prose */
 	margin: 0;
 }
 .sn-resume-pub-title a {
 	color: var(--wp--preset--color--bone);
 	text-decoration: none;
-	transition: color 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease;
 }
 @media (hover: hover) {
 	.sn-resume-pub-title a:hover {
@@ -297,25 +321,25 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 }
 .sn-resume-skills td {
 	border: 0;
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding: 0.8rem 0;
 	vertical-align: top;
 }
 .sn-resume-skills tr:first-child td {
-	border-top: 2px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
 }
 .sn-resume-skills td:first-child {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	white-space: nowrap;
 	width: 15rem;
 	padding-right: clamp(1.5rem, 4vw, 3rem); /* not a step: clamp(1.5rem, 4vw, 3rem) is its own value; the nearest air step, air--lg, would move it 8px */
 }
 .sn-resume-skills td:last-child {
-	font-size: 0.9rem;
+	font-size: max(calc(0.9rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.65;
 	color: var(--wp--preset--color--bone);
 }
@@ -336,14 +360,14 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	min-height: 44px;
 	background: transparent;
 	color: var(--wp--preset--color--bone);
-	border: 1px solid var(--wp--preset--color--bone);
-	border-radius: 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
+	border-radius: var(--wp--custom--radius--control);
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	text-transform: var(--wp--custom--text-case--label);
 	padding: 0.55rem 1.1rem;
-	transition: color 0.15s ease, border-color 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease, border-color var(--wp--custom--motion--quick) ease;
 }
 @media (hover: hover) {
 	.wp-block-file.sn-resume-download a.wp-block-file__button:hover {
@@ -397,18 +421,17 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	.sn-resume-lane i, .sn-resume-lane i.is-open { background: CanvasText; }
 }
 
-
 /* ── The hero's headline, receipts, "What I've Built", the formats line ──
    English /resume only (the plugin's inc/resume-page-lanes.php emits them;
    /cv carries none). Moved here from resume-switch.css and resume-marks.css
    when /resume became one résumé (2026-11-12), in their old load order. */
 /* The hero opens with its headline and subhead over the summary. */
 .sn-resume-headline {
-	font-family: 'Bebas Neue', Impact, sans-serif;
-	font-weight: 400;
-	font-size: clamp(1.75rem, 3.5vw, 2.6rem); /* not a step: between the role heads and the section h2s */
-	letter-spacing: 0.02em;
-	line-height: 1;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: var(--wp--custom--font-weight--heading);
+	font-size: var(--wp--custom--font-size--resume-headline);
+	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
+	line-height: var(--wp--custom--line-height--flat);
 	color: var(--wp--preset--color--bone);
 	margin: 0;
 }
@@ -418,10 +441,10 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	text-box: normal;
 }
 .sn-resume-tagline {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0.6rem 0 0;
 }
@@ -432,24 +455,25 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	display: inline-block;
 	margin-left: 0.4em;
 	padding: 0.3em 0.45em; /* about 24px tall: a target, not only a mark */
-	border: 1px solid color-mix( in srgb, var(--wp--preset--color--rust) 50%, transparent );
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
+	border: var(--wp--custom--line--thin) solid color-mix( in srgb, var(--wp--preset--color--rust) 50%, transparent );
+	border-radius: var(--wp--custom--radius--control);
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.7rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	font-weight: 400;
-	letter-spacing: 0.12em;
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
 	line-height: 1.4;
 	text-transform: lowercase;
 	vertical-align: 0.1em;
 	white-space: nowrap;
 	color: var(--wp--preset--color--rust);
 	text-decoration: none;
-	transition: color 0.15s ease, border-color 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease, border-color var(--wp--custom--motion--quick) ease;
 }
 .sn-resume-pub-title a.sn-resume-receipt::after {
 	content: none;
 }
 .sn-resume-receipt:focus-visible {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 2px;
 }
 @media (hover: hover) {
@@ -462,21 +486,21 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 }
 /* "What I've Built" cards are publication cards; the intro reads as their kicker. */
 .sn-resume-built-intro {
-	font-size: 0.95rem;
-	line-height: 1.6;
-	max-width: 80ch;
+	font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	line-height: var(--wp--custom--line-height--snug);
+	max-width: var(--wp--custom--measure--full);
 	color: var(--wp--preset--color--rust);
-	margin: 1rem 0 0.5rem;
+	margin: var(--wp--preset--spacing--40) 0 0.5rem;
 }
 .sn-resume-built p {
-	font-size: 0.95rem;
-	line-height: 1.6;
-	max-width: 80ch;
+	font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	line-height: var(--wp--custom--line-height--snug);
+	max-width: var(--wp--custom--measure--full);
 	color: var(--wp--preset--color--bone);
 	margin: 0.5rem 0 0;
 }
 .sn-resume-built-grid {
-	margin-top: 1rem;
+	margin-top: var(--wp--preset--spacing--40);
 }
 /* Three across where the track is wide enough (the plugin wraps the cards in
    .sn-resume-built-grid); publications stay stacked. */
@@ -493,10 +517,10 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 
 /* The formats line at the résumé's end speaks in the caption's tier. */
 .sn-resume-formats {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }
 .sn-resume-formats a {
@@ -510,7 +534,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
    recolor. */
 .wp-block-post-content .wp-block-group p a.sn-resume-receipt:not(.wp-element-button) {
 	text-decoration: none;
-	transition: color 0.15s ease, border-color 0.15s ease;
+	transition: color var(--wp--custom--motion--quick) ease, border-color var(--wp--custom--motion--quick) ease;
 }
 /* A rail that is not a <p> misses the rule above, so critical.css's rail
    underline (0,2,1) would still draw under a receipt there; (0,3,1) keeps it

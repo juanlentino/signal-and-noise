@@ -132,13 +132,13 @@ if ( preg_match_all( '/@media\s*\(max-width:\s*(\d+)px\)\s*\{/', $crit_nc, $mq, 
 	}
 }
 $want_def = array(
-	'base' => array( '--sn-chrome-top', '--sn-chrome-bottom' ), // desktop: 118 / 90
-	'781'  => array( '--sn-chrome-top' ),                        // tablet top: 80 (bottom stays 90)
-	'480'  => array( '--sn-chrome-top', '--sn-chrome-bottom' ),  // phone: 78 / 70
+	'base' => array( '--sn-chrome-top' => 'var\(--wp--custom--room--header-desktop\);', '--sn-chrome-bottom' => 'var\(--wp--custom--room--footer-desktop\);' ),
+	'781'  => array( '--sn-chrome-top' => 'var\(--wp--custom--room--header-tablet\);' ),            // the bottom stays that of a wide screen
+	'480'  => array( '--sn-chrome-top' => 'var\(--wp--custom--room--header-phone\);', '--sn-chrome-bottom' => 'var\(--wp--custom--room--footer-phone\);' ),
 );
 foreach ( $want_def as $bp => $vars ) {
-	foreach ( $vars as $v ) {
-		ok( 1 === preg_match( '/:root\s*\{[^}]*' . preg_quote( $v, '/' ) . ':\s*\d+px/s', $ctxs[ $bp ] ?? '' ), "critical.css [$bp] defines $v on :root" );
+	foreach ( $vars as $v => $value ) {
+		ok( 1 === preg_match( '/:root\s*\{[^}]*' . preg_quote( $v, '/' ) . ':\s*' . $value . '/s', $ctxs[ $bp ] ?? '' ), "critical.css [$bp] defines $v on :root, with the room of that width" );
 	}
 }
 

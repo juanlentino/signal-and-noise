@@ -23,8 +23,8 @@
 
 	/* Content group padding */
 	.wp-block-group.has-background {
-		padding-left: 1.5rem !important;
-		padding-right: 1.5rem !important;
+		padding-left: var(--wp--preset--spacing--50) !important;
+		padding-right: var(--wp--preset--spacing--50) !important;
 	}
 
 	/* Services section spacing */
@@ -79,7 +79,7 @@
 	.wp-block-column:has(.sn-service-image) h2,
 	.wp-block-group h2.has-x-large-font-size,
 	.wp-block-group h3 {
-		font-size: 1.3rem !important;
+		font-size: var(--wp--custom--font-size--heading-phone) !important;
 	}
 
 	/* Front-page hero title. Scoped to .sn-hero-title (templates/front-page.html)
@@ -90,7 +90,7 @@
 	   37.5px at 375px while class-styled titles held 48px. Never match a value
 	   the design system has standardized on. */
 	.sn-hero-title {
-		font-size: clamp(2.2rem, 10vw, 3rem) !important; /* not a step: clamp(2.2rem, 10vw, 3rem) is its own value; the nearest type token, font-size--page-section-label, would move it 25px */
+		font-size: var(--wp--custom--font-size--display-xxl-phone) !important;
 	}
 
 	/* PDF viewer even shorter */
@@ -126,6 +126,9 @@
 	 */
 	.sn-footer {
 		position: static;
+	}
+	html {
+		scroll-padding-bottom: 0; /* No bar covers the end of the screen here (base.css). */
 	}
 
 	/* The reserve is set in two different places and this must beat both:
@@ -172,22 +175,22 @@
 
 	/* Slightly larger body text on big screens */
 	body {
-		font-size: 1.05rem;
+		font-size: var(--wp--custom--font-size--default-wide);
 	}
 
 	/* Service card body text */
 	.wp-block-column:has(.sn-service-image) p {
-		font-size: 0.95rem;
+		font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	}
 
 	/* Button padding scales up */
 	.wp-block-button__link {
-		padding: 1rem 2.25rem;
+		padding: var(--wp--preset--spacing--40) var(--wp--preset--spacing--60);
 	}
 
 	/* Hero subtitle breathes more */
 	.sn-hero-subtitle {
-		font-size: 1.2rem !important;
+		font-size: max(calc(1.2rem * var(--wp--custom--font-size--small-text-scale)), 11px) !important;
 	}
 }
 
@@ -209,11 +212,11 @@
 
 	/* Subhead & body sizes ease back so 11px floor still has breathing room. */
 	.sn-provenance-subhead {
-		font-size: 1.05rem !important;
+		font-size: max(calc(1.05rem * var(--wp--custom--font-size--small-text-scale)), 11px) !important;
 	}
 
 	.sn-provenance-section p {
-		font-size: 0.95rem;
+		font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	}
 
 	/* Footer CTAs become a stacked column instead of a wrapping row. */
@@ -229,10 +232,10 @@
 
 @media (max-width: 640px) {
 	.sn-notes-index .sn-notes-dek {
-		font-size: 0.95rem;
+		font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	}
 
 	.sn-notes-list .sn-note-card-excerpt {
-		font-size: max(0.85rem, 11px);
+		font-size: max(calc(0.85rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	}
 }

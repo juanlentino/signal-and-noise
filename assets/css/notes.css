@@ -4,6 +4,29 @@
    file. If this file deploys, the whole page deploys.
    ────────────────────────────────────────────────────────────── */
 
+/* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
+:where(:root) {
+	--wp--custom--line--thin: 1px;
+	--wp--custom--radius--control: 0px;
+	--wp--custom--text-case--label: uppercase;
+	--wp--custom--font-weight--heading: 400;
+	--wp--custom--font-weight--medium: 500;
+	--wp--custom--letter-spacing--label-wide: 0.18em;
+	--wp--custom--letter-spacing--small-text-scale: 1;
+	--wp--custom--line-height--headline: 0.95;
+	--wp--custom--line-height--title-small: 1.15;
+	--wp--custom--focus--ring: 2px;
+	--wp--custom--motion--quick: 0.15s;
+	--wp--custom--motion--normal: 0.2s;
+	--wp--custom--motion--slow: 0.3s;
+	--wp--custom--measure--short: 46ch;
+	--wp--custom--measure--medium: 60ch;
+	--wp--custom--measure--long: 72ch;
+	--wp--custom--measure--full: 80ch;
+	--wp--custom--font-size--row-title-notes: clamp(1.15rem, 1.5vw, 1.45rem);
+	--wp--custom--font-size--small-text-scale: 1;
+}
+
 /* The site's fixed `.sn-footer` (z-index 9990, ~76px desktop /
    ~120px mobile) sits over the bottom of the viewport. <main>
    needs enough padding-bottom to clear it — the global rule
@@ -80,30 +103,30 @@
 	   to 0.7rem was part of the same borrowing, and it closed the gap between
 	   the prose and the stamp that closes it. */
 	.sn-notes-hero-side .sn-notes-meta {
-		margin-top: 1rem;
+		margin-top: var(--wp--preset--spacing--40);
 	}
 }
 .sn-notes-eyebrow,
 .sn-notes-meta,
 .sn-notes-section-label {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0;
 }
 .sn-notes-eyebrow {
 	color: var(--wp--preset--color--blood);
-	margin-bottom: 1rem;
+	margin-bottom: var(--wp--preset--spacing--40);
 }
 .sn-notes-headline {
-	font-family: 'Bebas Neue', Impact, sans-serif;
-	font-weight: 400;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: var(--wp--custom--font-weight--heading);
 	/* v11.4.1: unified site-wide title scale (owner audit — "some titles
 	   are even larger than others"); was clamp(4rem, 14vw, 11rem). */
 	font-size: var(--wp--custom--font-size--page-headline);
-	line-height: 0.95;
+	line-height: var(--wp--custom--line-height--headline);
 	letter-spacing: var(--wp--custom--letter-spacing--tight);
 	margin: 0 0 1.25rem;
 	color: var(--wp--preset--color--bone);
@@ -111,9 +134,9 @@
 .sn-notes-dek {
 	font-size: var(--wp--custom--font-size--page-dek);
 	line-height: 1.55;
-	max-width: 46ch;
+	max-width: var(--wp--custom--measure--short);
 	color: var(--wp--preset--color--rust);
-	margin: 0 0 1.5rem;
+	margin: 0 0 var(--wp--preset--spacing--50);
 }
 /* v12.18.0: the wayfinding ROW. Two links of DIFFERENT rank on one line.
    Stacking them would read as two equal calls to action, and they are not:
@@ -136,15 +159,15 @@
 	margin: 0;
 }
 .sn-notes-all-tags a {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.8rem, 13px);
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.8rem * var(--wp--custom--font-size--small-text-scale)), 13px);
+	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	text-decoration: none;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding-bottom: 0.2em;
-	transition: border-color 150ms ease;
+	transition: border-color var(--wp--custom--motion--quick) ease;
 }
 /* Declares exactly what :hover declares — the theme's keyboard-parity
    invariant (tests/notes-css-extraction.php), and the same arrangement
@@ -169,31 +192,33 @@
 /* v11.9.4: promoted from a quiet inline link to a bordered target. A newcomer
    arriving from a shared link lands on ONE note and leaves; the route into the
    argument has to compete with 32 rows of index below it, and an 11px inline
-   link does not. Boxed and inverting on hover — stark, no radius, no gradient:
+   link does not. Boxed and inverting on hover, stark, no gradient:
    emphasis by contrast rather than by decoration. */
 .sn-notes-start-here a {
 	display: inline-flex;
 	align-items: baseline;
 	gap: 0.55em;
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.8rem, 13px);
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.8rem * var(--wp--custom--font-size--small-text-scale)), 13px);
+	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	text-decoration: none;
 	padding: 0.7rem 1.1rem;
-	border: 1px solid var(--wp--preset--color--blood);
-	transition: background-color 150ms ease, color 150ms ease;
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--blood);
+	border-radius: var(--wp--custom--radius--control);
+	transition: background-color var(--wp--custom--motion--quick) ease, color var(--wp--custom--motion--quick) ease;
 }
+/* The second color of each var() serves a stored page without the two names. */
 .sn-notes-start-here a:focus-visible {
-	background-color: var(--wp--preset--color--blood);
-	color: var(--wp--preset--color--void);
+	background-color: var(--wp--custom--color--accent-fill, var(--wp--preset--color--blood));
+	color: var(--wp--custom--color--accent-fill-text, var(--wp--preset--color--void));
 }
 
 @media (hover: hover) {
 	.sn-notes-start-here a:hover {
-		background-color: var(--wp--preset--color--blood);
-		color: var(--wp--preset--color--void);
+		background-color: var(--wp--custom--color--accent-fill, var(--wp--preset--color--blood));
+		color: var(--wp--custom--color--accent-fill-text, var(--wp--preset--color--void));
 	}
 }
 .sn-notes-start-here-arrow {
@@ -202,7 +227,7 @@
 
 .sn-notes-meta {
 	display: flex;
-	gap: 1rem;
+	gap: var(--wp--preset--spacing--40);
 	flex-wrap: wrap;
 }
 .sn-notes-meta-bullet {
@@ -219,7 +244,7 @@
 
 .sn-notes-rule {
 	border: 0;
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	margin: clamp(2rem, 4vw, 3.5rem) 0; /* not a step: clamp(2rem, 4vw, 3.5rem) is its own value; the nearest air step, air--lg, would move it 8px */
 }
 
@@ -233,20 +258,19 @@
 	display: grid;
 	grid-template-columns: 1fr auto;
 	align-items: end;
-	gap: 1rem;
+	gap: var(--wp--preset--spacing--40);
 	margin-bottom: var(--wp--custom--air--md);
 	padding-bottom: 0.5rem;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-notes-section-label {
-	font-size: max(0.7rem, 11px);
 	color: var(--wp--preset--color--rust);
 }
 .sn-notes-section-count {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }
 
@@ -273,8 +297,8 @@
 	   4-line excerpt made every row ~250px and buried the one thing that
 	   carries the argument: the titles, read in sequence. */
 	padding: 0.6rem 0;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
-	transition: background-color 0.2s ease;
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	transition: background-color var(--wp--custom--motion--normal) ease;
 }
 .sn-notes-row:last-child {
 	border-bottom: 0;
@@ -292,26 +316,26 @@
 }
 
 .sn-notes-row-spec {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: 0.6875rem; /* 11px floor */
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.6875rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.5rem;
 	align-items: baseline;
-	transition: color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease;
 }
 /* Catalog number (2026.10): the note's place among published notes, on its
    own line above the date, in the spec column's rust. */
 .sn-notes-row-no {
 	flex-basis: 100%;
-	letter-spacing: 0.16em;
+	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
 }
 .sn-notes-row-date {
 	color: var(--wp--preset--color--bone);
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 	white-space: nowrap;
 }
 .sn-notes-row:focus-within .sn-notes-row-date {
@@ -328,10 +352,10 @@
    signals only — never traffic or decay, which would publish per-note
    performance and turn a reading list into a leaderboard. */
 .sn-notes-row-meta {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: 0.6875rem;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.6875rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	display: flex;
 	flex-wrap: wrap;
@@ -346,7 +370,7 @@
 .sn-notes-row-meta a {
 	color: inherit;
 	text-decoration: none;
-	border-bottom: 1px solid transparent;
+	border-bottom: var(--wp--custom--line--thin) solid transparent;
 }
 .sn-notes-row-meta a:focus-visible {
 	color: var(--wp--preset--color--bone);
@@ -379,14 +403,14 @@
 	min-width: 0;
 }
 .sn-notes-row-title {
-	font-family: 'Bebas Neue', Impact, sans-serif;
-	font-weight: 400;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: var(--wp--custom--font-weight--heading);
 	/* Was clamp(1.5rem, 2.4vw, 2rem). The titles are aphorisms that read as a
 	   manifesto in sequence, so they stay the loudest thing in the row — but a
 	   manifesto is read in a column, not one line per screen. */
-	font-size: clamp(1.15rem, 1.5vw, 1.45rem); /* not a step: clamp(1.15rem, 1.5vw, 1.45rem) is its own value; the nearest type token, font-size--page-dek, would move it 5px */
-	line-height: 1.15;
-	letter-spacing: 0.005em;
+	font-size: var(--wp--custom--font-size--row-title-notes);
+	line-height: var(--wp--custom--line-height--title-small);
+	letter-spacing: calc(0.005em * var(--wp--custom--letter-spacing--small-text-scale));
 	margin: 0;
 }
 .sn-notes-row-title a {
@@ -395,19 +419,19 @@
 	background-image: linear-gradient(currentColor, currentColor);
 	background-position: 0 100%;
 	background-repeat: no-repeat;
-	background-size: 0 1px;
-	transition: background-size 0.3s ease, color 0.2s ease;
+	background-size: 0 var(--wp--custom--line--thin);
+	transition: background-size var(--wp--custom--motion--slow) ease, color var(--wp--custom--motion--normal) ease;
 	padding-bottom: 2px;
 }
 .sn-notes-row-title a:focus-visible {
 	color: var(--wp--preset--color--blood);
-	background-size: 100% 1px;
+	background-size: 100% var(--wp--custom--line--thin);
 }
 
 @media (hover: hover) {
 	.sn-notes-row-title a:hover {
 		color: var(--wp--preset--color--blood);
-		background-size: 100% 1px;
+		background-size: 100% var(--wp--custom--line--thin);
 	}
 }
 
@@ -445,7 +469,7 @@
 .sn-notes-row-excerpt {
 	overflow: hidden;
 	min-height: 0;
-	font-size: 0.9rem;
+	font-size: max(calc(0.9rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.55;
 	color: var(--wp--preset--color--rust);
 	margin: 0;
@@ -457,7 +481,7 @@
 	   which read as a left indent. (Moved here in 13.9.0 from components.css,
 	   where it said the track was 720px and that no max-width was set; both
 	   were out of date.) */
-	max-width: 80ch;
+	max-width: var(--wp--custom--measure--full);
 	/* The whole excerpt, never clamped (owner, 2026-10-16: a sentence cut at
 	   "stop being..." reads as broken). The 0fr to 1fr reveal above takes the
 	   excerpt's natural height. */
@@ -508,7 +532,7 @@
 		grid-template-areas:
 			"spec title meta"
 			".    excerpt excerpt";
-		gap: 0 1.5rem;
+		gap: 0 var(--wp--preset--spacing--50);
 		align-items: baseline;
 	}
 	.sn-notes-row-spec {
@@ -532,15 +556,15 @@
    mute: an extra opacity .75 took the dark palette to 4.25:1, 2026-10-06). Aligned to
    the date column so the eye reads it as part of the ledger's left margin. */
 .sn-notes-month-band {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: 0.6875rem;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.6875rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	display: flex;
 	align-items: baseline;
 	gap: 0.6rem;
-	margin: 1.5rem 0 0.15rem;
+	margin: var(--wp--preset--spacing--50) 0 0.15rem;
 }
 .sn-notes-month-band:first-child {
 	margin-top: 0.5rem;
@@ -578,7 +602,7 @@ details.sn-notes-month > summary:focus-visible .sn-notes-month-band {
 	}
 }
 details.sn-notes-month > summary:focus-visible .sn-notes-month-band {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 2px;
 }
 
@@ -592,18 +616,18 @@ details.sn-notes-month > summary:focus-visible .sn-notes-month-band {
 	display: flex;
 	align-items: baseline;
 	gap: 0.75rem;
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: 0.6875rem;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.6875rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding-bottom: 0.5rem;
 	margin: 0 0 0.25rem;
 }
 .sn-notes-year-band .sn-notes-year-n {
 	color: var(--wp--preset--color--bone);
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 }
 details.sn-notes-year > summary {
 	cursor: pointer;
@@ -621,7 +645,7 @@ details.sn-notes-year[open] > summary .sn-notes-year-band::after {
 	content: '\2212';
 }
 details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 2px;
 }
 
@@ -629,10 +653,10 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
    the global components-04-notes.css .sn-notes-empty (specificity 0,2,0 > 0,1,0),
    not by source order alone. */
 .sn-notes-page .sn-notes-empty {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: 0.85rem;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: var(--wp--preset--font-size--eyebrow-lg);
+	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	padding: 2rem 0;
 }
@@ -646,8 +670,8 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	align-items: center;
 	gap: 0.5rem;
 	margin-bottom: var(--wp--custom--air--sm);
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
-	transition: border-color 0.2s ease;
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	transition: border-color var(--wp--custom--motion--normal) ease;
 }
 .sn-notes-search:focus-within {
 	border-bottom-color: var(--wp--preset--color--bone);
@@ -659,9 +683,9 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	border: 0;
 	background: transparent;
 	padding: 0.65rem 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.9rem, 12px);
-	letter-spacing: 0.04em;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.9rem * var(--wp--custom--font-size--small-text-scale)), 12px);
+	letter-spacing: calc(0.04em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--bone);
 	-webkit-appearance: none;
 	appearance: none;
@@ -674,7 +698,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
    the theme's global focus-visible list (base.css) doesn't cover
    input[type="search"]. WCAG 2.4.7. */
 .sn-notes-search input[type="search"]:focus-visible {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 3px;
 }
 /* Strip the UA search-clear "✕" + decoration so the brutalist field stays a
@@ -686,8 +710,8 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 }
 .sn-notes-search input[type="search"]::placeholder {
 	color: var(--wp--preset--color--rust);
-	text-transform: uppercase;
-	letter-spacing: 0.16em;
+	text-transform: var(--wp--custom--text-case--label);
+	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
 	font-size: 0.78em;
 }
 .sn-notes-search button {
@@ -701,10 +725,10 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	justify-content: center;
 	cursor: pointer;
 	color: var(--wp--preset--color--bone);
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: 1.15rem;
-	line-height: 1;
-	transition: color 0.2s ease, transform 0.2s ease;
+	line-height: var(--wp--custom--line-height--flat);
+	transition: color var(--wp--custom--motion--normal) ease, transform var(--wp--custom--motion--normal) ease;
 }
 .sn-notes-search button:focus {
 	color: var(--wp--preset--color--blood);
@@ -720,13 +744,13 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 
 /* Clear link replaces the count in the section header during search. */
 .sn-notes-section-clear {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	text-decoration: none;
-	transition: color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease;
 }
 .sn-notes-section-clear:focus {
 	color: var(--wp--preset--color--blood);
@@ -740,10 +764,10 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 
 /* Result-count line under the search header. */
 .sn-notes-search-summary {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0 0 clamp(1.25rem, 2.5vw, 1.75rem); /* not a step: clamp(1.25rem, 2.5vw, 1.75rem) is its own value; the nearest air step, air--xs, would move it 5px */
 }
@@ -762,10 +786,10 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
    stays on the entry-count meta line, which is still a beat. */
 .sn-notes-subscribe {
 	margin: 1.25rem 0 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.75rem, 12px);
-	letter-spacing: 0.01em;
-	line-height: 1.6;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 12px);
+	letter-spacing: calc(0.01em * var(--wp--custom--letter-spacing--small-text-scale));
+	line-height: var(--wp--custom--line-height--snug);
 	color: var(--wp--preset--color--rust);
 	/* v12.19.0: 48ch -> 64ch. The column this sits in is 577px wide and 48ch
 	   rendered at 346px, leaving 231px unused — the cap, not the container,
@@ -777,7 +801,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	   6px, but 72 is the top of the readable measure and this paragraph is
 	   already the longest prose in the hero. The 6px is cheaper than the
 	   line length. */
-	max-width: 72ch;
+	max-width: var(--wp--custom--measure--long);
 }
 /* v12.20.2 — WCAG 1.4.1 (Use of Color). These two links sat at
    text-decoration:none with the underline appearing only on :hover, so at rest
@@ -794,11 +818,11 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 .sn-notes-subscribe a {
 	color: var(--wp--preset--color--blood);
 	text-decoration: none;
-	border-bottom: 1px solid currentColor;
+	border-bottom: var(--wp--custom--line--thin) solid currentColor;
 	/* Not the accent at full strength: the resting rule states "link", the
 	   hover states "this one". */
 	border-bottom-color: color-mix(in srgb, var(--wp--preset--color--blood) 55%, transparent);
-	transition: border-color 0.2s ease;
+	transition: border-color var(--wp--custom--motion--normal) ease;
 }
 @media (hover: hover) {
 	.sn-notes-subscribe a:hover {
@@ -820,10 +844,10 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	   length would read as a different voice. Subordinate by opacity alone,
 	   exactly as before. */
 	margin: 0.7rem 0 0;
-	font-size: max(0.75rem, 12px);
-	line-height: 1.6;
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 12px);
+	line-height: var(--wp--custom--line-height--snug);
 	color: var(--wp--preset--color--rust);
-	max-width: 72ch;
+	max-width: var(--wp--custom--measure--long);
 	opacity: 0.85;
 }
 
@@ -867,7 +891,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
    row is otherwise an ordinary .sn-notes-row. */
 .sn-notes-row-pin {
 	color: var(--wp--preset--color--blood);
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 }
 
 /* PAGINATION — numbered control below the notes index.
@@ -882,9 +906,9 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	align-items: center;
 	justify-content: center;
 	margin-top: clamp(2rem, 5vw, 3.5rem); /* not a step: clamp(2rem, 5vw, 3.5rem) is its own value; the nearest air step, air--xl, would move it 8px */
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.8rem, 12px);
-	letter-spacing: 0.1em;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.8rem * var(--wp--custom--font-size--small-text-scale)), 12px);
+	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
 }
 .sn-notes-pagination a,
 .sn-notes-pagination span {
@@ -923,24 +947,24 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 .sn-tags-group-head {
 	margin: 0 0 1.25rem;
 	padding: 0 0 0.75rem;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-tags-group-title {
 	margin: 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	font-weight: 400;
 	color: var(--wp--preset--color--blood);
 }
 .sn-tags-group-dek {
 	margin: 0.5rem 0 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.75rem, 12px);
-	line-height: 1.6;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 12px);
+	line-height: var(--wp--custom--line-height--snug);
 	color: var(--wp--preset--color--rust);
-	max-width: 60ch;
+	max-width: var(--wp--custom--measure--medium);
 }
 .sn-tags-list {
 	margin: 0;
@@ -948,29 +972,29 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	list-style: none;
 }
 .sn-tags-row + .sn-tags-row {
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-tags-link {
 	display: grid;
 	grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
 	gap: 0 2rem;
 	align-items: baseline;
-	padding: 1rem 0;
+	padding: var(--wp--preset--spacing--40) 0;
 	text-decoration: none;
 	color: inherit;
 }
 .sn-tags-term {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.75rem, 12px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--preset--font-size--eyebrow), 12px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
-	transition: color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+	transition: color var(--wp--custom--motion--quick) cubic-bezier(0.16, 1, 0.3, 1);
 }
 .sn-tags-desc {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.75rem, 12px);
-	line-height: 1.6;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 12px);
+	line-height: var(--wp--custom--line-height--snug);
 	color: var(--wp--preset--color--rust);
 }
 /* :hover split from :focus-visible and guarded by (hover: hover) — the
@@ -1036,7 +1060,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	height: 9px;
 	max-width: 28rem; /* not a track: a fixed-length timeline, so ticks compare across rows */
 	margin-top: 0.5em;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-notes-row-lane i {
 	position: absolute;
@@ -1051,8 +1075,8 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	display: block;
 	margin-top: 0.35em;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 11px;
-	letter-spacing: 0.08em;
+	font-size: max(calc(11px * var(--wp--custom--font-size--small-text-scale)), 11px);
+	letter-spacing: calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--rust);
 }
 @media (forced-colors: active) {

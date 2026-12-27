@@ -19,7 +19,7 @@
 img.sn-img-invert,
 .sn-img-dim img,
 img.sn-img-dim {
-	transition: filter 0.2s ease;
+	transition: filter var(--wp--custom--motion--normal) ease;
 }
 @media screen {
 	:root[data-theme="dark"] .sn-img-invert img,
@@ -90,7 +90,8 @@ img.sn-img-dim {
 /* High contrast mode paints the page in the system's colors but leaves those of
    a drawing. Inside one, the palette is the system's whatever the reader chose
    here, and so are the literals that only the dark rules below give a palette
-   color. */
+   color. The two accent names have their value from the palette of the page, so
+   they are set here too. */
 @media (forced-colors: active) {
 	.sn-note-single .entry-content svg,
 	.sn-provenance-svg {
@@ -98,6 +99,8 @@ img.sn-img-dim {
 		--wp--preset--color--bone: CanvasText;
 		--wp--preset--color--rust: CanvasText;
 		--wp--preset--color--blood: CanvasText;
+		--wp--custom--color--accent-fill: CanvasText;
+		--wp--custom--color--accent-fill-text: Canvas;
 	}
 	.sn-note-single .entry-content svg :is([fill="#000"], [fill="#222"], [fill="#555"], [fill="#666"]) {
 		fill: CanvasText;

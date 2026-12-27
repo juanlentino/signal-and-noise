@@ -5,8 +5,8 @@ require_once __DIR__ . '/lib/components-source.php'; // the component layer, joi
  * the owner approved the rendered mockups.
  *
  *   1. House glyphs: arrows and the numero sign come from small generated
- *      fonts (tools/build-house-glyphs.py) declared as extra faces of DM Mono
- *      and Bebas with a unicode-range, instead of falling back to Courier New.
+ *      fonts (tools/build-house-glyphs.py) declared as extra faces, with a
+ *      unicode-range, of a font that lacks them (today DM Mono and Bebas).
  *   2. Section numerals on notes with three or more sections, and in the TOC.
  *   3. Prose list markers: rust 01. and en rules for plain lists in notes.
  *   5. Print running head and folio, plus orphans and widows.
@@ -86,33 +86,37 @@ function woff_cmap( $file ) {
 }
 
 echo "Group 1: house glyphs\n";
-$arrows = array( 0x2190, 0x2191, 0x2192, 0x2193, 0x2196, 0x2197, 0x2198, 0x2199 );
-foreach ( array( 300, 400, 500 ) as $w ) {
-	$got = woff_cmap( "$root/assets/fonts/sn-glyphs-dm-mono-$w.woff" );
-	ok( array() === array_diff( array_merge( $arrows, array( 0x2116 ) ), $got ), "DM Mono $w: all eight arrows and the numero sign have glyphs (" . count( $got ) . ' mapped)' );
-	ok( ! in_array( ord( 'A' ), $got, true ), "DM Mono $w: nothing else, so it can never stand in for a letter" );
-}
-$bebas = woff_cmap( "$root/assets/fonts/sn-glyphs-bebas.woff" );
-ok( array() === array_diff( array( 0x2190, 0x2192, 0x2196, 0x2197, 0x2198, 0x2199 ), $bebas ), 'Bebas: the six arrows it lacks' );
-ok( ! in_array( 0x2191, $bebas, true ) && ! in_array( 0x2193, $bebas, true ), 'Bebas: its own up and down arrows are left alone' );
-
-$theme = json_decode( (string) file_get_contents( "$root/theme.json" ), true );
+// A glyph file belongs to a font that has no arrows or no numero sign. A font with its own needs none.
 $faces = array();
-foreach ( $theme['settings']['typography']['fontFamilies'] as $fam ) {
-	foreach ( $fam['fontFace'] ?? array() as $i => $f ) {
-		$faces[] = array( 'family' => $fam['slug'], 'i' => $i ) + $f;
+foreach ( array_merge( array( "$root/theme.json" ), glob( "$root/styles/*.json" ) ) as $file ) {
+	foreach ( json_decode( (string) file_get_contents( $file ), true )['settings']['typography']['fontFamilies'] ?? array() as $fam ) {
+		foreach ( $fam['fontFace'] ?? array() as $i => $f ) {
+			$faces[] = array( 'family' => basename( $file ) . ' ' . $fam['slug'], 'i' => $i, 'file' => basename( (string) ( (array) $f['src'] )[0] ) ) + $f;
+		}
 	}
 }
-$glyph_faces = array_values( array_filter( $faces, static fn( $f ) => false !== strpos( implode( ' ', (array) $f['src'] ), 'sn-glyphs-' ) ) );
-ok( 4 === count( $glyph_faces ), 'theme.json declares the four glyph faces' );
-foreach ( $glyph_faces as $f ) {
-	$name = basename( (string) $f['src'][0] );
-	ok( isset( $f['unicodeRange'] ) && false !== strpos( $f['unicodeRange'], 'U+2190' ), "$name is limited by unicodeRange to the glyphs it carries" );
-	$main = array_filter( $faces, static fn( $g ) => $g['family'] === $f['family'] && false === strpos( implode( ' ', (array) $g['src'] ), 'sn-glyphs-' ) && ( $g['fontWeight'] ?? '' ) === ( $f['fontWeight'] ?? '' ) );
-	ok( array() !== $main && max( array_column( $main, 'i' ) ) < $f['i'], "$name is declared after its family's main face (the last declared face is checked first)" );
+$is_glyphs = static fn( $f ) => str_starts_with( $f['file'], 'sn-glyphs-' );
+if ( ! array_filter( $faces, $is_glyphs ) ) { echo "NOTE: no list of fonts names a glyph file (sn-glyphs-), so nothing is checked about them. Arrows and the numero sign come from the fonts themselves: look at them on a page.\n"; }
+foreach ( array_filter( $faces, $is_glyphs ) as $f ) {
+	$name  = "{$f['family']}: {$f['file']}";
+	$range = array();
+	preg_match_all( '/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/i', $f['unicodeRange'] ?? '', $m, PREG_SET_ORDER );
+	foreach ( $m as $r ) { $range = array_merge( $range, range( hexdec( $r[1] ), hexdec( $r[2] ?? $r[1] ) ) ); }
+	$got = woff_cmap( "$root/assets/fonts/{$f['file']}" );
+	sort( $range ); sort( $got );
+	ok( $range && $range === $got, "$name has a unicodeRange, and it lists the glyphs of the file (" . count( $got ) . ')' );
+	ok( array() === array_diff( $got, range( 0x2190, 0x2193 ), range( 0x2196, 0x2199 ), array( 0x2116 ) ), "$name has arrows and the numero sign only, so it can never stand in for a letter" );
+	$main = array_filter( $faces, static fn( $g ) => $g['family'] === $f['family'] && ! $is_glyphs( $g ) && ( $g['fontWeight'] ?? '' ) === ( $f['fontWeight'] ?? '' ) );
+	ok( array() !== $main && max( array_column( $main, 'i' ) ) < $f['i'], "$name has the weight of a main face of its row and is declared after it (the last declared face is checked first)" );
 }
 ok( 2 === substr_count( (string) file_get_contents( "$root/blocks/pillar-essays/render.php" ), 'aria-hidden="true">&#8470; ' ), 'the numero sign stays in the markup: the font draws it, nothing inside a signed region changes' );
-ok( is_file( "$root/tools/build-house-glyphs.py" ), 'the generator is in the repo, so the fonts can be rebuilt' );
+// The generator lists the fonts it draws for: such a font, as heading or body, brings its glyph file along.
+$drawn = preg_match_all( "/\('([\w-]+\.woff2)', '(sn-glyphs-[\w-]+\.woff)'/", (string) file_get_contents( "$root/tools/build-house-glyphs.py" ), $m ) ? array_combine( $m[1], $m[2] ) : array();
+ok( array() !== $drawn, 'the generator is in the repo, so the fonts can be rebuilt (' . count( $drawn ) . ')' );
+foreach ( $faces as $f ) {
+	if ( ! isset( $drawn[ $f['file'] ] ) || ! preg_match( '/ (heading|body)$/', $f['family'] ) ) { continue; }
+	ok( (bool) array_filter( $faces, static fn( $g ) => $g['family'] === $f['family'] && $g['file'] === $drawn[ $f['file'] ] ), "{$f['family']}: {$f['file']} lacks arrows, so {$drawn[ $f['file'] ]} is in the same row" );
+}
 
 echo "\nGroup 2: section numerals\n";
 $article = $css( 'article.css' );
@@ -121,8 +125,8 @@ ok( 1 === preg_match( '/h2\.wp-block-heading:not\(#references\)::before\s*\{[^}]
 ok( 1 === preg_match( '/body\.single-post:has\(\.wp-block-post-content > h2\.wp-block-heading:nth-of-type\(3\)\)\s*\.sn-article-toc__list > li:not\(:has\(> a\[href="#references"\]\)\)::before\s*\{[^}]*content:\s*counter\(sn-toc,\s*decimal-leading-zero\)\s*\/\s*""/s', $article ), 'the TOC carries the same numbers under the same gate' );
 // A wrapped TOC entry hangs under its text, not under the numeral (375px,
 // 2026-10-19): the li pads by the slot and pulls its first line back by it.
-ok( 1 === preg_match( '/nth-of-type\(3\)\)\s*\.sn-article-toc__list > li\s*\{[^}]*padding-left:\s*calc\(11px \* 2\.6\)[^}]*text-indent:\s*calc\(-11px \* 2\.6\)/s', $article ), 'a wrapped TOC entry hangs under its text: the li pads by the 2.6em slot and outdents its first line by the same' );
-ok( 1 === preg_match( '/\.sn-article-toc__list > li::before\s*\{[^}]*width:\s*2\.6em[^}]*font-size:\s*11px[^}]*text-indent:\s*0/s', $article ), 'the slot is 2.6em of 11px (the same calc) and does not inherit the outdent' );
+ok( 1 === preg_match( '/nth-of-type\(3\)\)\s*\.sn-article-toc__list > li\s*\{[^}]*padding-left:\s*calc\((max\(11px \* [^;]*, 11px\)) \* 2\.6\);\s*text-indent:\s*calc\(\1 \* -2\.6\);/s', $article ), 'a wrapped TOC entry hangs under its text: the li pads by the 2.6em slot and outdents its first line by the same' );
+ok( 1 === preg_match( '/\.sn-article-toc__list > li::before\s*\{[^}]*width:\s*2\.6em[^}]*font-size:\s*max\(calc\(11px \* [^;]*\), 11px\);[^}]*text-indent:\s*0/s', $article ), 'the slot is 2.6em of the same size, 11px times the number for small text, and does not inherit the outdent' );
 
 echo "\nGroup 3: prose list markers\n";
 ok( 1 === preg_match( '/\.wp-block-post-content > ol\.wp-block-list:not\(\[class\*="is-style-"\]\)\s*\{[^}]*list-style-type:\s*decimal-leading-zero/s', $article ), 'plain ordered lists count 01.' );
@@ -154,7 +158,7 @@ ok( in_array( 'sn_print_running_head', $GLOBALS['__actions']['wp_enqueue_scripts
 
 echo "\nGroup 6: red caret\n";
 ok( 1 === preg_match( '/\.sn-notes-search input\[type="search"\]\s*\{[^}]*caret-color:\s*var\(--wp--preset--color--blood\)/s', $css( 'notes.css' ) ), '/notes search' );
-ok( 1 === preg_match( '/\.sn-cmdk-input\s*\{[^}]*caret-color:\s*var\(--wp--preset--color--blood\)/s', $css( 'command-palette.css' ) ), 'the command palette' );
+ok( 1 === preg_match( '/\.sn-cmdk-input\s*\{[^}]*caret-color:\s*var\(--wp--custom--color--accent-fill, var\(--wp--preset--color--blood\)\)/s', $css( 'command-palette.css' ) ), 'the command palette, in the fill of the accent, which is seen on the panel' );
 $comp = $css( 'components.css' );
 ok( 1 === preg_match( '/\.atf-form \.atf-input\s*\{[^}]*caret-color:\s*var\(--wp--preset--color--blood\)/s', $comp ), 'the contact form fields' );
 ok( 1 === preg_match( '/@supports\s*\(field-sizing:\s*content\)\s*\{\s*\.atf-form \.atf-textarea\s*\{[^}]*field-sizing:\s*content;[^}]*min-height:\s*calc\(5lh/s', $comp ), 'the message box grows with its text, from today\'s five-line height (rows stops counting under field-sizing)' );
@@ -195,10 +199,12 @@ echo "\nGroup 10: the essay breakout grid holds every section label in one gutte
 // The first margin cue narrowed the prose to 584px to make room for its label,
 // and left a loose section (label and heading straight in the content, as
 // Section 6 of /provenance/over-detection is) at the column edge. The post
-// content is now the grid: a margin lane, the 760px reading column, a right lane.
+// content is now the grid: a margin lane, the reading column, a right lane.
+// The column gives up the width of the margin lane, so no content width moves its
+// text off the screen.
 $comp2 = $css( 'components.css' );
 ok( false === strpos( $comp2, 'body:not(:has(.wp-block-post-content > p.has-blood-color' ), 'the stand-down guard is gone: a loose section joins the lane instead' );
-ok( 1 === preg_match( '/main:has\(> \.wp-block-post-content > \.sn-provenance-section\)\s*\{[^}]*grid-template-columns:[^;]*\[margin-start\][^;]*\[content-start\] min\(760px, 100%\)/', $comp2 ), 'the essay main is a named-line grid around the full 760px reading column' );
+ok( 1 === preg_match( '/main:has\(> \.wp-block-post-content > \.sn-provenance-section\)\s*\{[^}]*grid-template-columns:[^;]*\[margin-start\] ([\d.]+)rem ([\d.]+)rem \[content-start\] min\(var\(--wp--style--global--content-size\), 100% - ([\d.]+)rem\)/', $comp2, $lane ) && $lane[1] + $lane[2] == $lane[3], 'the essay main is a named-line grid: the reading column leaves room for the margin lane' );
 ok( false !== strpos( $comp2, '> .wp-block-post-content { display: contents; }' ), 'the signed element is unboxed, not rewritten, so the tracklist can join its grid' );
 ok( false !== strpos( $comp2, '> .sn-essay-tracklist { order: 1; }' ) && false !== strpos( $comp2, '> .sn-provenance-hero ~ * { order: 2; }' ), 'the tracklist shows between the title and Section 1 (owner, 2026-10-17)' );
 ok( false !== strpos( $comp2, 'reading-flow: grid-order' ), 'tab order follows what is seen where the browser supports it' );

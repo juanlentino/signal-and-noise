@@ -24,10 +24,10 @@
    v12.8.0: the transform TRANSITIONS moved in here beside their transforms. */
 @media (prefers-reduced-motion: no-preference) {
 	.wp-block-columns .wp-block-column:has(.sn-service-image) {
-		transition: transform 0.3s ease;
+		transition: transform var(--wp--custom--motion--slow) ease;
 	}
 	.sn-service-image img {
-		transition: filter 0.5s ease, transform 0.5s ease;
+		transition: filter var(--wp--custom--motion--image) ease, transform var(--wp--custom--motion--image) ease;
 	}
 	@media (hover: hover) {
 		.wp-block-column:hover .sn-service-image img {
@@ -43,13 +43,13 @@
 .wp-block-button__link {
 	position: relative;
 	overflow: hidden;
-	transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; /* was `all` — narrowed v12.8.0: `all` includes transform, and nothing here moves */
-	border: 1px solid transparent;
+	transition: background-color var(--wp--custom--motion--slow) ease, color var(--wp--custom--motion--slow) ease, border-color var(--wp--custom--motion--slow) ease, box-shadow var(--wp--custom--motion--slow) ease; /* was `all` — narrowed v12.8.0: `all` includes transform, and nothing here moves */
+	border: var(--wp--custom--line--thin) solid transparent;
 }
 
 @media (hover: hover) {
 	.wp-block-button__link:hover {
-		box-shadow: 0 4px 20px color-mix( in srgb, var(--wp--preset--color--blood) 20%, transparent );
+		box-shadow: var(--wp--custom--shadow--button);
 	}
 }
 
@@ -65,7 +65,7 @@
 
 .is-style-outline .wp-block-button__link {
 	background: transparent !important;
-	border: 1px solid var(--wp--preset--color--bone);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
 	color: var(--wp--preset--color--bone) !important;
 }
 
@@ -136,23 +136,25 @@
 
 .wp-block-file .wp-block-file__embed {
 	min-height: 80vh;
-	border: 1px solid var(--wp--preset--color--concrete);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--media);
 }
 
 .wp-block-file a.wp-block-file__button {
 	background: var(--wp--preset--color--bone);
 	color: var(--wp--preset--color--void);
 	font-family: var(--wp--preset--font-family--heading);
-	text-transform: uppercase;
-	letter-spacing: 0.15em;
-	border-radius: 0;
+	text-transform: var(--wp--custom--text-case--heading);
+	letter-spacing: var(--wp--custom--letter-spacing--wide);
+	border-radius: var(--wp--custom--radius--control);
 	padding: 0.9rem 2rem;
-	transition: background-color 0.3s ease, color 0.3s ease; /* was `all` — narrowed v12.8.0 */
+	transition: background-color var(--wp--custom--motion--slow) ease, color var(--wp--custom--motion--slow) ease; /* was `all` — narrowed v12.8.0 */
 }
 
 @media (hover: hover) {
 	.wp-block-file a.wp-block-file__button:hover {
-		background: var(--wp--preset--color--blood);
+		background: var(--wp--custom--color--accent-fill);
+		color: var(--wp--custom--color--accent-fill-text);
 	}
 }
 

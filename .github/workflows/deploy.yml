@@ -99,7 +99,7 @@ jobs:
           PAYLOAD_LIST=$(tar -tzf payload.tar.gz)
           # Fail loudly if export-ignore stops applying: shipping tests/ to a
           # live site is one of the things v10.44.0 exists to stop.
-          if grep -qE '^signal-and-noise/(tests|\.github|docs)/' <<<"$PAYLOAD_LIST"; then
+          if grep -qE '^signal-and-noise/(tests|\.github|docs|tools)/' <<<"$PAYLOAD_LIST"; then
             echo "::error::payload contains dev-only paths — .gitattributes export-ignore is not applying"
             exit 1
           fi

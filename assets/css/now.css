@@ -8,6 +8,24 @@
  * the row transition off under prefers-reduced-motion: reduce.
  */
 
+/* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
+:where(:root) {
+	--wp--custom--line--thin: 1px;
+	--wp--custom--line--medium: 2px;
+	--wp--custom--color--line-strong: var(--wp--preset--color--bone);
+	--wp--custom--text-case--label: uppercase;
+	--wp--custom--text-case--heading: uppercase;
+	--wp--custom--font-weight--heading: 400;
+	--wp--custom--letter-spacing--label: 0.14em;
+	--wp--custom--letter-spacing--label-wide: 0.18em;
+	--wp--custom--letter-spacing--title-wide: 0.02em;
+	--wp--custom--letter-spacing--small-text-scale: 1;
+	--wp--custom--line-height--headline: 0.95;
+	--wp--custom--motion--normal: 0.2s;
+	--wp--custom--measure--short: 46ch;
+	--wp--custom--font-size--small-text-scale: 1;
+}
+
 .sn-now-page {
 	max-width: var(--wp--custom--page-track); /* the shared page track (theme.json custom.pageTrack): 1320px as before, growing to wideSize (1600px) only on screens wider than 1720px */
 	margin: 0 auto;
@@ -15,22 +33,21 @@
 	padding: var(--wp--custom--pad-page);
 }
 
-
 /* ── Hero ─────────────────────────────────────────────────────────────── */
 .sn-now-eyebrow {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
-	margin: 0 0 1rem;
+	margin: 0 0 var(--wp--preset--spacing--40);
 }
 .sn-now-headline {
-	font-family: 'Bebas Neue', Impact, sans-serif;
-	font-weight: 400;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: var(--wp--custom--font-size--page-headline);
-	line-height: 0.95;
-	letter-spacing: -0.01em;
+	line-height: var(--wp--custom--line-height--headline);
+	letter-spacing: var(--wp--custom--letter-spacing--snug);
 	color: var(--wp--preset--color--bone);
 	margin: 0;
 }
@@ -38,14 +55,14 @@
 	font-size: var(--wp--custom--font-size--page-dek);
 	line-height: 1.55;
 	color: var(--wp--preset--color--rust);
-	max-width: 46ch;
-	margin: 1rem 0 0.5rem;
+	max-width: var(--wp--custom--measure--short);
+	margin: var(--wp--preset--spacing--40) 0 0.5rem;
 }
 .sn-now-meta {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0;
 }
@@ -62,7 +79,7 @@
 	grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
 	gap: 1rem 3rem;
 	padding: var(--wp--custom--air--sm) 0;
-	border-top: 2px solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
 }
 .sn-now-section-head {
 	display: flex;
@@ -71,19 +88,19 @@
 	gap: 0.4rem;
 }
 .sn-now-section-label {
-	font-family: 'Bebas Neue', Impact, sans-serif;
-	font-weight: 400;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: var(--wp--custom--font-size--page-section-label);
-	line-height: 0.95;
-	letter-spacing: 0.02em;
-	text-transform: uppercase;
+	line-height: var(--wp--custom--line-height--headline);
+	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
+	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--wp--preset--color--bone);
 	margin: 0;
 }
 .sn-now-section-count {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.75rem, 12px);
-	letter-spacing: 0.12em;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 12px);
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--rust);
 }
 
@@ -98,8 +115,8 @@
 }
 .sn-now-item {
 	padding-top: var(--wp--custom--air--xxs);
-	border-top: 1px solid var(--wp--preset--color--concrete);
-	transition: padding 0.2s ease;
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	transition: padding var(--wp--custom--motion--normal) ease;
 }
 @media (hover: hover) {
 	.sn-now-item:hover {
@@ -107,7 +124,7 @@
 	}
 }
 .sn-now-item-text {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: var(--wp--custom--font-size--page-item);
 	line-height: 1.5;
 	color: var(--wp--preset--color--bone);

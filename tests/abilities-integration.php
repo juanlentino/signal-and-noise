@@ -111,6 +111,7 @@ if ( ! function_exists( 'is_wp_error' ) ) {
 
 // ─── Theme-side WP fixtures ─────────────────────────────────────────
 $GLOBALS['__test_global_settings'] = array(
+	'custom'     => json_decode( (string) file_get_contents( __DIR__ . '/../theme.json' ), true )['settings']['custom'],
 	'color'      => array(
 		'palette' => array(
 			array( 'slug' => 'void',    'color' => '#ffffff', 'name' => 'Void' ),
@@ -137,7 +138,11 @@ $GLOBALS['__test_global_settings'] = array(
 	),
 );
 if ( ! function_exists( 'wp_get_global_settings' ) ) {
-	function wp_get_global_settings() { return $GLOBALS['__test_global_settings']; }
+	function wp_get_global_settings( $path = array() ) {
+		$settings = $GLOBALS['__test_global_settings'];
+		foreach ( (array) $path as $key ) { $settings = $settings[ $key ] ?? array(); }
+		return $settings;
+	}
 }
 
 if ( ! class_exists( 'SN_Test_Theme' ) ) {
@@ -441,7 +446,7 @@ if ( ! function_exists( 'wp_get_ability' ) ) {
 // ─── Load the SUT ───────────────────────────────────────────────────
 // v12.0.0: the ability enumerates every palette the site can present via
 // inc/palettes.php. Loaded here with a real theme root so the fixture reads the
-// SHIPPED theme.json, styles/*.json and critical.css — the same files the
+// SHIPPED theme.json and styles/*.json, the same files the
 // runtime reads. Stubbing the palettes instead would make this suite agree with
 // a fixture rather than with the theme, which is the failure mode that let a
 // flat one-palette contract survive three shipped palettes.

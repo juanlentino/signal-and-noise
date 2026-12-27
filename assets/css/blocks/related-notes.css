@@ -27,15 +27,15 @@
 .sn-cited-by {
 	margin-top: var(--wp--custom--air--lg);
 	padding-top: clamp(1.5rem, 3vw, 2rem); /* not a step: clamp(1.5rem, 3vw, 2rem) is its own value; the nearest air step, air--sm, would move it 4px */
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-related-notes__label,
 .sn-cited-by__label {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	font-weight: 500;
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	font-weight: var(--wp--custom--font-weight--medium);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0 0 var(--wp--custom--air--xs);
 }
@@ -58,8 +58,8 @@
 	grid-template-columns: 1fr;
 	gap: 0.5rem;
 	padding: clamp(0.85rem, 1.6vw, 1.25rem) 0; /* not a step: clamp(0.85rem, 1.6vw, 1.25rem) is its own value; the nearest air step, air--xxs, would move it 2px */
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
-	transition: padding 0.2s ease;
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	transition: padding var(--wp--custom--motion--normal) ease;
 }
 .sn-related-notes .sn-notes-row:last-child,
 .sn-cited-by .sn-notes-row:last-child {
@@ -81,16 +81,16 @@
 }
 .sn-related-notes .sn-notes-row-spec,
 .sn-cited-by .sn-notes-row-spec {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.5rem;
 	align-items: baseline;
-	transition: color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease;
 }
 @container sn-notes-footer-list (min-width: 34rem) {
 	.sn-related-notes .sn-notes-row-spec,
@@ -102,7 +102,7 @@
 .sn-related-notes .sn-notes-row-date,
 .sn-cited-by .sn-notes-row-date {
 	color: var(--wp--preset--color--bone);
-	font-weight: 500;
+	font-weight: var(--wp--custom--font-weight--medium);
 }
 .sn-related-notes .sn-notes-row-rt,
 .sn-cited-by .sn-notes-row-rt {
@@ -120,11 +120,11 @@
 }
 .sn-related-notes .sn-notes-row-title,
 .sn-cited-by .sn-notes-row-title {
-	font-family: 'Bebas Neue', Impact, sans-serif;
-	font-weight: 400;
-	font-size: clamp(1.35rem, 2vw, 1.75rem); /* not a step: clamp(1.35rem, 2vw, 1.75rem) is its own value; the nearest type token, font-size--page-section-label, would move it 9px */
-	line-height: 1.05;
-	letter-spacing: -0.005em;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: var(--wp--custom--font-weight--heading);
+	font-size: var(--wp--custom--font-size--row-title-related);
+	line-height: var(--wp--custom--line-height--title);
+	letter-spacing: var(--wp--custom--letter-spacing--title);
 	margin: 0;
 }
 .sn-related-notes .sn-notes-row-title a,
@@ -134,15 +134,15 @@
 	background-image: linear-gradient(currentColor, currentColor);
 	background-position: 0 100%;
 	background-repeat: no-repeat;
-	background-size: 0 1px;
-	transition: background-size 0.3s ease, color 0.2s ease;
+	background-size: 0 var(--wp--custom--line--thin);
+	transition: background-size var(--wp--custom--motion--slow) ease, color var(--wp--custom--motion--normal) ease;
 	padding-bottom: 2px;
 }
 @media (hover: hover) {
 	.sn-related-notes .sn-notes-row-title a:hover,
 	.sn-cited-by .sn-notes-row-title a:hover {
 		color: var(--wp--preset--color--blood);
-		background-size: 100% 1px;
+		background-size: 100% var(--wp--custom--line--thin);
 	}
 }
 @media (prefers-reduced-motion: reduce) {

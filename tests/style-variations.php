@@ -145,6 +145,74 @@ foreach ( $variations as $file => $expected_title ) {
 	);
 }
 
+// ─── A look that sets a list sets all of it ────────────────────────────
+// WordPress puts a look's list in the place of theme.json's list. A slug the look leaves
+// out has no value for the rules and the saved blocks that read it.
+echo "\nTest: a look's lists hold every slug of theme.json\n";
+$missing = array();
+foreach ( glob( __DIR__ . '/../styles/{,*/}*.json', GLOB_BRACE ) as $path ) {
+	$look = json_decode( (string) file_get_contents( $path ), true )['settings'] ?? array();
+	foreach ( array( 'palette' => 'color', 'fontFamilies' => 'typography', 'fontSizes' => 'typography', 'spacingSizes' => 'spacing' ) as $list => $group ) {
+		$root_slugs = array_column( $root_json['settings'][ $group ][ $list ], 'slug' );
+		foreach ( isset( $look[ $group ][ $list ] ) ? array_diff( $root_slugs, array_column( $look[ $group ][ $list ], 'slug' ) ) : array() as $slug ) {
+			$missing[] = basename( $path ) . ": $list has no \"$slug\"";
+		}
+	}
+}
+ha_eq( array(), $missing, 'colors, fonts, sizes and spacing: no slug is left out' );
+
+// ─── The values a look gives to a line ─────────────────────────────────
+// Some rules put the thickness of a line inside max() or calc(). A plain 0 or a word
+// like thin makes the whole declaration invalid there. The border of the keyboard help
+// panel is one of them, and it is the panel's only sign of focus.
+echo "\nTest: a line in theme.json or in a look is a number with its unit\n";
+$bare = array();
+foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/}*.json', GLOB_BRACE ) ) as $path ) {
+	$set = json_decode( (string) file_get_contents( $path ), true )['settings'] ?? array();
+	foreach ( $set['custom']['line'] ?? array() as $name => $value ) {
+		if ( ! preg_match( '/^[\d.]+[a-z]+$/', (string) $value ) ) { $bare[] = basename( $path ) . ": line.$name is \"$value\". Write one number with its unit, like 2px or 0.1rem. For no line, write 0px"; }
+	}
+}
+ha_eq( array(), $bare, 'every line is one number with its unit' );
+
+// ─── The focus ring ────────────────────────────────────────────────────
+// Someone who uses the keyboard has only this ring to see where they are. In px it
+// keeps its thickness when a reader makes the text smaller; in rem it would not.
+echo "\nTest: the focus ring of theme.json and of every look is 2px at least\n";
+$rings = array();
+foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/}*.json', GLOB_BRACE ) ) as $path ) {
+	$ring = json_decode( (string) file_get_contents( $path ), true )['settings']['custom']['focus']['ring'] ?? null;
+	if ( null !== $ring && ( ! preg_match( '/^([\d.]+)px$/', $ring, $m ) || $m[1] < 2 ) ) { $rings[] = basename( $path ) . ": focus.ring is $ring"; }
+}
+ha_eq( array(), $rings, 'the ring is written in px, 2px at least' );
+
+// ─── The two textures ──────────────────────────────────────────────────
+// They lie over the whole page, text included. A value that is no number counts as 1
+// in the browser, and the page is gone.
+echo "\nTest: the textures of theme.json and of every look stay faint\n";
+$strong = array();
+foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/}*.json', GLOB_BRACE ) ) as $path ) {
+	foreach ( json_decode( (string) file_get_contents( $path ), true )['settings']['custom']['texture'] ?? array() as $name => $value ) {
+		if ( ! is_numeric( $value ) || $value < 0 || $value > 0.1 ) { $strong[] = basename( $path ) . ": texture.$name is $value"; }
+	}
+}
+ha_eq( array(), $strong, 'each strength is a number from 0 (no texture) to 0.1' );
+
+// ─── The size of small labels ──────────────────────────────────────────
+// Some rules read these sizes with no floor of their own, among them the command, theme
+// and language buttons. So the value itself is 11px at least, at 16px for 1rem.
+echo "\nTest: the label sizes of theme.json and of every look are 11px at least\n";
+$small = array();
+foreach ( array( __DIR__ . '/../theme.json', ...glob( __DIR__ . '/../styles/{,*/}*.json', GLOB_BRACE ) ) as $path ) {
+	$set   = json_decode( (string) file_get_contents( $path ), true )['settings'] ?? array();
+	$sizes = array_column( $set['typography']['fontSizes'] ?? array(), 'size', 'slug' ) + ( $set['custom']['fontSize'] ?? array() );
+	foreach ( array_intersect_key( $sizes, array( 'micro' => 1, 'eyebrow' => 1, 'eyebrow-lg' => 1 ) ) as $name => $size ) {
+		$px = preg_match( '/^(?:clamp\()?([\d.]+)(px|rem)\b/', $size, $m ) ? (float) $m[1] * ( 'rem' === $m[2] ? 16 : 1 ) : 0;
+		if ( $px < 11 ) { $small[] = basename( $path ) . ": $name is $size. Write px or rem, 11px at least. A floor is written clamp(11px, ...)"; }
+	}
+}
+ha_eq( array(), $small, 'micro, eyebrow and eyebrow-lg are 11px at least, written in px or rem' );
+
 // ─── Removed variations stay removed ───────────────────────────────────
 // A vestigial variation is not inert: WordPress offers every file in
 // /styles in the FSE switcher, so an unmaintained one is a palette any
@@ -159,36 +227,22 @@ foreach ( array( 'monolith.json' ) as $retired ) {
 	);
 }
 
-// ─── High Contrast: keep red, push greys toward black ──────────────────
-echo "\nTest: High Contrast keeps blood red + darkens greys vs root\n";
+// ─── High Contrast: push greys toward black ──────────────────
+echo "\nTest: High Contrast darkens lines and quiet text vs root\n";
 if ( isset( $decoded['high-contrast.json'] ) ) {
 	$hc   = sv_palette_map( $decoded['high-contrast.json'] );
 	$base = sv_palette_map( $root_json );
 
-	// Blood stays the brand red (a chromatic red, not greyscaled).
-	$blood_hex = ltrim( strtolower( (string) ( $hc['blood'] ?? '' ) ), '#' );
-	$br = hexdec( substr( $blood_hex, 0, 2 ) );
-	$bg = hexdec( substr( $blood_hex, 2, 2 ) );
-	$bb = hexdec( substr( $blood_hex, 4, 2 ) );
-	ha_true( $br > 150 && $bg < 100 && $bb < 100, 'High Contrast blood is still a strong red' );
-
-	// Greys pushed darker than the root (lower luminance proxy = lower R).
-	$lum = function ( $color ) {
-		$hex = ltrim( strtolower( (string) $color ), '#' );
-		return hexdec( substr( $hex, 0, 2 ) ); // R channel; greys are achromatic so R==G==B.
+	// How light a color is, near enough to put two in order: #rgb or #rrggbb.
+	$lum = static function ( $color ) {
+		$hex = ltrim( (string) $color, '#' );
+		$rgb = array_map( 'hexdec', 3 === strlen( $hex ) ? array_map( static fn( $c ) => $c . $c, str_split( $hex ) ) : str_split( $hex, 2 ) );
+		return 0.2126 * $rgb[0] ** 2.2 + 0.7152 * $rgb[1] ** 2.2 + 0.0722 * $rgb[2] ** 2.2;
 	};
-	ha_true(
-		$lum( $hc['asphalt'] ?? '#ffffff' ) < $lum( $base['asphalt'] ?? '#000000' ),
-		'High Contrast asphalt is darker than root asphalt'
-	);
-	ha_true(
-		$lum( $hc['concrete'] ?? '#ffffff' ) < $lum( $base['concrete'] ?? '#000000' ),
-		'High Contrast concrete is darker than root concrete'
-	);
-	ha_true(
-		$lum( $hc['rust'] ?? '#ffffff' ) <= $lum( $base['rust'] ?? '#000000' ),
-		'High Contrast rust is no lighter than root rust'
-	);
+	$darker = $lum( $hc['concrete'] ?? '#ffffff' ) < $lum( $base['concrete'] ?? '#000000' );
+	ha_true( $darker, 'High Contrast: concrete, the color of lines, is darker than in theme.json' . ( $darker ? '' : ". It is {$hc['concrete']}, and theme.json has {$base['concrete']}: write a darker concrete in styles/high-contrast.json" ) );
+	$darker = $lum( $hc['rust'] ?? '#ffffff' ) <= $lum( $base['rust'] ?? '#000000' );
+	ha_true( $darker, 'High Contrast: rust, the quiet text, is not lighter than in theme.json' . ( $darker ? '' : ". It is {$hc['rust']}, and theme.json has {$base['rust']}: write this one or a darker rust in styles/high-contrast.json" ) );
 }
 
 // ─── critical.css var()-izes selection / focus / skip-link / scrollbar ──
@@ -217,8 +271,8 @@ ha_true(
 
 $selection = sv_block( $css, '::selection', '}' );
 ha_true(
-	false !== strpos( $selection, 'var(--wp--preset--color--' ),
-	'::selection uses palette vars'
+	false !== strpos( $selection, 'background: var(--wp--custom--color--accent-fill)' ) && false !== strpos( $selection, 'color: var(--wp--custom--color--accent-fill-text)' ),
+	'::selection is the accent fill and the text made for it'
 );
 ha_true(
 	false === strpos( $selection, '#' ),

@@ -118,9 +118,13 @@ $main_bytes = "@media (min-width: 1280px){.wp-block-post-content .sn-sidenote{fl
 // in every declaration and differ only in winning on notes.
 $main_bytes = str_replace( '.wp-block-post-content .sn-sidenote{', '.wp-block-post-content .sn-sidenote.sn-sidenote{', $main_bytes );
 // And the second (2026-11-10): the retyped DM Mono stack names its theme.json
-// preset, which resolves to the same stack (tests/block-css-font-presets.php).
+// preset, which resolves to the same stack (tests/css-font-roles.php).
 $main_bytes = str_replace( "font-family: 'DM Mono', 'Courier New', monospace;", 'font-family: var(--wp--preset--font-family--body);', $main_bytes );
-ok( sn_css_minify( $raw ) === $main_bytes, 'the block sheet minifies to the exact bytes article.css put in the combined sheet before the move, plus only the doubled class and the font preset (identical declarations)' );
+// The line above a stacked note reads its name in theme.json.
+$main_bytes = str_replace( 'border-top: 1px solid', 'border-top: var(--wp--custom--line--thin) solid', $main_bytes );
+// Both sizes follow the number of theme.json for small text.
+$main_bytes = str_replace( array( 'font-size: max(0.75rem, 11px);', 'font-size: 0.85rem;' ), array( 'font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 11px);', 'font-size: max(calc(0.85rem * var(--wp--custom--font-size--small-text-scale)), 11px);' ), $main_bytes );
+ok( sn_css_minify( $raw ) === $main_bytes, 'the block sheet minifies to the exact bytes article.css put in the combined sheet before the move, plus only the doubled class, the font preset, the thin line and the number for small text (identical declarations)' );
 
 // The pattern inserts the block, never a bare paragraph: a paragraph carrying
 // the class would style on no page now that the sheet loads only where the

@@ -10,7 +10,6 @@
  */
 if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) { http_response_code( 404 ); exit; }
 define( 'ABSPATH', __DIR__ );
-define( 'SN_THEME_BRAND_VOICE_SYSTEM', 'voice' );
 error_reporting( E_ALL );
 set_error_handler( static function ( $no, $msg ) { throw new ErrorException( $msg ); } );
 
@@ -25,6 +24,7 @@ function wp_get_theme() { return new class() { public function get( $k ) { retur
 function wp_get_global_settings() {
 	return array( 'color' => array( 'palette' => array( 'default' => array( array( 'slug' => 'vivid-red', 'color' => '#cf2e2e', 'name' => 'Vivid red' ) ) ) ) );
 }
+function sn_theme_brand_voice_system() { return 'voice'; }
 function sn_theme_ai_helper_available() { return true; }
 function snt_ai_generate_with_constraints() { $GLOBALS['asked'] = true; return new WP_Error( 'asked' ); }
 

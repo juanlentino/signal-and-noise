@@ -7,19 +7,19 @@
    Dark mode is a TOKEN LAYER. It redefines the same
    `--wp--preset--color--*` custom properties every component already
    consumes, so no component needs a dark rule of its own and nothing
-   can be half-converted.
+   can be half-converted. The seven dark colors are set in theme.json,
+   settings.custom.color.dark, one for each palette slug; a look file under
+   styles/ can set its own.
 
    WHY IT LIVES HERE. This file is inlined into <head> by
    inc/assets-frontend.php. A palette in any deferred sheet repaints
    after first paint, which is a white flash on every navigation for
    every dark-mode reader.
 
-   WHY IT CANNOT SHIP INERT. The live site's palette comes from the
-   `wp_global_styles` post (the activated High Contrast copy), which
-   beats theme.json — v11.7.1 shipped a token change that never reached
-   the site for exactly this reason. This layer does not compete with
-   that copy on its own ground; it overrides whatever the database
-   resolved to, so there is no second place to keep in sync.
+   WHY IT REACHES THE LIVE SITE. An activated look is a copy in the
+   `wp_global_styles` post. Its list of light colors replaces the one of
+   theme.json. It holds no `custom` value of its own unless the look sets
+   one, so the dark colors of theme.json are the ones a page gets.
 
    WHY IT NEEDS NO PARTICULAR POSITION. WordPress emits its palette on a
    bare `:root` (0,1,0). `:root[data-theme="dark"]` and
@@ -30,7 +30,8 @@
    THE TWO BLOCKS MUST STAY IDENTICAL. One is the explicit choice, one
    is the OS default. Plain CSS gives no way to share them, so
    tests/dark-mode.php asserts they are the same declaration set. Add a
-   token to one, and the suite fails until it is in both.
+   token to one, and the suite fails until it is in both. The same holds
+   for the two dark blocks inside @supports.
    ============================================ */
 
 :root {
@@ -49,15 +50,18 @@
 	   modal and the skip link all did exactly that.
 
 	   An overlay's job is to sit ABOVE the page, not to be the opposite
-	   of it. So in dark these become a raised dark surface, not white. */
-	--sn-panel: #000000;
-	--sn-panel-ink: #ffffff;
-	/* Secondary text ON a panel. Was `asphalt`, which is near-white on a black
-	   panel and #171717 on a #161616 one — invisible in dark. Panel ink has to
-	   come from the panel's own scale, never from the page palette. */
-	--sn-panel-ink-dim: #e0e0e0;
-	--sn-panel-edge: #ffffff;
-	--sn-panel-shadow: #ffffff;
+	   of it. So in dark these become a raised dark surface, not white.
+
+	   On the light side they have names in theme.json, color.panel and those
+	   beside it. On the dark side each one is worked out from the ground (void)
+	   and the text color (bone), so a look that changes the two changes these
+	   as well. The mixes stand in the @supports block below. The values here are colors of
+	   the look, for a browser that does not know color-mix(). */
+	--sn-panel: var(--wp--custom--color--panel);
+	--sn-panel-ink: var(--wp--custom--color--panel-text);
+	--sn-panel-ink-dim: var(--wp--custom--color--panel-quiet-plain);
+	--sn-panel-edge: var(--wp--custom--color--panel-edge);
+	--sn-panel-shadow: var(--wp--preset--color--void);
 
 	/* Backdrop behind third-party embeds whose own chrome is always dark
 	   (Spotify). DELIBERATELY IDENTICAL IN BOTH SCHEMES — it is matching
@@ -67,11 +71,11 @@
 	   the theme squares off on purpose. */
 	--sn-embed-backdrop: #000000;
 
-	/* The scanline is drawn as a BLACK striping gradient. Black stripes on a
+	/* The scanline is a striping gradient in the text color. Black stripes on a
 	   black page are nothing at all, so dark mode would have quietly dropped
 	   the second of the theme's two textures — the same way the grain would
 	   have gone had its blend mode not flipped. */
-	--sn-scanline: rgba(0, 0, 0, 0.04);
+	--sn-scanline: transparent;
 
 	/* Page chrome: the fixed header's footprint (--sn-chrome-top, the body
 	   offset: header plus a gap) and the fixed utility bar's (--sn-chrome-
@@ -81,8 +85,11 @@
 	   four files, which is how 13.7.0's hero fix reached the vh line and not
 	   the dvh one. tests/critical-deferred-parity.php Group 2 pins that every
 	   consumer reads the variable. */
-	--sn-chrome-top: 118px;
-	--sn-chrome-bottom: 90px;
+	/* The room is settings.custom.room in theme.json: one name for each bar and
+	   width. On a wide screen today's value follows the spacing step that pads
+	   the bar (parts/header.html, parts/footer.html). */
+	--sn-chrome-top: var(--wp--custom--room--header-desktop);
+	--sn-chrome-bottom: var(--wp--custom--room--footer-desktop);
 
 	/* The page gutter: where the header's mark starts, and so where every
 	   left-aligned text page starts under it (owner, 2026-09-22: the text
@@ -103,20 +110,20 @@
 @media screen {
 	:root[data-theme="dark"] {
 		color-scheme: dark;
-		--sn-scanline: rgba(255, 255, 255, 0.05);
-		--sn-panel: #161616;
-		--sn-panel-ink: #ffffff;
-		--sn-panel-ink-dim: #a3a3a3;
-		--sn-panel-edge: #3a3a3a;
+		--sn-scanline: transparent;
+		--sn-panel: var(--wp--preset--color--void);
+		--sn-panel-ink: var(--wp--preset--color--bone);
+		--sn-panel-ink-dim: var(--wp--preset--color--rust);
+		--sn-panel-edge: var(--wp--preset--color--rust);
 		--sn-panel-shadow: #000000;
-		--wp--preset--color--void: #0a0a0a;
-		--wp--preset--color--asphalt: #171717;
-		--wp--preset--color--concrete: #383838;
-		--sn-pulse: #565656;
-		--wp--preset--color--rust: #9e9e9e;
-		--wp--preset--color--bone: #ffffff;
-		--wp--preset--color--blood: #ff4c47;
-		--wp--preset--color--signal: #ff6b66;
+		--wp--preset--color--void: var(--wp--custom--color--dark--void);
+		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
+		--wp--preset--color--concrete: var(--wp--custom--color--dark--concrete);
+		--sn-pulse: var(--wp--preset--color--rust);
+		--wp--preset--color--rust: var(--wp--custom--color--dark--rust);
+		--wp--preset--color--bone: var(--wp--custom--color--dark--bone);
+		--wp--preset--color--blood: var(--wp--custom--color--dark--blood);
+		--wp--preset--color--signal: var(--wp--custom--color--dark--signal);
 		--sn-grain-blend: screen;
 	}
 }
@@ -124,22 +131,52 @@
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme="light"]) {
 		color-scheme: dark;
-		--sn-scanline: rgba(255, 255, 255, 0.05);
-		--sn-panel: #161616;
-		--sn-panel-ink: #ffffff;
-		--sn-panel-ink-dim: #a3a3a3;
-		--sn-panel-edge: #3a3a3a;
+		--sn-scanline: transparent;
+		--sn-panel: var(--wp--preset--color--void);
+		--sn-panel-ink: var(--wp--preset--color--bone);
+		--sn-panel-ink-dim: var(--wp--preset--color--rust);
+		--sn-panel-edge: var(--wp--preset--color--rust);
 		--sn-panel-shadow: #000000;
-		--wp--preset--color--void: #0a0a0a;
-		--wp--preset--color--asphalt: #171717;
-		--wp--preset--color--concrete: #383838;
-		--sn-pulse: #565656;
-		--wp--preset--color--rust: #9e9e9e;
-		--wp--preset--color--bone: #ffffff;
-		--wp--preset--color--blood: #ff4c47;
-		--wp--preset--color--signal: #ff6b66;
+		--wp--preset--color--void: var(--wp--custom--color--dark--void);
+		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
+		--wp--preset--color--concrete: var(--wp--custom--color--dark--concrete);
+		--sn-pulse: var(--wp--preset--color--rust);
+		--wp--preset--color--rust: var(--wp--custom--color--dark--rust);
+		--wp--preset--color--bone: var(--wp--custom--color--dark--bone);
+		--wp--preset--color--blood: var(--wp--custom--color--dark--blood);
+		--wp--preset--color--signal: var(--wp--custom--color--dark--signal);
 		--sn-grain-blend: screen;
 		}
+}
+
+/* The mixed colors. A custom property keeps a value that the browser does not
+   know, and what reads it is then left without a color. So the plain values
+   above come first, and a mix replaces them only where it works.
+   The quiet text on a panel is a share of the panel's own ink. The share is set
+   in theme.json: a look with weaker text can raise it, up to 100%. */
+@supports (color: color-mix(in srgb, red, blue)) {
+	:root {
+		--sn-panel-ink-dim: color-mix(in srgb, var(--wp--custom--color--panel-text) var(--wp--custom--color--panel-quiet-share), var(--wp--custom--color--panel));
+		--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 4%, transparent);
+	}
+	@media screen {
+		:root[data-theme="dark"] {
+			--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 5%, transparent);
+			--sn-panel: color-mix(in srgb, var(--wp--preset--color--bone) 4.9%, var(--wp--preset--color--void));
+			--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--bone) var(--wp--custom--color--panel-quiet-share-dark), var(--wp--preset--color--void));
+			--sn-panel-edge: color-mix(in srgb, var(--wp--preset--color--bone) 19.6%, var(--wp--preset--color--void));
+			--sn-pulse: color-mix(in srgb, var(--wp--preset--color--bone) 31%, var(--wp--preset--color--void));
+		}
+	}
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme="light"]) {
+			--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 5%, transparent);
+			--sn-panel: color-mix(in srgb, var(--wp--preset--color--bone) 4.9%, var(--wp--preset--color--void));
+			--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--bone) var(--wp--custom--color--panel-quiet-share-dark), var(--wp--preset--color--void));
+			--sn-panel-edge: color-mix(in srgb, var(--wp--preset--color--bone) 19.6%, var(--wp--preset--color--void));
+			--sn-pulse: color-mix(in srgb, var(--wp--preset--color--bone) 31%, var(--wp--preset--color--void));
+		}
+	}
 }
 
 /* ============================================
@@ -177,8 +214,8 @@ body {
 }
 
 ::selection {
-	background: var(--wp--preset--color--blood);
-	color: var(--wp--preset--color--void);
+	background: var(--wp--custom--color--accent-fill);
+	color: var(--wp--custom--color--accent-fill-text);
 }
 
 /* --- Film Grain Overlay --- */
@@ -188,7 +225,7 @@ body::before {
 	inset: 0;
 	z-index: 9999;
 	pointer-events: none;
-	opacity: 0.035;
+	opacity: var(--wp--custom--texture--grain);
 	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
 	background-repeat: repeat;
 	background-size: 200px 200px;
@@ -198,7 +235,7 @@ body::before {
 /* Noise floor (2026.10): the grain is at full strength at the top of the page
    and settles to half over the first screen of reading, so the signal gets
    cleaner the further in you are. filter: opacity() multiplies whatever opacity
-   a breakpoint sets (0.035 here, 0.015 on phones) instead of overwriting it.
+   a breakpoint sets (theme.json custom.texture) instead of overwriting it.
    Scroll timelines only, and only for readers who have not asked for less
    motion; everyone else keeps the static grain. */
 @supports (animation-timeline: scroll()) {
@@ -231,7 +268,7 @@ body::after {
 	inset: 0;
 	z-index: 9998;
 	pointer-events: none;
-	opacity: 0.01;
+	opacity: var(--wp--custom--texture--scanlines);
 	background: repeating-linear-gradient(
 		0deg,
 		transparent,
@@ -277,15 +314,16 @@ p.has-rust-color a:not(.wp-element-button),
 	margin: 0;
 	clip-path: none;
 	background: var(--sn-panel);
+	border-radius: var(--wp--custom--radius--control);
 	color: var(--sn-panel-ink);
 	padding: 0.75rem 1.5rem;
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 0.85rem;
+	font-size: var(--wp--preset--font-size--eyebrow-lg);
 	line-height: normal;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--heading);
 	text-decoration: none;
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 2px;
 }
 
@@ -373,16 +411,16 @@ p.has-rust-color a:not(.wp-element-button),
 	   every offset keyed to it (--sn-chrome-top) are unchanged. The text is
 	   sized on its own and centred in the box. */
 	height: 64px;
-	font-family: var(--wp--preset--font-family--heading);
-	font-size: clamp(2rem, 10vw, 2.875rem); /* not a step: the wordmark's own size, 32px at 320 to 46px from 460 up; no air or page token is near it, pageHeadline is 48-112px */
-	line-height: 1;
+	font-family: var(--wp--custom--font-family--brand);
+	font-size: var(--wp--custom--font-size--brand); /* 32px at 320 to 46px from 460 up */
+	line-height: var(--wp--custom--line-height--flat);
 	/* 0.04em, not the lockup's `wide` 0.15em: at wide the name cannot hold one
 	   header row on a phone at any readable size (docs/BRAND.md). */
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
+	letter-spacing: var(--wp--custom--letter-spacing--brand);
+	text-transform: var(--wp--custom--text-case--brand);
 	white-space: nowrap;
 	color: var(--wp--preset--color--bone);
-	transition: opacity 0.3s ease;
+	transition: opacity var(--wp--custom--motion--slow) ease;
 }
 
 @media (hover: hover) {
@@ -439,7 +477,7 @@ body {
 	   global link color (blood/red). This 0,1,1 rule beats that 0,0,1 global
 	   and is identical to core when core is present. */
 	color: inherit;
-	transition: color 0.3s ease;
+	transition: color var(--wp--custom--motion--slow) ease;
 }
 
 /* Desktop nav: right-align items (replaces block-level justifyContent:right) */
@@ -453,9 +491,9 @@ body {
 	bottom: -4px;
 	left: 0;
 	width: 0;
-	height: 2px;
+	height: var(--wp--custom--line--medium);
 	background-color: var(--wp--preset--color--blood);
-	transition: width 0.3s ease;
+	transition: width var(--wp--custom--motion--slow) ease;
 }
 
 @media (hover: hover) {
@@ -569,9 +607,8 @@ body.page main .entry-content > .is-layout-constrained > :where(:not(.alignleft)
    (54px desktop, 64px tablet, 48px phone), so on no viewport can it reach the
    buttons, and it is absolute, so the hero's flex column never moves. Left and
    right match the hero column. Light mode draws it in concrete. Dark mode's
-   concrete (#383838) is only 1.69:1 on void, so --sn-pulse lifts it to
-   #565656 (2.70:1), the same weight light mode has (#9e9e9e on white,
-   2.68:1). It writes itself in once, left to right, in sixteen steps, for
+   concrete is fainter on its ground, so --sn-pulse lifts it to the weight
+   light mode has. It writes itself in once, left to right, in sixteen steps, for
    readers who have not asked for less motion; forced colors drop it. */
 .sn-hero::after {
 	position: absolute;
@@ -676,9 +713,9 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	align-items: baseline;
 	gap: 0.2rem 0.9rem;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.75rem;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	font-size: var(--wp--preset--font-size--eyebrow);
+	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	text-decoration: none;
 }
@@ -687,8 +724,10 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 }
 .sn-home-latest__t {
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.15rem;
-	letter-spacing: 0.02em;
+	font-weight: var(--wp--custom--font-weight--heading);
+	font-size: var(--wp--custom--font-size--row-title-home);
+	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
+	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--wp--preset--color--bone);
 }
 @media (hover: hover) {
@@ -705,7 +744,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 @media (max-height: 700px) and (max-width: 781px) {
 	body:has(.sn-hero) { --sn-latest-h: 4.5rem; }
 	body:has(.sn-hero) .sn-hero { padding-top: var(--wp--preset--spacing--20) !important; }
-	body:has(.sn-hero) .sn-hero-accent { margin-top: 1rem !important; }
+	body:has(.sn-hero) .sn-hero-accent { margin-top: var(--wp--preset--spacing--40) !important; }
 	body:has(.sn-hero) .sn-hero-cta.wp-block-buttons { flex-direction: row !important; width: auto; }
 	body:has(.sn-hero) .sn-hero-cta .wp-block-button { width: auto !important; flex: 1 1 0; }
 }
@@ -731,7 +770,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 		animation-delay: 0.1s !important;
 	}
 	body::before {
-		opacity: 0.015;
+		opacity: var(--wp--custom--texture--grain-phone);
 	}
 	body::after {
 		display: none;
@@ -740,7 +779,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 		height: 48px;
 	}
 	:root {
-		--sn-chrome-top: 80px;
+		--sn-chrome-top: var(--wp--custom--room--header-tablet);
 		--sn-gutter: 1.25rem;
 	}
 	/* The second selector is not decoration: a bare `.sn-header` (0,1,0)
@@ -752,23 +791,23 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 		padding-right: var(--sn-gutter) !important;
 		/* The part pads 16px top and bottom for desktop air (13.7.1); tablets
 		   keep the tighter 0.44rem they had, so the header stays 70px under
-		   the 80px body offset. Pinned by tests/brand-mark.php Group 7. */
+		   the 80px body offset. Pinned by tests/brand-mark.php Group 5. */
 		padding-top: 0.44rem !important;
 		padding-bottom: 0.44rem !important;
 	}
 	.sn-hero {
 		padding-top: 4rem !important;
 		padding-bottom: 4rem !important;
-		padding-left: 1.5rem !important;
-		padding-right: 1.5rem !important;
+		padding-left: var(--wp--preset--spacing--50) !important;
+		padding-right: var(--wp--preset--spacing--50) !important;
 	}
 	.sn-hero::after {
-		left: 1.5rem;
-		right: 1.5rem;
+		left: var(--wp--preset--spacing--50);
+		right: var(--wp--preset--spacing--50);
 		height: 2.5rem;
 	}
 	/* The pulse's geometry for the playhead and the latest line. */
-	body:has(.sn-hero) { --sn-pulse-x: 1.5rem; --sn-pulse-h: 2.5rem; --sn-latest-h: 4.5rem; }
+	body:has(.sn-hero) { --sn-pulse-x: var(--wp--preset--spacing--50); --sn-pulse-h: 2.5rem; --sn-latest-h: 4.5rem; }
 	.sn-home-latest { justify-content: flex-start; }
 	.sn-hero-cta.wp-block-buttons {
 		flex-direction: row !important;
@@ -828,8 +867,8 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 		white-space: nowrap;
 	}
 	:root {
-		--sn-chrome-top: 78px;
-		--sn-chrome-bottom: 70px;
+		--sn-chrome-top: var(--wp--custom--room--header-phone);
+		--sn-chrome-bottom: var(--wp--custom--room--footer-phone);
 		--sn-gutter: 1rem;
 	}
 	.sn-hero {
@@ -885,7 +924,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	}
 	.sn-lang-switch--menu {
 		display: inline-flex;
-		margin: 0 0 1.5rem;
+		margin: 0 0 var(--wp--preset--spacing--50);
 	}
 }
 
@@ -937,7 +976,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	content: "" !important;
 	display: block !important;
 	width: 40px !important;
-	height: 3px !important;
+	height: var(--wp--custom--line--thick) !important;
 	background: var(--wp--preset--color--blood) !important;
 	margin-bottom: 2rem !important;
 }
@@ -956,17 +995,17 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	border-bottom: none !important;
 }
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a {
-	font-size: 2.4rem !important;
+	font-size: var(--wp--custom--font-size--menu-item) !important;
 	font-family: var(--wp--preset--font-family--heading) !important;
-	letter-spacing: 0.04em !important;
-	text-transform: uppercase !important;
+	letter-spacing: calc(0.04em * var(--wp--custom--letter-spacing--small-text-scale)) !important;
+	text-transform: var(--wp--custom--text-case--heading) !important;
 	padding: 0.6rem 0 !important;
 	color: var(--wp--preset--color--bone) !important;
 	text-decoration: none !important;
 	display: block !important;
 	line-height: var(--wp--custom--line-height--tight) !important;
 	text-align: center !important;
-	transition: color 0.2s ease !important;
+	transition: color var(--wp--custom--motion--normal) ease !important;
 }
 /* An !important transition outranks the reduced-motion rule near the top of
    this file (same importance, higher specificity), so it carries its own

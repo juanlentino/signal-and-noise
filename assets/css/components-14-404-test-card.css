@@ -28,7 +28,8 @@
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	border: 1px solid var(--wp--preset--color--concrete);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--panel);
 	background:
 		linear-gradient(
 			90deg,
@@ -61,13 +62,13 @@
 }
 
 .sn-404-suggestions {
-	max-width: 760px;
+	max-width: var(--wp--style--global--content-size);
 	margin: 0 0 var(--wp--preset--spacing--30);
 }
 .sn-404-suggestions__label {
 	margin: 0 0 0.5rem;
 	font-family: var(--wp--preset--font-family--heading), sans-serif;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--heading);
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
 	font-size: var(--wp--preset--font-size--small);
 	color: var(--wp--preset--color--rust);
@@ -85,12 +86,12 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: baseline;
-	gap: 0.3rem 1rem;
+	gap: var(--wp--preset--spacing--10) var(--wp--preset--spacing--40);
 	padding: 0.55rem 0;
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-404-suggestions .sn-notes-row:last-child {
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 .sn-404-suggestions .sn-notes-row-spec {
 	flex: 0 0 auto;
@@ -98,9 +99,9 @@
 	gap: 0.6rem;
 	align-items: baseline;
 	font-family: var(--wp--preset--font-family--body), monospace;
-	font-size: max(0.68rem, 11px);
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	font-size: max(calc(0.68rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }
 .sn-404-suggestions .sn-notes-row-date {
@@ -113,10 +114,10 @@
 .sn-404-suggestions .sn-notes-row-title {
 	margin: 0;
 	font-family: var(--wp--preset--font-family--heading), sans-serif;
-	font-weight: 400;
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: 1.2rem;
 	line-height: var(--wp--custom--line-height--tight);
-	letter-spacing: 0.01em;
+	letter-spacing: calc(0.01em * var(--wp--custom--letter-spacing--small-text-scale));
 }
 .sn-404-suggestions .sn-notes-row-title a {
 	color: var(--wp--preset--color--bone);

@@ -10,9 +10,9 @@
    No component or layout rules here — those live in layout.css and
    the component layer (components-*.css).
 
-   Fonts: Bebas Neue + DM Mono are declared in inc/assets-frontend.php
-   (inline critical) and theme.json (fontFace). Do NOT add @font-face
-   here — this file is enqueued with relative URLs that break if inlined.
+   Fonts: theme.json declares them (fontFamilies, fontFace). Do NOT add
+   @font-face here: this file is enqueued with relative URLs that break
+   if inlined.
    ============================================ */
 
 /* ============================================
@@ -25,6 +25,10 @@ html {
 	   breathing room. --sn-chrome-top carries the per-breakpoint value, so
 	   this one line replaces the three it used to take. */
 	scroll-padding-top: calc(var(--sn-chrome-top) + 16px);
+	/* The same at the end of the screen: what the Tab key reaches scrolls to a
+	   place above the fixed footer, with its focus ring. On a phone the footer
+	   is not fixed and responsive.css sets 0. */
+	scroll-padding-bottom: calc(var(--sn-chrome-bottom) + 16px);
 }
 
 /* SIGNAL ACQUIRED (2026.10). Arriving by a link that points INTO a page:
@@ -42,8 +46,8 @@ html {
    script marks the heading with data-sn-arrived and every rule here lists the
    mark beside :target: the same bar, the same fade, the same reduce. */
 ::target-text {
-	background-color: var(--wp--preset--color--blood);
-	color: var(--wp--preset--color--void);
+	background-color: var(--wp--custom--color--accent-fill);
+	color: var(--wp--custom--color--accent-fill-text);
 }
 
 :is(h2, h3, h4)[id][data-sn-arrived],
@@ -56,8 +60,8 @@ html {
 	content: "";
 	position: absolute;
 	inset-block: 0;
-	inset-inline-start: calc(-1 * (2px + 0.6em));
-	width: 2px;
+	inset-inline-start: calc(-1 * (var(--wp--custom--line--medium) + 0.6em));
+	width: var(--wp--custom--line--medium);
 	background-color: var(--wp--preset--color--blood);
 }
 
@@ -66,7 +70,7 @@ html {
 @media (max-width: 781px) {
 	:is(h2, h3, h4)[id][data-sn-arrived]::before,
 	:is(h2, h3, h4)[id]:target::before {
-		inset-inline-start: max(calc(-1 * (2px + 0.6em)), -14px);
+		inset-inline-start: max(calc(-1 * (var(--wp--custom--line--medium) + 0.6em)), -14px);
 	}
 }
 
@@ -122,7 +126,7 @@ input[type="button"]:focus-visible,
 input[type="checkbox"]:focus-visible,
 input[type="radio"]:focus-visible,
 summary:focus-visible {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 3px;
 }
 
@@ -194,7 +198,7 @@ summary:focus-visible {
 
 ::-webkit-scrollbar-thumb {
 	background: var(--wp--preset--color--concrete);
-	border-radius: 0;
+	border-radius: var(--wp--custom--radius--control);
 }
 
 @media (hover: hover) {
@@ -247,7 +251,7 @@ summary:focus-visible {
 	[role="link"]:focus-visible,
 	.wp-block-button__link:focus-visible,
 	summary:focus-visible {
-		outline-width: 3px;
+		outline-width: max(var(--wp--custom--focus--ring), 3px);
 	}
 }
 

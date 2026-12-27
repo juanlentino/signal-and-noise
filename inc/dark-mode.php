@@ -2,8 +2,9 @@
 /**
  * Signal & Noise — dark mode plumbing.
  *
- * The palette itself is CSS (assets/css/critical.css). This module owns only
- * the three things CSS cannot do:
+ * The dark colors are in theme.json (settings.custom.color.dark) and
+ * assets/css/critical.css puts them on the page. This module owns only the
+ * three things CSS cannot do:
  *
  *   1. Set `data-theme` on <html> BEFORE first paint, so a reader who chose a
  *      theme does not watch the other one repaint away.
@@ -97,11 +98,10 @@ function sn_brand_icon_link( $rel, $path, $extra ) {
 /**
  * Browser-chrome colour and icons.
  *
- * `theme-color` cannot read a CSS variable, so the two literals here are the
- * only place the palette is duplicated outside critical.css. They are the
- * grounds, not the accent: the previous single `#e00404` painted the mobile
- * browser bar brand-red regardless of the page under it, which read as a
- * notification rather than as chrome.
+ * `theme-color` cannot read a CSS variable, so each tag gets the ground (void)
+ * that the site serves on its side: the light one with the saved copy of a look
+ * counted in, the dark one from settings.custom.color.dark.
+ * assets/js/dark-mode-toggle.js reads the two tags.
  *
  * The icons are core's Site Icon (Settings > General), which wp_site_icon()
  * prints at wp_head priority 99: the PNG sizes and the apple-touch-icon. The
@@ -114,8 +114,15 @@ function sn_brand_icon_link( $rel, $path, $extra ) {
 add_action(
 	'wp_head',
 	function () {
-		echo '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">' . "\n";
-		echo '<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">' . "\n";
+		foreach ( array(
+			'light' => sn_theme_served_palette(),
+			'dark'  => sn_theme_dark_palette(),
+		) as $side => $colors ) {
+			if ( empty( $colors['void'] ) ) {
+				continue; // No ground, no tag: an empty one tells the browser nothing.
+			}
+			printf( '<meta name="theme-color" content="%1$s" media="(prefers-color-scheme: %2$s)">' . "\n", esc_attr( $colors['void'] ), esc_attr( $side ) );
+		}
 
 		if ( function_exists( 'has_site_icon' ) && has_site_icon() ) {
 			return; // Core prints the set; the SVG joins it below.

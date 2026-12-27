@@ -162,6 +162,7 @@ foreach ( array( 'print_emoji_detection_script', 'wp_enqueue_emoji_styles' ) as 
 
 // Core's inline-style API, recorded: src-less handle, inline CSS, printed by handle.
 $GLOBALS['__styles'] = array();
+function wp_parse_url( $url, $part = -1 ) { return parse_url( $url, $part ); }
 function wp_register_style( $h, $src, $deps = array(), $ver = false ) { $GLOBALS['__styles'][ $h ] = array( 'src' => $src, 'css' => array() ); return true; }
 function wp_add_inline_style( $h, $css ) { $GLOBALS['__styles'][ $h ]['css'][] = $css; return true; }
 function wp_print_styles( $h = '' ) { $GLOBALS['__printed'][] = $h; echo '<style id="' . $h . '-inline-css">' . "\n" . implode( "\n", $GLOBALS['__styles'][ $h ]['css'] ?? array() ) . "\n</style>\n"; return array( $h ); }
@@ -172,21 +173,50 @@ require __DIR__ . '/../inc/assets-frontend.php';
 
 require_once __DIR__ . '/lib/wp-inline-script.php';
 snt_require_wp_inline_script();
+$GLOBALS['__fonts'] = array( 'theme' => json_decode( (string) file_get_contents( __DIR__ . '/../theme.json' ), true )['settings']['typography']['fontFamilies'] );
+$GLOBALS['__dark']  = array( 'void' => '#0B0C0D' );
+/** What the site serves: two grounds that stand in no file, and the fonts of theme.json. */
+function wp_get_global_settings( $path ) {
+	return array(
+		'color/palette'     => array( 'theme' => array( array( 'slug' => 'void', 'color' => '#ffffff' ) ), 'custom' => array( array( 'slug' => 'void', 'color' => '#FAFBFC' ) ) ),
+		'custom/color/dark' => $GLOBALS['__dark'],
+		'typography/fontFamilies' => $GLOBALS['__fonts'],
+	)[ implode( '/', $path ) ];
+}
+require __DIR__ . '/../inc/abilities-diagnostics-design-tokens-helpers.php';
+require __DIR__ . '/../inc/palettes.php';
 require __DIR__ . '/../inc/dark-mode.php';
 
 // 2026-11-10: one @font-face source. Core prints theme.json's fontFace through
 // wp_print_font_faces(); the theme prints no hand-copied second face, and its
-// two preloads are the exact URLs core resolves the file:./ srcs to.
+// preloads are the exact URLs core resolves the file:./ srcs to.
 $sn_heads = '';
 foreach ( array( 1, 2, 3, 5, 10, 50, 51, 99 ) as $sn_p ) { $sn_heads .= render_wp_head_at( $sn_p ); }
 ok( false === stripos( $sn_heads, '@font-face' ) && false === strpos( $sn_heads, 'sn-critical-fonts' ), 'the theme prints no @font-face of its own: theme.json is the one source' );
 $sn_tj = json_decode( (string) file_get_contents( __DIR__ . '/../theme.json' ), true );
+$sn_url  = static fn( $src ) => str_starts_with( $src, 'file:./' ) ? get_theme_file_uri( substr( $src, 7 ) ) : $src;
 $sn_srcs = array();
 foreach ( $sn_tj['settings']['typography']['fontFamilies'] as $sn_fam ) {
-	foreach ( $sn_fam['fontFace'] ?? array() as $sn_face ) { foreach ( (array) $sn_face['src'] as $sn_src ) { $sn_srcs[] = get_theme_file_uri( str_replace( 'file:./', '', $sn_src ) ); } }
+	foreach ( $sn_fam['fontFace'] ?? array() as $sn_face ) { foreach ( (array) $sn_face['src'] as $sn_src ) { $sn_srcs[] = $sn_url( $sn_src ); } }
 }
 preg_match_all( '/<link rel="preload" href="([^"]+)" as="font"/', $sn_heads, $sn_pre );
-ok( 2 === count( $sn_pre[1] ) && array() === array_diff( $sn_pre[1], $sn_srcs ), 'both font preloads match a URL core prints for a theme.json face' );
+/** The font preloads for a list of font families. */
+function sn_font_preloads( array $families ) {
+	$GLOBALS['__fonts'] = array( 'theme' => $families );
+	return implode( "\n", preg_grep( '/rel="preload"/', explode( "\n", render_wp_head_at( 1 ) ) ) );
+}
+$sn_tag  = static fn( $url, $type = 'woff2' ) => '<link rel="preload" href="' . $url . '" as="font" type="font/' . $type . '" crossorigin>';
+$sn_face = static fn( $slug, ...$src ) => array( 'slug' => $slug, 'fontFace' => array_map( static fn( $s ) => array( 'src' => $s ), $src ) );
+$sn_both = $GLOBALS['__fonts']['theme'];
+$sn_first = array();
+foreach ( array( 'heading', 'body' ) as $sn_role ) { $sn_src = (array) ( array_column( $sn_both, null, 'slug' )[ $sn_role ]['fontFace'][0]['src'] ?? '' ); $sn_first[] = (string) current( preg_grep( '/\.woff2$/', $sn_src ) ?: $sn_src ); }
+$sn_want = array_map( static fn( $src ) => $sn_tag( $sn_url( $src ), pathinfo( $src, PATHINFO_EXTENSION ) ), array_unique( array_filter( $sn_first ) ) );
+ok( implode( "\n", $sn_want ) === sn_font_preloads( $sn_both ), 'one file of the first face of the heading font and of the body font in theme.json is loaded early, in this order (' . count( $sn_want ) . ')' );
+ok( count( $sn_want ) === count( $sn_pre[1] ) && array() === array_diff( $sn_pre[1], $sn_srcs ), 'the whole head has these font preloads and no other, each at a URL core prints for a theme.json face' );
+ok( $sn_tag( get_theme_file_uri( 'a/head.woff2' ) ) . "\n" . $sn_tag( 'https://example.org/text.woff', 'woff' ) === sn_font_preloads( array( $sn_face( 'body', 'https://example.org/text.woff', 'file:./b.woff2' ), $sn_face( 'other', 'file:./c.woff2' ), $sn_face( 'heading', array( 'file:./a/head.woff', 'file:./a/head.woff2' ) ) ) ), 'other fonts bring their own files: by role, in any order, with a full address, and the .woff2 file of a list' );
+ok( $sn_tag( get_theme_file_uri( 'one.woff2' ) ) === sn_font_preloads( array( $sn_face( 'heading', 'file:./one.woff2' ), $sn_face( 'body', 'file:./one.woff2' ) ) ) && '' === sn_font_preloads( array( array( 'slug' => 'heading', 'fontFamily' => 'serif' ) ) ), 'one file for both roles is loaded once, and a font without a file not at all' );
+ok( str_ends_with( sn_font_preloads( array( $sn_face( 'heading', 'https://example.org/a.woff2?x="><script>' ) ) ), ' as="font" type="font/woff2" crossorigin>' ), 'the type of a font comes from the path of its address, without the query' );
+$GLOBALS['__fonts'] = array( 'theme' => $sn_both );
 
 // 2026-11-10: critical.css goes through core's inline-style API at priority 50.
 $GLOBALS['__printed'] = array();
@@ -220,31 +250,17 @@ ok( strpos( $head1, 'favicon-32' ) === false && strpos( $head1, 'app-icon-180' )
 ok( strpos( $head1, 'favicon.svg' ) < strpos( $head1, 'favicon.ico' ), 'A4: the SVG icon is listed before the .ico fallback' );
 ok( 3 === preg_match_all( '/assets\/brand\/(?:favicon\.svg|favicon\.ico|apple-touch-icon\.png)\?ver=[^"]+/', $head1 ), 'A4: all three icon URLs carry ?ver= (a favicon cache is keyed on the URL and outlives page purges)' );
 
-// ── 3. Drift guard: each meta MUST equal the GROUND of its own palette ──
-// Pinned to the RELATIONSHIP, not to a literal. A hardcoded '#0a0a0a' here
-// would freeze today's value as correct and keep passing after the palette
-// moved — the failure mode this repo has hit before with a pinned URL.
-$theme_json = json_decode( (string) file_get_contents( realpath( __DIR__ . '/..' ) . '/theme.json' ), true );
-$light_ground = '';
-foreach ( ( $theme_json['settings']['color']['palette'] ?? array() ) as $c ) {
-	if ( 'void' === ( $c['slug'] ?? '' ) ) {
-		$light_ground = strtolower( $c['color'] );
-	}
+// ── 3. Each meta is the GROUND the site serves on its side ──
+// The stub at the top serves two grounds that no file has: the light one as the
+// saved copy of a look, the dark one from settings.custom.color.dark.
+ok( strpos( $head1, 'content="#fafbfc" media="(prefers-color-scheme: light)"' ) !== false,
+	'the light theme-color is the served `void`, the saved copy before theme.json' );
+ok( strpos( $head1, 'content="#0b0c0d" media="(prefers-color-scheme: dark)"' ) !== false,
+	'the dark theme-color is settings.custom.color.dark.void' );
+foreach ( array( 'missing' => array(), 'not hex' => array( 'void' => 'rgb(1 2 3)' ) ) as $sn_what => $GLOBALS['__dark'] ) {
+	preg_match_all( '/<meta name="theme-color"[^>]*>/', strtolower( render_wp_head_at( 1 ) ), $sn_meta );
+	ok( array( '<meta name="theme-color" content="#fafbfc" media="(prefers-color-scheme: light)">' ) === $sn_meta[0], "a dark ground that is $sn_what gives no dark theme-color, and the light one stays" );
 }
-ok( '' !== $light_ground, 'theme.json `void` slug resolves (the light ground)' );
-ok( strpos( $head1, 'content="' . $light_ground . '" media="(prefers-color-scheme: light)"' ) !== false,
-	'the light theme-color IS theme.json `void` — the page ground, not the accent' );
-
-// The dark ground comes from the shipped CSS, for the same reason.
-$crit = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( realpath( __DIR__ . '/..' ) . '/assets/css/critical.css' ) );
-$dark_ground = '';
-if ( preg_match( '/:root\[data-theme="dark"\]\s*\{[^}]*?--wp--preset--color--void\s*:\s*(#[0-9a-f]{3,6})/is', $crit, $m ) ) {
-	$dark_ground = strtolower( $m[1] );
-}
-ok( '' !== $dark_ground, 'the dark `void` token resolves from critical.css' );
-ok( strpos( $head1, 'content="' . $dark_ground . '" media="(prefers-color-scheme: dark)"' ) !== false,
-	'the dark theme-color IS the dark `void` token — browser chrome matches the page under it' );
-ok( $light_ground !== $dark_ground, 'the two grounds actually differ (a copy-paste slip would make both metas identical)' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

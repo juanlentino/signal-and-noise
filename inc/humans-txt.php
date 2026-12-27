@@ -68,11 +68,12 @@ function sn_humans_txt_body() {
 	// 2026-10-06: one source of truth. The colophon's facts live in the
 	// companion plugin ([sn_colophon]); humans.txt prints the same words. The
 	// fallback (plugin off) says nothing the colophon contradicts.
+	$fonts = array_column( sn_theme_served_fonts(), 'name', 'slug' );
 	$facts = function_exists( 'sn_colophon_plain_facts' ) ? (array) sn_colophon_plain_facts() : array(
 		'Platform'         => 'WordPress with Full Site Editing, no page builder.',
 		'Code'             => 'hand-written PHP, plain JavaScript and theme.json, no build step.',
 		'Hosting'          => 'a managed server, with Cloudflare for the CDN and DNS.',
-		'Type'             => 'Bebas Neue for headings, DM Mono for body text.',
+		'Type'             => ( $fonts['heading'] ?? '' ) . ' for headings, ' . ( $fonts['body'] ?? '' ) . ' for body text.',
 	);
 	foreach ( $facts as $label => $text ) {
 		$lines[] = $label . ': ' . $text;

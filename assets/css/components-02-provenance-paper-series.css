@@ -1,4 +1,4 @@
 /* The heading in the page body that the plugin seeds for /verify/. */
 .sn-prov-series-heading {
-	letter-spacing: -0.01em;
+	letter-spacing: var(--wp--custom--letter-spacing--snug);
 }

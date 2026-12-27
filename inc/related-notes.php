@@ -190,7 +190,7 @@ function sn_related_notes_excluded_ids( $post_id ) {
  * Render the reading-time spec string for a related row, plugin-guarded.
  *
  * @param int $post_id Related note ID.
- * @return string Zero-padded "NN MIN", or '' when the plugin is absent.
+ * @return string Zero-padded "NN min", or '' when the plugin is absent.
  */
 function sn_related_notes_reading_time( $post_id ) {
 	if ( ! function_exists( 'sn_get_reading_time' ) ) {
@@ -200,7 +200,7 @@ function sn_related_notes_reading_time( $post_id ) {
 	if ( $mins < 1 ) {
 		return '';
 	}
-	return sprintf( '%02d MIN', $mins );
+	return sprintf( '%02d min', $mins );
 }
 
 /**

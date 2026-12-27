@@ -39,7 +39,7 @@ function sn_theme_ability_ai_rewrite_in_brand_voice( $input ) {
 	$lists_count = preg_match_all( '/(^|\n)\s*(?:[-*+]|\d+\.)\s+/', $source );
 	if ( false === $lists_count ) { $lists_count = 0; }
 
-	$system = SN_THEME_BRAND_VOICE_SYSTEM
+	$system = sn_theme_brand_voice_system()
 		. "\n\nReturn ONLY valid JSON of shape "
 		. '{"rewritten_text": "...", "summary_of_changes": "..."}'
 		. ' No prose, no markdown.';

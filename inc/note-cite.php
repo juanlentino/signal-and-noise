@@ -14,7 +14,7 @@
  *
  * The buttons are wired by assets/js/note-share.js, the share row's script
  * (blocks/note-cite/block.json names its handle): one copy of the clipboard
- * code, the COPIED / COPY FAILED states and the polite announcement. Without
+ * code, the "Copied" and "Copy failed" states and the polite announcement. Without
  * JS the citation is still on the page as text. In print the buttons go and
  * the citation stays; the print colophon carries none of its own.
  *
@@ -58,7 +58,7 @@ function sn_note_cite_html() {
 	return '<div class="sn-note-cite">'
 		. '<span class="sn-note-cite__label">' . esc_html__( 'Cite', 'signal-and-noise' ) . '</span>'
 		. '<span class="sn-note-cite__text">' . $text . '</span>'
-		. $button( $apa, __( 'APA citation copied to clipboard', 'signal-and-noise' ), __( 'COPY APA', 'signal-and-noise' ) )
-		. $button( (string) ( $c['bibtex'] ?? '' ), __( 'BibTeX copied to clipboard', 'signal-and-noise' ), __( 'COPY BIBTEX', 'signal-and-noise' ) )
+		. $button( $apa, __( 'APA citation copied to clipboard', 'signal-and-noise' ), __( 'Copy APA', 'signal-and-noise' ) )
+		. $button( (string) ( $c['bibtex'] ?? '' ), __( 'BibTeX copied to clipboard', 'signal-and-noise' ), __( 'Copy BibTeX', 'signal-and-noise' ) )
 		. '</div>';
 }

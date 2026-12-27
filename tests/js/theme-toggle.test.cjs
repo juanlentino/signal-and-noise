@@ -26,9 +26,9 @@ if (typeof nodeModule.registerHooks === 'function') {
 const MODULE = pathToFileURL(path.join(__dirname, '../../assets/js/dark-mode-toggle.js')).href;
 let n = 0;
 
-async function fixture({ stored = null, dark = false, readFails = false, writeFails = false } = {}) {
+async function fixture({ stored = null, dark = false, readFails = false, writeFails = false, sides = 2 } = {}) {
   const attributes = {};
-  const metas = [{ content: '#ffffff' }, { content: '#0a0a0a' }].map((m) => ({ attributes: m, setAttribute(k, v) { this.attributes[k] = v; } }));
+  const metas = [{ content: '#fafbfc', media: '(prefers-color-scheme: light)' }, { content: '#0b0c0d', media: '(prefers-color-scheme: dark)' }].slice(0, sides).map((m) => ({ attributes: m, getAttribute(k) { return this.attributes[k] ?? null; }, setAttribute(k, v) { this.attributes[k] = v; } }));
   const mq = { matches: dark, addEventListener(type, fn) { this[type] = fn; } };
   global.document = {
     documentElement: { setAttribute(k, v) { attributes[k] = v; } },
@@ -70,8 +70,8 @@ for (const scenario of [
     assert.equal(f.s.state.isDark, next === 'Dark');
     assert.equal(f.s.state.ariaLabel, next === 'Dark' ? 'Dark: switch to light theme' : 'Light: switch to dark theme');
     assert.equal(f.attributes['data-theme'], next.toLowerCase());
-    assert.equal(f.metas[0].attributes.content, next === 'Dark' ? '#0a0a0a' : '#ffffff', 'both theme-color metas follow the choice');
-    assert.equal(f.metas[1].attributes.content, next === 'Dark' ? '#0a0a0a' : '#ffffff');
+    assert.equal(f.metas[0].attributes.content, next === 'Dark' ? '#0b0c0d' : '#fafbfc', 'both theme-color metas follow the choice');
+    assert.equal(f.metas[1].attributes.content, next === 'Dark' ? '#0b0c0d' : '#fafbfc');
     f.mq.matches = !f.mq.matches;
     f.mq.change();
     assert.equal(f.s.state.label, next, 'OS changes cannot undo the page choice');
@@ -81,6 +81,13 @@ for (const scenario of [
   });
 }
 
+test('without a dark theme-color tag the light one keeps its color', async () => {
+  const f = await fixture({ sides: 1 });
+  f.s.actions.toggle();
+  assert.equal(f.s.state.label, 'Dark');
+  assert.equal(f.metas[0].attributes.content, '#fafbfc');
+});
+
 test('without a choice the label follows OS changes', async () => {
   const f = await fixture();
   assert.equal(f.s.state.label, 'Light');
@@ -88,7 +95,7 @@ test('without a choice the label follows OS changes', async () => {
   f.mq.change();
   assert.equal(f.s.state.label, 'Dark');
   assert.equal(f.s.state.isDark, true);
-  assert.equal(f.metas[0].attributes.content, '#0a0a0a', 'chrome follows the OS too while nothing is chosen');
+  assert.equal(f.metas[0].attributes.content, '#0b0c0d', 'chrome follows the OS too while nothing is chosen');
   assert.equal(f.attributes['data-theme'], undefined, 'following the OS writes no data-theme');
 });
 

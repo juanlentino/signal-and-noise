@@ -5,7 +5,8 @@
    cover grid below stays click-to-play. */
 .sn-music-featured {
 	margin: clamp(1.5rem, 4vw, 2.75rem) 0; /* not a step: clamp(1.5rem, 4vw, 2.75rem) is its own value; the nearest air step, air--lg, would move it 8px */
-	border: 1px solid var(--wp--preset--color--bone);
+	border: var(--wp--custom--line--thin) solid var(--wp--custom--color--line-strong);
+	border-radius: var(--wp--custom--radius--panel);
 	background: var(--wp--preset--color--asphalt);
 	padding: clamp(1rem, 2.5vw, 1.6rem); /* not a step: clamp(1rem, 2.5vw, 1.6rem) is its own value; the nearest air step, air--xs, would move it 5px */
 }
@@ -13,10 +14,10 @@
 	display: flex;
 	align-items: center;
 	gap: 0.6rem;
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.2em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: calc(0.2em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0 0 0.9rem;
 }
@@ -48,10 +49,10 @@
 	align-items: center;
 	gap: 0.55rem;
 	margin: 1.2rem 0 0;
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.72rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(calc(0.72rem * var(--wp--custom--font-size--small-text-scale)), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 }
 .sn-availability__dot {

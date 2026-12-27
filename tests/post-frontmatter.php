@@ -101,13 +101,13 @@ _pf_post( 103, array( 'provenance' ) );
 $result = sn_post_pillar_shortcode();
 pf_contains( $result, 'sn-post-frontmatter__pillar', 'Test 3.1: result has pillar className' );
 pf_contains( $result, '/provenance/over-detection/', 'Test 3.2: result links to canonical provenance essay' );
-pf_contains( $result, 'PROVENANCE', 'Test 3.3: result shows uppercase pillar label' );
+pf_contains( $result, '>Provenance<', 'Test 3.3: result shows the pillar label' );
 
 // ─── Test 4: post with mixed tags including "provenance" → returns ──
 echo "\nTest 4: mixed tags with provenance → pillar HTML\n";
 _pf_post( 104, array( 'foo', 'bar', 'provenance', 'baz' ) );
 $result = sn_post_pillar_shortcode();
-pf_contains( $result, 'PROVENANCE', 'Test 4.1: provenance tag detected among mixed tags' );
+pf_contains( $result, '>Provenance<', 'Test 4.1: provenance tag detected among mixed tags' );
 
 // ─── Test 5: null post → empty string ────────────────────────────────
 echo "\nTest 5: null post → empty\n";

@@ -41,6 +41,9 @@ function wp_get_theme() {
 	};
 }
 
+/** The fonts a site serves, chosen for this suite. */
+function wp_get_global_settings() { return array( 'theme' => array( array( 'slug' => 'body', 'name' => 'Inter' ), array( 'slug' => 'heading', 'name' => 'Besley' ) ) ); }
+require __DIR__ . '/../inc/abilities-diagnostics-design-tokens-helpers.php';
 require __DIR__ . '/../inc/humans-txt.php';
 
 // --- Route matcher (pure helper) ---
@@ -64,6 +67,7 @@ ok( strpos( $body, '10.5.0' ) === false, 'body names the theme without its versi
 ok( strpos( $body, "/* THEME */\nSignal & Noise\n" ) !== false, 'the THEME section is the theme name alone' );
 ok( strpos( $body, "Standards - HTML5, CSS3, WordPress Full Site Editing\n" ) !== false, 'the Standards line lists the web standards and the platform, and ends there' );
 ok( strpos( $body, 'Hosting: a managed server, with Cloudflare for the CDN and DNS.' ) !== false, 'plugin absent: the fallback Hosting line describes the hosting in general terms' );
+ok( strpos( $body, "\nType: Besley for headings, Inter for body text.\n" ) !== false, 'plugin absent: the Type line names the two fonts the site serves' );
 ok( strpos( $body, 'open.spotify.com' ) !== false, 'body lists the Spotify profile (lockstep with footer)' );
 ok( strpos( $body, 'x.com/juan_lentino' ) !== false, 'body lists the X profile (v10.13.4, lockstep with footer)' );
 ok( false === strpos( $body, "\xE2\x80\x94" ), 'body uses straight ASCII, no em-dash U+2014 (v10.13.4)' );

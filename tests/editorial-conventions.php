@@ -75,6 +75,9 @@ foreach ( $rows as $r ) {
 	}
 	if ( '' !== (string) $r['pattern'] ) {
 		ok( in_array( $r['pattern'], $pattern_slugs, true ), $r['id'] . ': pattern ' . $r['pattern'] . ' is a file the theme ships' );
+		if ( preg_match( '/"contentSize":"[^"]+"/', (string) $r['exemplar'], $width ) ) {
+			ok( str_contains( (string) file_get_contents( $root . '/patterns/' . basename( $r['pattern'] ) . '.php' ), $width[0] ), $r['id'] . ': the exemplar has the width of its pattern (' . $width[0] . ')' );
+		}
 	}
 	// A dynamic block's class is painted by its render callback, not carried in
 	// the serialized delimiter, so the exemplar cannot contain it by design.

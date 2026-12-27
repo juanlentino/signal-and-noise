@@ -48,7 +48,7 @@ ok(
 ok( false === strpos( $html, 'role="search"' ) && false === strpos( $html, '<form' ), 'no hand-written form left in the template' );
 
 $comp = (string) snt_components_source();
-ok( 1 === preg_match( '/\.sn-404-search\s*\{\s*max-width:\s*760px;\s*margin:\s*0 0 var\(--wp--preset--spacing--40\);\s*\}/', $comp ), 'the landmark carries the box the form had: 760px wide, the same space below' );
+ok( 1 === preg_match( '/\.sn-404-search\s*\{\s*max-width:\s*var\(--wp--style--global--content-size\);\s*margin:\s*0 0 var\(--wp--preset--spacing--40\);\s*\}/', $comp ), 'the landmark carries the box the form had: the content width, the same space below' );
 
 echo sprintf( "\nResult: %d passed, %d failed.\n", $pass, $fail );
 exit( $fail > 0 ? 1 : 0 );

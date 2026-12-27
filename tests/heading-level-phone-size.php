@@ -5,8 +5,8 @@
  * WHY (2026.10): /services/ and /provenance/objections/ jumped from h1 to h3,
  * so their h3s are staged as h2s (revisions 3625 and 3624). The owner's
  * condition was that nothing looks different. On phones (max-width 480px) the
- * h3s were shrunk to 1.3rem (20.8px) by a rule keyed on `h3`, so the same rule
- * has to reach the promoted h2s:
+ * h3s take the size headingPhone of theme.json (1.3rem, 20.8px) from a rule keyed
+ * on `h3`, so the same rule has to reach the promoted h2s:
  *   - /services/: h2 inside a service-image column;
  *   - /provenance/objections/: h2 carrying the x-large preset (the h3 size at
  *     desktop), inside a group. `.has-x-large-font-size` is !important, so the
@@ -34,12 +34,12 @@ $rule = null;
 if ( preg_match_all( '/([^{}]*)\{([^{}]*)\}/', $css, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE ) ) {
 	foreach ( $m as $r ) {
 		$sels = array_map( 'trim', explode( ',', $r[1][0] ) );
-		if ( in_array( '.wp-block-group h3', $sels, true ) && preg_match( '/font-size:\s*1\.3rem\s*!important/', $r[2][0] ) ) {
+		if ( in_array( '.wp-block-group h3', $sels, true ) && preg_match( '/font-size:\s*var\(--wp--custom--font-size--heading-phone\)\s*!important/', $r[2][0] ) ) {
 			$rule = array( 'sels' => $sels, 'at' => $r[0][1] );
 		}
 	}
 }
-ok( null !== $rule, 'found the phone rule that shrinks .wp-block-group h3 to 1.3rem' );
+ok( null !== $rule, 'found the phone rule that gives .wp-block-group h3 the size headingPhone' );
 $before = substr( $css, 0, $rule['at'] ?? 0 );
 $media  = strrpos( $before, '@media' );
 ok( false !== $media && false !== strpos( substr( $before, $media, 40 ), 'max-width: 480px' ), 'the rule lives in the phone (max-width: 480px) query' );

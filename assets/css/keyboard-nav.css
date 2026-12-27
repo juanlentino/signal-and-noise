@@ -11,6 +11,20 @@
  * @since theme v10.7.0
  */
 
+/* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
+:where(:root) {
+	--wp--custom--line--thin: 1px;
+	--wp--custom--line--medium: 2px;
+	--wp--custom--radius--control: 0px;
+	--wp--custom--radius--panel: 0px;
+	--wp--custom--text-case--label: uppercase;
+	--wp--custom--text-case--heading: uppercase;
+	--wp--custom--focus--ring: 2px;
+	--wp--custom--shadow--panel: 8px 8px 0 var(--sn-panel-shadow);
+	--wp--custom--letter-spacing--small-text-scale: 1;
+	--wp--custom--font-size--small-text-scale: 1;
+}
+
 .sn-kbdn {
 	position: fixed;
 	inset: 0;
@@ -18,7 +32,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 1rem;
+	padding: var(--wp--preset--spacing--40);
 }
 
 .sn-kbdn:not([open]) {
@@ -54,8 +68,9 @@
 	max-width: 24rem; /* not a track: an overlay panel over the page, not a page track */
 	padding: 1.5rem 1.6rem 1.7rem;
 	background: var(--sn-panel);
-	border: 2px solid var(--sn-panel-edge);
-	box-shadow: 8px 8px 0 var(--sn-panel-shadow);
+	border: max(var(--wp--custom--line--medium), 2px) solid var(--sn-panel-edge); /* its focus sign, so 2px at least */
+	border-radius: var(--wp--custom--radius--panel);
+	box-shadow: var(--wp--custom--shadow--panel);
 }
 
 /* The panel is the modal's programmatic focus target (it holds no interactive
@@ -67,12 +82,12 @@
 }
 
 .sn-kbdn-title {
-	margin: 0 0 1rem;
+	margin: 0 0 var(--wp--preset--spacing--40);
 	font-family: var(--wp--preset--font-family--heading);
 	font-size: 1.4rem;
-	line-height: 1;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
+	line-height: var(--wp--custom--line-height--flat);
+	letter-spacing: calc(0.04em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--sn-panel-ink);
 }
 
@@ -93,23 +108,25 @@
 	display: inline-block;
 	min-width: 2.1rem;
 	padding: 0.2rem 0.45rem;
-	border: 1px solid var(--wp--preset--color--void);
-	background: var(--wp--preset--color--blood);
-	/* void, not bone: 11px text, and bone-on-blood is 4.19:1 (below the 4.5
-	   AA floor). void on blood is 5.01:1 and matches the void border. */
-	color: var(--wp--preset--color--void);
+	border: var(--wp--custom--line--thin) solid var(--wp--custom--color--accent-fill-text, var(--wp--preset--color--void));
+	border-radius: var(--wp--custom--radius--control);
+	background: var(--wp--custom--color--accent-fill, var(--wp--preset--color--blood));
+	/* The accent fill and the text on it: tests/contrast-baseline.php measures
+	   the pair in every look. The second color of each var() serves a stored
+	   page without the two names. */
+	color: var(--wp--custom--color--accent-fill-text, var(--wp--preset--color--void));
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.6875rem; /* 11px floor */
+	font-size: max(calc(0.6875rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: var(--wp--custom--line-height--tight);
-	letter-spacing: 0.06em;
+	letter-spacing: calc(0.06em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-align: center;
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 }
 
 .sn-kbdn-list dd {
 	margin: 0;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.8125rem;
+	font-size: max(calc(0.8125rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.3;
 	color: var(--sn-panel-ink);
 }
@@ -134,17 +151,18 @@
 }
 
 /* WCAG 2.1.4 off switch (2026.10). The whole label row is the target, held
-   at 24px or more; the checkbox takes the accent so it reads as on. */
+   at 24px or more. The checkbox and its focus ring take the accent fill, which
+   every look keeps visible on the panel. */
 .sn-kbdn-toggle {
 	display: flex;
 	align-items: center;
 	gap: 0.6rem;
 	min-height: 24px;
 	margin-top: 1.25rem;
-	padding-top: 1rem;
-	border-top: 1px solid var(--sn-panel-edge);
+	padding-top: var(--wp--preset--spacing--40);
+	border-top: var(--wp--custom--line--thin) solid var(--sn-panel-edge);
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.8125rem;
+	font-size: max(calc(0.8125rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.3;
 	color: var(--sn-panel-ink);
 	cursor: pointer;
@@ -154,10 +172,10 @@
 	width: 1.1rem;
 	height: 1.1rem;
 	margin: 0;
-	accent-color: var(--wp--preset--color--blood);
+	accent-color: var(--wp--custom--color--accent-fill, var(--wp--preset--color--blood));
 }
 
 .sn-kbdn-toggle input:focus-visible {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--custom--color--accent-fill, var(--wp--preset--color--blood));
 	outline-offset: 2px;
 }

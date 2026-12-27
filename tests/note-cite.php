@@ -57,7 +57,7 @@ ok( 0 === strpos( $out, '<div class="sn-note-cite">' ), 'renders a <div class="s
 ok( false !== strpos( $out, '<span class="sn-note-cite__label">Cite</span>' ), 'a "Cite" label in the share row\'s voice' );
 ok( false !== strpos( $out, '(Version 2). Signal &amp; Noise. <a href="https://doi.org/10.5281/zenodo.23426657">https://doi.org/10.5281/zenodo.23426657</a></span>' ), 'the APA line as visible text, its DOI a link' );
 ok( 2 === substr_count( $out, '<button type="button" class="sn-note-cite__copy"' ), 'two type="button" copy buttons' );
-ok( false !== strpos( $out, '>COPY APA</button>' ) && false !== strpos( $out, '>COPY BIBTEX</button>' ), 'their accessible names are their visible labels, COPY APA and COPY BIBTEX' );
+ok( false !== strpos( $out, '>Copy APA</button>' ) && false !== strpos( $out, '>Copy BibTeX</button>' ), 'their accessible names are their visible labels, Copy APA and Copy BibTeX' );
 ok( array( $apa, $bib ) === copy_texts( $out ), 'the buttons carry the plugin\'s APA and BibTeX exactly, newlines and all, as getAttribute() reads them' );
 ok( false !== strpos( $out, 'data-sn-copied="APA citation copied to clipboard"' ) && false !== strpos( $out, 'data-sn-copied="BibTeX copied to clipboard"' ), 'each button names what the live region announces' );
 ok( false === strpos( $out, "\n" ), 'one line of markup, so the wpautop wrapper cannot insert <br> or <p> into it' );
@@ -77,7 +77,7 @@ $bj = json_decode( (string) file_get_contents( $root . '/blocks/note-cite/block.
 ok( 'signal-noise/note-cite' === ( $bj['name'] ?? '' ) && ! isset( $bj['attributes'] ) && 'sn-note-share' === ( $bj['viewScript'] ?? '' ), 'block.json: no attributes, and the share row\'s script (one copy of the clipboard code)' );
 $css = preg_replace( '~/\*.*?\*/~s', '', (string) file_get_contents( $root . '/assets/css/components-07-note-share-reply.css' ) );
 ok( 1 === preg_match( '/\.sn-note-cite__copy[^{]*\{[^}]*min-height:\s*44px/s', $css ) && 1 === preg_match( '/\.sn-note-cite__copy\.is-copied/', $css ), 'the buttons share the share row\'s rules: the 44px target and the copied state' );
-ok( 1 === preg_match( '/\.sn-note-cite__text\s*\{[^}]*font-size:\s*max\(0\.7rem, 11px\)/s', $css ), 'the citation text is never under 11px' );
+ok( 1 === preg_match( '/\.sn-note-cite__text\s*\{[^}]*font-size:\s*max\(calc\(0\.7rem [^;]*, 11px\);/s', $css ), 'the citation text is never under 11px' );
 $print = preg_replace( '~/\*.*?\*/~s', '', (string) file_get_contents( $root . '/assets/css/print.css' ) );
 ok( 1 === preg_match( '/\.sn-note-cite__copy\s*[,{]/', $print ) && 0 === preg_match( '/\.sn-note-cite\s*[,{]/', $print ), 'print hides the buttons, keeps the citation (the colophon carries no citation of its own)' );
 

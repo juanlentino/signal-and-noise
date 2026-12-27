@@ -57,16 +57,29 @@ ok( '' !== $fixture, 'the fixture slice is committed (guard: an empty fixture wo
 ok( strlen( $fixture ) > 3000, 'the fixture is the full slice, ' . strlen( $fixture ) . ' bytes' );
 
 /**
- * Declarations only, whitespace and comments normalized away, and 13.8.0's air
- * tokens resolved back to their theme.json values. The move was byte-identical;
- * since then two of these rules read `var(--wp--custom--air--*)` instead of the
- * clamp they carried. The invariant is that the sheet RENDERS what the slice
- * did, so a token must resolve to the slice's literal, not be spelled like it.
+ * Declarations only, whitespace and comments normalized away. The slice types a
+ * value where the sheet reads a name, so each name is compared as the value it had
+ * at the move. What the name holds now is up to theme.json.
  */
 function bsrn_decls( $css ) {
-	$air = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/theme.json' ), true )['settings']['custom']['air'] ?? array();
-	$css = (string) preg_replace_callback( '/var\(--wp--custom--air--([a-z]+)\)/', static fn( $m ) => $air[ $m[1] ] ?? $m[0], $css );
+	$css = strtr( $css, array( "'DM Mono', 'Courier New', monospace" => 'var(--wp--preset--font-family--body)', "'Bebas Neue', Impact, sans-serif" => 'var(--wp--preset--font-family--heading)' ) );
 	$css = (string) preg_replace( '#/\*.*?\*/#s', '', $css );
+	$css = strtr( $css, array(
+		'var(--wp--custom--air--xs)'                    => 'clamp(1rem, 2vw, 1.5rem)',
+		'var(--wp--custom--air--lg)'                    => 'clamp(2rem, 4vw, 3rem)',
+		'var(--wp--custom--line--thin)'                 => '1px',
+		'var(--wp--custom--text-case--label)'           => 'uppercase',
+		'var(--wp--custom--font-size--micro)'           => '0.7rem',
+		'var(--wp--custom--font-size--row-title-related)' => 'clamp(1.35rem, 2vw, 1.75rem)',
+		'var(--wp--custom--letter-spacing--label)'      => '0.14em',
+		'var(--wp--custom--letter-spacing--label-wide)' => '0.18em',
+		'var(--wp--custom--line-height--title)'         => '1.05',
+		'var(--wp--custom--letter-spacing--title)'      => '-0.005em',
+		'var(--wp--custom--font-weight--heading)'       => '400',
+		'var(--wp--custom--font-weight--medium)'        => '500',
+		'var(--wp--custom--motion--normal)'             => '0.2s',
+		'var(--wp--custom--motion--slow)'               => '0.3s',
+	) );
 	$css = (string) preg_replace( '/\s+/', ' ', $css );
 	return trim( $css );
 }

@@ -105,8 +105,8 @@ $html = sn_note_share_shortcode();
 
 ok( $html !== '', 'emits markup on singular post' );
 ok( strpos( $html, 'sn-note-share' ) !== false, 'wrapper class present' );
-ok( strpos( $html, 'sn-note-share__copy' ) !== false, 'COPY button class present' );
-ok( strpos( $html, 'sn-note-share__native' ) !== false, 'SHARE button class present' );
+ok( strpos( $html, 'sn-note-share__copy' ) !== false, 'copy button class present' );
+ok( strpos( $html, 'sn-note-share__native' ) !== false, 'share button class present' );
 ok( substr_count( $html, 'type="button"' ) === 2, 'both buttons are type=button (no form submit)' );
 
 // data-attrs carry the permalink + title for the JS layer.
@@ -114,10 +114,10 @@ ok( preg_match( '/sn-note-share__copy" data-sn-goal="share_copy" data-sn-share-u
 ok( preg_match( '/sn-note-share__native" data-sn-goal="share_native" data-sn-share-url="https:\/\/x\/notes\/provenance\/\?utm_source=share&(amp;|#038;)?utm_medium=native"/', $html ) === 1, 'the share sheet hands out the permalink tagged utm_medium=native' );
 ok( strpos( $html, 'data-sn-share-title="Provenance &amp; Noise"' ) !== false, 'copy button carries esc_attr title (ampersand encoded)' );
 
-// SHARE button starts hidden (revealed only when navigator.share exists).
-ok( preg_match( '/<button[^>]*sn-note-share__native[^>]*\bhidden\b/', $html ) === 1, 'SHARE button is hidden by default' );
-ok( strpos( $html, 'COPY LINK' ) !== false, 'COPY LINK label present' );
-ok( strpos( $html, 'SHARE' ) !== false, 'SHARE label present' );
+// The share button starts hidden (revealed only when navigator.share exists).
+ok( preg_match( '/<button[^>]*sn-note-share__native[^>]*\bhidden\b/', $html ) === 1, 'share button is hidden by default' );
+ok( strpos( $html, '>Copy link</button>' ) !== false, 'the copy button says "Copy link"; text-case.label gives it its capitals' );
+ok( strpos( $html, 'hidden>Share</button>' ) !== false, 'the share button says "Share"' );
 
 // No raw HTML leaks from a hostile title.
 $GLOBALS['__title']     = 'Bad <b>note</b>';

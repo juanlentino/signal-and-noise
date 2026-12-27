@@ -49,35 +49,39 @@
 .sn-lang-switch {
 	display: inline-flex;
 	flex-shrink: 0;
-	border: 1px solid color-mix( in srgb, var(--wp--preset--color--bone) 38%, transparent );
+	border: var(--wp--custom--line--thin) solid color-mix( in srgb, var(--wp--preset--color--bone) 38%, transparent );
+	border-radius: var(--wp--custom--radius--control);
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 0.7rem;
-	line-height: 1;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	font-size: var(--wp--custom--font-size--micro);
+	line-height: var(--wp--custom--line-height--flat);
+	letter-spacing: calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale));
+	text-transform: var(--wp--custom--text-case--heading);
 }
 .sn-lang-switch__seg {
 	display: inline-flex;
 	align-items: center;
 	min-height: 24px;
+	border-radius: inherit;
 	padding: 0.4rem 0.6rem;
 	color: var(--wp--preset--color--bone);
 	text-decoration: none;
-	transition: color 0.2s ease, background-color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease, background-color var(--wp--custom--motion--normal) ease;
 }
 .sn-lang-switch__seg.is-current {
 	background: var(--wp--preset--color--bone);
 	color: var(--wp--preset--color--void);
 }
+/* The fill is the only sign of focus, so it is the accent itself, as on the
+   toggle, also while the pointer is on the link. */
 .sn-lang-switch__seg:focus-visible {
 	background: var(--wp--preset--color--blood);
 	color: var(--wp--preset--color--void);
 	outline: none;
 }
 @media (hover: hover) {
-	a.sn-lang-switch__seg:hover {
-		background: var(--wp--preset--color--blood);
-		color: var(--wp--preset--color--void);
+	a.sn-lang-switch__seg:hover:not(:focus-visible) {
+		background: var(--wp--custom--color--accent-fill);
+		color: var(--wp--custom--color--accent-fill-text);
 	}
 }
 
@@ -98,7 +102,7 @@
 .sn-lang-switch__seg.is-unavailable:focus-visible {
 	background: none;
 	color: var(--wp--preset--color--bone);
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 3px;
 }
 .wp-block-navigation-item__content[data-hint]::before,
@@ -111,13 +115,14 @@
 	max-width: min(16rem, 80vw); /* not a track: a hint's line length, capped to the phone */
 	padding: 4px 8px;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 11px;
+	font-size: max(calc(11px * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.4;
-	letter-spacing: 0.04em;
+	letter-spacing: calc(0.04em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: none;
 	color: var(--wp--preset--color--bone);
 	background: var(--wp--preset--color--void);
-	border: 1px solid var(--wp--preset--color--bone);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
+	border-radius: var(--wp--custom--radius--control);
 }
 .wp-block-navigation-item__content[data-hint]:focus-visible::before,
 .sn-lang-switch__seg.is-unavailable:focus-visible::after {

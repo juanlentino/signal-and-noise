@@ -47,7 +47,7 @@ function sn_theme_ability_ai_generate_pattern_content( $input ) {
 
 	$pattern_template = (string) $pattern['content'];
 
-	$system = SN_THEME_BRAND_VOICE_SYSTEM
+	$system = sn_theme_brand_voice_system()
 		. "\n\nReplace placeholder text in the provided Gutenberg block pattern with brand-voiced copy on the user's topic."
 		. " Preserve the block structure exactly. Output ONLY the modified block markup — no preamble, no fences, no explanation."
 		. " Tone hint: $tone.";

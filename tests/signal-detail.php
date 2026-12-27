@@ -45,12 +45,12 @@ ok( false !== strpos( $base, $sel . '::before' ), 'the ticks hang on the button 
 ok( 8 === preg_match_all( '/linear-gradient\(var\(--sn-crop\),\s*var\(--sn-crop\)\)\s*(top|bottom)\s+(left|right)/', $base ), 'four corners, two strokes each' );
 ok( 1 === preg_match( '/--sn-crop:\s*var\(--wp--preset--color--blood\)/', $base ), 'drawn in the blood token, so dark mode recalibrates them' );
 ok( 1 === preg_match( '/@media\s*\(forced-colors:\s*active\)\s*\{[^@]*' . preg_quote( $sel, '/' ) . '::before\s*\{[^}]*display:\s*none/s', $base ), 'forced colors drop the ticks and keep the Highlight outline' );
-ok( 1 === preg_match( '/\nbutton:focus-visible,[^{]*\{[^}]*outline:\s*2px solid var\(--wp--preset--color--blood\)/s', $base ) && isset( json_decode( (string) file_get_contents( __DIR__ . '/../theme.json' ), true )['styles']['elements']['button'][':focus-visible']['outline'] ), 'the existing 2px focus outline is untouched (core buttons take it from theme.json): the ticks are additive' );
+ok( 1 === preg_match( '/\nbutton:focus-visible,[^{]*\{[^}]*outline:\s*var\(--wp--custom--focus--ring\) solid var\(--wp--preset--color--blood\)/s', $base ) && isset( json_decode( (string) file_get_contents( __DIR__ . '/../theme.json' ), true )['styles']['elements']['button'][':focus-visible']['outline'] ), 'the existing 2px focus outline is untouched (core buttons take it from theme.json): the ticks are additive' );
 
 echo "\nGroup 9: signal lock links\n";
 $lnk = '.wp-block-post-content p:not(.has-rust-color, .wp-block-signal-noise-sidenote) a:not(.wp-element-button, sup a)';
 ok( false !== strpos( $article, $lnk . ' {' ), 'scoped to prose links, never rust paragraphs or sidenotes (underlined at rest already) or footnote markers' );
-ok( 1 === preg_match( '/' . preg_quote( $lnk, '/' ) . '\s*\{[^}]*text-decoration-color:\s*transparent/s', $article ), 'at rest the underline is drawn transparent: the link looks exactly as it does today' );
+ok( 1 === preg_match( '/' . preg_quote( $lnk, '/' ) . '\s*\{[^}]*text-decoration-color:\s*var\(--wp--custom--color--link-line\)/s', $article ), 'at rest the underline has the color that theme.json gives the line of a link' );
 ok( 1 === preg_match( '/' . preg_quote( $lnk, '/' ) . ':focus-visible\s*\{[^}]*text-decoration-color:\s*currentColor[^}]*text-underline-offset:\s*3px/s', $article ), 'keyboard focus locks it in at the house 3px offset' );
 ok( 1 === preg_match( '/@media\s*\(hover:\s*hover\)\s*\{\s*' . preg_quote( $lnk, '/' ) . ':hover\s*\{[^}]*text-decoration-color:\s*currentColor[^}]*text-underline-offset:\s*3px/s', $article ), '...and so does hover, only where the pointer hovers (no sticky tap on touch)' );
 ok( 1 === preg_match( '/' . preg_quote( $lnk, '/' ) . '\s*\{[^}]*transition:[^}]*steps\(3/s', $article ), 'it tunes in over three hard steps, not a glide' );

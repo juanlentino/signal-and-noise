@@ -16,6 +16,23 @@
  * sample, with no grid that would earn the wide frame.
  */
 
+/* For a stored page without these names. Where theme.json prints them, its :root rule wins. */
+:where(:root) {
+	--wp--custom--line--thin: 1px;
+	--wp--custom--line--medium: 2px;
+	--wp--custom--color--line-strong: var(--wp--preset--color--bone);
+	--wp--custom--radius--panel: 0px;
+	--wp--custom--text-case--label: uppercase;
+	--wp--custom--text-case--heading: uppercase;
+	--wp--custom--font-weight--heading: 400;
+	--wp--custom--letter-spacing--label-wide: 0.18em;
+	--wp--custom--letter-spacing--title-wide: 0.02em;
+	--wp--custom--line-height--headline: 0.95;
+	--wp--custom--focus--ring: 2px;
+	--wp--custom--measure--short: 46ch;
+	--wp--custom--measure--long: 72ch;
+}
+
 .sn-workflow-page {
 	max-width: var(--wp--style--global--content-size);
 	margin: 0 auto;
@@ -25,18 +42,18 @@
 
 /* ── Header ───────────────────────────────────────────────────────────── */
 .sn-workflow-page h1 {
-	font-family: 'Bebas Neue', Impact, sans-serif;
-	font-weight: 400;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: var(--wp--custom--font-size--page-headline);
-	line-height: 0.95;
-	letter-spacing: -0.01em;
+	line-height: var(--wp--custom--line-height--headline);
+	letter-spacing: var(--wp--custom--letter-spacing--snug);
 	color: var(--wp--preset--color--bone);
 	margin: 0;
 	overflow-wrap: anywhere;
 }
 .sn-workflow-page p {
-	max-width: 72ch;
-	line-height: 1.6;
+	max-width: var(--wp--custom--measure--long);
+	line-height: var(--wp--custom--line-height--snug);
 	color: var(--wp--preset--color--bone);
 	margin: var(--wp--custom--air--xxs) 0 0;
 }
@@ -44,7 +61,7 @@
 	font-size: var(--wp--custom--font-size--page-dek);
 	line-height: 1.55;
 	color: var(--wp--preset--color--rust);
-	max-width: 46ch;
+	max-width: var(--wp--custom--measure--short);
 }
 
 /* ── Sections ─────────────────────────────────────────────────────────── */
@@ -52,39 +69,39 @@
 	margin-top: var(--wp--custom--air--xl);
 }
 .sn-workflow-page [class*="eyebrow"] {
-	font-family: 'DM Mono', 'Courier New', monospace;
-	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(var(--wp--custom--font-size--micro), 11px);
+	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
+	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	margin: 0 0 var(--wp--custom--air--xxs);
 }
 .sn-workflow-page h2 {
-	font-family: 'Bebas Neue', Impact, sans-serif;
-	font-weight: 400;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: var(--wp--custom--font-size--page-section-label);
-	letter-spacing: 0.02em;
-	text-transform: uppercase;
+	letter-spacing: var(--wp--custom--letter-spacing--title-wide);
+	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--wp--preset--color--bone);
 	padding-bottom: 0.6rem;
-	border-bottom: 2px solid var(--wp--preset--color--bone);
+	border-bottom: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
 	margin: 0 0 var(--wp--custom--air--xxs);
 }
 
 /* ── The sample: scrolls inside itself, never the page ────────────────── */
-/* Frame mirrors theme.json styles.blocks.core/code (void ground, 1px concrete
-   rule, square corners); the text stays bone so a long sample reads. */
+/* Frame mirrors theme.json styles.blocks.core/code (void ground, thin concrete
+   rule); the text stays bone so a long sample reads. */
 .sn-workflow-page pre {
 	max-width: 100%;
 	overflow-x: auto;
 	white-space: pre;
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	font-size: var(--wp--custom--font-size--page-item);
 	line-height: 1.5;
 	color: var(--wp--preset--color--bone);
 	background: var(--wp--preset--color--void);
-	border: 1px solid var(--wp--preset--color--concrete);
-	border-radius: 0;
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--panel);
 	padding: var(--wp--custom--air--xs);
 	margin: var(--wp--custom--air--xs) 0 0;
 }
@@ -94,7 +111,7 @@
 	background: none;
 }
 .sn-workflow-page pre:focus-visible {
-	outline: 2px solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 2px;
 }
 
@@ -111,12 +128,12 @@
 	padding-left: 1.5em;
 }
 .sn-workflow-page li {
-	max-width: 72ch;
+	max-width: var(--wp--custom--measure--long);
 	font-size: var(--wp--custom--font-size--page-item);
 	line-height: 1.5;
 	color: var(--wp--preset--color--rust);
 	padding: var(--wp--custom--air--xxs) 0;
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	/* A long unbroken title or URL wraps instead of scrolling the page at 320px (WCAG 1.4.10). */
 	overflow-wrap: anywhere;
 }
@@ -124,7 +141,7 @@
 	border-bottom: 0;
 }
 .sn-workflow-page ol > li::marker {
-	font-family: 'DM Mono', 'Courier New', monospace;
+	font-family: var(--wp--preset--font-family--body);
 	color: var(--wp--preset--color--blood);
 }
 /* The lead of a row: a rule's <strong>, a map step's or proof link's title.

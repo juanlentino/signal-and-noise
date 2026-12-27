@@ -1,6 +1,6 @@
 <?php
 /**
- * Abilities API: design-token content check and preset-origin flattening.
+ * Abilities API: design-token content check, preset-origin flattening and the served fonts.
  *
  * Moved verbatim out of inc/abilities-diagnostics.php, which loads it.
  *
@@ -30,8 +30,8 @@ function sn_theme_design_tokens_has_content( $tokens ) {
 	// longer evidence of content — array('served'=>'','resolved'=>array(),
 	// 'palettes'=>array()) is truthy and carries nothing. The check has to
 	// reach actual colours.
-	// ONLY `resolved` counts, deliberately. `palettes` is read from theme.json,
-	// styles/*.json and critical.css — files that are always present — so it is
+	// ONLY `resolved` counts, deliberately. `palettes` is read from theme.json
+	// and styles/*.json, files that are always present, so it is
 	// non-empty even when the WordPress read this function exists to validate
 	// returned nothing. Letting it vouch for content would defeat the whole
 	// guarantee: a hollow read would come back as a plausible-looking token set
@@ -112,4 +112,13 @@ function sn_theme_flatten_preset_origins( $value ) {
 		}
 	}
 	return array_values( $merged );
+}
+
+/**
+ * The fonts the site serves, the saved copy of a look included.
+ *
+ * @return array<string,array> Role (heading, body) => its entry: name, fontFamily and the files in fontFace.
+ */
+function sn_theme_served_fonts() {
+	return array_column( sn_theme_flatten_preset_origins( wp_get_global_settings( array( 'typography', 'fontFamilies' ) ) ), null, 'slug' );
 }

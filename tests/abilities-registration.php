@@ -121,9 +121,11 @@ $GLOBALS['__test_global_settings'] = array(
 	),
 );
 if ( ! function_exists( 'wp_get_global_settings' ) ) {
-	function wp_get_global_settings() {
+	function wp_get_global_settings( $path = array() ) {
 		$settings = $GLOBALS['__test_global_settings'];
-		return $settings instanceof Throwable ? throw $settings : $settings;
+		if ( $settings instanceof Throwable ) { throw $settings; }
+		foreach ( (array) $path as $key ) { $settings = $settings[ $key ] ?? array(); }
+		return $settings;
 	}
 }
 
@@ -425,7 +427,7 @@ if ( ! function_exists( 'sn_llms_txt_body' ) ) {
 // the SUT may have seeded at load time.
 // v12.0.0: the ability enumerates every palette the site can present via
 // inc/palettes.php. Loaded here with a real theme root so the fixture reads the
-// SHIPPED theme.json, styles/*.json and critical.css — the same files the
+// SHIPPED theme.json and styles/*.json, the same files the
 // runtime reads. Stubbing the palettes instead would make this suite agree with
 // a fixture rather than with the theme, which is the failure mode that let a
 // flat one-palette contract survive three shipped palettes.
@@ -512,10 +514,17 @@ ha_true( function_exists( 'sn_theme_register_abilities' ), 'sn_theme_register_ab
 sn_theme_register_abilities();
 ha_true( count( $GLOBALS['__test_registered_abilities'] ) >= 1, 'at least one ability registered (populated incrementally in Tasks 3-14)' );
 
-echo "\nTest: brand-voice constants defined\n";
-ha_true( defined( 'SN_THEME_BRAND_VOICE_SYSTEM' ), 'SN_THEME_BRAND_VOICE_SYSTEM defined' );
+echo "\nTest: brand-voice texts defined\n";
 ha_true( defined( 'SN_THEME_NOTES_VOICE_SYSTEM' ), 'SN_THEME_NOTES_VOICE_SYSTEM defined' );
-ha_true( strlen( SN_THEME_BRAND_VOICE_SYSTEM ) > 200, 'brand voice constant has substantive content' );
+ha_true( strlen( sn_theme_brand_voice_system() ) > 200, 'the brand voice has substantive content' );
+$served = $GLOBALS['__test_global_settings'];
+$GLOBALS['__test_global_settings'] = array(
+	'color'      => array( 'palette' => array( 'theme' => array( array( 'slug' => 'blood', 'color' => '#111111' ) ), 'custom' => array( array( 'slug' => 'blood', 'color' => '#123456' ) ) ) ),
+	'typography' => array( 'fontFamilies' => array( 'theme' => array( array( 'slug' => 'body', 'name' => 'Inter' ), array( 'slug' => 'heading', 'name' => 'Besley' ), array( 'slug' => 'x', 'name' => 'Other' ) ) ) ),
+);
+ha_true( str_contains( sn_theme_brand_voice_system(), '(#123456)' ), 'the brand voice names the accent the site serves, a saved copy included' );
+ha_true( str_contains( sn_theme_brand_voice_system(), '(Besley + Inter)' ), 'the brand voice names the two fonts the site serves, the heading font first' );
+$GLOBALS['__test_global_settings'] = $served;
 ha_true( strlen( SN_THEME_NOTES_VOICE_SYSTEM ) > 200, 'notes voice constant has substantive content' );
 
 // --- Per-ability test blocks added in Tasks 3-14 ----------------------

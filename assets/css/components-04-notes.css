@@ -14,13 +14,13 @@
 }
 
 .sn-pillar-card-title {
-	letter-spacing: -0.01em;
+	letter-spacing: var(--wp--custom--letter-spacing--snug);
 }
 
 .sn-pillar-card-cta a {
 	color: var(--wp--preset--color--blood);
 	text-decoration: none;
-	transition: color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease;
 }
 
 @media (hover: hover) {
@@ -31,7 +31,7 @@
 }
 
 .sn-notes-list .sn-note-card {
-	border-bottom: 1px solid var(--wp--preset--color--concrete);
+	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 }
 
 .sn-notes-list .sn-note-card:last-child {
@@ -39,7 +39,7 @@
 }
 
 .sn-notes-list .sn-note-card-title a {
-	transition: color 0.2s ease;
+	transition: color var(--wp--custom--motion--normal) ease;
 }
 
 /* RSS footer line — caption-size, muted. The "RSS" word inherits the
@@ -59,8 +59,8 @@
 
 .sn-note-single .sn-note-back a,
 .sn-note-single .sn-note-pillar-link a {
-	border-bottom: 1px solid transparent;
-	transition: border-color 0.2s ease;
+	border-bottom: var(--wp--custom--line--thin) solid transparent;
+	transition: border-color var(--wp--custom--motion--normal) ease;
 }
 
 @media (hover: hover) {
@@ -75,7 +75,7 @@
 .sn-next-essay {
 	margin-top: var(--wp--preset--spacing--60);
 	padding-top: var(--wp--preset--spacing--30);
-	border-top: 1px solid var(--wp--preset--color--concrete);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	font-family: var(--wp--preset--font-family--heading);
 }
 
@@ -89,13 +89,13 @@
 .sn-next-essay__dir {
 	font-size: var(--wp--preset--font-size--eyebrow-lg);
 	letter-spacing: var(--wp--custom--letter-spacing--wide);
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--label);
 }
 
 .sn-next-essay__title {
 	font-size: var(--wp--preset--font-size--medium);
-	border-bottom: 1px solid transparent;
-	transition: border-color 0.2s ease;
+	border-bottom: var(--wp--custom--line--thin) solid transparent;
+	transition: border-color var(--wp--custom--motion--normal) ease;
 }
 
 @media (hover: hover) {
@@ -107,7 +107,7 @@
 /* Ensure prose body text inside a Note never falls below the 11px floor. */
 .sn-note-single .wp-block-post-content p,
 .sn-note-single .wp-block-post-content li {
-	font-size: max(0.9rem, 11px);
+	font-size: max(var(--wp--preset--font-size--reading), 11px);
 	line-height: var(--wp--custom--line-height--normal);
 }
 
