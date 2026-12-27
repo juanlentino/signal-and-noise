@@ -4,7 +4,8 @@
  *
  * A rule that reads a name theme.json does not set has no value. A name under
  * settings.custom that no rule reads changes nothing. The same goes for a misspelled
- * name in a look. Text that stands on the
+ * name in a look. Four names are for the public pages of the plugin: theme.json or a look
+ * may set them, and no rule here reads them. Text that stands on the
  * accent reads the two names made for it, so a look can set that pair. The two
  * names go together: one of them beside another color is a pair nobody set, and
  * so is a fill that names no text color. The play button carries a drawn mark.
@@ -41,6 +42,9 @@ function color_name( $value ) {
 
 const ON_ACCENT = array( 'custom--color--accent-fill', 'custom--color--accent-fill-text' );
 const ACCENT    = 'preset--color--blood';
+
+/** What only the public pages of the plugin read, docs/REDESIGN.md. */
+const FOR_PLUGIN = array( 'custom--shadow--block', 'custom--shadow--block-hover', 'custom--font-weight--label', 'custom--motion--plugin' );
 
 /** The one ring that stands on a panel: a look keeps the fill at 3 to 1 there, tests/front-end-css-contrast.php measures it. */
 const RING_ON_PANEL = '.sn-kbdn-toggle input:focus-visible';
@@ -141,17 +145,17 @@ ok( count( $files ) > 150 && count( $read ) > 50, count( $files ) . ' files read
 
 $unset = array_diff_key( $read, array_flip( $names ) );
 ok( array() === $unset, 'theme.json sets every name that is read' . implode( '', array_map( static fn( $name, $in ) => "\n  $name in $in[0]", array_keys( $unset ), $unset ) ) );
-$unread = array_diff( $custom, array_keys( $read ) );
-ok( array() === $unread, 'every name of settings.custom is read' . ( $unread ? ': not ' . implode( ', ', $unread ) : '' ) );
+$unread = array_diff( $custom, array_keys( $read ), FOR_PLUGIN );
+ok( array() === $unread, 'every name of settings.custom is read, here or by the plugin' . ( $unread ? ': not ' . implode( ', ', $unread ) : '' ) );
 foreach ( array( 'line-strong' => 18, 'panel' => 2, 'panel-text' => 2 ) as $name => $least ) {
 	$count = count( preg_grep( '/\.css$/', $read[ "custom--color--$name" ] ?? array() ) );
 	ok( $count >= $least, "$count places in the stylesheets read color.$name" . ( $count >= $least ? '' : ", not $least: a line or a panel reads another color again" ) );
 }
 $unknown = array();
 foreach ( glob( "$root/styles/{,*/}*.json", GLOB_BRACE ) as $file ) {
-	foreach ( array_diff( custom_names( json_decode( (string) file_get_contents( $file ), true )['settings']['custom'] ?? array() ), $custom ) as $name ) { $unknown[] = basename( $file ) . ": $name"; }
+	foreach ( array_diff( custom_names( json_decode( (string) file_get_contents( $file ), true )['settings']['custom'] ?? array() ), $custom, FOR_PLUGIN ) as $name ) { $unknown[] = basename( $file ) . ": $name"; }
 }
-ok( array() === $unknown, 'a look sets only names of settings.custom that theme.json sets' . ( $unknown ? ', not ' . implode( ', ', $unknown ) : '' ) );
+ok( array() === $unknown, 'a look sets only names of settings.custom that theme.json sets, or that the plugin reads' . ( $unknown ? ', not ' . implode( ', ', $unknown ) : '' ) );
 ok( array() === preg_grep( '/[A-Z]/', array_keys( $set['custom']['color'] ) ), 'colors of settings.custom are spelled as in the variable, so the Styles screen can show which palette color they are' );
 ok( array() === $on_accent, 'text on the accent reads custom--color--accent-fill and custom--color--accent-fill-text' . ( $on_accent ? ', not here:' . "\n  " . implode( "\n  ", $on_accent ) : '' ) );
 ok( array() === $as_ink, 'words, lines and focus rings read the accent itself (blood), not its fill, but for the ring on a panel' . ( $as_ink ? ', not here:' . "\n  " . implode( "\n  ", $as_ink ) : '' ) );
