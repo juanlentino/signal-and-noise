@@ -52,14 +52,15 @@
 	   An overlay's job is to sit ABOVE the page, not to be the opposite
 	   of it. So in dark these become a raised dark surface, not white.
 
-	   Each one is worked out from the ground (void) and the text color (bone)
-	   of its side, so a look that changes the two changes these as well. The
-	   mixes stand in the @supports block below. The values here are colors of
+	   On the light side they have names in theme.json, color.panel and those
+	   beside it. On the dark side each one is worked out from the ground (void)
+	   and the text color (bone), so a look that changes the two changes these
+	   as well. The mixes stand in the @supports block below. The values here are colors of
 	   the look, for a browser that does not know color-mix(). */
-	--sn-panel: var(--wp--preset--color--bone);
-	--sn-panel-ink: var(--wp--preset--color--void);
-	--sn-panel-ink-dim: var(--wp--preset--color--asphalt);
-	--sn-panel-edge: var(--wp--preset--color--void);
+	--sn-panel: var(--wp--custom--color--panel);
+	--sn-panel-ink: var(--wp--custom--color--panel-text);
+	--sn-panel-ink-dim: var(--wp--custom--color--panel-quiet-plain);
+	--sn-panel-edge: var(--wp--custom--color--panel-edge);
 	--sn-panel-shadow: var(--wp--preset--color--void);
 
 	/* Backdrop behind third-party embeds whose own chrome is always dark
@@ -155,7 +156,7 @@
    in theme.json: a look with weaker text can raise it, up to 100%. */
 @supports (color: color-mix(in srgb, red, blue)) {
 	:root {
-		--sn-panel-ink-dim: color-mix(in srgb, var(--wp--preset--color--void) var(--wp--custom--color--panel-quiet-share), var(--wp--preset--color--bone));
+		--sn-panel-ink-dim: color-mix(in srgb, var(--wp--custom--color--panel-text) var(--wp--custom--color--panel-quiet-share), var(--wp--custom--color--panel));
 		--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 4%, transparent);
 	}
 	@media screen {

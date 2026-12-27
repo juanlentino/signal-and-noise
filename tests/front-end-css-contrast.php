@@ -464,7 +464,7 @@ foreach ( $palettes as $id => $p ) {
 		$measured[ "$id $name" ] = array( sn_fecc_resolve( $map[ $name ] ?? '', $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
 		$r   = sn_fecc_ratio( ...$measured[ "$id $name" ] );
 		$fix = array(
-			'--sn-panel-ink'     => '. Choose a text color (bone) further from the ground (void)',
+			'--sn-panel-ink'     => '. Choose ' . ( str_ends_with( $id, ' dark' ) ? 'a text color (bone) further from the ground (void)' : 'settings.custom.color.panel-text further from panel' ),
 			'--sn-panel-ink-dim' => '. Raise settings.custom.color.panel-quiet-share' . ( str_ends_with( $id, ' dark' ) ? '-dark' : '' ) . ' of this look. At 100% it is the text color of the panel',
 		);
 		ok( $r >= $least, sprintf( '%s: %s on the panel is %.2f:1 (needs %.1f)', $id, $name, $r, $least ) . ( $r < $least ? $fix[ $name ] ?? '' : '' ) );
@@ -559,7 +559,7 @@ foreach ( $palettes as $id => $p ) {
 		$pair = array( sn_fecc_resolve( $map[ $name ] ?? '', $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
 		if ( $pair === ( $measured[ "$id $name" ] ?? null ) ) { continue; } // The same two colors as with color-mix(), measured above.
 		$r = sn_fecc_ratio( ...$pair );
-		ok( $r >= $least, sprintf( '%s without color-mix(): %s on the panel is %.2f:1 (needs %.1f)', $id, $name, $r, $least ) );
+		ok( $r >= $least, sprintf( '%s without color-mix(): %s on the panel is %.2f:1 (needs %.1f)', $id, $name, $r, $least ) . ( $r < $least && str_ends_with( $id, ' light' ) ? '. Choose settings.custom.color.' . array( '--sn-panel-ink' => 'panel-text', '--sn-panel-ink-dim' => 'panel-quiet-plain', '--sn-panel-edge' => 'panel-edge', 'accent-fill' => 'accent-fill' )[ $name ] . ' further from panel' : '' ) );
 	}
 }
 

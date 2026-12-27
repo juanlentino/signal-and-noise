@@ -16,7 +16,7 @@ $today = array(
 	'palette'       => array( 'void' => '#ffffff', 'asphalt' => '#f5f5f5', 'concrete' => '#d9d9d9', 'rust' => '#666666', 'bone' => '#000000', 'blood' => '#e00404', 'signal' => '#ff4c47' ),
 	'high-contrast' => array( 'void' => '#ffffff', 'asphalt' => '#e0e0e0', 'concrete' => '#9e9e9e', 'rust' => '#333333', 'bone' => '#000000', 'blood' => '#e00404', 'signal' => '#ff4c47' ),
 	'dark'          => array( 'void' => '#0a0a0a', 'asphalt' => '#171717', 'concrete' => '#383838', 'rust' => '#9e9e9e', 'bone' => '#ffffff', 'blood' => '#ff4c47', 'signal' => '#ff6b66' ),
-	'color'         => array( 'line-strong' => 'var(--wp--preset--color--bone)', 'link-line' => 'transparent', 'panel-quiet-share' => '87.8%', 'panel-quiet-share-dark' => '62.4%' ),
+	'color'         => array( 'line-strong' => 'var(--wp--preset--color--bone)', 'link-line' => 'transparent', 'panel' => 'var(--wp--preset--color--bone)', 'panel-text' => 'var(--wp--preset--color--void)', 'panel-edge' => 'var(--wp--preset--color--void)', 'panel-quiet-plain' => 'var(--wp--preset--color--asphalt)', 'panel-quiet-share' => '87.8%', 'panel-quiet-share-dark' => '62.4%' ),
 	'fontFamilies'  => array( 'heading' => "'Bebas Neue', Impact, sans-serif", 'body' => "'DM Mono', 'Courier New', monospace" ),
 	'fontSizes'     => array( 'eyebrow' => '0.75rem', 'eyebrow-lg' => '0.85rem', 'prose' => '1rem', 'caption' => '0.9rem', 'reading' => '0.9rem', 'nav' => '1.125rem', 'prose-lg' => '1.15rem' ),
 	'layout'        => array( 'contentSize' => '760px', 'wideSize' => '1600px', 'pageTrack' => 'max(1320px, min(var(--wp--style--global--wide-size), 100vw - 400px))' ),

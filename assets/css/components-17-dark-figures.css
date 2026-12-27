@@ -102,6 +102,10 @@ img.sn-img-dim {
 		--wp--custom--color--accent-fill: CanvasText;
 		--wp--custom--color--accent-fill-text: Canvas;
 		--wp--custom--color--line-strong: CanvasText;
+		--wp--custom--color--panel: CanvasText;
+		--wp--custom--color--panel-text: Canvas;
+		--wp--custom--color--panel-edge: Canvas;
+		--wp--custom--color--panel-quiet-plain: Canvas;
 	}
 	.sn-note-single .entry-content svg :is([fill="#000"], [fill="#222"], [fill="#555"], [fill="#666"]) {
 		fill: CanvasText;

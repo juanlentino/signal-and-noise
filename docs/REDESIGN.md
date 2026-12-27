@@ -24,6 +24,7 @@ in `settings.typography.fontSizes`.
 | Colors, light side | `settings.color.palette` | `void` page, `asphalt` gray box, `concrete` lines, `rust` quiet text, `bone` text, `blood` accent for links and focus, `signal` small marks |
 | Colors, dark side | `color.dark` | the same seven, in the dark |
 | Accent as a fill | `color.accent-fill`, `color.accent-fill-text` | hovered buttons, the selected row, play buttons, and the text on them |
+| Panels | `color.panel`, `color.panel-text`, `color.panel-edge`, `color.panel-quiet-plain` | the command palette, the keyboard help and the skip link on the light side: ground, text, edge, and the quiet text in a browser without `color-mix()`. On the dark side they follow `void` and `bone` |
 | Quiet text on a panel | `color.panel-quiet-share`, `color.panel-quiet-share-dark` | how much of the text color it has: the first on the light side, the second on the dark side |
 | Fonts | `settings.typography.fontFamilies` | `heading`: titles, menu, buttons. `body`: all other text |
 | Capitals and weight | `text-case`, `font-weight` | `label` and `heading` set the letter case, `heading` and `medium` the weight |
@@ -104,11 +105,11 @@ node --test tests/js/*.test.cjs   # the scripts
 - **Quiet text on a panel too weak?** Raise the share. At 100% it is the text
   color.
 - **A browser without `color-mix()`** shows the panels in plain colors of the look.
-  Quiet text there is `asphalt` on the light side. On the dark side it is `rust`
+  Quiet text there is `color.panel-quiet-plain` on the light side. On the dark side it is `rust`
   like the edge of the panel, and the panel is `void`.
 - **A fill of the accent needs 3 to 1 against the panel** of the command palette,
   where it marks the selected row. On the light side that panel has the text
-  color, so a black fill is refused while the text is black.
+  color, so a black fill needs another `color.panel`.
 - **A look with a color or a shadow** lies directly in `styles/`. One that sets a
   shadow sets a color too.
 - **A line** is one number with its unit, `2px` or `0.1rem`. For no line, write `0px`.

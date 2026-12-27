@@ -182,6 +182,10 @@
 				"accent-fill-text": "var(--wp--preset--color--void)",
 				"line-strong": "var(--wp--preset--color--bone)",
 				"link-line": "transparent",
+				"panel": "var(--wp--preset--color--bone)",
+				"panel-text": "var(--wp--preset--color--void)",
+				"panel-edge": "var(--wp--preset--color--void)",
+				"panel-quiet-plain": "var(--wp--preset--color--asphalt)",
 				"panel-quiet-share": "87.8%",
 				"panel-quiet-share-dark": "62.4%",
 				"dark": {
