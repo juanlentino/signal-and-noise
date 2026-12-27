@@ -207,6 +207,21 @@ html {
 	}
 }
 
+/* The change from page to page (cross-document view transition). THE SINGLE
+   OPT-IN of the theme. The browser reads it when it reaches <body> and does not
+   wait for a linked stylesheet to do so. This file is printed in the head, so
+   the rule is there by then. The names and the animation
+   are in article.css: they are needed later, when the page is drawn. Of the two
+   rules the last one that applies decides. Pinned by tests/view-transitions.php. */
+@view-transition {
+	navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+}
+
 body {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
@@ -1045,9 +1060,8 @@ body:has(.sn-hero) .wp-site-blocks > footer {
    (assets/css/forms.css) was later removed wholesale in v10.12.2 when the
    contact form was retired — no form styling ships anywhere now. */
 
-/* v10.49.0: everything below this point (the v9.0.0 view-transitions block
-   through the article/pattern/frontmatter/typography rules) moved VERBATIM
-   to assets/css/article.css — served via the render-blocking combined
-   stylesheet (inc/asset-combine.php), LAST in the cascade, instead of being
+/* v10.49.0: everything below this point (the article/pattern/frontmatter/
+   typography rules) moved VERBATIM to assets/css/article.css, served via the
+   render-blocking combined stylesheet (inc/asset-combine.php), LAST in the cascade, instead of being
    inlined into every page head. critical.css now carries only first-paint +
    interaction-timing chrome. */

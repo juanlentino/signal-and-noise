@@ -151,7 +151,7 @@ What theme 2026.10.11 added, and how each piece stays usable.
 - **Current page** in the header nav is `aria-current="page"` and a drawn underline, so it is never color alone. HOME is marked on the home page too (`tests/nav-current.php`).
 - **Decoration stays out of the accessibility tree.** The tuning dial is `aria-hidden`. The home pulse and the 404 test card are pseudo-elements with no text, and the 404 digits are `aria-hidden`. The print colophon is hidden on screen and labeled "Printed record" on paper.
 
-**Motion.** Every new animation runs only under `prefers-reduced-motion: no-preference`. Under `reduce`, the rules in `critical.css`, printed inside each page that loads the shared styles, turn off the animations and transitions of elements, `::before` and `::after`; `article.css` turns off the change from page to page; the theme switch swaps the colors without its fade; and a month on the notes list opens without its fade. Pinned by `tests/motion-pairing.php`, `tests/reduced-motion-important.php`, `tests/view-transitions.php` and `tests/js/theme-toggle.test.cjs`.
+**Motion.** Every new animation runs only under `prefers-reduced-motion: no-preference`. Under `reduce`, the rules in `critical.css`, printed inside each page that loads the shared styles, turn off the animations and transitions of elements, `::before` and `::after`, and the change from page to page; the theme switch swaps the colors without its fade; and a month on the notes list opens without its fade. Pinned by `tests/motion-pairing.php`, `tests/reduced-motion-important.php`, `tests/view-transitions.php` and `tests/js/theme-toggle.test.cjs`.
 
 | piece | motion | under reduce |
 |---|---|---|

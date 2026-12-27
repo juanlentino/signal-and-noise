@@ -1,11 +1,10 @@
 /* Signal & Noise — article + in-content pattern styling.
    v10.49.0: moved VERBATIM out of assets/css/critical.css (its former back
-   half, the v9.0.0 view-transitions block through EOF). These rules style
-   single-note article internals (headings scale, drop caps, footnotes,
-   sidenotes, frontmatter), the in-content patterns (pull-quote, compare-
+   half). These rules style single-note article internals (headings scale,
+   drop caps, footnotes, sidenotes, frontmatter), the in-content patterns (pull-quote, compare-
    columns, steps-enumerated), the post-closing part, the view-transition
-   opt-in, and the typographic detailing — none of it is first-paint chrome,
-   and most of it cannot match outside a single note. It rides the combined
+   names and animation, and the typographic detailing. None of it is
+   first-paint chrome, and most of it cannot match outside a single note. It rides the combined
    render-blocking stylesheet (inc/asset-combine.php) instead of being
    inlined into EVERY page head.
 
@@ -17,36 +16,15 @@
    inline critical.css front half shares no selector+property pair with this
    file, so it printing later changes nothing. */
 
-/* ─── v9.0.0: View Transitions (browser-native, NOT WP 7.0) ───────────
+/* ─── v9.0.0: View Transitions (browser-native) ───────────────────────
  *
- * Cross-document View Transitions are a browser CSS feature
- * (https://drafts.csswg.org/css-view-transitions-2/). WP 7.0 uses them
- * for wp-admin navigation but does NOT enable them for the site
- * frontend — that's this theme's opt-in.
- *
- * Browser support: Chrome/Edge 111+ (March 2023), Safari 18+ (Sept
- * 2024). Older browsers silently ignore the @view-transition at-rule
- * and the view-transition-name property. No JS fallback needed.
- *
- * Respects user motion preferences via the standard prefers-reduced-
- * motion media query.
- *
- * THE SINGLE OPT-IN (v12.1.1). This is the only @view-transition rule in the
- * theme, and base.css says so where its duplicate used to sit. A second one
- * was added there at v11.9.2 — three versions after this block moved here
- * from critical.css (v10.49.0) — with a different conditional shape, and the
- * two agreed only by accident of cascade order. If a transition needs
- * changing, change it HERE; do not add a rule elsewhere and rely on which
- * file loads last.
+ * What moves when one page changes to the next. The opt-in that switches the
+ * change on, and its reduced-motion guard, are in critical.css and only there.
+ * A browser that does not know view transitions ignores these rules.
  *
  * Despite the filename this file is one of the shared styles
- * (inc/assets-frontend.php), which is what makes a cross-document transition
- * possible at all: both the outgoing and incoming document need the opt-in.
+ * (inc/assets-frontend.php), so every page has them.
  * ─────────────────────────────────────────────────────────────────── */
-
-@view-transition {
-	navigation: auto;
-}
 
 /* Persistent shell — header + footer don't re-fade on every nav. */
 .sn-header { view-transition-name: sn-header; }
@@ -58,12 +36,6 @@
    named main's image is the whole page (3000px and more), which made every
    percentage step of the wipe uncover more than a screen at once. */
 
-@media (prefers-reduced-motion: reduce) {
-	@view-transition {
-		navigation: none;
-	}
-}
-
 /* CHANNEL CHANGE (2026.10). The page changes like a CRT refresh: the new
    page is revealed top to bottom in eight hard 30ms steps while the old page
    is wiped away in lockstep from the top, so at every step each band of the
@@ -71,8 +43,8 @@
    which is the viewport whatever the scroll position, so each step is one
    eighth of a screen. Header and footer keep their own names above, so they
    stay put; the per-note morph names transition on their own. Only for
-   readers who have not asked for less motion; the reduce block above also
-   turns the transition off entirely. */
+   readers who have not asked for less motion; the reduce block in critical.css
+   also turns the transition off entirely. */
 @media (prefers-reduced-motion: no-preference) {
 	::view-transition-old(root) {
 		animation: sn-raster-out 240ms steps(8, end) both;
@@ -579,10 +551,9 @@
  * have a matching name (e.g., /notes catalog card title → /notes/<slug>
  * single-note hero h1).
  *
- * This block adds the mobile carveout. The @view-transition
- * { navigation: auto; } from the v9.0.0 block above already enables
- * the cross-document transition behavior; the per-element styling
- * lives in the inline style injected by the filter.
+ * This block adds the mobile carveout. The opt-in in critical.css
+ * enables the cross-document transition behavior; the per-element
+ * styling lives in the inline style injected by the filter.
  *
  * Mobile disable: on small screens the card → hero geometry change is
  * dramatic (small card to full-width hero) and the morph can feel

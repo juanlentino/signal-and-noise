@@ -26,10 +26,9 @@
  *
  * Reduced-motion respect: the existing @media (prefers-reduced-motion:
  * reduce) { @view-transition { navigation: none; } } block in
- * assets/css/article.css (combined stylesheet; moved from critical.css in
- * v10.49.0) disables ALL navigation transitions when the
- * user opts out. Our per-element view-transition-names inherit that
- * disable automatically.
+ * assets/css/critical.css, which is printed in the head, disables ALL
+ * navigation transitions when the user opts out. Our per-element
+ * view-transition-names inherit that disable automatically.
  *
  * Browser support: Chrome/Edge 111+, Safari 18+. Firefox falls back to
  * standard instant cross-doc navigation (the v9.0.0 default behavior).
