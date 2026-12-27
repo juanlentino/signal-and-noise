@@ -187,7 +187,7 @@
 	width: var(--wp--custom--line--medium);
 }
 .is-compact .sn-notes-pillar:hover::before {
-	width: 5px;
+	width: calc(var(--wp--custom--line--medium) * 2.5);
 }
 
 .is-compact .sn-notes-pillar-number {

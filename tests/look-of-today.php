@@ -33,6 +33,7 @@ $today = array(
 	'texture'       => array( 'grain' => '0.035', 'grainPhone' => '0.015', 'scanlines' => '0.01' ),
 	'text-case'     => array( 'label' => 'uppercase', 'heading' => 'uppercase', 'brand' => 'uppercase' ),
 	'font-weight'   => array( 'heading' => '400', 'medium' => '500' ),
+	'link'          => array( 'textDecoration' => 'none' ),
 	'lineHeight'    => array( 'tight' => 1.1, 'normal' => 1.7, 'snug' => 1.6, 'loose' => 1.8, 'flat' => 1, 'display' => 1.02, 'headline' => 0.95, 'title' => 1.05, 'titleSmall' => 1.15 ),
 	'letterSpacing' => array( 'tight' => '-0.02em', 'wide' => '0.15em', 'snug' => '-0.01em', 'displayTight' => '-0.03em', 'label' => '0.14em', 'labelWide' => '0.18em', 'title' => '-0.005em', 'titleWide' => '0.02em', 'brand' => '0.04em', 'smallTextScale' => 1 ),
 	'room'          => array( 'headerDesktop' => 'calc(118px + 2 * (var(--wp--preset--spacing--40) - 1rem))', 'headerTablet' => '80px', 'headerPhone' => '78px', 'footerDesktop' => 'calc(90px + 2 * (var(--wp--preset--spacing--20) - 0.44rem))', 'footerPhone' => '70px' ),
@@ -72,7 +73,7 @@ $today = array(
 $read     = static fn( $file ) => json_decode( (string) file_get_contents( dirname( __DIR__ ) . "/$file" ), true )['settings'];
 $colors   = static fn( $set ) => array_column( $set['color']['palette'], 'color', 'slug' );
 $settings = $read( 'theme.json' );
-$now_all  = array( 'palette' => $colors( $settings ), 'high-contrast' => $colors( $read( 'styles/high-contrast.json' ) ), 'dark' => $settings['custom']['color']['dark'], 'fontFamilies' => array_column( $settings['typography']['fontFamilies'], 'fontFamily', 'slug' ), 'fontSizes' => array_column( $settings['typography']['fontSizes'], 'size', 'slug' ) ) + array( 'layout' => $settings['layout'] + array( 'pageTrack' => $settings['custom']['pageTrack'] ?? null ) ) + $settings['custom'];
+$now_all  = array( 'link' => json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/theme.json' ), true )['styles']['elements']['link']['typography'], 'palette' => $colors( $settings ), 'high-contrast' => $colors( $read( 'styles/high-contrast.json' ) ), 'dark' => $settings['custom']['color']['dark'], 'fontFamilies' => array_column( $settings['typography']['fontFamilies'], 'fontFamily', 'slug' ), 'fontSizes' => array_column( $settings['typography']['fontSizes'], 'size', 'slug' ) ) + array( 'layout' => $settings['layout'] + array( 'pageTrack' => $settings['custom']['pageTrack'] ?? null ) ) + $settings['custom'];
 foreach ( $today as $group => $values ) {
 	foreach ( $values as $name => $value ) {
 		$now = $now_all[ $group ][ $name ] ?? null;

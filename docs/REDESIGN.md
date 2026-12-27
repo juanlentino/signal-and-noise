@@ -109,7 +109,7 @@ node --test tests/js/*.test.cjs   # the scripts
   like the edge of the panel, and the panel is `void`.
 - **A fill of the accent needs 3 to 1 against the panel** of the command palette,
   where it marks the selected row. On the light side that panel has the text
-  color, so a black fill needs another `color.panel`.
+  color, so a black fill is refused there while `color.panel` is black.
 - **A look with a color or a shadow** lies directly in `styles/`. One that sets a
   shadow sets a color too.
 - **A line** is one number with its unit, `2px` or `0.1rem`. For no line, write `0px`.

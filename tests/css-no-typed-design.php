@@ -157,7 +157,7 @@ foreach ( array( 'font', 'capitals', 'line', 'corner', 'weight', 'shadow', 'colo
 }
 $system = preg_grep( '/^assets\/css\/components-17-dark-figures\.css @media \(forced-colors: active\) .*--[\w-]+: Canvas(Text)? }$/', $set );
 $bad    = array_diff( $set, $system );
-ok( $system && ! $bad, 'no stylesheet sets a name of settings.custom, only the colors of a drawing in forced colors, to a system color' . ( $bad ? ', not here (set the value in theme.json or in a look):' . "\n  " . implode( "\n  ", $bad ) : '' ) );
+ok( 6 === count( $system ) && ! $bad, 'no stylesheet sets a name of settings.custom, only the six colors that a drawing in forced colors takes from the system (' . count( $system ) . ')' . ( $bad ? ', not here (set the value in theme.json or in a look):' . "\n  " . implode( "\n  ", $bad ) : '' ) );
 foreach ( ALLOWED as $i => list( $kind, $where, $count, $why ) ) {
 	ok( count( $used[ $i ] ) === $count, "$count typed ($kind): $why" . ( count( $used[ $i ] ) === $count ? '' : ', but ' . count( $used[ $i ] ) . " match $where:\n  " . implode( "\n  ", $used[ $i ] ) ) );
 }
