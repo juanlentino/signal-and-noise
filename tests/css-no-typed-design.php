@@ -37,7 +37,6 @@ const PAPER = '/\/print\.css|@media print/';
 /** What stays typed: kind, place (file, at-rules and selector), how many, why. */
 const ALLOWED = array(
 	array( 'font', '/^assets\/css\/print\.css .*sn-resume-hero-split/', 2, 'the printed resume is a document with its own font (docs/RESUME-PDF.md)' ),
-	array( 'capitals', '/^assets\/css\/critical\.css \.sn-wordmark$/', 1, 'the name in the header is the brand (docs/BRAND.md)' ),
 	array( 'capitals', PAPER, 3, 'paper has a look of its own' ),
 	array( 'line', PAPER, 1, 'paper has a look of its own' ),
 	array( 'line', '/forced-colors/', 3, 'the system colors need a line that is always there' ),

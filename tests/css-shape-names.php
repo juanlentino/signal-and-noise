@@ -10,7 +10,7 @@
  * press and for small tags, panel for a box that holds text, media for a picture
  * or a frame of another page.
  * Capitals: text in the heading font reads text-case.heading, other text reads
- * text-case.label. The wordmark is the brand's own and stays in capitals.
+ * text-case.label, and the name in the header reads text-case.brand.
  * Headings: a line height in the heading font reads a name of lineHeight. Those that
  * type their own are counted below too. That no rule types a letter spacing or a size is
  * in tests/css-no-typed-design.php.
@@ -97,9 +97,9 @@ foreach ( $files as $file ) {
 		}
 		if ( ! isset( $d['border-radius'] ) && str_contains( $d['border'] ?? '', '--wp--custom--line--' ) && ! preg_match( FRAMED, $sel ) ) { $no_corner[] = $where; }
 		$case = $d['text-transform'] ?? 'none';
-		if ( ! in_array( $case, array( 'none', 'lowercase' ), true ) && ! str_contains( $font, '--brand' ) ) {
+		if ( ! in_array( $case, array( 'none', 'lowercase' ), true ) ) {
 			++$cases;
-			if ( 'var(--wp--custom--text-case--' . ( $head ? 'heading' : 'label' ) . ')' !== $case ) { $wrong_case[] = "$where { text-transform: $case }"; }
+			if ( 'var(--wp--custom--text-case--' . ( str_contains( $font, '--brand' ) ? 'brand' : ( $head ? 'heading' : 'label' ) ) . ')' !== $case ) { $wrong_case[] = "$where { text-transform: $case }"; }
 		}
 		$height = $d['line-height'] ?? 'inherit';
 		if ( $head && ! str_contains( $case, '--label' ) && ! str_contains( $height, 'var(' ) && ! preg_match( '/^(inherit|normal|0)$/', $height ) ) { $own[] = "$where { line-height: $height }"; }
@@ -117,7 +117,7 @@ foreach ( array_merge( array( "$root/theme.json" ), glob( "$root/styles/blocks/*
 ok( $rules > 800, count( $files ) . " stylesheets, $rules rules read" );
 at_most( MARKS, $marks, 'thin boxes and backgrounds type 1 to 3px' );
 none( $no_corner, 'a box with a line on its four sides names its corner' );
-none( $wrong_case, "$cases rules read the case of a heading in the heading font, and of a label elsewhere" );
+none( $wrong_case, "$cases rules read the case of a heading in the heading font, of the brand in the header, and of a label elsewhere" );
 at_most( TYPED, $own, 'rules for a heading type their own line-height' );
 at_most( JSON, $json, 'values of this kind are typed in the styles of theme.json and the block styles' );
 none( $unset, count( LINKED ) . ' sheets that a page links by itself set the names of this kind for a stored page, each to its value of that time' );

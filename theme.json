@@ -227,7 +227,8 @@
 			},
 			"text-case": {
 				"label": "uppercase",
-				"heading": "uppercase"
+				"heading": "uppercase",
+				"brand": "uppercase"
 			},
 			"font-weight": {
 				"heading": "400",

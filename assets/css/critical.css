@@ -417,7 +417,7 @@ p.has-rust-color a:not(.wp-element-button),
 	/* 0.04em, not the lockup's `wide` 0.15em: at wide the name cannot hold one
 	   header row on a phone at any readable size (docs/BRAND.md). */
 	letter-spacing: var(--wp--custom--letter-spacing--brand);
-	text-transform: uppercase;
+	text-transform: var(--wp--custom--text-case--brand);
 	white-space: nowrap;
 	color: var(--wp--preset--color--bone);
 	transition: opacity var(--wp--custom--motion--slow) ease;

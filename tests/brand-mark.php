@@ -67,8 +67,10 @@ foreach ( array_filter( array_merge( array( $root . '/theme.json' ), glob( $root
 	$loads = array_filter( $fonts( $file ), static fn( $row ) => $brand === $first( $row['fontFamily'] ) && ! empty( $row['fontFace'] ) );
 	ok( array() !== $loads, basename( $file ) . " loads the brand font: one row of its fontFamilies is $brand with its files" );
 }
-ok( 1 === preg_match( '/text-transform:\s*uppercase/', $wm ) && 1 === preg_match( '/white-space:\s*nowrap/', $wm ), 'uppercase, on one line' );
-$size = json_decode( (string) file_get_contents( $root . '/theme.json' ), true )['settings']['custom']['fontSize']['brand'] ?? '';
+$custom = json_decode( (string) file_get_contents( $root . '/theme.json' ), true )['settings']['custom'];
+preg_match( '/^Wordmark: [^,]+, (\w+), one line/m', (string) file_get_contents( $root . '/docs/BRAND.md' ), $case );
+ok( str_contains( $wm, 'text-transform: var(--wp--custom--text-case--brand);' ) && isset( $case[1] ) && $case[1] === ( $custom['text-case']['brand'] ?? null ) && 1 === preg_match( '/white-space:\s*nowrap/', $wm ), 'text-case.brand is the letter case that docs/BRAND.md gives the wordmark (' . ( $case[1] ?? 'none' ) . '), on one line' );
+$size = $custom['fontSize']['brand'] ?? '';
 ok( str_contains( $wm, 'font-size: var(--wp--custom--font-size--brand);' ) && str_contains( (string) file_get_contents( $root . '/docs/BRAND.md' ), "size `$size`" ), "the size is fontSize.brand, the size that docs/BRAND.md gives ($size)" );
 $fs = preg_match( '/^clamp\(\s*([0-9.]+)rem\s*,\s*[0-9.]+vw\s*,\s*([0-9.]+)rem\s*\)$/', $size, $fz ) ? array( (float) $fz[1] * 16, (float) $fz[2] * 16 ) : null;
 ok( null !== $fs && $fs[0] >= 32 && $fs[1] <= 2.5 * $fs[0], 'the size is one clamp() with a 32px floor that keeps max within 2.5x min (zoom, WCAG 1.4.4): ' . ( $fs ? "{$fs[0]}-{$fs[1]}px" : 'none' ) );
