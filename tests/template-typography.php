@@ -151,17 +151,19 @@ ok( $on_disk === $listed,
 	. '] vs listed [' . implode( ', ', $listed ) . ']. A new variation must be described here, not shipped unchecked.' );
 
 /**
- * How the value of a block style is written. A name of theme.json fits everywhere, in both
- * spellings: tests/theme-json-names.php checks that theme.json sets it. Without a name: a size
- * in rem that follows the number for small text and stops at 11px or more, a letter spacing in
- * em that follows its number, a weight. A font and a line height are always names. Any other
- * property (alignment, underline, italic ...) is free.
+ * How the value of a block style is written. A name of theme.json fits in both spellings, if
+ * it is of the kind of the property: a color is no size. tests/theme-json-names.php checks that
+ * theme.json sets it. Without a name: a size in rem that follows the number for small text and
+ * stops at 11px or more, a letter spacing in em that follows its number, a weight. A font and a
+ * line height are always names. Any other property (alignment, underline, italic ...) is free.
  * Returns '' for a value that fits, and what to write for any other.
  */
 $literal = static function ( $prop, $val ) {
 	$num = '\d*\.?\d+';
 	$val = sn_css_var( $val );
-	if ( preg_match( '/^var\(--wp--(?:preset|custom)--[\w-]+\)$/', $val ) ) { return ''; }
+	$kind = array( 'fontSize' => 'font-size', 'fontFamily' => 'font-family', 'fontWeight' => 'font-weight', 'letterSpacing' => 'letter-spacing', 'lineHeight' => 'line-height', 'textTransform' => 'text-case' )[ $prop ] ?? '';
+	// The number for small text is a factor, not a value.
+	if ( $kind && preg_match( "/^var\(--wp--(?:preset|custom)--$kind--(?!small-text-scale\))[\w-]+\)$/", $val ) ) { return ''; }
 	if ( 'fontSize' === $prop ) {
 		$is = preg_match( "/^max\(calc\({$num}rem \* var\(--wp--custom--font-size--small-text-scale\)\), ?({$num})px\)$/", $val, $m ) && (float) $m[1] >= 11;
 		return $is ? '' : 'write a preset (var:preset|font-size|...) or max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)),11px), with 11px or more at the end';
@@ -172,7 +174,7 @@ $literal = static function ( $prop, $val ) {
 	if ( 'fontWeight' === $prop ) {
 		return preg_match( '/^[1-9]00$/', $val ) ? '' : 'write a weight from 100 to 900, or var:custom|font-weight|...';
 	}
-	return array( 'fontFamily' => 'write var:preset|font-family|body or another font of theme.json', 'lineHeight' => 'write var:custom|line-height|snug or another line height of theme.json' )[ $prop ] ?? '';
+	return array( 'fontFamily' => 'write var:preset|font-family|body or another font of theme.json', 'lineHeight' => 'write var:custom|line-height|snug or another line height of theme.json', 'textTransform' => str_starts_with( $val, 'var(' ) ? 'write var:custom|text-case|label, or the case itself' : '' )[ $prop ] ?? '';
 };
 foreach ( array(
 	array( 'fontSize', 'max(calc(0.9rem * var(--wp--custom--font-size--small-text-scale)),12px)', true ),
@@ -188,6 +190,16 @@ foreach ( array(
 	array( 'fontFamily', 'Georgia, serif', false ),
 	array( 'fontFamily', 'var(--wp--preset--font-family--heading)', true ),
 	array( 'textAlign', 'center', true ),
+	array( 'fontSize', 'var:preset|font-size|caption', true ),
+	array( 'fontSize', 'var:preset|color|rust', false ),
+	array( 'fontSize', 'var(--wp--custom--font-size--small-text-scale)', false ),
+	array( 'fontFamily', 'var:preset|font-size|caption', false ),
+	array( 'fontWeight', 'var:custom|line-height|snug', false ),
+	array( 'letterSpacing', 'var:custom|air|xs', false ),
+	array( 'lineHeight', 'var:custom|font-weight|medium', false ),
+	array( 'textTransform', 'var:custom|text-case|heading', true ),
+	array( 'textTransform', 'var:preset|color|rust', false ),
+	array( 'textTransform', 'none', true ),
 ) as list( $prop, $val, $fits ) ) {
 	ok( $fits === ( '' === $literal( $prop, $val ) ), "planted: $prop $val is " . ( $fits ? 'accepted' : 'refused' ) );
 }
@@ -227,7 +239,7 @@ foreach ( $variations as $name => $expect ) {
 
 // 9. The eyebrow pair reads a letter spacing of theme.json and the case of a label.
 //    Which spacing it is today is in tests/look-of-today.php.
-$spacing = static fn( $value ) => 1 === preg_match( '/^var\(--wp--custom--letter-spacing--[\w-]+\)$/', sn_css_var( (string) $value ) );
+$spacing = static fn( $value ) => 1 === preg_match( '/^var\(--wp--custom--letter-spacing--(?!small-text-scale\))[\w-]+\)$/', sn_css_var( (string) $value ) );
 foreach ( array( 'eyebrow', 'eyebrow-lg' ) as $name ) {
 	$path = "$theme_root/styles/blocks/$name.json";
 	$v = file_exists( $path ) ? json_decode( file_get_contents( $path ), true ) : array();

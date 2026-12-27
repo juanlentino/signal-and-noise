@@ -60,7 +60,7 @@ tje_ok( is_array( $elements ) && ! empty( $elements ), 'styles.elements exists a
 $rules = array(
 	'color.text'               => array( '/^var\(--wp--(?:preset|custom)--color--[\w-]+\)$/', 'is a color of theme.json', 'write var(--wp--preset--color--...)' ),
 	'typography.fontFamily'    => array( '/^var\(--wp--(?:preset|custom)--font-family--[\w-]+\)$/', 'is a font of theme.json', 'write var(--wp--preset--font-family--...)' ),
-	'typography.fontSize'      => array( '/^(?:var\(--wp--(?:preset|custom)--font-size--[\w-]+\)|max\(.+, ?(?:1[1-9]|[2-9]\d)(?:\.\d+)?px\))$/', 'is a size of theme.json or stops at 11px or more', 'write var(--wp--preset--font-size--...) or max(calc(0.8rem * var(--wp--custom--font-size--small-text-scale)), 11px)' ),
+	'typography.fontSize'      => array( '/^(?:var\(--wp--(?:preset|custom)--font-size--(?!small-text-scale\))[\w-]+\)|max\(.+, ?(?:1[1-9]|[2-9]\d)(?:\.\d+)?px\))$/', 'is a size of theme.json or stops at 11px or more', 'write var(--wp--preset--font-size--...) or max(calc(0.8rem * var(--wp--custom--font-size--small-text-scale)), 11px)' ),
 	'typography.textTransform' => array( '/^var\(--wp--custom--text-case--label\)$/', 'reads the case of a label', 'write var(--wp--custom--text-case--label), and the case in text-case.label' ),
 );
 foreach ( array( 'caption', 'cite' ) as $el ) {
