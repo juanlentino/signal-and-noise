@@ -145,7 +145,7 @@ ok( $palettes['root light']['void'] !== $palettes['root dark']['void'], 'the two
 const SN_FECC_MIX = '@supports (color: color-mix(in srgb, red, blue)) ';
 
 /** The links that stand in a gray box of a note. */
-const SN_FECC_GRAY_LINKS = ':where(.wp-block-post-content :is(.sn-pattern-pull-quote, .sn-pull-quote, .is-style-pull-quote, .sn-pattern-compare-columns, .sn-pattern-steps-enumerated, .sn-correction)) :any-link:where(:not(.wp-element-button)), :where(.is-style-signal) :any-link:where(:not(.wp-element-button))';
+const SN_FECC_GRAY_LINKS = ':where(.wp-block-post-content :is(.sn-pattern-pull-quote, .sn-pull-quote, .is-style-pull-quote, .sn-pattern-compare-columns, .sn-pattern-steps-enumerated, .sn-correction)) a:where(:not(.wp-element-button)), :where(.is-style-signal) a:where(:not(.wp-element-button))';
 
 // ── surfaces that are NOT the page ground ──────────────────────────────────
 // Each names the RULE THAT PAINTS the ground, never a colour: a colour here
@@ -523,6 +523,10 @@ foreach ( $palettes as $id => $p ) {
 preg_match_all( '/([^{}]+)\{[^{}]*background:\s*var\(--wp--preset--color--asphalt\)/', (string) preg_replace( '#/\*.*?\*/#s', '', $css_of( 'article.css' ) ), $boxes );
 $missing = array_filter( explode( ',', implode( ',', $boxes[1] ) ), static fn( $one ) => ! preg_match( '/\.(?:sn|is-style)-[\w-]+(?=\s*$)/', $one, $m ) || ! preg_match( '/' . preg_quote( $m[0], '/' ) . '[,)]/', SN_FECC_GRAY_LINKS ) );
 ok( count( $boxes[1] ) >= 4 && ! $missing, 'every gray box of article.css is named in the rule for its links' . ( $missing ? ', not: ' . implode( ' | ', array_map( 'trim', $missing ) ) : '' ) );
+// :where() weighs nothing. What is left of the rule has to be the `a` alone: a class or a pseudo-class more, and it covers the hover color of theme.json.
+$weigh = static fn( $list ) => array_unique( array_map( 'trim', explode( ',', (string) preg_replace( '/:where(\((?:[^()]++|(?1))*\))/', '', $list ) ) ) );
+$heavy = array_diff( $weigh( SN_FECC_GRAY_LINKS ), array( 'a' ) );
+ok( ! $heavy, 'a link in a gray box keeps the hover color of theme.json: its rule weighs as one `a`' . ( $heavy ? ', not: ' . implode( ' | ', $heavy ) : '' ) );
 $plainred = array();
 foreach ( sn_fecc_rules( $css_of( 'notes.css' ) ) as list( $sel, $body ) ) {
 	if ( preg_match( '/\.sn-notes-row:\S+ \.sn-notes-row-date$|\.sn-notes-row-title a:/', $sel ) && 'var(--sn-accent-on-gray, var(--wp--preset--color--blood))' !== ( sn_fecc_decls( $body )['color'] ?? '' ) ) { $plainred[] = $sel; }

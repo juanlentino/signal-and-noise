@@ -159,10 +159,11 @@
 }
 
 /* A link in one of the gray boxes: the accent for a gray ground (critical.css).
-   :any-link weighs more than the link color of theme.json and less than its hover
-   color, so under the pointer the link has the text color, as every link. */
-:where(.wp-block-post-content :is(.sn-pattern-pull-quote, .sn-pull-quote, .is-style-pull-quote, .sn-pattern-compare-columns, .sn-pattern-steps-enumerated, .sn-correction)) :any-link:where(:not(.wp-element-button)),
-:where(.is-style-signal) :any-link:where(:not(.wp-element-button)) {
+   Outside :where() only the `a` counts. That is as much as the link color of
+   theme.json, which stands earlier in the page, and less than its hover color: under
+   the pointer the link has the text color, as every link. */
+:where(.wp-block-post-content :is(.sn-pattern-pull-quote, .sn-pull-quote, .is-style-pull-quote, .sn-pattern-compare-columns, .sn-pattern-steps-enumerated, .sn-correction)) a:where(:not(.wp-element-button)),
+:where(.is-style-signal) a:where(:not(.wp-element-button)) {
 	color: var(--sn-accent-on-gray, var(--wp--preset--color--blood));
 }
 
