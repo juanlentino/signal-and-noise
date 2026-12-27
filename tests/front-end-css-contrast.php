@@ -512,6 +512,13 @@ foreach ( array( '.sn-404-search__input' => 'components-13-404-search.css', '.sn
 		ok( $edge >= 3.0 && $text >= 4.5 && '1' === $of( $prompt, 'opacity' ), sprintf( '%s: %s has a line of %.2f:1 (needs 3.0) and a prompt of %.2f:1 (needs 4.5), not faded', $id, $field, (float) $edge, (float) $text ) );
 	}
 }
+// The line under the field of the search panel, on the ground of the panel.
+$line = implode( '', array_map( static fn( $rule ) => '.sn-cmdk-input' === $rule[0] ? ( sn_fecc_decls( $rule[1] )['border-bottom-color'] ?? '' ) : '', sn_fecc_rules( $css_of( 'command-palette.css' ) ) ) );
+foreach ( $palettes as $id => $p ) {
+	$map  = array_merge( $p, $tokens_all['light'], str_ends_with( $id, ' dark' ) ? $tokens_all['dark'] : array() );
+	$edge = (float) sn_fecc_ratio( sn_fecc_resolve( $line, $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
+	ok( $edge >= 3.0, sprintf( '%s: the field of the search panel has a line of %.2f:1 (needs 3.0)', $id, $edge ) );
+}
 // Every gray box of a note is in the list of that rule, and what has the accent on the gray row reads the same name.
 preg_match_all( '/([^{}]+)\{[^{}]*background:\s*var\(--wp--preset--color--asphalt\)/', (string) preg_replace( '#/\*.*?\*/#s', '', $css_of( 'article.css' ) ), $boxes );
 $missing = array_filter( explode( ',', implode( ',', $boxes[1] ) ), static fn( $one ) => ! preg_match( '/\.(?:sn|is-style)-[\w-]+(?=\s*$)/', $one, $m ) || ! preg_match( '/' . preg_quote( $m[0], '/' ) . '[,)]/', SN_FECC_GRAY_LINKS ) );

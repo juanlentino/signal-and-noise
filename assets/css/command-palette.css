@@ -137,6 +137,7 @@
 	padding: 1rem 1.1rem;
 	border: none;
 	border-bottom: var(--wp--custom--line--medium) solid var(--sn-panel-edge);
+	border-bottom-color: color-mix(in srgb, var(--sn-panel-ink) 22%, var(--sn-panel-edge)); /* the edge of the field: 3:1 */
 	border-top-left-radius: inherit;
 	border-top-right-radius: inherit;
 	background: var(--sn-panel);
