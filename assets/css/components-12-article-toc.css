@@ -84,6 +84,7 @@
 
 		.wp-block-post-content {
 			view-timeline: --sn-article block;
+			view-timeline-inset: auto 0; /* The end is the edge of the window, not the scroll padding above the footer (base.css). */
 		}
 
 		/* TOC jumps land below the dial as well as the header (base.css sets

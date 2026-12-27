@@ -419,7 +419,7 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.sn-timeline__list li::after {
 			animation: sn-timeline-mark linear both;
-			animation-timeline: view();
+			animation-timeline: view(auto 0); /* The end is the edge of the window, not the scroll padding above the footer (base.css). */
 			animation-range: entry 10% cover 45%;
 		}
 	}
