@@ -486,8 +486,10 @@ foreach ( $hc as $slug => $hex ) {
 	$GLOBALS['__test_global_settings']['color']['palette']['theme'][] = array( 'slug' => $slug, 'color' => $hex );
 }
 
-dtk_eq( 'high-contrast', sn_theme_served_palette_id(),
-	'a High Contrast site reports served=high-contrast even though WordPress adds its own slugs' );
+$served = sn_theme_served_palette_id();
+dtk_eq( 'high-contrast', $served,
+	'a High Contrast site reports served=high-contrast even though WordPress adds its own slugs'
+	. ( 'root' === $served ? '. styles/high-contrast.json has the palette of theme.json: write a darker concrete there' : '' ) );
 
 // And it must still be able to say `custom` when a theme slug genuinely differs.
 $GLOBALS['__test_global_settings']['color']['palette']['theme'][0]['color'] = '#123456';

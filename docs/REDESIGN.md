@@ -7,12 +7,11 @@ stylesheet, no script and no PHP. "What no name reaches" lists the rest. At the 
 documents take over the new values (step 6). The arrangement of a page is in `templates/`, `parts/`
 and `patterns/`.
 
-A look is a file in `styles/`. It sets the values that differ from `theme.json`,
-under the same names. A list (`palette`, `fontFamilies`, `fontSizes`,
-`spacingSizes`) replaces the whole list of `theme.json`, so it holds every slug.
-The slugs stay as they are: saved pages use them. The dark colors of a look are
-in its own `settings.custom.color.dark`, beside the two shares of the quiet text.
-One color there is enough: the others come from `theme.json`.
+A look is a file in `styles/`. It sets the values that differ from `theme.json`, under the same
+names. A list (`palette`, `fontFamilies`, `fontSizes`, `spacingSizes`) replaces the whole list of
+`theme.json`, so it holds every slug. The slugs stay as they are: saved pages use them. The dark
+colors of a look are in its own `settings.custom.color.dark`, beside the two shares of the quiet
+text. One color there is enough: the others come from `theme.json`.
 
 ## What to change where
 
@@ -144,40 +143,38 @@ pages below it, `/music/`, `/resume/`, `/built-on-core/`, their Spanish pages, a
 
 ## Limits
 
-- **The Styles screen of WordPress has no control for `settings.custom`.** Dark
-  colors, corners, lines and title sizes are changed in the files. A font chosen
-  on that screen does not change `heading` and `body`, which the rules read.
-- **A look in use is a copy.** WordPress saves it in the database when it is
-  chosen. A later change of the file reaches the site when the look is chosen
-  again, or when the styles are reset in the Styles screen. Values that the look
-  does not set come from `theme.json`.
-- **A template saved in the Site Editor wins over the file** until it is reset
-  there.
+- **The Styles screen of WordPress has no control for `settings.custom`.** Dark colors, corners,
+  lines and title sizes are changed in the files. A font chosen on that screen does not change
+  `heading` and `body`, which the rules read.
+- **A look in use is a copy.** WordPress saves it in the database when it is chosen. A later change
+  of the file reaches the site when the look is chosen again, or when the styles are reset in the
+  Styles screen. Values that the look does not set come from `theme.json`.
+- **A template saved in the Site Editor wins over the file** until it is reset there.
 - **Colors** are `#rgb` or `#rrggbb`, a share is 0% to 100%. Text needs 4.5 to 1 on the page, on a
-  gray box and on the accent fill, the line of a link 3 to 1.
+  gray box and on the accent fill, the line of a link 3 to 1. In High Contrast `concrete` is darker
+  than in `theme.json` and `rust` is not lighter.
 - **The light side is light.** Its `void` is nearer to white than to black, because the browser
   draws scrollbars and fields to match. A dark ground goes in `color.dark`.
 - **A fill of the accent needs 3 to 1 against the panel** of the command palette and the keyboard
   help. It is the selected row, the text cursor, the checkbox and its focus ring. On the light side
   the panel has the text color: a black fill needs another `color.panel`.
-- **A look with a color or a shadow** lies directly in `styles/`. One that sets a
-  shadow sets a color too.
+- **A look with a color or a shadow** lies directly in `styles/`. One that sets a shadow sets a
+  color too.
 - **A line** is one number with its unit, `2px` or `0.1rem`; no line is `0px`. The focus ring is in
   px, 2px or more.
-- **A label size** is 11px or more, in px or rem. From 14px a preset has no
-  `"fluid": false`, except `reading`. A size that can go lower has its floor in `clamp()`:
-  `clamp(11px, 0.6rem, 14px)`.
+- **A label size** is 11px or more, in px or rem. From 14px a preset has no `"fluid": false`, except
+  `reading`. A size that can go lower has its floor in `clamp()`: `clamp(11px, 0.6rem, 14px)`.
 - **A plain preset size over 14px shrinks on a narrow screen**: 1.1875rem, 19px, is 14px at 320
   pixels. To keep more, write `"fluid": { "min": "1.0625rem", "max": "1.1875rem" }`.
-- **A title size in `clamp()`** has both ends in rem or both in px, and the
-  largest is at most 2.5 times the smallest, so the zoom of the browser works.
+- **A title size in `clamp()`** has both ends in rem or both in px, and the largest is at most 2.5
+  times the smallest, so the zoom of the browser works.
 - **The sizes that grow** do so between the two widths of `settings.typography.fluid`. Both stay
   written there: other widths change every such size. `display-sm`, `display-md` and `display-lg`
   are a `size` with `fluid`, where `max` is the size. For one size on every screen, write it in
   `min` too.
-- **A step of `air`** is `clamp()` in rem, vw, rem. For a fixed step, repeat the
-  value: `clamp(3rem, 0vw, 3rem)`. When a stylesheet has the same `clamp()` for one
-  place, `tests/air-scale.php` names it: choose a value that differs.
+- **A step of `air`** is `clamp()` in rem, vw, rem. For a fixed step, repeat the value:
+  `clamp(3rem, 0vw, 3rem)`. When a stylesheet has the same `clamp()` for one place,
+  `tests/air-scale.php` names it: choose a value that differs.
 - **A wider heading font** makes titles run over more lines and the menu longer. Lower the title
   sizes, on the home page `fontSize.displayXxl` and `fontSize.displayXxlPhone`. From 900 pixels the
   menu shares one row with the name: lower `nav` or `letterSpacing.wide` until it fits. Or give it a

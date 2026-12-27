@@ -233,19 +233,16 @@ if ( isset( $decoded['high-contrast.json'] ) ) {
 	$hc   = sv_palette_map( $decoded['high-contrast.json'] );
 	$base = sv_palette_map( $root_json );
 
-	// Greys pushed darker than the root (lower luminance proxy = lower R).
-	$lum = function ( $color ) {
-		$hex = ltrim( strtolower( (string) $color ), '#' );
-		return hexdec( substr( $hex, 0, 2 ) ); // R channel; greys are achromatic so R==G==B.
+	// How light a color is, near enough to put two in order: #rgb or #rrggbb.
+	$lum = static function ( $color ) {
+		$hex = ltrim( (string) $color, '#' );
+		$rgb = array_map( 'hexdec', 3 === strlen( $hex ) ? array_map( static fn( $c ) => $c . $c, str_split( $hex ) ) : str_split( $hex, 2 ) );
+		return 0.2126 * $rgb[0] ** 2.2 + 0.7152 * $rgb[1] ** 2.2 + 0.0722 * $rgb[2] ** 2.2;
 	};
-	ha_true(
-		$lum( $hc['concrete'] ?? '#ffffff' ) < $lum( $base['concrete'] ?? '#000000' ),
-		'High Contrast concrete is darker than root concrete'
-	);
-	ha_true(
-		$lum( $hc['rust'] ?? '#ffffff' ) <= $lum( $base['rust'] ?? '#000000' ),
-		'High Contrast rust is no lighter than root rust'
-	);
+	$darker = $lum( $hc['concrete'] ?? '#ffffff' ) < $lum( $base['concrete'] ?? '#000000' );
+	ha_true( $darker, 'High Contrast: concrete, the color of lines, is darker than in theme.json' . ( $darker ? '' : ". It is {$hc['concrete']}, and theme.json has {$base['concrete']}: write a darker concrete in styles/high-contrast.json" ) );
+	$darker = $lum( $hc['rust'] ?? '#ffffff' ) <= $lum( $base['rust'] ?? '#000000' );
+	ha_true( $darker, 'High Contrast: rust, the quiet text, is not lighter than in theme.json' . ( $darker ? '' : ". It is {$hc['rust']}, and theme.json has {$base['rust']}: write this one or a darker rust in styles/high-contrast.json" ) );
 }
 
 // ─── critical.css var()-izes selection / focus / skip-link / scrollbar ──
