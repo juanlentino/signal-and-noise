@@ -113,7 +113,9 @@ cb_gte( count( $looks ), 4, 'theme.json and a look in styles/ are read, light an
 foreach ( $looks as $label => $look ) {
 	$white = snt_test_contrast_ratio( $look['colors']['void'], '#ffffff' );
 	$black = snt_test_contrast_ratio( $look['colors']['void'], '#000000' );
-	cb_gte( $look['dark'] ? $white : $black, $look['dark'] ? $black : $white, "$label: the ground (void) is " . ( $look['dark'] ? 'nearer to black than to white' : 'nearer to white than to black' ) );
+	$fits  = $look['dark'] ? $white >= $black : $black >= $white;
+	cb_gte( $look['dark'] ? $white : $black, $look['dark'] ? $black : $white, "$label: the ground (void) is " . ( $look['dark'] ? 'nearer to black than to white' : 'nearer to white than to black' )
+		. ( $fits ? '' : ( $look['dark'] ? '. This side takes a dark ground: choose a darker void in settings.custom.color.dark' : '. This side takes a light ground: choose a lighter void in settings.color.palette. A dark ground goes in settings.custom.color.dark' ) ) );
 }
 
 /** The pairs that the styles make with the names of the palette: text or mark, ground, least contrast, where. */
@@ -168,7 +170,13 @@ $faint = array( 'colors' => array( 'link-line' => '#cccccc' ) + $plain['colors']
 $clear = array( 'colors' => array( 'link-line' => 'transparent' ) + $plain['colors'] );
 cb_gte( (int) ( array( true, false, false, false ) === array( cb_link_has_line( $plain, $under ), cb_link_has_line( $plain, array() ), cb_link_has_line( $faint, $under ), cb_link_has_line( $clear, $under ) ) ), 1, 'planted: a link has a line with both values, not with one, a faint or a transparent color' );
 $over = array_diff_key( TOO_WEAK, $weak );
-cb_gte( (int) ( array() === $over ), 1, 'every exception is still needed' . ( $over ? ', not: ' . implode( ', ', array_keys( $over ) ) : '' ) );
+if ( array() === $over ) {
+	$pass++;
+	echo "  PASS: every exception is still needed\n";
+} else {
+	$fail++;
+	echo '  FAIL: an exception is not needed any more: the pair is strong enough now, or its look is gone. Delete in TOO_WEAK of this file the line "' . implode( '" and the line "', array_keys( $over ) ) . "\"\n";
+}
 
 // ─── Test 6: the SERVED palette is root or a shipped variation ─────
 //

@@ -473,6 +473,7 @@ foreach ( $palettes as $id => $p ) {
 		$fix = array(
 			'--sn-panel-ink'     => '. Choose ' . ( str_ends_with( $id, ' dark' ) ? 'a text color (bone) further from the ground (void)' : 'settings.custom.color.panel-text further from panel' ),
 			'--sn-panel-ink-dim' => '. Raise settings.custom.color.panel-quiet-share' . ( str_ends_with( $id, ' dark' ) ? '-dark' : '' ) . ' of this look. At 100% it is the text color of the panel',
+			'accent-fill'        => str_ends_with( $id, ' dark' ) ? '. Choose settings.custom.color.accent-fill further from the ground (void)' : '. Choose a settings.custom.color.panel further from the accent-fill, or another accent-fill',
 		);
 		ok( $r >= $least, sprintf( '%s: %s on the panel is %.2f:1 (needs %.1f)', $id, $name, $r, $least ) . ( $r < $least ? $fix[ $name ] ?? '' : '' ) );
 	}
@@ -495,7 +496,7 @@ foreach ( $tokens_all as $side => $names ) {
 	$share = sn_fecc_alpha( $names['--sn-scanline'] ?? '' );
 	ok( $share <= 0.1, sprintf( 'the %s --sn-scanline of critical.css has %g%% of the text color (at most 10%%)', $side, 100 * $share ) );
 }
-ok( empty( $nt['contrast'] ), sprintf( 'no focus indicator or state mark falls below 3:1 (%d finding(s))', count( $nt['contrast'] ) ) );
+ok( empty( $nt['contrast'] ), sprintf( 'no focus indicator or state mark falls below 3:1 (%d finding(s))', count( $nt['contrast'] ) ) . ( $nt['contrast'] ? '. The lines with -> above name each mark: choose its color further from the ground it is on' : '' ) );
 
 echo "\nGroup: a browser that does not know color-mix()\n";
 /**
