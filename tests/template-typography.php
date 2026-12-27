@@ -122,9 +122,9 @@ foreach ( array_keys( $sizes ) as $slug ) {
 //    it stays readable and follows the numbers of theme.json for small text. The
 //    values of today are in tests/look-of-today.php.
 $variations = array(
-	'eyebrow'    => array( 'title' => 'Eyebrow',         'block' => 'core/paragraph', 'fontSize' => 'var:preset|font-size|eyebrow' ),
-	'eyebrow-lg' => array( 'title' => 'Eyebrow (Large)', 'block' => 'core/paragraph', 'fontSize' => 'var:preset|font-size|eyebrow-lg' ),
-	'caption'    => array( 'title' => 'Caption',         'block' => 'core/paragraph', 'fontSize' => 'var:preset|font-size|caption' ),
+	'eyebrow'    => array( 'title' => 'Eyebrow',         'block' => 'core/paragraph' ),
+	'eyebrow-lg' => array( 'title' => 'Eyebrow (Large)', 'block' => 'core/paragraph' ),
+	'caption'    => array( 'title' => 'Caption',         'block' => 'core/paragraph' ),
 	'hairline'   => array( 'title' => 'Hairline',        'block' => 'core/separator' ),
 	'signal'     => array( 'title' => 'Signal',          'block' => 'core/quote' ),
 	'epigraph'   => array( 'title' => 'Epigraph',        'block' => 'core/quote' ),
@@ -213,7 +213,8 @@ foreach ( $variation_files as $path ) {
 	}
 }
 
-// The listed ones additionally pin their designed intent.
+// The listed ones have the title and the block that the editor shows. Their sizes of today
+// are in tests/look-of-today.php.
 foreach ( $variations as $name => $expect ) {
 	$path = "$theme_root/styles/blocks/$name.json";
 	ok( file_exists( $path ), "styles/blocks/$name.json exists" );
@@ -221,9 +222,6 @@ foreach ( $variations as $name => $expect ) {
 	$v = json_decode( (string) file_get_contents( $path ), true );
 	ok( ( $v['title'] ?? '' ) === $expect['title'], "$name title === {$expect['title']}" );
 	ok( in_array( $expect['block'], $v['blockTypes'] ?? array(), true ), "$name applies to {$expect['block']}" );
-	if ( isset( $expect['fontSize'] ) ) {
-		ok( ( $v['styles']['typography']['fontSize'] ?? '' ) === $expect['fontSize'], "$name fontSize is a preset reference" );
-	}
 }
 
 // 9. The eyebrow pair reads a letter spacing of theme.json and the case of a label.
@@ -234,7 +232,7 @@ foreach ( array( 'eyebrow', 'eyebrow-lg' ) as $name ) {
 	$v = file_exists( $path ) ? json_decode( file_get_contents( $path ), true ) : array();
 	$typo = $v['styles']['typography'] ?? array();
 	ok( $spacing( $typo['letterSpacing'] ?? '' ), "$name reads a letter spacing of theme.json: letterSpacing is var:custom|letter-spacing|..." );
-	ok( ( $typo['textTransform'] ?? '' ) === 'var:custom|text-case|label', "$name reads the case of a label" );
+	ok( 'var(--wp--custom--text-case--label)' === sn_css_var( $typo['textTransform'] ?? '' ), "$name reads the case of a label: textTransform is var:custom|text-case|label, and the case is in text-case.label" );
 }
 
 // 10. The four block styles the PHP module registered are partials now (#390).

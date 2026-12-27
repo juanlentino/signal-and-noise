@@ -2,7 +2,8 @@
 /**
  * The look of today, in one place: the values of theme.json that give the site its
  * colors, its fonts and its shape, the line between two blocks, the letter spacing of
- * the menu, the colors of the looks in styles/, six block styles in styles/blocks/ and the title of the home page. The other suites check rules and pass with any readable look.
+ * the menu, the colors of the looks in styles/, seven block styles in styles/blocks/ and the title of the home page. The other suites
+ * check rules and pass with any readable look.
  * One more holds values: fluid-type-presets.php, for the sizes that grow with the screen.
  *
  * A red line here means the look changed. When that is wanted, change it here too.
@@ -102,6 +103,7 @@ $today = array(
 		'typography.fontSize' => 'max(calc(0.85rem * var(--wp--custom--font-size--small-text-scale)),12px)', 'typography.lineHeight' => 'var:custom|line-height|snug',
 		'css' => 'list-style:none;& li{padding-left:1.5rem;text-indent:-1.5rem;margin-bottom:0.6rem;color:var(--wp--preset--color--bone)}& li a{overflow-wrap:break-word}',
 	),
+	'block caption'    => array( 'typography.fontSize' => 'var:preset|font-size|caption', 'typography.fontStyle' => 'italic' ),
 	'block eyebrow'    => array( 'typography.fontSize' => 'var:preset|font-size|eyebrow', 'typography.letterSpacing' => 'var:custom|letter-spacing|wide', 'typography.textTransform' => 'var:custom|text-case|label' ),
 	'block eyebrow-lg' => array( 'typography.fontSize' => 'var:preset|font-size|eyebrow-lg', 'typography.letterSpacing' => 'var:custom|letter-spacing|wide', 'typography.textTransform' => 'var:custom|text-case|label' ),
 	'menu'          => array( 'letterSpacing' => 'var(--wp--custom--letter-spacing--wide)' ),
