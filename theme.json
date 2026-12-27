@@ -180,6 +180,7 @@
 			"color": {
 				"accent-fill": "var(--wp--preset--color--blood)",
 				"accent-fill-text": "var(--wp--preset--color--void)",
+				"accent-on-gray-share": "90%",
 				"line-strong": "var(--wp--preset--color--bone)",
 				"link-line": "transparent",
 				"panel": "var(--wp--preset--color--bone)",

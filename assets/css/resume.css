@@ -374,6 +374,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 		background: transparent;
 		color: var(--wp--preset--color--blood);
 		border-color: var(--wp--preset--color--blood);
+		opacity: 1; /* WordPress fades the button under the pointer */
 	}
 }
 

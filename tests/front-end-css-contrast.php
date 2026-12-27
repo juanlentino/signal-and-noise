@@ -144,6 +144,9 @@ ok( $palettes['root light']['void'] !== $palettes['root dark']['void'], 'the two
 /** The condition in front of a color-mix() that a custom property holds. */
 const SN_FECC_MIX = '@supports (color: color-mix(in srgb, red, blue)) ';
 
+/** The links that stand in a gray box of a note. */
+const SN_FECC_GRAY_LINKS = ':where(.wp-block-post-content :is(.sn-pattern-pull-quote, .sn-pull-quote, .is-style-pull-quote, .sn-pattern-compare-columns, .sn-pattern-steps-enumerated, .sn-correction)) a:where(:not(.wp-element-button)), :where(.is-style-signal) a:where(:not(.wp-element-button))';
+
 // ── surfaces that are NOT the page ground ──────────────────────────────────
 // Each names the RULE THAT PAINTS the ground, never a colour: a colour here
 // would be a second copy of a fact the stylesheet already states, and copies
@@ -159,6 +162,8 @@ $on_surface = array(
 	'.sn-kbdn-toggle'                                 => array( array( 'from' => '.sn-kbdn-panel' ) ), // 2026.10: the 2.1.4 off switch's label sits on the panel
 	'.sn-kbdn-toggle input'                           => array( array( 'from' => '.sn-kbdn-panel' ) ), // the fill of its checkbox
 	'.sn-kbdn-toggle input:focus-visible'             => array( array( 'from' => '.sn-kbdn-panel' ) ), // and the ring around it
+	// A link in a gray box of a note.
+	SN_FECC_GRAY_LINKS                                => array( array( 'from' => '.wp-block-post-content .sn-pattern-steps-enumerated' ) ),
 	// The play mark of a track stands on the button, which each state fills.
 	'@media (hover: hover) .sn-disco-track__play:hover .sn-disco-track__icon'
 		=> array( array( 'from' => '@media (hover: hover) .sn-disco-track__play:hover' ) ),
@@ -166,7 +171,7 @@ $on_surface = array(
 		=> array( array( 'from' => '.sn-disco-track__play:focus-visible, .sn-disco-track__play.is-playing' ) ),
 );
 
-$skip_ink = array( 'currentcolor', 'inherit', 'transparent', 'unset', 'initial', 'revert' );
+$skip_ink = array( 'currentcolor', 'inherit', 'transparent', 'unset', 'initial', 'revert', 'canvas' ); // Canvas is a color of the system: tests/forced-colors.php reads it.
 
 /**
  * Theme-owned `--sn-*` tokens, per scheme, collected across EVERY stylesheet.
@@ -424,6 +429,13 @@ ok( array() === $gone, 'every rule named in $on_surface sets the color of its te
 $own_ink = array_diff( $inside, array( 'inherit' ) );
 ok( array() === $own_ink, 'text inside a control that fills with the accent has the color of the control (color: inherit)' . ( $own_ink ? ', not: ' . implode( ' | ', array_keys( $own_ink ) ) : '' ) );
 
+// An opacity takes contrast from text that has none to spare: on a fill of the accent the shortcut shows in full, and so does a download button under the pointer.
+$full = array( '.sn-cmdk-trigger:focus-visible .sn-cmdk-hint' => 'command-palette.css', '@media (hover: hover) .sn-cmdk-trigger:hover .sn-cmdk-hint' => 'command-palette.css', '@media (hover: hover) .wp-block-file.sn-resume-download a.wp-block-file__button:hover' => 'resume.css' );
+foreach ( $full as $sel => $file ) {
+	$found = array_filter( sn_fecc_rules( (string) file_get_contents( "$root/assets/css/$file" ) ), static fn( $rule ) => $sel === $rule[0] && '1' === ( sn_fecc_decls( $rule[1] )['opacity'] ?? '' ) );
+	ok( array() !== $found, "$file: `$sel` is not faded" );
+}
+
 ok( isset( $tokens_all['light']['--sn-panel'], $tokens_all['dark']['--sn-panel'] ), 'theme tokens are collected across ALL stylesheets — --sn-panel is declared in critical.css and consumed elsewhere' );
 
 $contrast = array(); $unmapped = array(); $unresolved = array();
@@ -478,6 +490,48 @@ foreach ( $palettes as $id => $p ) {
 		ok( $r >= $least, sprintf( '%s: %s on the panel is %.2f:1 (needs %.1f)', $id, $name, $r, $least ) . ( $r < $least ? $fix[ $name ] ?? '' : '' ) );
 	}
 }
+// The accent on a gray ground: a gray box, and the row of the notes list that the reader points at. It stays 3:1 from the text beside it.
+$css_of = static fn( $f ) => (string) file_get_contents( "$root/assets/css/$f" );
+$tint   = sn_fecc_bg_of_selector( sn_fecc_rules( $css_of( 'notes.css' ) ), '.sn-notes-row:focus-within' );
+foreach ( $palettes as $id => $p ) {
+	$map  = array_merge( $p, $tokens_all['light'], str_ends_with( $id, ' dark' ) ? $tokens_all['dark'] : array() );
+	$ink  = sn_fecc_resolve( 'var(--sn-accent-on-gray)', $map );
+	foreach ( array( 'a gray box' => array( $p['asphalt'], 4.5 ), 'a row of the notes list' => array( sn_fecc_over( $tint, $p['void'], $map ), 4.5 ), 'the text beside it' => array( $p['bone'], 3.0 ) ) as $on => list( $ground, $least ) ) {
+		$r = sn_fecc_ratio( $ink, $ground );
+		ok( null !== $r && $r >= $least, sprintf( '%s: the accent on gray against %s is %.2f:1 (needs %.1f)', $id, $on, (float) $r, $least ) . ( $r < $least ? ( str_ends_with( $id, ' dark' ) ? '. Choose another settings.custom.color.dark.blood' : '. Change settings.custom.color.accent-on-gray-share of this look: less of it is nearer to the text color' ) : '' ) );
+	}
+}
+// The line under a search field is all that shows where the field is. Its prompt is text.
+foreach ( array( '.sn-404-search__input' => 'components-13-404-search.css', '.sn-notes-search' => 'notes.css' ) as $field => $file ) {
+	$rules  = sn_fecc_rules( $css_of( $file ) );
+	$of     = static fn( $sel, $prop ) => implode( '', array_map( static fn( $rule ) => $sel === $rule[0] ? ( sn_fecc_decls( $rule[1] )[ $prop ] ?? '' ) : '', $rules ) );
+	$prompt = '.sn-notes-search' === $field ? "$field input[type=\"search\"]::placeholder" : "$field::placeholder";
+	foreach ( $palettes as $id => $p ) {
+		$edge = sn_fecc_ratio( sn_fecc_over( $of( $field, 'border-bottom-color' ), $p['void'], $p ), $p['void'] );
+		$text = sn_fecc_ratio( sn_fecc_resolve( $of( $prompt, 'color' ), $p ), $p['void'] );
+		ok( $edge >= 3.0 && $text >= 4.5 && '1' === $of( $prompt, 'opacity' ), sprintf( '%s: %s has a line of %.2f:1 (needs 3.0) and a prompt of %.2f:1 (needs 4.5), not faded', $id, $field, (float) $edge, (float) $text ) );
+	}
+}
+// The line under the field of the search panel, on the ground of the panel.
+$line = implode( '', array_map( static fn( $rule ) => '.sn-cmdk-input' === $rule[0] ? ( sn_fecc_decls( $rule[1] )['border-bottom-color'] ?? '' ) : '', sn_fecc_rules( $css_of( 'command-palette.css' ) ) ) );
+foreach ( $palettes as $id => $p ) {
+	$map  = array_merge( $p, $tokens_all['light'], str_ends_with( $id, ' dark' ) ? $tokens_all['dark'] : array() );
+	$edge = (float) sn_fecc_ratio( sn_fecc_resolve( $line, $map ), sn_fecc_resolve( 'var(--sn-panel)', $map ) );
+	ok( $edge >= 3.0, sprintf( '%s: the field of the search panel has a line of %.2f:1 (needs 3.0)', $id, $edge ) );
+}
+// Every gray box of a note is in the list of that rule, and what has the accent on the gray row reads the same name.
+preg_match_all( '/([^{}]+)\{[^{}]*background:\s*var\(--wp--preset--color--asphalt\)/', (string) preg_replace( '#/\*.*?\*/#s', '', $css_of( 'article.css' ) ), $boxes );
+$missing = array_filter( explode( ',', implode( ',', $boxes[1] ) ), static fn( $one ) => ! preg_match( '/\.(?:sn|is-style)-[\w-]+(?=\s*$)/', $one, $m ) || ! preg_match( '/' . preg_quote( $m[0], '/' ) . '[,)]/', SN_FECC_GRAY_LINKS ) );
+ok( count( $boxes[1] ) >= 4 && ! $missing, 'every gray box of article.css is named in the rule for its links' . ( $missing ? ', not: ' . implode( ' | ', array_map( 'trim', $missing ) ) : '' ) );
+// :where() weighs nothing. What is left of the rule has to be the `a` alone: a class or a pseudo-class more, and it covers the hover color of theme.json.
+$weigh = static fn( $list ) => array_unique( array_map( 'trim', explode( ',', (string) preg_replace( '/:where(\((?:[^()]++|(?1))*\))/', '', $list ) ) ) );
+$heavy = array_diff( $weigh( SN_FECC_GRAY_LINKS ), array( 'a' ) );
+ok( ! $heavy, 'a link in a gray box keeps the hover color of theme.json: its rule weighs as one `a`' . ( $heavy ? ', not: ' . implode( ' | ', $heavy ) : '' ) );
+$plainred = array();
+foreach ( sn_fecc_rules( $css_of( 'notes.css' ) ) as list( $sel, $body ) ) {
+	if ( preg_match( '/\.sn-notes-row:\S+ \.sn-notes-row-date$|\.sn-notes-row-title a:/', $sel ) && 'var(--sn-accent-on-gray, var(--wp--preset--color--blood))' !== ( sn_fecc_decls( $body )['color'] ?? '' ) ) { $plainred[] = $sel; }
+}
+ok( ! $plainred, 'the date and the title of a gray row have the accent on gray' . ( $plainred ? ', not: ' . implode( ' | ', $plainred ) : '' ) );
 // Gray text with white links is a look the pairs allow. With a bigger share its quiet text can be read as well.
 $gray = array( 'void' => '#0a0a0a', 'bone' => '#949494' ) + $palettes['root dark'];
 foreach ( array( '62.4%' => false, '100%' => true ) as $share => $readable ) {

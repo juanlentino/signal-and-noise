@@ -39,7 +39,7 @@ const ALLOWED = array(
 	array( 'font', '/^assets\/css\/print\.css .*sn-resume-hero-split/', 2, 'the printed resume is a document with its own font (docs/RESUME-PDF.md)' ),
 	array( 'capitals', PAPER, 3, 'paper has a look of its own' ),
 	array( 'line', PAPER, 1, 'paper has a look of its own' ),
-	array( 'line', '/forced-colors/', 3, 'the system colors need a line that is always there' ),
+	array( 'line', '/forced-colors/', 4, 'the system colors need a line that is always there' ),
 	array( 'line', '/__dot|li::(before|after)$|__no::before|has-blood-color::before|runout::before/', 7, 'dots and rings: small drawings' ),
 	array( 'line', '/sn-disco-play-circle::after|sn-disco-track__icon/', 6, 'the play and pause marks are drawn with borders' ),
 	array( 'line', '/ a[:, ]|__updated-link| mark$/', 10, 'the underline tells a link or a found word from the text around it, so no look takes it away' ),

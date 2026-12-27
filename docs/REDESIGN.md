@@ -24,6 +24,7 @@ in `settings.typography.fontSizes`.
 | Colors, dark side | `color.dark` | the same seven, in the dark |
 | Accent as a fill | `color.accent-fill`, `color.accent-fill-text` | hovered buttons, the selected row, play buttons, and the text on them. On a panel also the text cursor, the checkbox and its focus ring |
 | Panels | `color.panel`, `color.panel-text`, `color.panel-edge`, `color.panel-quiet-plain` | the command palette, the keyboard help and the skip link on the light side: ground, text, edge, and the quiet text in a browser without `color-mix()`. On the dark side they follow `void` and `bone`, and that quiet text and the edge are `rust` |
+| Accent on a gray ground | `color.accent-on-gray-share` | how much of the accent a link in a gray box and a row of the notes list under the pointer have on the light side; the rest is the text color |
 | Quiet text on a panel | `color.panel-quiet-share`, `color.panel-quiet-share-dark` | how much of the text color it has: the first on the light side, the second on the dark side |
 | Fonts | `settings.typography.fontFamilies` | `heading`: titles, menu, buttons and some small interface text (see below). `body`: all other text |
 | Capitals and weight | `text-case`, `font-weight` | `label` and `heading` set the letter case, `heading` and `medium` the weight |
@@ -78,7 +79,6 @@ They read the palette, the fonts, `line`, `radius.control`, `radius.panel`, `tex
    | `tests/look-of-today.php`, `tests/fluid-type-presets.php` | any value; a size that grows with the screen | their red lines print the new value |
    | `docs/ACCESSIBILITY.md` | a color | its suite prints the tables. The ratios in the text below them: by hand |
    | `docs/BRAND.md` | font, size or capitals of the name in the header | `tests/brand-mark.php` |
-   | `tests/contrast-baseline.php` | a known weak pair is strong enough now | it names the line to delete in `TOO_WEAK` |
    | `README.md`, `readme.txt`, `style.css` | they name the fonts and describe the look; `readme.txt` has the font licenses | nothing |
    | `assets/brand/og-image.html`, `docs/TEMPLATES.md` | the source of the share image has colors and fonts of its own; another arrangement | nothing |
 

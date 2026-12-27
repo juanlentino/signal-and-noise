@@ -158,6 +158,15 @@
 	color: var(--wp--preset--color--rust);
 }
 
+/* A link in one of the gray boxes: the accent for a gray ground (critical.css).
+   Outside :where() only the `a` counts. That is as much as the link color of
+   theme.json, which stands earlier in the page, and less than its hover color: under
+   the pointer the link has the text color, as every link. */
+:where(.wp-block-post-content :is(.sn-pattern-pull-quote, .sn-pull-quote, .is-style-pull-quote, .sn-pattern-compare-columns, .sn-pattern-steps-enumerated, .sn-correction)) a:where(:not(.wp-element-button)),
+:where(.is-style-signal) a:where(:not(.wp-element-button)) {
+	color: var(--sn-accent-on-gray, var(--wp--preset--color--blood));
+}
+
 /* ─── v9.2.0: compare-columns pattern (patterns/compare-columns.php) ─── */
 
 /* Same bleed recipe as the pull-quote above — see the comment there. */
@@ -857,7 +866,8 @@
    in a revision nobody reads. Correcting the record is therefore normal
    practice, not an incident — hence `concrete` for the rule and `asphalt`
    for the ground. `signal` and `blood` are this palette's alarm colours and
-   are deliberately unused here: a correction should read as bookkeeping.
+   are deliberately unused here, except for a link: a correction should read as
+   bookkeeping.
 
    The class is authored in POST CONTENT (a paragraph's className), never in
    a template, so nothing under templates/ or patterns/ will ever match it.
@@ -889,7 +899,7 @@
 	   1px concrete rather than the pull-quote's 3px bone: a correction is a
 	   structural part of the record, not an interruption. This is the quietest
 	   rule weight the corpus uses, which is the whole brief — correcting the
-	   record is normal practice, so `signal` and `blood` stay unused.
+	   record is normal practice, so `signal` and `blood` stay unused, except for a link.
 	
 	   Scoped to .wp-block-post-content, not .single-post, because the escape
 	   math is about THAT container. The three siblings scope the same way. */
@@ -1119,7 +1129,7 @@
    diagrams' own (2026-10-06 survey); the attribute forms catch the rest. */
 .wp-block-post-content svg text[opacity],
 .wp-block-post-content svg text[fill-opacity],
-.wp-block-post-content svg :is(.ph-heading, .ph-caption, .lk-heading, .lk-caption, .st-eyebrow, .st-h, .st-summary-label) {
+.wp-block-post-content svg :is(.ph-heading, .ph-caption, .lk-heading, .lk-caption, .st-eyebrow, .st-h, .st-muted, .st-summary-label) {
 	opacity: 1;
 	fill-opacity: 1;
 	fill: var(--wp--preset--color--rust);
@@ -1133,20 +1143,20 @@
    underlined at rest already and keep their rules (the sidenote by its block
    class: .sn-sidenote stays out of this sheet); footnote markers have their
    own. Hover only where the pointer hovers, so a tap never sticks. The global reduced-motion reset makes it a plain swap. */
-.wp-block-post-content p:not(.has-rust-color, .wp-block-signal-noise-sidenote) a:not(.wp-element-button, sup a) {
+.wp-block-post-content p:not(.has-rust-color, .wp-block-signal-noise-sidenote, .sn-correction) a:not(.wp-element-button, sup a) {
 	text-decoration-line: underline;
 	text-decoration-color: var(--wp--custom--color--link-line);
 	text-decoration-thickness: 1px;
 	text-underline-offset: 8px;
 	transition: text-underline-offset 0.18s steps(3, end), text-decoration-thickness 0.18s steps(3, end);
 }
-.wp-block-post-content p:not(.has-rust-color, .wp-block-signal-noise-sidenote) a:not(.wp-element-button, sup a):focus-visible {
+.wp-block-post-content p:not(.has-rust-color, .wp-block-signal-noise-sidenote, .sn-correction) a:not(.wp-element-button, sup a):focus-visible {
 	text-decoration-color: currentColor;
 	text-decoration-thickness: 2px;
 	text-underline-offset: 3px;
 }
 @media (hover: hover) {
-	.wp-block-post-content p:not(.has-rust-color, .wp-block-signal-noise-sidenote) a:not(.wp-element-button, sup a):hover {
+	.wp-block-post-content p:not(.has-rust-color, .wp-block-signal-noise-sidenote, .sn-correction) a:not(.wp-element-button, sup a):hover {
 		text-decoration-color: currentColor;
 		text-decoration-thickness: 2px;
 		text-underline-offset: 3px;

@@ -80,18 +80,18 @@ being true without anything noticing.
 | pairing | occurs? | evidence |
 |---|---|---|
 | `signal` as text | **No** | `signal` appears twice in `assets/css/*.css`, both as `background`. Its 2.49 : 1 against High Contrast `asphalt` is therefore not reachable today. |
-| `blood` text on `asphalt` | **Yes, in two boxes** | A link in the steps list (`.sn-pattern-steps-enumerated`) or in a correction (`.sn-correction`), both in `assets/css/article.css`. 3.80 : 1 in High Contrast, 4.60 : 1 in `root`, 5.44 : 1 in dark. |
+| `blood` text on `asphalt` | **Dark side only** | On the light side a link in a gray box takes `--sn-accent-on-gray` (`assets/css/critical.css`): the accent with a tenth of the text color, 4.51 : 1 in High Contrast and 5.46 : 1 in `root`. On the dark side it is `blood` itself, 5.44 : 1. |
 | `void` on `blood` | Yes | Filled chips, the command palette's active row, `kbd` caps. 5.01 : 1 light, 6.01 : 1 dark. |
 | `bone` on `blood` | Yes, large only | 4.19 : 1 light. Used for large/short labels only. |
 
 ## Watch thresholds
 
-**`blood` on `asphalt` is the tight one.** `root` measures 4.60 : 1, a 0.10
-margin over AA. High Contrast, which is what ships, measures 3.80 : 1, below AA.
-A link in one of the two boxes above has this pair. It is the one exception
-named in `tests/contrast-baseline.php`. The repair changes how these links look,
-so it is a change of its own. The live check (`contrast.yml`) finds the pair on
-a page that it samples.
+**The accent on a gray ground is the tight one.** `--sn-accent-on-gray` measures
+4.51 : 1 on the gray box of High Contrast, which is what ships, a 0.01 margin
+over AA. The date and the title of a row under the pointer in the notes list
+take it too. The share stands in `theme.json` (`color.accent-on-gray-share`), and
+`tests/front-end-css-contrast.php` measures it in every look. A browser without
+`color-mix()` shows `blood` there, 3.80 : 1 in High Contrast.
 
 ## What enforces this
 
@@ -103,7 +103,7 @@ a page that it samples.
 | `tests/front-end-css-contrast.php` | **every ink/surface pair in every stylesheet, in every look, light and dark**, the panels included, plus 3 : 1 for focus rings and state marks |
 | `tests/front-end-css-inverts.php` | no stylesheet paints a hardcoded colour |
 | `tests/forced-colors.php` | forced-colors / Windows High Contrast behaviour |
-| `tests/links-in-dim-text.php` | links inside dimmed text (gray paragraphs, sidenotes, the resume rail) are underlined at rest, not marked by color alone (WCAG 1.4.1) |
+| `tests/links-in-dim-text.php` | links inside dimmed text (gray paragraphs, sidenotes, corrections, the resume rail) are underlined at rest, not marked by color alone (WCAG 1.4.1) |
 | `assets/css/critical.css` reduced-motion rule | under `prefers-reduced-motion: reduce`, the animations and transitions of elements, `::before` and `::after` are off |
 | `.github/workflows/contrast.yml` | **the rendered site**: on every push to main, daily at 06:41 UTC and on demand, `tools/contrast-ci.mjs` reads the sitemap's pages, its two newest notes and one tag archive, loads `tools/contrast-computed.js` into each with Playwright, and fails on text below AA or on a link in running text that is neither underlined nor 3:1 against its surrounding text (WCAG 1.4.1). It skips what it cannot measure: text over background images or gradients, pseudo-element, canvas and SVG text, single-character text, `aria-hidden` subtrees, and pages behind a login (the header of `tools/contrast-computed.js` lists them). A run that reaches measurement ends with a `contrast-summary` notice, which the plugin's Health report reads |
 
@@ -164,7 +164,7 @@ What theme 2026.10.11 added, and how each piece stays usable.
 
 The blanket load-in fades (`fadeInUp` on groups, columns, images and covers, `fadeIn` on the header) were removed in 2026.10.11. A page reached directly or reloaded now appears at once. The home hero keeps its own entrance.
 
-**Forced colors.** The timeline markers and the current-page underline take system colors, and so does the tuning dial's needle, so reading position still shows (`tests/forced-colors.php`). The home pulse and the 404 bars drop out, which leaves the content they decorate unchanged.
+**Forced colors.** The timeline markers and the current-page underline take system colors, and so does the tuning dial's needle, so reading position still shows (`tests/forced-colors.php`). The theme button and the language link show focus with an outline, the current language stays filled, and the square of the theme button is filled on the light side and hollow on the dark side. The home pulse and the 404 bars drop out, which leaves the content they decorate unchanged.
 
 **Contrast.** Text in all four reading aids is `currentColor` or a palette token, so it inherits the palette's measured pairs above. The blood accent is non-text (the timeline markers, the term's rule, the nav underline): 5.0 : 1 on the light ground and 6.0 : 1 on the dark, against a 3 : 1 floor. A text-fragment highlight reuses the selection pair.
 
