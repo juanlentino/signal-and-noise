@@ -50,7 +50,7 @@
 	gap: 0.55rem;
 	margin: 1.2rem 0 0;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.72rem, 11px);
+	font-size: max(calc(0.72rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	letter-spacing: var(--wp--custom--letter-spacing--label-wide);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);

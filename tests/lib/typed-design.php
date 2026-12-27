@@ -11,7 +11,8 @@ const NO_COLOR    = 'NAME|inherit|initial|unset|revert(-layer)?|none|auto|transp
 /** The kind of design value that a declaration types itself, or an empty string. */
 function typed_kind( $prop, $value ) {
 	do { $value = (string) preg_replace( array( '/var\(\s*--[\w-]+\s*\)/', '/var\(\s*--[\w-]+\s*,\s*([^()]*?)\s*\)/' ), array( 'NAME', '$1' ), $value, -1, $n ); } while ( $n );
-	$value = (string) preg_replace( '/max\(NAME, [\d.]+px\)/', 'NAME', $value ); // A floor under a name.
+	$value = (string) preg_replace( '/max\((NAME|[\d.]+em), [\d.]+px\)/', '$1', $value ); // A floor under a name, or under a size that follows the text around it.
+	if ( 'font-size' === $prop ) { $value = (string) preg_replace( '/^max\(calc\(([\d.]+rem|clamp\([\d.]+rem, [\d.]+vw, [\d.]+rem\)) \* NAME\), 1[1-6]px\)$/', 'NAME', $value ); } // Its own size times a name, with the floor of 11px.
 	$plain = in_array( strtolower( $value ), array( 'inherit', 'none' ), true );
 	if ( preg_match( '/^font(-family)?$/', $prop ) ) { return $plain || preg_match( '/^([\d.]+pt )?NAME(, (sans-serif|monospace))?$/', $value ) ? '' : 'font'; }
 	if ( 'text-transform' === $prop ) { return $plain || in_array( $value, array( 'NAME', 'lowercase' ), true ) ? '' : 'capitals'; }

@@ -12,10 +12,8 @@
  * Capitals: text in the heading font reads text-case.heading, other text reads
  * text-case.label. The wordmark is the brand's own and stays in capitals.
  * Headings: a line height in the heading font reads a name of lineHeight. Those that
- * type their own are counted below too. That no rule types a letter spacing is in
- * tests/css-no-typed-design.php.
- * Labels: small text in capitals takes its size from theme.json. The older labels
- * that type their own are counted below, and their number can only go down.
+ * type their own are counted below too. That no rule types a letter spacing or a size is
+ * in tests/css-no-typed-design.php.
  * theme.json and the block styles read the same names. The text of the page, small
  * captions and the Signal quote type their own, and they are counted below.
  * Stored pages: a sheet that a page links by itself can meet a page stored before
@@ -73,15 +71,13 @@ const STORED = array( // The look of the pages stored before these names.
 	'motion--quick' => '0.15s', 'motion--normal' => '0.2s', 'motion--slow' => '0.3s',
 	'shadow--panel' => '8px 8px 0 var(--sn-panel-shadow)',
 	'measure--short' => '46ch', 'measure--medium' => '60ch', 'measure--long' => '72ch', 'measure--full' => '80ch',
+	'font-size--small-text-scale' => '1',
 	'font-size--row-title' => 'clamp(1.35rem, 2.2vw, 1.75rem)', 'font-size--row-title-notes' => 'clamp(1.15rem, 1.5vw, 1.45rem)',
 	'font-size--resume-headline' => 'clamp(1.75rem, 3.5vw, 2.6rem)', 'font-size--resume-role' => 'clamp(1.5rem, 3vw, 2rem)', 'font-size--resume-number' => 'clamp(2.75rem, 6vw, 4.5rem)',
 );
 const MARKS  = 12;
 const JSON   = 9;
-const TYPED  = array(
-	'label'   => array( 'font-size' => 22 ),
-	'heading' => array( 'line-height' => 2 ),
-);
+const TYPED  = 2;
 const DOOR   = '/^\.sn-door-label$/'; // An h2, in the heading font of theme.json.
 
 $root  = dirname( __DIR__ );
@@ -105,11 +101,8 @@ foreach ( $files as $file ) {
 			++$cases;
 			if ( 'var(--wp--custom--text-case--' . ( $head ? 'heading' : 'label' ) . ')' !== $case ) { $wrong_case[] = "$where { text-transform: $case }"; }
 		}
-		$kind = str_contains( $case, '--label' ) ? 'label' : ( $head ? 'heading' : '' );
-		foreach ( array_keys( TYPED[ $kind ] ?? array() ) as $prop ) {
-			$value = $d[ $prop ] ?? 'inherit';
-			if ( ! str_contains( $value, 'var(' ) && ! preg_match( '/^(inherit|normal|0)$/', $value ) ) { $own[ "$kind $prop" ][] = "$where { $prop: $value }"; }
-		}
+		$height = $d['line-height'] ?? 'inherit';
+		if ( $head && ! str_contains( $case, '--label' ) && ! str_contains( $height, 'var(' ) && ! preg_match( '/^(inherit|normal|0)$/', $height ) ) { $own[] = "$where { line-height: $height }"; }
 	}
 	if ( in_array( basename( $file, '.css' ), LINKED, true ) ) {
 		preg_match_all( '/var\(--wp--custom--(' . implode( '|', array_keys( STORED ) ) . ')\)/', $css, $m );
@@ -125,11 +118,7 @@ ok( $rules > 800, count( $files ) . " stylesheets, $rules rules read" );
 at_most( MARKS, $marks, 'thin boxes and backgrounds type 1 to 3px' );
 none( $no_corner, 'a box with a line on its four sides names its corner' );
 none( $wrong_case, "$cases rules read the case of a heading in the heading font, and of a label elsewhere" );
-foreach ( TYPED as $kind => $most_of ) {
-	foreach ( $most_of as $prop => $most ) {
-		at_most( $most, $own[ "$kind $prop" ] ?? array(), "rules for a $kind type their own $prop" );
-	}
-}
+at_most( TYPED, $own, 'rules for a heading type their own line-height' );
 at_most( JSON, $json, 'values of this kind are typed in the styles of theme.json and the block styles' );
 none( $unset, count( LINKED ) . ' sheets that a page links by itself set the names of this kind for a stored page, each to its value of that time' );
 none( $other, 'the names set for a stored page are those of STORED, with their values' );

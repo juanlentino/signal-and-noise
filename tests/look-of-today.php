@@ -39,6 +39,9 @@ $today = array(
 	'measure'       => array( 'short' => '46ch', 'medium' => '60ch', 'long' => '72ch', 'full' => '80ch' ),
 	'fontSize'      => array(
 		'micro'              => '0.7rem',
+		'smallTextScale'     => 1,
+		'defaultWide'        => '1.05rem',
+		'brand'              => 'clamp(2rem, 10vw, 2.875rem)',
 		'displayXs'          => 'clamp(1.5rem, 3vw, 2.5rem)',
 		'displayXl'          => 'clamp(3rem, 7vw, 5.5rem)',
 		'displayXxl'         => 'clamp(3rem, 9vw, 7rem)',

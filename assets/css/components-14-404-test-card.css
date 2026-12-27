@@ -98,7 +98,7 @@
 	gap: 0.6rem;
 	align-items: baseline;
 	font-family: var(--wp--preset--font-family--body), monospace;
-	font-size: max(0.68rem, 11px);
+	font-size: max(calc(0.68rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);

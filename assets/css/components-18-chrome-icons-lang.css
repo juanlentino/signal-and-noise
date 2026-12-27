@@ -115,7 +115,7 @@
 	max-width: min(16rem, 80vw); /* not a track: a hint's line length, capped to the phone */
 	padding: 4px 8px;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 11px;
+	font-size: max(calc(11px * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.4;
 	letter-spacing: calc(0.04em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: none;

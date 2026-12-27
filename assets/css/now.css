@@ -22,6 +22,7 @@
 	--wp--custom--line-height--headline: 0.95;
 	--wp--custom--motion--normal: 0.2s;
 	--wp--custom--measure--short: 46ch;
+	--wp--custom--font-size--small-text-scale: 1;
 }
 
 .sn-now-page {
@@ -97,7 +98,7 @@
 }
 .sn-now-section-count {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.75rem, 12px);
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 12px);
 	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--rust);
 }

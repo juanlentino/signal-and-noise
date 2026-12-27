@@ -62,9 +62,9 @@ it tracks `wide` (0.15em).
 **The site header carries the wordmark alone** (owner, 2026-09-22, 14.0.0):
 the name is the brand on the page and the monogram stays the favicon and OG
 image, so the brand still appears once per page. Header wordmark:
-`.sn-wordmark` in `parts/header.html`, live text in `bone`, tracking 0.04em
-(`letterSpacing.brand` in `theme.json`),
-size `clamp(2rem, 10vw, 2.875rem)` (32px at 320 to 46px). The tighter
+`.sn-wordmark` in `parts/header.html`, live text in `bone`, tracking 0.04em,
+size `clamp(2rem, 10vw, 2.875rem)` (32px at 320 to 46px). `theme.json` holds
+both, as `letterSpacing.brand` and `fontSize.brand`. The tighter
 tracking is deliberate: at 0.15em the name cannot hold one header row on a
 phone at any readable size. It sits in a box with the old mark's heights
 (64 / 48 / 36px), so the header height and `--sn-chrome-top` did not move.

@@ -19,7 +19,7 @@
 	padding: 0.2rem 0 0.2rem 1rem;
 	border-left: var(--wp--custom--line--medium) solid var(--wp--preset--color--blood);
 	/* One step under the reading text of a note (components-04-notes.css). */
-	font-size: max(0.8125rem, 11px);
+	font-size: max(calc(0.8125rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.55;
 	color: currentColor;
 }

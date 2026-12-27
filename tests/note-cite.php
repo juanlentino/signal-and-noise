@@ -77,7 +77,7 @@ $bj = json_decode( (string) file_get_contents( $root . '/blocks/note-cite/block.
 ok( 'signal-noise/note-cite' === ( $bj['name'] ?? '' ) && ! isset( $bj['attributes'] ) && 'sn-note-share' === ( $bj['viewScript'] ?? '' ), 'block.json: no attributes, and the share row\'s script (one copy of the clipboard code)' );
 $css = preg_replace( '~/\*.*?\*/~s', '', (string) file_get_contents( $root . '/assets/css/components-07-note-share-reply.css' ) );
 ok( 1 === preg_match( '/\.sn-note-cite__copy[^{]*\{[^}]*min-height:\s*44px/s', $css ) && 1 === preg_match( '/\.sn-note-cite__copy\.is-copied/', $css ), 'the buttons share the share row\'s rules: the 44px target and the copied state' );
-ok( 1 === preg_match( '/\.sn-note-cite__text\s*\{[^}]*font-size:\s*max\(0\.7rem, 11px\)/s', $css ), 'the citation text is never under 11px' );
+ok( 1 === preg_match( '/\.sn-note-cite__text\s*\{[^}]*font-size:\s*max\(calc\(0\.7rem [^;]*, 11px\);/s', $css ), 'the citation text is never under 11px' );
 $print = preg_replace( '~/\*.*?\*/~s', '', (string) file_get_contents( $root . '/assets/css/print.css' ) );
 ok( 1 === preg_match( '/\.sn-note-cite__copy\s*[,{]/', $print ) && 0 === preg_match( '/\.sn-note-cite\s*[,{]/', $print ), 'print hides the buttons, keeps the citation (the colophon carries no citation of its own)' );
 

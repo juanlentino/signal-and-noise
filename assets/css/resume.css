@@ -29,6 +29,7 @@
 	--wp--custom--font-size--resume-headline: clamp(1.75rem, 3.5vw, 2.6rem);
 	--wp--custom--font-size--resume-role: clamp(1.5rem, 3vw, 2rem);
 	--wp--custom--font-size--resume-number: clamp(2.75rem, 6vw, 4.5rem);
+	--wp--custom--font-size--small-text-scale: 1;
 }
 
 /* ── Widths belong to the Page content, NOT this sheet ────────────────────
@@ -165,7 +166,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 }
 .sn-resume-title {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.95rem;
+	font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	font-weight: var(--wp--custom--font-weight--medium);
 	letter-spacing: calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
@@ -180,7 +181,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 .sn-resume-list li {
 	position: relative;
 	padding: 0.45rem 0 0.45rem 1.4rem;
-	font-size: 0.95rem;
+	font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: var(--wp--custom--line-height--snug);
 	max-width: var(--wp--custom--measure--full); /* not a track: a line of a list may be longer than a line of prose */
 	color: var(--wp--preset--color--bone);
@@ -281,7 +282,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 }
 .sn-resume-pub-title {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 1rem;
+	font-size: max(calc(1rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	font-weight: var(--wp--custom--font-weight--medium);
 	line-height: 1.5;
 	letter-spacing: 0;
@@ -337,7 +338,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	padding-right: clamp(1.5rem, 4vw, 3rem); /* not a step: clamp(1.5rem, 4vw, 3rem) is its own value; the nearest air step, air--lg, would move it 8px */
 }
 .sn-resume-skills td:last-child {
-	font-size: 0.9rem;
+	font-size: max(calc(0.9rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.65;
 	color: var(--wp--preset--color--bone);
 }
@@ -456,7 +457,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	border: var(--wp--custom--line--thin) solid color-mix( in srgb, var(--wp--preset--color--rust) 50%, transparent );
 	border-radius: var(--wp--custom--radius--control);
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.7rem, 11px);
+	font-size: max(calc(0.7rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	font-weight: 400;
 	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
 	line-height: 1.4;
@@ -484,14 +485,14 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 }
 /* "What I've Built" cards are publication cards; the intro reads as their kicker. */
 .sn-resume-built-intro {
-	font-size: 0.95rem;
+	font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: var(--wp--custom--line-height--snug);
 	max-width: var(--wp--custom--measure--full);
 	color: var(--wp--preset--color--rust);
 	margin: var(--wp--preset--spacing--40) 0 0.5rem;
 }
 .sn-resume-built p {
-	font-size: 0.95rem;
+	font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: var(--wp--custom--line-height--snug);
 	max-width: var(--wp--custom--measure--full);
 	color: var(--wp--preset--color--bone);

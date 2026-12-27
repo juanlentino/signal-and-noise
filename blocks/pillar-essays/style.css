@@ -86,7 +86,7 @@
 }
 .sn-notes-pillar-number {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+	font-size: max(calc(clamp(0.95rem, 1.4vw, 1.15rem) * var(--wp--custom--font-size--small-text-scale)), 11px);
 	color: var(--wp--preset--color--blood);
 	padding: clamp(1.1rem, 2vw, 1.4rem) 0.9rem 0 1.1rem;
 	letter-spacing: calc(0.05em * var(--wp--custom--letter-spacing--small-text-scale));
@@ -114,7 +114,7 @@
 	color: var(--wp--preset--color--bone);
 }
 .sn-notes-pillar-dek {
-	font-size: clamp(0.85rem, 1vw, 0.95rem);
+	font-size: max(calc(clamp(0.85rem, 1vw, 0.95rem) * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.5;
 	color: var(--wp--preset--color--rust);
 	margin: 0 0 0.85rem;
@@ -190,7 +190,7 @@
 }
 
 .is-compact .sn-notes-pillar-number {
-	font-size: max(0.75rem, 11px);
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	padding: 0 0.85rem 0 0.9rem;
 	align-self: center;
 }
@@ -217,7 +217,7 @@
 .is-compact .sn-notes-pillar-eyebrow {
 	/* Reading time only — "Pillar Essay" is already the section label. */
 	margin: 0;
-	font-size: max(0.6875rem, 11px);
+	font-size: max(calc(0.6875rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	color: var(--wp--preset--color--rust);
 	white-space: nowrap;
 }

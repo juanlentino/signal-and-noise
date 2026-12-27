@@ -68,7 +68,9 @@ foreach ( array_filter( array_merge( array( $root . '/theme.json' ), glob( $root
 	ok( array() !== $loads, basename( $file ) . " loads the brand font: one row of its fontFamilies is $brand with its files" );
 }
 ok( 1 === preg_match( '/text-transform:\s*uppercase/', $wm ) && 1 === preg_match( '/white-space:\s*nowrap/', $wm ), 'uppercase, on one line' );
-$fs = preg_match( '/font-size:\s*clamp\(\s*([0-9.]+)rem\s*,\s*[0-9.]+vw\s*,\s*([0-9.]+)rem\s*\)/', $wm, $fz ) ? array( (float) $fz[1] * 16, (float) $fz[2] * 16 ) : null;
+$size = json_decode( (string) file_get_contents( $root . '/theme.json' ), true )['settings']['custom']['fontSize']['brand'] ?? '';
+ok( str_contains( $wm, 'font-size: var(--wp--custom--font-size--brand);' ) && str_contains( (string) file_get_contents( $root . '/docs/BRAND.md' ), "size `$size`" ), "the size is fontSize.brand, the size that docs/BRAND.md gives ($size)" );
+$fs = preg_match( '/^clamp\(\s*([0-9.]+)rem\s*,\s*[0-9.]+vw\s*,\s*([0-9.]+)rem\s*\)$/', $size, $fz ) ? array( (float) $fz[1] * 16, (float) $fz[2] * 16 ) : null;
 ok( null !== $fs && $fs[0] >= 32 && $fs[1] <= 2.5 * $fs[0], 'the size is one clamp() with a 32px floor that keeps max within 2.5x min (zoom, WCAG 1.4.4): ' . ( $fs ? "{$fs[0]}-{$fs[1]}px" : 'none' ) );
 ok( 1 === preg_match( '/color:\s*var\(--wp--preset--color--bone\)/', $wm ), 'the ink is the bone token (flipped by the dark layer)' );
 ok( false === strpos( $crit, 'data-theme="dark"] .sn-wordmark' ), 'no second dark-mode rule for the wordmark: the token layer already does it' );

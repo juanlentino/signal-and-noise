@@ -124,8 +124,8 @@ ok( 1 === preg_match( '/h2\.wp-block-heading:not\(#references\)::before\s*\{[^}]
 ok( 1 === preg_match( '/body\.single-post:has\(\.wp-block-post-content > h2\.wp-block-heading:nth-of-type\(3\)\)\s*\.sn-article-toc__list > li:not\(:has\(> a\[href="#references"\]\)\)::before\s*\{[^}]*content:\s*counter\(sn-toc,\s*decimal-leading-zero\)\s*\/\s*""/s', $article ), 'the TOC carries the same numbers under the same gate' );
 // A wrapped TOC entry hangs under its text, not under the numeral (375px,
 // 2026-10-19): the li pads by the slot and pulls its first line back by it.
-ok( 1 === preg_match( '/nth-of-type\(3\)\)\s*\.sn-article-toc__list > li\s*\{[^}]*padding-left:\s*calc\(11px \* 2\.6\)[^}]*text-indent:\s*calc\(-11px \* 2\.6\)/s', $article ), 'a wrapped TOC entry hangs under its text: the li pads by the 2.6em slot and outdents its first line by the same' );
-ok( 1 === preg_match( '/\.sn-article-toc__list > li::before\s*\{[^}]*width:\s*2\.6em[^}]*font-size:\s*11px[^}]*text-indent:\s*0/s', $article ), 'the slot is 2.6em of 11px (the same calc) and does not inherit the outdent' );
+ok( 1 === preg_match( '/nth-of-type\(3\)\)\s*\.sn-article-toc__list > li\s*\{[^}]*padding-left:\s*calc\((max\(11px \* [^;]*, 11px\)) \* 2\.6\);\s*text-indent:\s*calc\(\1 \* -2\.6\);/s', $article ), 'a wrapped TOC entry hangs under its text: the li pads by the 2.6em slot and outdents its first line by the same' );
+ok( 1 === preg_match( '/\.sn-article-toc__list > li::before\s*\{[^}]*width:\s*2\.6em[^}]*font-size:\s*max\(calc\(11px \* [^;]*\), 11px\);[^}]*text-indent:\s*0/s', $article ), 'the slot is 2.6em of the same size, 11px times the number for small text, and does not inherit the outdent' );
 
 echo "\nGroup 3: prose list markers\n";
 ok( 1 === preg_match( '/\.wp-block-post-content > ol\.wp-block-list:not\(\[class\*="is-style-"\]\)\s*\{[^}]*list-style-type:\s*decimal-leading-zero/s', $article ), 'plain ordered lists count 01.' );

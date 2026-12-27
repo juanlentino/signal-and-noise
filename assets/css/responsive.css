@@ -172,12 +172,12 @@
 
 	/* Slightly larger body text on big screens */
 	body {
-		font-size: 1.05rem;
+		font-size: var(--wp--custom--font-size--default-wide);
 	}
 
 	/* Service card body text */
 	.wp-block-column:has(.sn-service-image) p {
-		font-size: 0.95rem;
+		font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	}
 
 	/* Button padding scales up */
@@ -187,7 +187,7 @@
 
 	/* Hero subtitle breathes more */
 	.sn-hero-subtitle {
-		font-size: 1.2rem !important;
+		font-size: max(calc(1.2rem * var(--wp--custom--font-size--small-text-scale)), 11px) !important;
 	}
 }
 
@@ -209,11 +209,11 @@
 
 	/* Subhead & body sizes ease back so 11px floor still has breathing room. */
 	.sn-provenance-subhead {
-		font-size: 1.05rem !important;
+		font-size: max(calc(1.05rem * var(--wp--custom--font-size--small-text-scale)), 11px) !important;
 	}
 
 	.sn-provenance-section p {
-		font-size: 0.95rem;
+		font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	}
 
 	/* Footer CTAs become a stacked column instead of a wrapping row. */
@@ -229,10 +229,10 @@
 
 @media (max-width: 640px) {
 	.sn-notes-index .sn-notes-dek {
-		font-size: 0.95rem;
+		font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	}
 
 	.sn-notes-list .sn-note-card-excerpt {
-		font-size: max(0.85rem, 11px);
+		font-size: max(calc(0.85rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	}
 }

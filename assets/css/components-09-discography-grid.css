@@ -110,13 +110,13 @@
 }
 .sn-disco-artist {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.78rem, 12px);
+	font-size: max(calc(0.78rem * var(--wp--custom--font-size--small-text-scale)), 12px);
 	color: var(--wp--preset--color--bone);
 	margin: var(--wp--preset--spacing--10) 0 0;
 }
 .sn-disco-roles {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.66rem, 11px);
+	font-size: max(calc(0.66rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	letter-spacing: calc(0.13em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
@@ -124,7 +124,7 @@
 }
 .sn-disco-note {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.74rem, 12px);
+	font-size: max(calc(0.74rem * var(--wp--custom--font-size--small-text-scale)), 12px);
 	font-style: italic;
 	color: var(--wp--preset--color--bone);
 	margin: 0.35rem 0 0;
@@ -132,7 +132,7 @@
 .sn-disco-credits {
 	display: inline-block;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.66rem, 11px);
+	font-size: max(calc(0.66rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	letter-spacing: var(--wp--custom--letter-spacing--label);
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);

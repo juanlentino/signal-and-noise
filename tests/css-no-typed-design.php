@@ -2,7 +2,8 @@
 /**
  * Guard: no stylesheet types a font name, capitals, the thickness of a line, a
  * corner, a weight, a shadow, a color, the time of a transition, a letter spacing or
- * the size of a title. It reads a name that theme.json sets, so a new look needs no change here.
+ * the size of text. It reads a name that theme.json sets, so a new look needs no change
+ * here.
  *
  * Every .css file of the theme is read, with print, forced colors and every other
  * at-rule. A name that a stylesheet sets itself counts as its value, and so does what
@@ -19,10 +20,11 @@
  * look. The lists at :where(:root) lose to WordPress's own and serve stored pages.
  *
  * A letter spacing with no name of its own is its value times
- * letterSpacing.smallTextScale: calc(0.12em * NAME).
+ * letterSpacing.smallTextScale: calc(0.12em * NAME). A size of other text with no name
+ * of its own does the same with fontSize.smallTextScale, in rem and with a floor of 11px
+ * or more: max(calc(0.8rem * NAME), 11px).
  *
- * Not read: other sizes, spacing and widths (css-shape-names, air-scale and
- * layout-width-system), and the entrance animations, each made for one element.
+ * Not read: spacing and widths (css-shape-names, air-scale and layout-width-system), and the entrance animations, each made for one element.
  *
  * Run: php tests/css-no-typed-design.php
  */
@@ -57,6 +59,10 @@ const ALLOWED = array(
 	array( 'size', '/max-height.*\.sn-hero-title$/', 1, 'the name of this title, with a part of the height of a low screen as its ceiling' ),
 	array( 'size', '/p:first-of-type::first-letter$/', 1, 'the drop cap: one letter, set against the lines of the text beside it' ),
 	array( 'size', '/\.sn-(404-suggestions \.sn-notes-row-title|kbdn-title|resume-fold-co|provenance-caption-label)$/', 4, 'small titles, each of one element with a place of its own, where a longer line wraps' ),
+	array( 'small size', PAPER, 13, 'paper has a look of its own' ),
+	array( 'small size', '/max-width: 782px\).*input|\.sn-cmdk-input$/', 3, 'a phone zooms in on a field with text under 16px' ),
+	array( 'small size', '/\.sn-notes-search button$|\.sn-resume-fold summary::after$/', 2, 'an arrow and a plus sign: icons' ),
+	array( 'small size', '/__scale$|-lane-n$|\[data-hint\]::(before|after)|li(:not\(.*\))?::before$|h2[^ ]*::before$|\.sn-signal-path$/', 8, 'its own size is 11px, not in rem; it takes the number of theme.json and keeps the floor' ),
 );
 /** Titles that take their font from an h1 or h2, which their selector does not name. A new class of that kind has to be added here. */
 const TITLES = '/\.sn-(door-label|hero-title|side-title)$/';
@@ -131,7 +137,12 @@ foreach ( $all as $file => $list ) {
 		}
 		$known = (string) preg_replace_callback( '/var\(\s*(--[\w-]+)\s*(?:,(?:[^()]|(\((?:[^()]|(?2))*\)))*)?\)/', static fn( $m ) => $own[ $m[1] ] ?? $m[0], $value );
 		$kind  = typed_kind( $prop, $value ) ?: typed_kind( $prop, $known );
-		if ( '' === $kind || ( 'size' === $kind && ! is_title( $place, $fonts ) ) ) { continue; }
+		if ( 'font-size' === $prop && is_title( $place, $fonts ) ) {
+			$kind = str_contains( $value, '--small-text-scale' ) ? 'size' : $kind; // A title has a name of its own.
+		} elseif ( 'size' === $kind ) {
+			$kind = 'small size';
+		}
+		if ( '' === $kind ) { continue; }
 		$place = substr( $file, strlen( $root ) + 1 ) . " $place";
 		foreach ( ALLOWED as $i => $one ) {
 			if ( $kind === $one[0] && preg_match( $one[1], $place ) ) { $used[ $i ][] = "$place { $prop: $value }"; continue 2; }
@@ -140,7 +151,7 @@ foreach ( $all as $file => $list ) {
 	}
 }
 ok( count( $files ) > 30 && $read > 3500, count( $files ) . " stylesheets, $read declarations read" );
-foreach ( array( 'font', 'capitals', 'line', 'corner', 'weight', 'shadow', 'color', 'time', 'spacing', 'size' ) as $kind ) {
+foreach ( array( 'font', 'capitals', 'line', 'corner', 'weight', 'shadow', 'color', 'time', 'spacing', 'size', 'small size' ) as $kind ) {
 	$bad = $typed[ $kind ] ?? array();
 	ok( ! $bad, "no stylesheet types a value of the kind $kind" . ( $bad ? ', not here:' . "\n  " . implode( "\n  ", $bad ) : '' ) );
 }
@@ -161,8 +172,8 @@ $planted = array(
 	'color'    => array( 'color: #123', 'background: white', 'border-color: rgb(1 2 3)', '--x: hsl(1 2% 3%)', 'box-shadow: 0 0 2px rgba(0, 0, 0, 0.2)', 'color: var(--x, rgb(1 2 3))', 'color: firebrick', 'border-top: var(--x) solid GoldenRod', 'background: linear-gradient(to right, var(--x), var(--y, sienna))', '--x: 0 0 var(--y) red', 'column-rule: var(--x) solid firebrick', 'column-rule: var(--x) solid #123' ),
 	'time'     => array( 'transition: color 0.2s ease', 'transition-duration: 150ms' ),
 	'spacing'  => array( 'letter-spacing: 0.12em', 'letter-spacing: 1px', 'letter-spacing: var(--x, 0.1em)', 'letter-spacing: calc(0.12em * 1)', 'letter-spacing: calc(0.12em + var(--x))' ),
-	'size'     => array( 'font-size: 1.5rem', 'font-size: clamp(1rem, 2vw, 2rem)', 'font-size: min(var(--x), 10vh)', 'font-size: var(--x, 20px)', 'font-size: large' ),
-	''         => array( 'font-size: var(--x)', 'font-size: max(var(--x), 11px)', 'font-size: 0.6em', 'font-size: 90%', 'letter-spacing: calc(0.12em * var(--x))', 'letter-spacing: var(--x)', 'letter-spacing: 0', 'letter-spacing: normal', 'font-family: var(--x), monospace', 'font-weight: var(--x, var(--y))', 'color: var(--x, inherit)', 'border: 0', 'border: var(--x) solid transparent', 'border-radius: 50%', 'color: currentColor', 'transition: color var(--x) ease, top 0s', 'box-shadow: none', 'background: color-mix(in srgb, var(--x) 20%, transparent)', 'background: url(sienna.png) no-repeat center', 'border: var(--x) solid CanvasText', 'border-bottom: var(--x) solid color-mix(in srgb, var(--y) 12%, transparent)', 'background: var(--x) fixed', 'background: radial-gradient(circle at top, var(--x), var(--y))', 'background: var(--x) padding-box', 'text-decoration: underline wavy var(--x)', 'border-top: var(--x) groove var(--y)', 'outline: var(--x) auto Mark', 'fill: context-fill', 'column-rule: var(--x) solid var(--y)' ),
+	'size'     => array( 'font-size: 1.5rem', 'font-size: clamp(1rem, 2vw, 2rem)', 'font-size: min(var(--x), 10vh)', 'font-size: var(--x, 20px)', 'font-size: large', 'font-size: 0.8rem', 'font-size: max(0.75rem, 11px)', 'font-size: calc(0.8rem * var(--x))', 'font-size: max(calc(11px * var(--x)), 11px)', 'font-size: max(calc(0.8rem * var(--x)), 9px)', 'font-size: max(calc(0.8rem * 1), 11px)' ),
+	''         => array( 'font-size: var(--x)', 'font-size: max(var(--x), 11px)', 'font-size: max(calc(0.8rem * var(--x)), 11px)', 'font-size: max(calc(clamp(1rem, 2vw, 2rem) * var(--x)), 12px)', 'font-size: max(0.75em, 11px)', 'font-size: 0.6em', 'font-size: 90%', 'letter-spacing: calc(0.12em * var(--x))', 'letter-spacing: var(--x)', 'letter-spacing: 0', 'letter-spacing: normal', 'font-family: var(--x), monospace', 'font-weight: var(--x, var(--y))', 'color: var(--x, inherit)', 'border: 0', 'border: var(--x) solid transparent', 'border-radius: 50%', 'color: currentColor', 'transition: color var(--x) ease, top 0s', 'box-shadow: none', 'background: color-mix(in srgb, var(--x) 20%, transparent)', 'background: url(sienna.png) no-repeat center', 'border: var(--x) solid CanvasText', 'border-bottom: var(--x) solid color-mix(in srgb, var(--y) 12%, transparent)', 'background: var(--x) fixed', 'background: radial-gradient(circle at top, var(--x), var(--y))', 'background: var(--x) padding-box', 'text-decoration: underline wavy var(--x)', 'border-top: var(--x) groove var(--y)', 'outline: var(--x) auto Mark', 'fill: context-fill', 'column-rule: var(--x) solid var(--y)' ),
 );
 foreach ( $planted as $kind => $list ) {
 	$seen = array_map( static fn( $d ) => typed_kind( ...array_slice( declarations( "@media (x) { a { $d } }" )[0], 1 ) ), $list );

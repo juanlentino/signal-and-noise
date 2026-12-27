@@ -24,6 +24,7 @@
 	--wp--custom--measure--long: 72ch;
 	--wp--custom--measure--full: 80ch;
 	--wp--custom--font-size--row-title-notes: clamp(1.15rem, 1.5vw, 1.45rem);
+	--wp--custom--font-size--small-text-scale: 1;
 }
 
 /* The site's fixed `.sn-footer` (z-index 9990, ~76px desktop /
@@ -159,7 +160,7 @@
 }
 .sn-notes-all-tags a {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.8rem, 13px);
+	font-size: max(calc(0.8rem * var(--wp--custom--font-size--small-text-scale)), 13px);
 	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
@@ -198,7 +199,7 @@
 	align-items: baseline;
 	gap: 0.55em;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.8rem, 13px);
+	font-size: max(calc(0.8rem * var(--wp--custom--font-size--small-text-scale)), 13px);
 	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
@@ -316,7 +317,7 @@
 
 .sn-notes-row-spec {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.6875rem; /* 11px floor */
+	font-size: max(calc(0.6875rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
@@ -352,7 +353,7 @@
    performance and turn a reading list into a leaderboard. */
 .sn-notes-row-meta {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.6875rem;
+	font-size: max(calc(0.6875rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
@@ -468,7 +469,7 @@
 .sn-notes-row-excerpt {
 	overflow: hidden;
 	min-height: 0;
-	font-size: 0.9rem;
+	font-size: max(calc(0.9rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: 1.55;
 	color: var(--wp--preset--color--rust);
 	margin: 0;
@@ -556,7 +557,7 @@
    the date column so the eye reads it as part of the ledger's left margin. */
 .sn-notes-month-band {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.6875rem;
+	font-size: max(calc(0.6875rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
@@ -616,7 +617,7 @@ details.sn-notes-month > summary:focus-visible .sn-notes-month-band {
 	align-items: baseline;
 	gap: 0.75rem;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.6875rem;
+	font-size: max(calc(0.6875rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
@@ -683,7 +684,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	background: transparent;
 	padding: 0.65rem 0;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.9rem, 12px);
+	font-size: max(calc(0.9rem * var(--wp--custom--font-size--small-text-scale)), 12px);
 	letter-spacing: calc(0.04em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--bone);
 	-webkit-appearance: none;
@@ -786,7 +787,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 .sn-notes-subscribe {
 	margin: 1.25rem 0 0;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.75rem, 12px);
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 12px);
 	letter-spacing: calc(0.01em * var(--wp--custom--letter-spacing--small-text-scale));
 	line-height: var(--wp--custom--line-height--snug);
 	color: var(--wp--preset--color--rust);
@@ -843,7 +844,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	   length would read as a different voice. Subordinate by opacity alone,
 	   exactly as before. */
 	margin: 0.7rem 0 0;
-	font-size: max(0.75rem, 12px);
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 12px);
 	line-height: var(--wp--custom--line-height--snug);
 	color: var(--wp--preset--color--rust);
 	max-width: var(--wp--custom--measure--long);
@@ -906,7 +907,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	justify-content: center;
 	margin-top: clamp(2rem, 5vw, 3.5rem); /* not a step: clamp(2rem, 5vw, 3.5rem) is its own value; the nearest air step, air--xl, would move it 8px */
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.8rem, 12px);
+	font-size: max(calc(0.8rem * var(--wp--custom--font-size--small-text-scale)), 12px);
 	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
 }
 .sn-notes-pagination a,
@@ -960,7 +961,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 .sn-tags-group-dek {
 	margin: 0.5rem 0 0;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.75rem, 12px);
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 12px);
 	line-height: var(--wp--custom--line-height--snug);
 	color: var(--wp--preset--color--rust);
 	max-width: var(--wp--custom--measure--medium);
@@ -992,7 +993,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 }
 .sn-tags-desc {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.75rem, 12px);
+	font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 12px);
 	line-height: var(--wp--custom--line-height--snug);
 	color: var(--wp--preset--color--rust);
 }
@@ -1074,7 +1075,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	display: block;
 	margin-top: 0.35em;
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 11px;
+	font-size: max(calc(11px * var(--wp--custom--font-size--small-text-scale)), 11px);
 	letter-spacing: calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--rust);
 }

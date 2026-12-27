@@ -122,7 +122,9 @@ $main_bytes = str_replace( '.wp-block-post-content .sn-sidenote{', '.wp-block-po
 $main_bytes = str_replace( "font-family: 'DM Mono', 'Courier New', monospace;", 'font-family: var(--wp--preset--font-family--body);', $main_bytes );
 // The line above a stacked note reads its name in theme.json.
 $main_bytes = str_replace( 'border-top: 1px solid', 'border-top: var(--wp--custom--line--thin) solid', $main_bytes );
-ok( sn_css_minify( $raw ) === $main_bytes, 'the block sheet minifies to the exact bytes article.css put in the combined sheet before the move, plus only the doubled class, the font preset and the thin line (identical declarations)' );
+// Both sizes follow the number of theme.json for small text.
+$main_bytes = str_replace( array( 'font-size: max(0.75rem, 11px);', 'font-size: 0.85rem;' ), array( 'font-size: max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 11px);', 'font-size: max(calc(0.85rem * var(--wp--custom--font-size--small-text-scale)), 11px);' ), $main_bytes );
+ok( sn_css_minify( $raw ) === $main_bytes, 'the block sheet minifies to the exact bytes article.css put in the combined sheet before the move, plus only the doubled class, the font preset, the thin line and the number for small text (identical declarations)' );
 
 // The pattern inserts the block, never a bare paragraph: a paragraph carrying
 // the class would style on no page now that the sheet loads only where the

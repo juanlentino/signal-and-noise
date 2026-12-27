@@ -412,7 +412,7 @@ p.has-rust-color a:not(.wp-element-button),
 	   sized on its own and centred in the box. */
 	height: 64px;
 	font-family: var(--wp--custom--font-family--brand);
-	font-size: clamp(2rem, 10vw, 2.875rem); /* not a step: the wordmark's own size, 32px at 320 to 46px from 460 up; no air or page token is near it, pageHeadline is 48-112px */
+	font-size: var(--wp--custom--font-size--brand); /* 32px at 320 to 46px from 460 up */
 	line-height: var(--wp--custom--line-height--flat);
 	/* 0.04em, not the lockup's `wide` 0.15em: at wide the name cannot hold one
 	   header row on a phone at any readable size (docs/BRAND.md). */

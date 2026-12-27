@@ -18,6 +18,7 @@
 	--wp--custom--line-height--headline: 0.95;
 	--wp--custom--measure--short: 46ch;
 	--wp--custom--measure--medium: 60ch;
+	--wp--custom--font-size--small-text-scale: 1;
 }
 
 .sn-a11y-page {
@@ -70,7 +71,7 @@
 	margin: 0 0 var(--wp--preset--spacing--40);
 }
 .sn-a11y-paragraph {
-	font-size: max(0.95rem, 11px);
+	font-size: max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)), 11px);
 	line-height: var(--wp--custom--line-height--normal);
 	color: var(--wp--preset--color--bone);
 	margin: 0 0 0.85rem;

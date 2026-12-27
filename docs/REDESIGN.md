@@ -28,10 +28,10 @@ in `settings.typography.fontSizes`.
 | Fonts | `settings.typography.fontFamilies` | `heading`: titles, menu, buttons. `body`: all other text |
 | Capitals and weight | `text-case`, `font-weight` | `label` and `heading` set the letter case, `heading` and `medium` the weight |
 | Labels | `fontSize.micro`, the presets `eyebrow` and `eyebrow-lg`, `letterSpacing.label`, `letterSpacing.labelWide`, `letterSpacing.wide` | size and letter spacing of small labels. `wide` also spaces the menu and the buttons |
-| Letter spacing of other small text | `letterSpacing.smallTextScale` | one number that multiplies the letter spacing of the dates, counts, notes and small labels without a name of their own, and of a few small titles and the open menu. 1 is as set, 0 is none |
+| Other small text | `fontSize.smallTextScale`, `letterSpacing.smallTextScale` | two numbers. The first multiplies the size of text without a name of its own: dates, counts, small labels, asides, captions and lists. Its floor is 11px. The second multiplies the letter spacing of such text, of a few small titles and of the open menu. 1 is as set, a spacing of 0 is none |
 | Titles | the other names in `fontSize`, the presets `display-sm`, `display-md`, `display-lg`, and `large`, `x-large`, `xx-large`, `xxx-large` | one name for each kind of title: `displayXxl` home, `sideTitle` and `pageHeadline` pages, `display-lg` a note or a plain page, `rowTitle` and its variants lists, `resume...` the resume, `menuItem` the open menu. `large` to `xxx-large`: headings h4 to h1 with no size of their own |
 | Letter spacing of titles | `letterSpacing.displayTight`, `letterSpacing.tight`, `letterSpacing.snug`, `letterSpacing.title`, `letterSpacing.titleWide` | in this order: the home title; h1 and the titles of Notes and Provenance; h2 and the titles of other pages; titles in lists; section titles, the resume, the latest notes on the home page and the links from note to note |
-| Buttons and default text | the preset `medium` | buttons, the search field of the 404 page, the link to the next essay, and text with no size of its own |
+| Buttons and default text | the preset `medium`, `fontSize.defaultWide` | buttons, the search field of the 404 page, the link to the next essay, and text with no size of its own. `defaultWide` is that text from 1440px |
 | Running text | the presets `prose`, `prose-lg`, `reading`, `caption`, `nav`, `small` | text of pages, notes and lists. `nav` is the menu |
 | Line height | `lineHeight` | `tight` to `titleSmall` titles, `normal`, `snug`, `loose` text |
 | Lines | `line.thin`, `line.medium`, `line.thick` | borders and rules |
@@ -131,9 +131,9 @@ node --test tests/js/*.test.cjs   # the scripts
 
 ## What stays apart
 
-- The name in the header: its font is `fontFamily.brand`, its letter spacing
-  `letterSpacing.brand`. Its size and capitals are in `assets/css/critical.css`
-  (docs/BRAND.md).
+- The name in the header: its font is `fontFamily.brand`, its size
+  `fontSize.brand`, its letter spacing `letterSpacing.brand`. Its capitals are in
+  `assets/css/critical.css` (docs/BRAND.md).
 - The Spotify player: its corners are Spotify's.
 - Print: paper is black on white (docs/RESUME-PDF.md for the resume).
 - Forced colors: the system's colors, with lines that are always there.
