@@ -45,12 +45,18 @@ $label_of  = array( 'hairline' => 'Hairline', 'signal' => 'Signal', 'epigraph' =
 $block_sel = array( 'core/separator' => '.wp-block-separator', 'core/quote' => '.wp-block-quote', 'core/list' => '.wp-block-list' );
 
 // ── Core, read not recalled ────────────────────────────────────────────────
-// WP_Theme_JSON::PROPERTIES_METADATA, class-wp-theme-json.php at 7.2.0
-// (which added background-clip, omitted here with the other background keys), the entries a block style variation can carry (root padding,
-// background image, duotone and aspect ratio omitted: none of the partials
-// touches them). Order is core's order, which is the emit order.
+// WP_Theme_JSON::PROPERTIES_METADATA, class-wp-theme-json.php at 7.2.0, without the
+// root padding, which only the page has. Order is core's order, which is the emit order.
 $properties_metadata = array(
+	'aspect-ratio'        => array( 'dimensions', 'aspectRatio' ),
+	'background'          => array( 'color', 'gradient' ),
 	'background-color'    => array( 'color', 'background' ),
+	'background-image'    => array( 'background', 'backgroundImage' ),
+	'background-position' => array( 'background', 'backgroundPosition' ),
+	'background-repeat'   => array( 'background', 'backgroundRepeat' ),
+	'background-size'     => array( 'background', 'backgroundSize' ),
+	'background-attachment' => array( 'background', 'backgroundAttachment' ),
+	'background-clip'     => array( 'background', 'backgroundClip' ),
 	'border-radius'       => array( 'border', 'radius' ),
 	'border-top-left-radius'     => array( 'border', 'radius', 'topLeft' ),
 	'border-top-right-radius'    => array( 'border', 'radius', 'topRight' ),
@@ -100,6 +106,7 @@ $properties_metadata = array(
 	'text-shadow'         => array( 'typography', 'textShadow' ),
 	'text-transform'      => array( 'typography', 'textTransform' ),
 	'text-indent'         => array( 'typography', 'textIndent' ),
+	'filter'              => array( 'filter', 'duotone' ),
 	'box-shadow'          => array( 'shadow' ),
 	'height'              => array( 'dimensions', 'height' ),
 	'width'               => array( 'dimensions', 'width' ),
@@ -112,6 +119,11 @@ $properties_metadata = array(
 // stylesElementsPropertiesComplete names (7.2 adds label, as WP_Theme_JSON::ELEMENTS does).
 $variation_keys = array( 'background', 'border', 'color', 'css', 'dimensions', 'filter', 'outline', 'shadow', 'spacing', 'typography', 'elements', 'blocks' );
 $element_names  = array( 'button', 'link', 'heading', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'caption', 'cite', 'select', 'textInput', 'label' );
+
+// WP_Theme_JSON::VALID_ELEMENT_PSEUDO_SELECTORS, 7.2.0: the states an element can have.
+$element_states              = array_fill_keys( array( 'link', 'button' ), array( ':link', ':any-link', ':visited', ':hover', ':focus', ':focus-visible', ':active' ) );
+$element_states['textInput'] = array( ':required', ':user-valid', ':user-invalid', ':focus', ':focus-visible', '::placeholder' );
+$element_states['select']    = array( ':hover', ':focus', ':focus-visible', ':active' );
 
 /**
  * WP_Theme_JSON::compute_style_properties, the part a partial exercises:
@@ -227,14 +239,25 @@ function sn_bs_expand( $decls ) {
 	return $map;
 }
 
-/** The keys of a node with a value that core prints nowhere: not in $map, or empty. The space between blocks goes another way in core. */
-function sn_bs_unprinted( $node, $map, $path = array() ) {
+/**
+ * The keys of a block style with a value that core prints nowhere: no property has that
+ * path, or the value is empty. Each state of an element is a node of its own. A state has no
+ * css key, and a duotone is printed for the block alone. The space between blocks and a
+ * gradient under "background" go another way in core. The key "blocks" is not read here.
+ */
+function sn_bs_unprinted( $node, $map, $states, $path = array() ) {
 	$out = array();
 	foreach ( $node as $key => $value ) {
 		$at = array_merge( $path, array( $key ) );
-		if ( array() === $path && in_array( $key, array( 'css', 'elements', 'blocks' ), true ) ) { continue; }
-		if ( is_array( $value ) ) { $out = array_merge( $out, sn_bs_unprinted( $value, $map, $at ) ); continue; }
-		if ( array( 'spacing', 'blockGap' ) !== $at && ( ! in_array( $at, $map, true ) || '' === (string) $value ) ) { $out[] = implode( '.', $at ); }
+		if ( array( 'blocks' ) === $at ) { continue; }
+		$value = $value['ref'] ?? $value['url'] ?? $value; // A value taken from another place, or the address of a picture.
+		if ( is_array( $value ) ) { $out = array_merge( $out, sn_bs_unprinted( $value, $map, $states, $at ) ); continue; }
+		$in_element = 'elements' === $at[0];
+		$in_state   = $in_element && in_array( $at[2] ?? '', $states[ $at[1] ] ?? array(), true );
+		$property   = array_slice( $at, $in_element ? ( $in_state ? 3 : 2 ) : 0 );
+		$map_here   = array_merge( $map, array( array( 'spacing', 'blockGap' ), array( 'background', 'gradient' ) ), $in_state ? array() : array( array( 'css' ) ) );
+		if ( $in_element ) { unset( $map_here['filter'] ); }
+		if ( ! in_array( $property, $map_here, true ) || '' === (string) $value ) { $out[] = implode( '.', $at ); }
 	}
 	return $out;
 }
@@ -284,6 +307,20 @@ ok( ( $hc['$schema'] ?? '' ) === $want_schema, 'styles/high-contrast.json carrie
 
 // ── Group 2: every value of the file is printed ───────────────────────────
 echo "\nGroup 2: WordPress prints every value of the file\n";
+foreach ( array(
+	'{"color":{"gradient":"linear-gradient(#000,#222)"}}'                    => true,
+	'{"background":{"backgroundImage":{"url":"file:./assets/a.png"}}}'       => true,
+	'{"elements":{"link":{":hover":{"color":{"text":"#fff"}}}}}'             => true,
+	'{"elements":{"link":{":hover":{"color":{"txet":"#fff"}}}}}'             => false,
+	'{"elements":{"link":{":hovered":{"color":{"text":"#fff"}}}}}'           => false,
+	'{"elements":{"cite":{":hover":{"color":{"text":"#fff"}}}}}'             => false,
+	'{"elements":{"link":{":hover":{"css":"opacity:1"}}}}'                   => false,
+	'{"elements":{"link":{"css":"opacity:1"}}}'                              => true,
+	'{"elements":{"cite":{"filter":{"duotone":"none"}}}}'                    => false,
+	'{"color":{"text":""}}'                                                  => false,
+) as $planted => $fits ) {
+	ok( $fits === ( array() === sn_bs_unprinted( json_decode( $planted, true ), $properties_metadata, $element_states ) ), "planted: $planted is " . ( $fits ? 'accepted' : 'refused' ) );
+}
 $new_css = array(); // slug => the CSS core emits, by selector role
 foreach ( $partials as $slug => $v ) {
 	$styles = $v['styles'];
@@ -309,9 +346,9 @@ foreach ( $partials as $slug => $v ) {
 		}
 	}
 
+	$lost = sn_bs_unprinted( $styles, $properties_metadata, $element_states );
+	ok( array() === $lost, "$slug: WordPress prints every value" . ( $lost ? ', but not ' . implode( ', ', $lost ) . ": look for an empty value, a misspelled key or a state that the element does not have in styles/blocks/$slug.json" : '' ) );
 	foreach ( array( '' => $styles ) + ( $styles['elements'] ?? array() ) as $el => $node ) {
-		$lost = sn_bs_unprinted( $node, $properties_metadata );
-		ok( array() === $lost, "$slug" . ( $el ? " $el" : '' ) . ': WordPress prints every value' . ( $lost ? '. It has no property for ' . implode( ', ', $lost ) . ': look for a misspelled key in styles/blocks/' . $slug . '.json' : '' ) );
 		$lost = array_filter( explode( '&', $node['css'] ?? '' ), static fn( $part ) => '' !== trim( $part ) && ! sn_bs_rules( sn_bs_process_custom_css( $part, $sel ) ) );
 		ok( array() === $lost, "$slug" . ( $el ? " $el" : '' ) . ': WordPress prints each part of its css key' . ( $lost ? ', but not "&' . implode( '", "&', $lost ) . '": it drops a part with braces inside braces' : '' ) );
 	}

@@ -455,10 +455,12 @@ foreach ( array( 'hover', 'focus-visible' ) as $state ) {
 /**
  * Every place in the styles of a design file that sets a text color and a background, with what each state changes.
  * With $ground, the color of the page, a text color without a background is a pair too: it stands on the nearest one
- * above it. The rules in a css key count as well.
+ * above it. A gradient is printed above the background color. The rules in a css key count as well.
  */
 function pairs_of_json( array $node, $path, array $above = array(), $ground = null ) {
 	$own  = array_map( static fn( $c ) => is_string( $c ) ? $c : (string) json_encode( $c ), array_intersect_key( (array) ( $node['color'] ?? array() ), array( 'text' => 1, 'background' => 1 ) ) );
+	$over = $node['background']['gradient'] ?? $node['color']['gradient'] ?? null;
+	if ( is_string( $over ) ) { $own['background'] = $over; }
 	$pair = $own ? array_merge( str_contains( $path, ' :' ) ? $above : array(), $own ) : array();
 	if ( null !== $ground ) {
 		$ground = $own['background'] ?? $ground;
@@ -475,6 +477,24 @@ function pairs_of_json( array $node, $path, array $above = array(), $ground = nu
 	}
 	return $out;
 }
+/**
+ * The colors a background shows: each color of a gradient, or the background itself.
+ * The colors between them are not measured. Two different hues can have a darker one between them.
+ */
+function colors_of_ground( $ground ) {
+	if ( ! preg_match( '/^\s*[a-z-]+-gradient\((.+)\)\s*$/s', $ground, $m ) ) { return array( $ground ); }
+	$parts = preg_grep( '/^\s*(?:to |at |from |in |circle|ellipse|closest-|farthest-|[-.\d])/', preg_split( '/,(?![^()]*\))/', $m[1] ), PREG_GREP_INVERT );
+	$parts = array_map( static fn( $part ) => preg_replace( array( '/(?:\s+[-.\d]+(?:%|[a-z]+))+$/', '/^transparent$/' ), array( '', 'transparent in a gradient' ), trim( $part ) ), $parts );
+	return $parts ? array_values( $parts ) : array( $ground );
+}
+foreach ( array(
+	'#fff'                                                                      => array( '#fff' ),
+	'linear-gradient(#000,#222222)'                                             => array( '#000', '#222222' ),
+	'linear-gradient(to right, var(--wp--preset--color--void) 0%, #fff 40% 60%)' => array( 'var(--wp--preset--color--void)', '#fff' ),
+	'radial-gradient(circle at top, transparent, red 2rem)'                     => array( 'transparent in a gradient', 'red' ),
+) as $planted => $want ) {
+	cb_gte( (int) ( $want === colors_of_ground( $planted ) ), 1, "planted: the colors of $planted are read" );
+}
 echo "\nGroup: every pair of theme.json, of the block styles and of a look can be read\n";
 $blocks = array();
 foreach ( glob( __DIR__ . '/../styles/blocks/*.json' ) as $file ) {
@@ -487,7 +507,11 @@ foreach ( $looks as $label => $look ) {
 	unset( $node['blocks']['core/separator'] ); // Its text color is a line too.
 	$pairs = pairs_of_json( $node, 'theme.json', array(), 'var:preset|color|void' ) + $blocks;
 	cb_gte( count( $pairs ), 5, "$label: pairs read" );
+	$measured = array();
 	foreach ( $pairs as $where => $pair ) {
+		foreach ( colors_of_ground( $pair['background'] ) as $i => $ground ) { $measured[ $where . ( $i ? " gradient $i" : '' ) ] = array( 'background' => $ground ) + $pair; }
+	}
+	foreach ( $measured as $where => $pair ) {
 		$known = array();
 		foreach ( $pair as $key => $color ) {
 			// A see-through ground shows the page.
@@ -497,7 +521,7 @@ foreach ( $looks as $label => $look ) {
 				$known[] = $hex;
 			} else {
 				++$fail;
-				echo "  FAIL: $label: $where: the $key is \"$color\", which this suite cannot measure. Write it as #rgb, as #rrggbb, as var(--wp--preset--color--...) or as var:preset|color|... with a color of the palette. The background can be transparent.\n";
+				echo "  FAIL: $label: $where: the $key is \"$color\", which this suite cannot measure. Write it as #rgb, as #rrggbb, as var(--wp--preset--color--...) or as var:preset|color|... with a color of the palette. The background can be transparent, or a gradient of such colors.\n";
 			}
 		}
 		if ( 2 === count( $known ) ) {

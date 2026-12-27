@@ -192,8 +192,8 @@ foreach ( array(
 	ok( $fits === ( '' === $literal( $prop, $val ) ), "planted: $prop $val is " . ( $fits ? 'accepted' : 'refused' ) );
 }
 
-// EVERY file on disk, listed or not. The block's own typography and any
-// element's (a variation may style `elements.cite` etc.) are both checked.
+// EVERY file on disk, listed or not. The block's own typography, any element's
+// (a variation may style `elements.cite` etc.) and that of its states are checked.
 foreach ( $variation_files as $path ) {
 	$name = basename( $path, '.json' );
 	$v    = json_decode( (string) file_get_contents( $path ), true );
@@ -203,6 +203,7 @@ foreach ( $variation_files as $path ) {
 	$typo_sets = array( '' => $v['styles']['typography'] ?? array() );
 	foreach ( $v['styles']['elements'] ?? array() as $el => $node ) {
 		$typo_sets[ "elements.$el." ] = $node['typography'] ?? array();
+		foreach ( preg_grep( '/^:/', array_keys( $node ) ) as $state ) { $typo_sets[ "elements.$el.$state." ] = $node[ $state ]['typography'] ?? array(); }
 	}
 
 	foreach ( $typo_sets as $prefix => $typo ) {
