@@ -46,24 +46,25 @@ foreach ( array_merge( array( $root . '/theme.json' ), glob( $root . '/styles/*.
 		}
 		foreach ( $family['fontFace'] ?? array() as $face ) {
 			foreach ( (array) ( $face['src'] ?? array() ) as $src ) {
-				$registered[ $src ] = basename( str_replace( 'file:./', '', $src ) );
+				$registered[ $src ] = str_replace( 'file:./', '', $src );
 			}
 		}
 	}
 }
 ok( $rows > 1, "the lists of fonts are read ($rows rows)" );
 
-$shipped = array_map( 'basename', glob( $root . '/assets/fonts/*.{woff,woff2}', GLOB_BRACE ) );
-foreach ( $shipped as $file ) {
-	$read = in_array( $file, $registered, true ) || isset( READ_BY_PLUGIN[ $file ] );
-	ok( $read, "assets/fonts/$file has a reader" . ( $read ? '' : ': no list of fonts names it and the plugin does not load it. Take the file out, or name it in a fontFace' ) );
+$cards = (string) file_get_contents( $root . '/inc/og-fonts.php' ); // The fonts of the share cards.
+foreach ( glob( $root . '/assets/fonts/{,*/,*/*/}*.{woff,woff2,ttf,otf}', GLOB_BRACE ) as $file ) {
+	$file = substr( $file, strlen( $root ) + 1 );
+	$read = in_array( $file, $registered, true ) || isset( READ_BY_PLUGIN[ substr( $file, strlen( 'assets/fonts/' ) ) ] ) || str_contains( $cards, "'$file'" );
+	ok( $read, "$file has a reader" . ( $read ? '' : ': no list of fonts names it, and neither the plugin nor inc/og-fonts.php loads it. Take the file out, or name it in a fontFace' ) );
 }
 foreach ( $registered as $file ) {
-	$has = in_array( $file, $shipped, true );
-	ok( $has, "a fontFace names $file, " . ( $has ? 'and it is in assets/fonts/' : 'but assets/fonts/ does not have it. Put the file there, or change the src' ) );
+	$has = is_file( "$root/$file" );
+	ok( $has, "a fontFace names $file, " . ( $has ? 'and it is there' : 'but the theme folder does not have it. Put the file there, or change the src' ) );
 }
 foreach ( array_keys( READ_BY_PLUGIN ) as $file ) {
-	$has = in_array( $file, $shipped, true );
+	$has = is_file( "$root/assets/fonts/$file" );
 	ok( $has, "assets/fonts/$file is there for the plugin's page /verify/" . ( $has ? '' : ', which loads it by its address. Put the file back' ) );
 }
 
