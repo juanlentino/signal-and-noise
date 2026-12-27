@@ -28,7 +28,8 @@
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	border: 1px solid var(--wp--preset--color--concrete);
+	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: var(--wp--custom--radius--panel);
 	background:
 		linear-gradient(
 			90deg,

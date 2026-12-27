@@ -75,7 +75,7 @@ const STORED = array( // The look of the pages stored before these names.
 	'font-size--row-title' => 'clamp(1.35rem, 2.2vw, 1.75rem)', 'font-size--row-title-notes' => 'clamp(1.15rem, 1.5vw, 1.45rem)',
 	'font-size--resume-headline' => 'clamp(1.75rem, 3.5vw, 2.6rem)', 'font-size--resume-role' => 'clamp(1.5rem, 3vw, 2rem)', 'font-size--resume-number' => 'clamp(2.75rem, 6vw, 4.5rem)',
 );
-const MARKS  = 12;
+const MARKS  = 11;
 const JSON   = 5;
 const TYPED  = 2;
 const DOOR   = '/^\.sn-door-label$/'; // An h2, in the heading font of theme.json.

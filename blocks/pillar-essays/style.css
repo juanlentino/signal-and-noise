@@ -175,6 +175,7 @@
 	   first row keeps a top border so the run is closed at both ends. */
 	border: 0;
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-radius: 0; /* A row between two lines, not a box: a round corner would bend their ends. */
 	background: transparent;
 	min-height: 44px; /* pointer target floor — the whole row is the link. */
 }
@@ -183,7 +184,7 @@
 }
 .is-compact .sn-notes-pillar::before {
 	/* Rail sits inside the row's own box, not a card edge. */
-	width: 2px;
+	width: var(--wp--custom--line--medium);
 }
 .is-compact .sn-notes-pillar:hover::before {
 	width: 5px;
