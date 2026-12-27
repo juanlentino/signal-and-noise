@@ -452,19 +452,36 @@ foreach ( array( 'hover', 'focus-visible' ) as $state ) {
 	cb_gte( (int) ( null !== $block && strpos( $block, 'background: var(--wp--custom--color--accent-fill)' ) !== false ), 1,
 		"and stands on the accent fill" );
 }
-/** Every place in the styles of a design file that sets a text color and a background, with what each state changes. */
-function pairs_of_json( array $node, $path, array $above = array() ) {
+/**
+ * Every place in the styles of a design file that sets a text color and a background, with what each state changes.
+ * With $ground, the color of the page, a text color without a background is a pair too: it stands on the nearest one
+ * above it. The rules in a css key count as well.
+ */
+function pairs_of_json( array $node, $path, array $above = array(), $ground = null ) {
 	$own  = array_map( static fn( $c ) => is_string( $c ) ? $c : (string) json_encode( $c ), array_intersect_key( (array) ( $node['color'] ?? array() ), array( 'text' => 1, 'background' => 1 ) ) );
 	$pair = $own ? array_merge( str_contains( $path, ' :' ) ? $above : array(), $own ) : array();
+	if ( null !== $ground ) {
+		$ground = $own['background'] ?? $ground;
+		if ( isset( $own['text'] ) ) { $pair = $own + array( 'background' => $ground ); }
+	}
 	$out  = 2 === count( $pair ) ? array( $path => $pair ) : array();
+	foreach ( null === $ground ? array() : preg_split( '/[{}]/', $node['css'] ?? '' ) as $i => $rule ) {
+		if ( preg_match( '/(?<![\w-])color:\s*((?:var\(|#)[^;!]+)/', $rule, $text ) ) {
+			$out[ "$path css $i" ] = array( 'text' => trim( $text[1] ), 'background' => preg_match( '/background(?:-color)?:\s*([^;!]+)/', $rule, $own_ground ) ? trim( $own_ground[1] ) : $ground );
+		}
+	}
 	foreach ( $node as $key => $child ) {
-		if ( is_array( $child ) && 'color' !== $key ) { $out += pairs_of_json( $child, "$path $key", $own ); }
+		if ( is_array( $child ) && 'color' !== $key ) { $out += pairs_of_json( $child, "$path $key", $own, $ground ); }
 	}
 	return $out;
 }
 echo "\nGroup: every pair of theme.json, of the block styles and of a look can be read\n";
 $blocks = array();
-foreach ( glob( __DIR__ . '/../styles/blocks/*.json' ) as $file ) { $blocks += pairs_of_json( $styles_of( 'styles/blocks/' . basename( $file ) ), basename( $file ) ); }
+foreach ( glob( __DIR__ . '/../styles/blocks/*.json' ) as $file ) {
+	// The text color of a separator is a line, not text.
+	if ( array( 'core/separator' ) === ( json_decode( (string) file_get_contents( $file ), true )['blockTypes'] ?? null ) ) { continue; }
+	$blocks += pairs_of_json( $styles_of( 'styles/blocks/' . basename( $file ) ), basename( $file ), array(), 'var:preset|color|void' );
+}
 foreach ( $looks as $label => $look ) {
 	$pairs = pairs_of_json( array_replace_recursive( $styles_of( 'theme.json' ), $styles_of( $look['file'] ) ), 'theme.json' ) + $blocks;
 	cb_gte( count( $pairs ), 5, "$label: pairs read" );
