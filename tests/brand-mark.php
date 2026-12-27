@@ -108,12 +108,12 @@ foreach ( glob( $root . '/styles/*.json' ) as $file ) {
 }
 $clear = preg_match( '/\.sn-logo-link\s*\{[^}]*padding-block:\s*([0-9.]+)rem/s', $crit, $m ) ? 16 * (float) $m[1] : 0;
 /** The header of a part on a screen, with what critical.css sets there, and the room for it: height, room, name of the room. */
-$measure = static function ( $part, $name, $bp, $wide, array $names ) use ( $ctx, $clear ) {
+$measure = static function ( $part, $name, $bp, $wide, array $names, $other = NARROW ) use ( $ctx, $clear ) {
 	$read = static fn( $rule ) => preg_match( $rule, $ctx[ $bp ] ?? '', $m ) ? $m[1] : null;
 	$room = $read( '/--sn-chrome-top:\s*var\(--wp--custom--room--([\w-]+)\);/' );
 	$pad  = $read( '/\.sn-header[^{]*\{[^}]*padding-top:\s*([^;!]+)!important/s' );
 	$css  = array( 'box' => (float) $read( '/\.sn-wordmark\s*\{[^}]*height:\s*(\d+)px/s' ), 'clear' => $clear, 'side' => 'base' === $bp ? null : hh_px( (string) $read( '/--sn-gutter:\s*([^;]+);/' ), $wide, $names ), 'pad' => null === $pad ? null : hh_px( trim( $pad ), $wide, $names ) );
-	return array( $css['box'] ? hh_height( $part, $name, $wide, $names, $css ) : INF, hh_px( $names[ "--wp--custom--room--$room" ] ?? '', $wide, $names ), 'room.' . lcfirst( str_replace( ' ', '', ucwords( str_replace( '-', ' ', (string) $room ) ) ) ) );
+	return array( $css['box'] ? hh_height( $part, $name, $wide, $names, $css, $other ) : INF, hh_px( $names[ "--wp--custom--room--$room" ] ?? '', $wide, $names ), 'room.' . lcfirst( str_replace( ' ', '', ucwords( str_replace( '-', ' ', (string) $room ) ) ) ) );
 };
 /** The narrowest screens of each breakpoint, where the header has the least width: from 900px the menu stands in the row, from 375px the language switch does. */
 const SCREENS = array( array( 'base', 900 ), array( 'base', 782 ), array( '781', 481 ), array( '480', 375 ), array( '480', 320 ) );
@@ -121,6 +121,8 @@ foreach ( $names as $file => $look ) {
 	foreach ( SCREENS as list( $bp, $wide ) ) {
 		list( $high, $room, $which ) = $measure( $header, NAME, $bp, $wide, $look );
 		ok( null !== $room && $room >= $high, sprintf( '%s at %dpx: %s is %s for a header of %.0fpx', $file, $wide, $which, null === $room ? 'no length this test can read' : round( $room ) . 'px', $high ) . ( null !== $room && $room >= $high ? '' : sprintf( '. The header covers the top of the page: raise %s to %dpx or more, or make the header lower', $which, ceil( $high ) ) ) );
+		list( $most ) = $measure( $header, NAME, $bp, $wide, $look, WIDE );
+		if ( $most > $room && $high <= $room ) { printf( "NOTE: %s at %dpx: with wide letters the header is %.0fpx high and %s too low. This test does not know how wide the letters of %s are: look at the page.\n", $file, $wide, $most, $which, implode( ' and ', hh_unknown( $look ) ) ); }
 	}
 	$room = (float) hh_px( $look['--wp--custom--room--footer-desktop'] ?? '', 1280, $look );
 	$high = 44 + 2 * (float) hh_px( preg_match( '/"padding":\{"top":"(var:[^"]+)"/', $footer, $m ) ? sn_css_var( $m[1] ) : '', 1280, $look );
@@ -131,11 +133,13 @@ $row    = '"layout":{"type":"flex","flexWrap":"wrap"}';
 $own    = '"layout":{"selfStretch":"fixed","flexSize":"clamp(0px, (100vw - 899px) * 9999, 100%)"},';
 $plant  = static fn( $row, $own = '' ) => '<!-- wp:group {"style":{"spacing":{"padding":{"top":"1rem","left":"2.25rem"}}},' . $row . '} --><!-- wp:group {} --><!-- wp:navigation {"style":{' . $own . '"spacing":{"blockGap":"1rem"}}} -->'
 	. implode( '', array_map( static fn( $word ) => '<!-- wp:navigation-link {"label":"' . $word . '"} /-->', array( 'Home', 'About', 'Resume', 'Music', 'Services', 'Notes', 'Contact' ) ) );
-$values = array( 'gap' => '0.67rem' ) + hh_names( array(
+$base   = array(
 	'custom'     => array( 'fontFamily' => array( 'brand' => "'Bebas Neue', Impact" ), 'fontSize' => array( 'brand' => 'clamp(2rem, 10vw, 2.875rem)' ), 'letterSpacing' => array( 'brand' => '0.04em', 'wide' => '0.15em' ), 'room' => array( 'headerDesktop' => 'calc(118px + 2 * (var(--wp--preset--spacing--40) - 1rem))', 'headerTablet' => '80px', 'headerPhone' => '78px' ) ),
 	'spacing'    => array( 'spacingSizes' => array( array( 'slug' => '40', 'size' => '1rem' ) ) ),
-	'typography' => array( 'fontSizes' => array( array( 'slug' => 'nav', 'size' => '1.125rem' ) ), 'fontFamilies' => array( array( 'slug' => 'heading', 'fontFamily' => "'Bebas Neue', Impact" ) ) ),
-) );
+	'typography' => array( 'fluid' => array( 'minViewportWidth' => '320px', 'maxViewportWidth' => '1400px' ), 'fontSizes' => array( array( 'slug' => 'nav', 'size' => '1.125rem' ) ), 'fontFamilies' => array( array( 'slug' => 'heading', 'fontFamily' => "'Bebas Neue', Impact" ) ) ),
+);
+$nav    = static fn( $size ) => array( 'fontSizes' => array( array( 'slug' => 'nav', 'size' => $size ) ) );
+$other  = array( 'fontFamilies' => array( array( 'slug' => 'heading', 'fontFamily' => 'Beiruti, sans-serif' ) ) ); // Narrow, and not in LETTER.
 foreach ( array(
 	'one row'                         => array( $plant( $row ), NAME, 'base', 900, 104, 118 ),
 	'a menu on a row of its own'      => array( $plant( $row, $own ), NAME, 'base', 900, 142, 118 ),
@@ -143,11 +147,17 @@ foreach ( array(
 	'a longer name'                   => array( $plant( $row ), 'Juan Lentino Studio', 'base', 900, 142, 118 ),
 	'a longer name on a tablet'       => array( $plant( $row ), 'Juan Lentino Studio', '781', 481, 125, 80 ),
 	'a longer name on a phone'        => array( $plant( $row ), 'Juan Lentino Studio', '480', 375, 123, 78 ),
+	'larger words in the menu'        => array( $plant( $row ), NAME, 'base', 900, 104, 118, $nav( '1.45rem' ) ),
+	'another font'                    => array( $plant( $row ), NAME, 'base', 900, 104, 118, $other ),
+	'another font, too large'         => array( $plant( $row ), NAME, 'base', 900, 154, 118, $other + $nav( '1.75rem' ) ),
 	'parts that stand below each other' => array( $plant( '"layout":{"type":"default"}' ), NAME, 'base', 782, 208, 118 ),
-) as $what => list( $part, $name, $bp, $screen, $real, $room ) ) {
-	list( $high, $now, $which ) = $measure( $part, $name, $bp, $screen, $values );
+) as $what => $case ) {
+	list( $part, $name, $bp, $screen, $real, $room ) = $case;
+	list( $high, $now, $which ) = $measure( $part, $name, $bp, $screen, array( 'gap' => '0.67rem' ) + hh_names( $base, array( 'typography' => $case[6] ?? array() ) ) );
 	ok( abs( $high - $real ) <= 3 && $room === (int) $now, sprintf( 'planted, %s: %.0fpx, %s than %s', $what, $high, $high > $now ? 'more' : 'less', $which ) );
 }
+list( $most, $now ) = $measure( $plant( $row ), NAME, 'base', 900, array( 'gap' => '0.67rem' ) + hh_names( $base, array( 'typography' => $other ) ), WIDE );
+ok( $most > $now && array( 'Beiruti' ) === hh_unknown( hh_names( $base, array( 'typography' => $other ) ) ), 'planted, another font: with wide letters it takes a second row, so the test prints a note with its name' );
 $css = (string) file_get_contents( $root . '/assets/css/base.css' );
 ok( 1 === preg_match( '/scroll-padding-top:\s*calc\(var\(--sn-chrome-top\)\s*\+\s*16px\)/', $css ), 'scroll-padding-top stays 16px past the body offset (it reads the variable)' );
 

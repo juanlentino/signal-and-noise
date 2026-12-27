@@ -4,14 +4,20 @@
  *
  * A test that reads files cannot lay a page out, so this counts. The header is a row
  * that breaks when what stands in it is wider than the screen. A group that is no such
- * row puts each part on a row of its own. The buttons have the widths and heights that a
- * browser gives them. A word is as wide as its letters: LETTER holds the mean width of
- * one letter, in parts of its size.
+ * row puts each part on a row of its own. A word is as wide as its letters: LETTER holds
+ * the mean width of one letter, in parts of its size. The language switch and the light
+ * and dark switch have the heights that a browser gives them and grow with the font.
+ *
+ * Another font counts as NARROW, so a header that is too high here is too high in a
+ * browser. Counted again as WIDE, it shows where a second row is possible.
  */
+require_once __DIR__ . '/core-typography.php';
 
-/** The mean width of a capital in the fonts measured in a browser. Another font counts as OTHER, a wide one. */
+/** The mean width of a capital in the fonts measured in a browser. */
 const LETTER = array( 'Bebas Neue' => 0.3475 );
-const OTHER  = 0.6;
+/** Of 14 other fonts, DIN Condensed as typed (0.37) and Didot in capitals (0.72) are the narrowest and the widest. */
+const NARROW = 0.35;
+const WIDE   = 0.72;
 
 /** Sums and products of plain numbers: 118 + 2 * -4. */
 function hh_sum( $text ) {
@@ -49,23 +55,35 @@ function hh_names( array $base, array $look = array() ) {
 			if ( is_array( $value ) ) { $walk( $value, $name ); } else { $names[ $name ] = (string) $value; }
 		}
 	};
+	$type = array( 'typography' => ( $look['typography'] ?? array() ) + ( $base['typography'] ?? array() ) );
 	foreach ( array( $base, $look ) as $set ) {
 		$walk( $set['custom'] ?? array(), '--wp--custom' );
 		$walk( array_column( $set['spacing']['spacingSizes'] ?? array(), 'size', 'slug' ), '--wp--preset--spacing' );
-		$walk( array_column( $set['typography']['fontSizes'] ?? array(), 'size', 'slug' ), '--wp--preset--font-size' );
+		$walk( array_map( static fn( $size ) => wp_get_typography_font_size_value( $size, $type ), array_column( $set['typography']['fontSizes'] ?? array(), null, 'slug' ) ), '--wp--preset--font-size' );
 		$walk( array_column( $set['typography']['fontFamilies'] ?? array(), 'fontFamily', 'slug' ), '--wp--preset--font-family' );
 	}
 	return $names;
 }
 
+/** The first font of a name, the one a browser shows: Bebas Neue. */
+function hh_font( array $names, $name ) {
+	$value = sn_css_var( $names[ $name ] ?? '' );
+	return preg_match( '/^var\((--[\w-]+)\)$/', $value, $m ) ? hh_font( $names, $m[1] ) : trim( (string) strtok( $value, ',' ), " '\"" );
+}
+
+/** The fonts of the header that LETTER does not hold. */
+function hh_unknown( array $names ) {
+	return array_diff( array_unique( array( hh_font( $names, '--wp--preset--font-family--heading' ), hh_font( $names, '--wp--custom--font-family--brand' ) ) ), array_keys( LETTER ) );
+}
+
 /**
  * The height of the header in px. $css has what critical.css sets at that width: the
  * height of the box of the name, its clear space, and the padding of the header where it
- * is not that of the part.
+ * is not that of the part. $other is the width of a letter in a font that LETTER does not hold.
  */
-function hh_height( $part, $name, $wide, array $names, array $css ) {
+function hh_height( $part, $name, $wide, array $names, array $css, $other = NARROW ) {
 	$px     = static fn( $v, $full = 0 ) => (float) hh_px( sn_css_var( (string) $v ), $wide, $names, $full );
-	$letter = static fn( $font ) => LETTER[ trim( strtok( $names[ $font ] ?? '', ',' ), " '\"" ) ] ?? OTHER;
+	$letter = static fn( $font ) => LETTER[ hh_font( $names, $font ) ] ?? $other;
 	$block  = static fn( $slug ) => preg_match( "/<!-- wp:$slug (\{.*?\}) \/?-->/s", $part, $m ) ? (array) json_decode( $m[1], true ) : array();
 	$outer  = $block( 'group' );
 	$nav    = $block( 'navigation' );
@@ -75,12 +93,13 @@ function hh_height( $part, $name, $wide, array $names, array $css ) {
 	preg_match_all( '/<!-- wp:navigation-link \{"label":"([^"]+)"/', $part, $words );
 	$size   = $px( $names['--wp--preset--font-size--nav'] );
 	$em     = static fn( $v ) => (float) $v; // A letter spacing in em.
-	$menu   = strlen( implode( '', $words[1] ) ) * $size * ( $letter( '--wp--preset--font-family--heading' ) + $em( $names['--wp--custom--letter-spacing--wide'] ) ) + ( count( $words[1] ) - 1 ) * $px( $nav['style']['spacing']['blockGap'] ?? '0px' );
+	$mean   = $letter( '--wp--preset--font-family--heading' );
+	$menu   = strlen( implode( '', $words[1] ) ) * $size * ( $mean + $em( $names['--wp--custom--letter-spacing--wide'] ) ) + ( count( $words[1] ) - 1 ) * $px( $nav['style']['spacing']['blockGap'] ?? '0px' );
 	$brand  = strlen( $name ) * $px( $names['--wp--custom--font-size--brand'] ) * ( $letter( '--wp--custom--font-family--brand' ) + $em( $names['--wp--custom--letter-spacing--brand'] ) );
 	$items  = array_filter( array(
 		'title'  => array( $brand, $css['box'] + 2 * $css['clear'] ),
-		'switch' => $wide >= 375 ? array( 61.1, 38.8 ) : null,
-		'toggle' => $wide > 781 ? null : ( $wide > 480 ? array( 69.3, 26 ) : array( 37.6, 24.8 ) ),
+		'switch' => $wide >= 375 ? array( 50.7 + 30 * $mean, 38.8 ) : null,
+		'toggle' => $wide > 781 ? null : ( $wide > 480 ? array( 56.1 + 38 * $mean, 26 ) : array( 37.6, 24.8 ) ),
 		'menu'   => $wide >= 900 ? array( $menu, 1.65 * $size ) : array( 44, 44 ),
 	) );
 	// A part of the header can take a whole row at some widths (style.layout.flexSize).

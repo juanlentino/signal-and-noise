@@ -9,12 +9,7 @@
  * A red line here means a size changed. When that is wanted, put the string that the
  * line prints in the list. tests/look-of-today.php holds other values of the look.
  *
- * The code that works them out is WordPress's own: fixtures/core-block-supports-
- * typography-7.2.php is a verbatim copy of wp-includes/block-supports/typography.php
- * from WordPress 7.2.0, behind the stubs it needs. Refresh it from a download:
- *   cp <wp>/wp-includes/block-supports/typography.php \
- *      tests/fixtures/core-block-supports-typography-<ver>.php
- * and point CORE_TYPOGRAPHY at it.
+ * The code that works them out is WordPress's own (tests/lib/core-typography.php).
  *
  * Run: php tests/fluid-type-presets.php
  *
@@ -25,8 +20,6 @@ if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) {
 	http_response_code( 404 );
 	exit;
 }
-
-const CORE_TYPOGRAPHY = __DIR__ . '/fixtures/core-block-supports-typography-7.2.php';
 
 $pass = 0;
 $fail = 0;
@@ -41,35 +34,7 @@ function ok( $cond, $label ) {
 	}
 }
 
-// What core's file needs at load (the block-support registration at its
-// foot) and at call. wp_get_global_settings() hands back whatever the test
-// sets, so the pair under test is exactly what production would read.
-class WP_Block_Supports {
-	public static function get_instance() {
-		return new self();
-	}
-	public function register() {}
-}
-function wp_parse_args( $args, $defaults = array() ) {
-	return array_merge( (array) $defaults, (array) $args );
-}
-function __( $text ) {
-	return $text;
-}
-function _deprecated_argument() {}
-function _doing_it_wrong() {}
-if ( ! function_exists( 'clamp' ) ) {
-	// wp-includes/compat.php polyfills this on PHP without a native clamp().
-	function clamp( $value, $min, $max ) {
-		return max( $min, min( $max, $value ) );
-	}
-}
-$GLOBALS['snt_fluid_settings'] = array();
-function wp_get_global_settings( $path = array(), $context = array() ) {
-	return $GLOBALS['snt_fluid_settings'];
-}
-
-require CORE_TYPOGRAPHY;
+require __DIR__ . '/lib/core-typography.php';
 ok( function_exists( 'wp_get_typography_font_size_value' ), 'core fixture loaded: wp_get_typography_font_size_value() is core 7.2, not a twin' );
 
 $theme_root = realpath( __DIR__ . '/..' );
