@@ -65,7 +65,7 @@ that mark a state are its own. Its dark side is warmer than `color.dark`: each c
 until that color of `color.dark` differs from today's. So change all six, or some warmer ones stay
 beside the new ones. These keep the light `blood` on both sides: the bar under the title, the band of
 a failure, the frames of a retraction, the large number of a failed check and the tint behind added
-words. The stamp of a failed check and all other red text take the dark `blood` on the dark side.
+words. Every other red, such as the stamp of a failed check, is the dark `blood` on the dark side.
 
 ## Order of work
 
