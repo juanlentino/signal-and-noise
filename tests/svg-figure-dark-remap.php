@@ -153,6 +153,15 @@ foreach ( array( 'fill', 'stroke' ) as $prop ) {
 	}
 }
 
+/* ── the quiet labels of a drawing are gray, not faded: a class of the drawing sets
+ *    an opacity, and the theme gives the same label the quiet text color in full ── */
+$article = preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( $root . '/assets/css/article.css' ) );
+$quiet   = preg_match( '/\.wp-block-post-content svg text\[opacity\],[^{]*:is\(([^)]*)\)\s*\{([^}]*)\}/', $article, $qm ) ? array_map( 'trim', explode( ',', $qm[1] ) ) : array();
+foreach ( array( '.ph-heading', '.ph-caption', '.lk-heading', '.lk-caption', '.st-eyebrow', '.st-h', '.st-muted', '.st-summary-label' ) as $class ) {
+	ok( in_array( $class, $quiet, true ), "$class of a drawing is in the rule for quiet labels" );
+}
+ok( isset( $qm[2] ) && str_contains( $qm[2], 'opacity: 1;' ) && str_contains( $qm[2], 'fill: var(--wp--preset--color--rust);' ), 'and that rule writes them in the quiet text color, not faded' );
+
 /* ── light mode keeps every literal as authored, white text and high contrast aside ── */
 $rest = str_replace( $forced, '', $figures );
 $rest = preg_replace( '/:root(\[data-theme="dark"\]|:not\(\[data-theme="light"\]\))[^{]*\{[^}]*\}/s', '', $rest );
