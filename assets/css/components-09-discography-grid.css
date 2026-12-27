@@ -117,7 +117,7 @@
 .sn-disco-roles {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.66rem, 11px);
-	letter-spacing: 0.13em;
+	letter-spacing: calc(0.13em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	margin: 0.45rem 0 0;

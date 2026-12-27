@@ -1,8 +1,8 @@
 <?php
 /**
  * Guard: no template, part, pattern, block, PHP file or script types a color, a font, a
- * size, capitals, a weight, a line, a corner, a shadow or the time of a transition. It
- * reads a name that theme.json sets. css-no-typed-design holds the stylesheets.
+ * size, capitals, a letter spacing, a weight, a line, a corner, a shadow or the time of a
+ * transition. It reads a name that theme.json sets. css-no-typed-design holds the stylesheets.
  *
  * Read are the attributes of blocks, and every property that stands with its value in
  * markup, in a drawing or in a string. Not read: comments, widths (layout-width-system
@@ -25,10 +25,11 @@ const ALLOWED = array(
 	array( 'font', '/^inc\/og-fonts\.php$/', 2, 'share images are drawn from font files, not from the page' ),
 	array( 'color', '/^inc\/editorial-conventions\.php$/', 1, 'the example of a figure: in a feed no name exists, so the color stands after the comma' ),
 	array( 'weight', '/^inc\/editorial-conventions\.php$/', 1, 'the example of a figure: its title is bold' ),
+	array( 'spacing', '/^inc\/editorial-conventions\.php$/', 1, 'the example of a figure: words in the units of the drawing' ),
 	array( 'line', '/^inc\/editorial-conventions\.php$/', 1, 'the example of a figure: a line in the units of the drawing' ),
 	array( 'font', '/^inc\/editorial-conventions\.php$/', 1, 'a sentence that says a figure takes the font of the page' ),
 );
-const PROPERTY = '(?:font(?:-?family|-?weight|-?size)?|text-?(?:transform|decoration[\w-]*|shadow)|border[\w-]*|outline[\w-]*|(?:box-?)?shadow|[\w-]*radius|background[\w-]*|[\w-]*color|fill|stroke(?:-?width)?|filter|transition)';
+const PROPERTY = '(?:font(?:-?family|-?weight|-?size)?|letter-?spacing|text-?(?:transform|decoration[\w-]*|shadow)|border[\w-]*|outline[\w-]*|(?:box-?)?shadow|[\w-]*radius|background[\w-]*|[\w-]*color|fill|stroke(?:-?width)?|filter|transition)';
 
 /** The text of a file without its comments. In PHP the strings are put together, and a value that PHP works out counts as a name. */
 function readable( $ext, $text ) {
@@ -117,7 +118,7 @@ foreach ( array( 'templates' => 15, 'parts' => 3, 'patterns' => 8, 'blocks' => 3
 	}
 	ok( $read >= $least, "$read files of $dir are read" );
 }
-foreach ( array( 'color', 'font', 'size', 'capitals', 'weight', 'line', 'corner', 'shadow', 'time' ) as $kind ) {
+foreach ( array( 'color', 'font', 'size', 'capitals', 'weight', 'line', 'corner', 'shadow', 'time', 'spacing' ) as $kind ) {
 	$bad = $typed[ $kind ] ?? array();
 	ok( ! $bad, "no file types a value of the kind $kind" . ( $bad ? ', not here:' . "\n  " . implode( "\n  ", $bad ) : '' ) );
 }

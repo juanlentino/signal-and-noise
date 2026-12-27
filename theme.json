@@ -252,7 +252,9 @@
 				"label": "0.14em",
 				"labelWide": "0.18em",
 				"title": "-0.005em",
-				"titleWide": "0.02em"
+				"titleWide": "0.02em",
+				"brand": "0.04em",
+				"smallTextScale": 1
 			},
 			"air": {
 				"xxs": "clamp(0.85rem, 1.6vw, 1.15rem)",

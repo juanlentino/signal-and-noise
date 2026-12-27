@@ -33,7 +33,7 @@
 	font-family: var(--wp--preset--font-family--heading);
 	font-size: var(--wp--custom--font-size--micro);
 	line-height: var(--wp--custom--line-height--flat);
-	letter-spacing: 0.08em;
+	letter-spacing: calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--heading);
 	cursor: pointer;
 	transition: color var(--wp--custom--motion--normal) ease, border-color var(--wp--custom--motion--normal) ease, background-color var(--wp--custom--motion--normal) ease;

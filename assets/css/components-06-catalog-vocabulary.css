@@ -110,7 +110,7 @@
 	display: block;
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.85rem;
-	letter-spacing: 0.05em;
+	letter-spacing: calc(0.05em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--blood);
 	margin: 0 0 0.5rem;
 }
@@ -204,7 +204,7 @@
 .sn-side-key {
 	margin: 0;
 	font-size: max(var(--wp--custom--font-size--micro), 11px);
-	letter-spacing: 0.3em;
+	letter-spacing: calc(0.3em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 }

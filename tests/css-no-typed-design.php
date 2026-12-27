@@ -1,8 +1,8 @@
 <?php
 /**
  * Guard: no stylesheet types a font name, capitals, the thickness of a line, a
- * corner, a weight, a shadow, a color, the time of a transition or the size of a
- * title. It reads a name that theme.json sets, so a new look needs no change here.
+ * corner, a weight, a shadow, a color, the time of a transition, a letter spacing or
+ * the size of a title. It reads a name that theme.json sets, so a new look needs no change here.
  *
  * Every .css file of the theme is read, with print, forced colors and every other
  * at-rule. A name that a stylesheet sets itself counts as its value, and so does what
@@ -17,6 +17,9 @@
  *
  * A stylesheet does not set a name of settings.custom either: it would win over every
  * look. The lists at :where(:root) lose to WordPress's own and serve stored pages.
+ *
+ * A letter spacing with no name of its own is its value times
+ * letterSpacing.smallTextScale: calc(0.12em * NAME).
  *
  * Not read: other sizes, spacing and widths (css-shape-names, air-scale and
  * layout-width-system), and the entrance animations, each made for one element.
@@ -49,6 +52,7 @@ const ALLOWED = array(
 	array( 'color', '/sn-music-featured__player$/', 1, 'a mask: only its opacity counts' ),
 	array( 'color', '/^assets\/css\/components-20-essay\.css iframe/', 1, 'gray words in a picture, which cannot read a name' ),
 	array( 'time', '/sn-disco-card$|sn-disco-play-badge$|sn-notes-pillar(::before)?$|sn-notes-row-excerpt-wrap$|::details-content$|\.wp-block-image img$| a:not/', 8, 'a move made for one element' ),
+	array( 'spacing', PAPER, 10, 'paper has a look of its own' ),
 	array( 'size', PAPER, 5, 'paper has a look of its own' ),
 	array( 'size', '/max-height.*\.sn-hero-title$/', 1, 'the name of this title, with a part of the height of a low screen as its ceiling' ),
 	array( 'size', '/p:first-of-type::first-letter$/', 1, 'the drop cap: one letter, set against the lines of the text beside it' ),
@@ -136,7 +140,7 @@ foreach ( $all as $file => $list ) {
 	}
 }
 ok( count( $files ) > 30 && $read > 3500, count( $files ) . " stylesheets, $read declarations read" );
-foreach ( array( 'font', 'capitals', 'line', 'corner', 'weight', 'shadow', 'color', 'time', 'size' ) as $kind ) {
+foreach ( array( 'font', 'capitals', 'line', 'corner', 'weight', 'shadow', 'color', 'time', 'spacing', 'size' ) as $kind ) {
 	$bad = $typed[ $kind ] ?? array();
 	ok( ! $bad, "no stylesheet types a value of the kind $kind" . ( $bad ? ', not here:' . "\n  " . implode( "\n  ", $bad ) : '' ) );
 }
@@ -156,8 +160,9 @@ $planted = array(
 	'shadow'   => array( 'box-shadow: 0 1px 3px var(--x)', 'filter: drop-shadow(0 0 2px var(--x))', 'text-shadow: 1px 1px var(--x)' ),
 	'color'    => array( 'color: #123', 'background: white', 'border-color: rgb(1 2 3)', '--x: hsl(1 2% 3%)', 'box-shadow: 0 0 2px rgba(0, 0, 0, 0.2)', 'color: var(--x, rgb(1 2 3))', 'color: firebrick', 'border-top: var(--x) solid GoldenRod', 'background: linear-gradient(to right, var(--x), var(--y, sienna))', '--x: 0 0 var(--y) red', 'column-rule: var(--x) solid firebrick', 'column-rule: var(--x) solid #123' ),
 	'time'     => array( 'transition: color 0.2s ease', 'transition-duration: 150ms' ),
+	'spacing'  => array( 'letter-spacing: 0.12em', 'letter-spacing: 1px', 'letter-spacing: var(--x, 0.1em)', 'letter-spacing: calc(0.12em * 1)', 'letter-spacing: calc(0.12em + var(--x))' ),
 	'size'     => array( 'font-size: 1.5rem', 'font-size: clamp(1rem, 2vw, 2rem)', 'font-size: min(var(--x), 10vh)', 'font-size: var(--x, 20px)', 'font-size: large' ),
-	''         => array( 'font-size: var(--x)', 'font-size: max(var(--x), 11px)', 'font-size: 0.6em', 'font-size: 90%', 'font-family: var(--x), monospace', 'font-weight: var(--x, var(--y))', 'color: var(--x, inherit)', 'border: 0', 'border: var(--x) solid transparent', 'border-radius: 50%', 'color: currentColor', 'transition: color var(--x) ease, top 0s', 'box-shadow: none', 'background: color-mix(in srgb, var(--x) 20%, transparent)', 'background: url(sienna.png) no-repeat center', 'border: var(--x) solid CanvasText', 'border-bottom: var(--x) solid color-mix(in srgb, var(--y) 12%, transparent)', 'background: var(--x) fixed', 'background: radial-gradient(circle at top, var(--x), var(--y))', 'background: var(--x) padding-box', 'text-decoration: underline wavy var(--x)', 'border-top: var(--x) groove var(--y)', 'outline: var(--x) auto Mark', 'fill: context-fill', 'column-rule: var(--x) solid var(--y)' ),
+	''         => array( 'font-size: var(--x)', 'font-size: max(var(--x), 11px)', 'font-size: 0.6em', 'font-size: 90%', 'letter-spacing: calc(0.12em * var(--x))', 'letter-spacing: var(--x)', 'letter-spacing: 0', 'letter-spacing: normal', 'font-family: var(--x), monospace', 'font-weight: var(--x, var(--y))', 'color: var(--x, inherit)', 'border: 0', 'border: var(--x) solid transparent', 'border-radius: 50%', 'color: currentColor', 'transition: color var(--x) ease, top 0s', 'box-shadow: none', 'background: color-mix(in srgb, var(--x) 20%, transparent)', 'background: url(sienna.png) no-repeat center', 'border: var(--x) solid CanvasText', 'border-bottom: var(--x) solid color-mix(in srgb, var(--y) 12%, transparent)', 'background: var(--x) fixed', 'background: radial-gradient(circle at top, var(--x), var(--y))', 'background: var(--x) padding-box', 'text-decoration: underline wavy var(--x)', 'border-top: var(--x) groove var(--y)', 'outline: var(--x) auto Mark', 'fill: context-fill', 'column-rule: var(--x) solid var(--y)' ),
 );
 foreach ( $planted as $kind => $list ) {
 	$seen = array_map( static fn( $d ) => typed_kind( ...array_slice( declarations( "@media (x) { a { $d } }" )[0], 1 ) ), $list );

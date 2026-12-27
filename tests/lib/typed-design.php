@@ -15,6 +15,7 @@ function typed_kind( $prop, $value ) {
 	$plain = in_array( strtolower( $value ), array( 'inherit', 'none' ), true );
 	if ( preg_match( '/^font(-family)?$/', $prop ) ) { return $plain || preg_match( '/^([\d.]+pt )?NAME(, (sans-serif|monospace))?$/', $value ) ? '' : 'font'; }
 	if ( 'text-transform' === $prop ) { return $plain || in_array( $value, array( 'NAME', 'lowercase' ), true ) ? '' : 'capitals'; }
+	if ( 'letter-spacing' === $prop ) { return $plain || preg_match( '/^(NAME|calc\(-?[\d.]+em \* NAME\)|normal|0)$/', $value ) ? '' : 'spacing'; }
 	if ( 'font-size' === $prop ) { return preg_match( '/(?<![\w.])[\d.]+(?!em\b|%)[a-z]+|^(x*-?(small|large)|medium)$/', $value ) ? 'size' : ''; }
 	if ( 'font-weight' === $prop ) { return $plain || 'NAME' === $value ? '' : 'weight'; }
 	if ( str_contains( $prop, 'radius' ) ) { return $plain || preg_match( '/^(NAME|50%)( (NAME|0))*$/', $value ) ? '' : 'corner'; }

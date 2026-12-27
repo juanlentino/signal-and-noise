@@ -22,6 +22,7 @@
 	--wp--custom--letter-spacing--label: 0.14em;
 	--wp--custom--letter-spacing--label-wide: 0.18em;
 	--wp--custom--letter-spacing--title-wide: 0.02em;
+	--wp--custom--letter-spacing--small-text-scale: 1;
 	--wp--custom--focus--ring: 2px;
 	--wp--custom--motion--quick: 0.15s;
 	--wp--custom--measure--full: 80ch;
@@ -166,7 +167,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.95rem;
 	font-weight: var(--wp--custom--font-weight--medium);
-	letter-spacing: 0.08em;
+	letter-spacing: calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 	margin: 1.25rem 0 0.75rem;
@@ -457,7 +458,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	font-weight: 400;
-	letter-spacing: 0.12em;
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
 	line-height: 1.4;
 	text-transform: lowercase;
 	vertical-align: 0.1em;

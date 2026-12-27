@@ -20,6 +20,7 @@
 	--wp--custom--letter-spacing--label: 0.14em;
 	--wp--custom--letter-spacing--label-wide: 0.18em;
 	--wp--custom--letter-spacing--title-wide: 0.02em;
+	--wp--custom--letter-spacing--small-text-scale: 1;
 	--wp--custom--line-height--headline: 0.95;
 	--wp--custom--motion--normal: 0.2s;
 	--wp--custom--measure--short: 46ch;
@@ -99,7 +100,7 @@
 .sn-uses-section-count {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.75rem, 12px);
-	letter-spacing: 0.12em;
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--rust);
 }
 
@@ -134,7 +135,7 @@
 .sn-uses-item-note {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.72rem, 11px);
-	letter-spacing: 0.08em;
+	letter-spacing: calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }

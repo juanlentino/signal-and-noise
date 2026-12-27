@@ -12,6 +12,7 @@
 	--wp--custom--font-weight--heading: 400;
 	--wp--custom--font-weight--medium: 500;
 	--wp--custom--letter-spacing--label-wide: 0.18em;
+	--wp--custom--letter-spacing--small-text-scale: 1;
 	--wp--custom--line-height--headline: 0.95;
 	--wp--custom--line-height--title-small: 1.15;
 	--wp--custom--focus--ring: 2px;
@@ -159,7 +160,7 @@
 .sn-notes-all-tags a {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.8rem, 13px);
-	letter-spacing: 0.16em;
+	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	text-decoration: none;
@@ -198,7 +199,7 @@
 	gap: 0.55em;
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.8rem, 13px);
-	letter-spacing: 0.16em;
+	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--blood);
 	text-decoration: none;
@@ -316,7 +317,7 @@
 .sn-notes-row-spec {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.6875rem; /* 11px floor */
-	letter-spacing: 0.12em;
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	display: flex;
@@ -329,7 +330,7 @@
    own line above the date, in the spec column's rust. */
 .sn-notes-row-no {
 	flex-basis: 100%;
-	letter-spacing: 0.16em;
+	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
 }
 .sn-notes-row-date {
 	color: var(--wp--preset--color--bone);
@@ -352,7 +353,7 @@
 .sn-notes-row-meta {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.6875rem;
-	letter-spacing: 0.12em;
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	display: flex;
@@ -408,7 +409,7 @@
 	   manifesto is read in a column, not one line per screen. */
 	font-size: var(--wp--custom--font-size--row-title-notes);
 	line-height: var(--wp--custom--line-height--title-small);
-	letter-spacing: 0.005em;
+	letter-spacing: calc(0.005em * var(--wp--custom--letter-spacing--small-text-scale));
 	margin: 0;
 }
 .sn-notes-row-title a {
@@ -556,7 +557,7 @@
 .sn-notes-month-band {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.6875rem;
-	letter-spacing: 0.16em;
+	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	display: flex;
@@ -616,7 +617,7 @@ details.sn-notes-month > summary:focus-visible .sn-notes-month-band {
 	gap: 0.75rem;
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 0.6875rem;
-	letter-spacing: 0.16em;
+	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
@@ -653,7 +654,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 .sn-notes-page .sn-notes-empty {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: var(--wp--preset--font-size--eyebrow-lg);
-	letter-spacing: 0.1em;
+	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	padding: 2rem 0;
@@ -683,7 +684,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	padding: 0.65rem 0;
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.9rem, 12px);
-	letter-spacing: 0.04em;
+	letter-spacing: calc(0.04em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--bone);
 	-webkit-appearance: none;
 	appearance: none;
@@ -709,7 +710,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 .sn-notes-search input[type="search"]::placeholder {
 	color: var(--wp--preset--color--rust);
 	text-transform: var(--wp--custom--text-case--label);
-	letter-spacing: 0.16em;
+	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
 	font-size: 0.78em;
 }
 .sn-notes-search button {
@@ -786,7 +787,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	margin: 1.25rem 0 0;
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.75rem, 12px);
-	letter-spacing: 0.01em;
+	letter-spacing: calc(0.01em * var(--wp--custom--letter-spacing--small-text-scale));
 	line-height: var(--wp--custom--line-height--snug);
 	color: var(--wp--preset--color--rust);
 	/* v12.19.0: 48ch -> 64ch. The column this sits in is 577px wide and 48ch
@@ -906,7 +907,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	margin-top: clamp(2rem, 5vw, 3.5rem); /* not a step: clamp(2rem, 5vw, 3.5rem) is its own value; the nearest air step, air--xl, would move it 8px */
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.8rem, 12px);
-	letter-spacing: 0.1em;
+	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
 }
 .sn-notes-pagination a,
 .sn-notes-pagination span {
@@ -1074,7 +1075,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	margin-top: 0.35em;
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 11px;
-	letter-spacing: 0.08em;
+	letter-spacing: calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--rust);
 }
 @media (forced-colors: active) {

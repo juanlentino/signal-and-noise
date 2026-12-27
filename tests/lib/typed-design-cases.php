@@ -14,6 +14,7 @@ $planted = array(
 	'line'     => array( 'border-top:1px solid', '{"border":{"width":"1px"}}' ),
 	'corner'   => array( 'border-radius:4px', '{"border":{"radius":"4px"}}' ),
 	'shadow'   => array( 'box-shadow:0 1px 3px var(--x)', '{"shadow":"0 1px 3px var(--x)"}' ),
+	'spacing'  => array( 'letter-spacing:0.12em', '{"typography":{"letterSpacing":"0.12em"}}' ),
 	'time'     => array( 'transition:color 0.2s', '{"transition":"color 0.2s"}' ),
 	''         => array( 'transition:color var(--x);color:var(--x);font-family:var(--y);font-size:0.9em;border:0 solid;box-shadow:none', '{"border":{"width":"var(--x)","radius":"var(--y)"},"color":{"text":"var:preset|color|bone"},"typography":{"fontWeight":"var(--z)"},"layout":{"width":"55%"}}' ),
 );

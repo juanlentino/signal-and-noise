@@ -11,11 +11,11 @@
  * or a frame of another page.
  * Capitals: text in the heading font reads text-case.heading, other text reads
  * text-case.label. The wordmark is the brand's own and stays in capitals.
- * Headings: a line height or a letter spacing in the heading font reads a name of
- * lineHeight or letterSpacing. Those that type their own are counted below too.
- * Labels: small text in capitals takes its size and its letter spacing from
- * theme.json. The older labels that type their own are counted below, and their
- * number can only go down.
+ * Headings: a line height in the heading font reads a name of lineHeight. Those that
+ * type their own are counted below too. That no rule types a letter spacing is in
+ * tests/css-no-typed-design.php.
+ * Labels: small text in capitals takes its size from theme.json. The older labels
+ * that type their own are counted below, and their number can only go down.
  * theme.json and the block styles read the same names. The text of the page, small
  * captions and the Signal quote type their own, and they are counted below.
  * Stored pages: a sheet that a page links by itself can meet a page stored before
@@ -67,7 +67,7 @@ const STORED = array( // The look of the pages stored before these names.
 	'text-case--label' => 'uppercase', 'text-case--heading' => 'uppercase',
 	'font-weight--heading' => '400', 'font-weight--medium' => '500',
 	'letter-spacing--label' => '0.14em', 'letter-spacing--label-wide' => '0.18em',
-	'letter-spacing--title' => '-0.005em', 'letter-spacing--title-wide' => '0.02em',
+	'letter-spacing--title' => '-0.005em', 'letter-spacing--title-wide' => '0.02em', 'letter-spacing--small-text-scale' => '1',
 	'line-height--headline' => '0.95', 'line-height--title' => '1.05', 'line-height--title-small' => '1.15',
 	'focus--ring' => '2px',
 	'motion--quick' => '0.15s', 'motion--normal' => '0.2s', 'motion--slow' => '0.3s',
@@ -79,8 +79,8 @@ const STORED = array( // The look of the pages stored before these names.
 const MARKS  = 12;
 const JSON   = 9;
 const TYPED  = array(
-	'label'   => array( 'font-size' => 22, 'letter-spacing' => 37 ),
-	'heading' => array( 'line-height' => 2, 'letter-spacing' => 8 ),
+	'label'   => array( 'font-size' => 22 ),
+	'heading' => array( 'line-height' => 2 ),
 );
 const DOOR   = '/^\.sn-door-label$/'; // An h2, in the heading font of theme.json.
 

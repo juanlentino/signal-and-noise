@@ -99,7 +99,7 @@
 	align-items: baseline;
 	font-family: var(--wp--preset--font-family--body), monospace;
 	font-size: max(0.68rem, 11px);
-	letter-spacing: 0.1em;
+	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 }
@@ -116,7 +116,7 @@
 	font-weight: var(--wp--custom--font-weight--heading);
 	font-size: 1.2rem;
 	line-height: var(--wp--custom--line-height--tight);
-	letter-spacing: 0.01em;
+	letter-spacing: calc(0.01em * var(--wp--custom--letter-spacing--small-text-scale));
 }
 .sn-404-suggestions .sn-notes-row-title a {
 	color: var(--wp--preset--color--bone);

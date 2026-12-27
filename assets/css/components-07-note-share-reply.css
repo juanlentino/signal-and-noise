@@ -81,7 +81,7 @@
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
 	line-height: var(--wp--custom--line-height--snug);
-	letter-spacing: 0.02em;
+	letter-spacing: calc(0.02em * var(--wp--custom--letter-spacing--small-text-scale));
 	overflow-wrap: anywhere;
 }
 /* As wide as its longest label (COPY BIBTEX, COPY FAILED) in DM Mono, so the
@@ -171,7 +171,7 @@
 .sn-note-reply .sn-email {
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(0.7rem, 11px);
-	letter-spacing: 0.06em;
+	letter-spacing: calc(0.06em * var(--wp--custom--letter-spacing--small-text-scale));
 	color: var(--wp--preset--color--bone);
 }
 .sn-note-reply .sn-email a {

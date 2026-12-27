@@ -163,7 +163,7 @@ main.wp-block-group {
 	white-space: nowrap;
 	font-family: var(--wp--preset--font-family--body);
 	font-size: 11px;
-	letter-spacing: 0.12em;
+	letter-spacing: calc(0.12em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--bone);
 	background: var(--wp--preset--color--void);

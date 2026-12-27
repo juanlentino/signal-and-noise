@@ -320,7 +320,7 @@ p.has-rust-color a:not(.wp-element-button),
 	font-family: var(--wp--preset--font-family--heading);
 	font-size: var(--wp--preset--font-size--eyebrow-lg);
 	line-height: normal;
-	letter-spacing: 0.1em;
+	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--heading);
 	text-decoration: none;
 	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
@@ -416,7 +416,7 @@ p.has-rust-color a:not(.wp-element-button),
 	line-height: var(--wp--custom--line-height--flat);
 	/* 0.04em, not the lockup's `wide` 0.15em: at wide the name cannot hold one
 	   header row on a phone at any readable size (docs/BRAND.md). */
-	letter-spacing: 0.04em;
+	letter-spacing: var(--wp--custom--letter-spacing--brand);
 	text-transform: uppercase;
 	white-space: nowrap;
 	color: var(--wp--preset--color--bone);
@@ -714,7 +714,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	gap: 0.2rem 0.9rem;
 	font-family: var(--wp--preset--font-family--body);
 	font-size: var(--wp--preset--font-size--eyebrow);
-	letter-spacing: 0.1em;
+	letter-spacing: calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale));
 	text-transform: var(--wp--custom--text-case--label);
 	color: var(--wp--preset--color--rust);
 	text-decoration: none;
@@ -995,7 +995,7 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item a {
 	font-size: var(--wp--custom--font-size--menu-item) !important;
 	font-family: var(--wp--preset--font-family--heading) !important;
-	letter-spacing: 0.04em !important;
+	letter-spacing: calc(0.04em * var(--wp--custom--letter-spacing--small-text-scale)) !important;
 	text-transform: var(--wp--custom--text-case--heading) !important;
 	padding: 0.6rem 0 !important;
 	color: var(--wp--preset--color--bone) !important;

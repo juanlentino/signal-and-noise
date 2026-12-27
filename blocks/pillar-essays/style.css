@@ -89,7 +89,7 @@
 	font-size: clamp(0.95rem, 1.4vw, 1.15rem);
 	color: var(--wp--preset--color--blood);
 	padding: clamp(1.1rem, 2vw, 1.4rem) 0.9rem 0 1.1rem;
-	letter-spacing: 0.05em;
+	letter-spacing: calc(0.05em * var(--wp--custom--letter-spacing--small-text-scale));
 	font-weight: var(--wp--custom--font-weight--medium);
 	white-space: nowrap;
 }
