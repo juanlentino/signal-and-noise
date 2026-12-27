@@ -49,9 +49,9 @@ in `settings.typography.fontSizes`.
 | Room for the bars | `room.headerDesktop`, `room.headerTablet`, `room.headerPhone`, `room.footerDesktop`, `room.footerPhone` | the space a page keeps free for the header and the footer: from 782px, from 481px, and below. `footerDesktop` starts at 481px. The two for a wide screen follow the spacing steps 40 and 20; a plain length in px, rem or vw works too |
 
 The plugin draws Maturity, Roadmap, Stats, the Colophon, the reading path and the provenance panel.
-They read the colors, the fonts, `line`, `radius`, `text-case`, `focus.ring`, `font-weight.heading`,
-the two `smallTextScale`, the letter spacing of labels and `pageTrack`. The sizes of most titles and
-figures, most of the spacing and the colors of a status are in the stylesheets of the plugin.
+They read the palette, the fonts, `line`, `radius.control`, `radius.panel`, `text-case`,
+`focus.ring`, `font-weight.heading`, the two `smallTextScale`, the letter spacing of labels and
+`pageTrack`. Its stylesheets hold the other sizes and colors and most of the spacing.
 
 ## Order of work
 
