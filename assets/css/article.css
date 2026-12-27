@@ -866,7 +866,8 @@
    in a revision nobody reads. Correcting the record is therefore normal
    practice, not an incident — hence `concrete` for the rule and `asphalt`
    for the ground. `signal` and `blood` are this palette's alarm colours and
-   are deliberately unused here: a correction should read as bookkeeping.
+   are deliberately unused here, except for a link: a correction should read as
+   bookkeeping.
 
    The class is authored in POST CONTENT (a paragraph's className), never in
    a template, so nothing under templates/ or patterns/ will ever match it.
