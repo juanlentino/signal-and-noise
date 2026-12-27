@@ -60,7 +60,7 @@ function at_most( $most, array $list, $m ) { ok( count( $list ) <= $most, count(
 const LINKED = array( 'accessibility', 'index', 'keyboard-nav', 'notes', 'now', 'resume', 'uses', 'workflow' );
 const FRAMED = '/wp-block-button__link/'; // Its corner is that of a button in theme.json.
 const STORED = array( // The look of the pages stored before these names.
-	'line--thin' => '1px', 'line--medium' => '2px', 'line--thick' => '3px',
+	'line--thin' => '1px', 'line--medium' => '2px', 'line--thick' => '3px', 'color--line-strong' => 'var(--wp--preset--color--bone)',
 	'radius--control' => '0px', 'radius--panel' => '0px', 'radius--media' => '0px',
 	'text-case--label' => 'uppercase', 'text-case--heading' => 'uppercase',
 	'font-weight--heading' => '400', 'font-weight--medium' => '500',

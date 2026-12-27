@@ -466,8 +466,8 @@ ok( 0 === preg_match( '/(^|[\s,}])\.wp-block-separator\s*[{,]/m', $components ),
 $article = (string) file_get_contents( "$root/assets/css/article.css" );
 preg_match( '/\.sn-post-closing__rule\s*\{([^}]*)\}/s', $article, $cm );
 ok( isset( $cm[1] ) && false === strpos( $cm[1], '!important' ), '.sn-post-closing__rule carries no !important (nothing important is left to fight)' );
-ok( isset( $cm[1] ) && 1 === preg_match( '/border-top:\s*var\(--wp--custom--line--thin\) solid var\(--wp--preset--color--bone\)/', $cm[1] ) && 1 === preg_match( '/opacity:\s*1\b/', $cm[1] ),
-	'.sn-post-closing__rule still paints bone at full opacity (#320), now by source order' );
+ok( isset( $cm[1] ) && 1 === preg_match( '/border-top:\s*var\(--wp--custom--line--thin\) solid var\(--wp--custom--color--line-strong\)/', $cm[1] ) && 1 === preg_match( '/opacity:\s*1\b/', $cm[1] ),
+	'.sn-post-closing__rule still paints the color of a strong line at full opacity (#320), now by source order' );
 // The theme's sheets print after global-styles: both are enqueued on
 // wp_enqueue_scripts at the default priority, and core hooks its callback
 // first (default-filters.php loads before functions.php).

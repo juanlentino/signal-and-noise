@@ -132,8 +132,8 @@
 	margin: 2.5rem 0;
 	padding: 2rem 1.5rem;
 	background: var(--wp--preset--color--asphalt);
-	border-top: var(--wp--custom--line--thick) solid var(--wp--preset--color--bone);
-	border-bottom: var(--wp--custom--line--thick) solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--thick) solid var(--wp--custom--color--line-strong);
+	border-bottom: var(--wp--custom--line--thick) solid var(--wp--custom--color--line-strong);
 	border-radius: var(--wp--custom--radius--panel);
 }
 
@@ -190,7 +190,7 @@
 	bottom: var(--wp--preset--spacing--50);
 	left: 50%;
 	width: var(--wp--custom--line--thin);
-	background: var(--wp--preset--color--bone);
+	background: var(--wp--custom--color--line-strong);
 }
 
 @media (max-width: 768px) {
@@ -522,12 +522,12 @@
 
 .sn-post-closing__rule {
 	border: 0;
-	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--custom--color--line-strong);
 	margin: 0 0 var(--wp--preset--spacing--50) 0;
 	background: none;
 	/* The base separator rule (theme.json styles.blocks.core/separator, printed
 	   in global-styles at 0,1,0) sets concrete at 0.6; this sheet prints after
-	   it at the same specificity, so bone at 1 wins on source order (#320, #390). */
+	   it at the same specificity, so this color at 1 wins on source order (#320, #390). */
 	opacity: 1;
 }
 
@@ -722,7 +722,7 @@
 }
 
 .single-post .wp-block-footnotes {
-	border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--thin) solid var(--wp--custom--color--line-strong);
 	padding-top: var(--wp--preset--spacing--50);
 	margin-top: 3rem;
 	counter-reset: sn-footnote;

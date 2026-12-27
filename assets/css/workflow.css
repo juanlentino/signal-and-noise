@@ -20,6 +20,7 @@
 :where(:root) {
 	--wp--custom--line--thin: 1px;
 	--wp--custom--line--medium: 2px;
+	--wp--custom--color--line-strong: var(--wp--preset--color--bone);
 	--wp--custom--radius--panel: 0px;
 	--wp--custom--text-case--label: uppercase;
 	--wp--custom--text-case--heading: uppercase;
@@ -83,7 +84,7 @@
 	text-transform: var(--wp--custom--text-case--heading);
 	color: var(--wp--preset--color--bone);
 	padding-bottom: 0.6rem;
-	border-bottom: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
+	border-bottom: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
 	margin: 0 0 var(--wp--custom--air--xxs);
 }
 

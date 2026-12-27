@@ -14,6 +14,7 @@
 :where(:root) {
 	--wp--custom--line--thin: 1px;
 	--wp--custom--line--medium: 2px;
+	--wp--custom--color--line-strong: var(--wp--preset--color--bone);
 	--wp--custom--radius--control: 0px;
 	--wp--custom--radius--panel: 0px;
 	--wp--custom--text-case--label: uppercase;
@@ -82,7 +83,7 @@
 	display: block;
 	margin: var(--wp--preset--spacing--50) 0 0;
 	padding: 0;
-	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
 }
 .sn-resume-chips li {
 	font-family: var(--wp--preset--font-family--body);
@@ -105,13 +106,13 @@
    with an h1) keeps the site-wide treatment. div-qualified so the
    selector can never reach the template's <main>. */
 body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
-	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
 	padding-top: 1.1rem;
 }
 
 /* ── Stat strip ───────────────────────────────────────────────────────── */
 .sn-resume-stats {
-	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
 	padding: clamp(1.25rem, 3vw, 2rem) 0; /* not a step: clamp(1.25rem, 3vw, 2rem) is its own value; the nearest air step, air--sm, would move it 4px */
 }
@@ -210,8 +211,8 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 
 /* ── Early-career fold ────────────────────────────────────────────────── */
 .sn-resume-fold {
-	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
-	border-bottom: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
+	border-bottom: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
 	padding: 0;
 	margin-top: var(--wp--custom--air--md);
 }
@@ -325,7 +326,7 @@ body div.wp-block-group:not(:has(h1)) > .sn-catalog-eyebrow {
 	vertical-align: top;
 }
 .sn-resume-skills tr:first-child td {
-	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
 }
 .sn-resume-skills td:first-child {
 	font-family: var(--wp--preset--font-family--body);

@@ -90,7 +90,7 @@ img.sn-img-dim {
 /* High contrast mode paints the page in the system's colors but leaves those of
    a drawing. Inside one, the palette is the system's whatever the reader chose
    here, and so are the literals that only the dark rules below give a palette
-   color. The two accent names have their value from the palette of the page, so
+   color. The names of theme.json have their value from the palette of the page, so
    they are set here too. */
 @media (forced-colors: active) {
 	.sn-note-single .entry-content svg,
@@ -101,6 +101,7 @@ img.sn-img-dim {
 		--wp--preset--color--blood: CanvasText;
 		--wp--custom--color--accent-fill: CanvasText;
 		--wp--custom--color--accent-fill-text: Canvas;
+		--wp--custom--color--line-strong: CanvasText;
 	}
 	.sn-note-single .entry-content svg :is([fill="#000"], [fill="#222"], [fill="#555"], [fill="#666"]) {
 		fill: CanvasText;

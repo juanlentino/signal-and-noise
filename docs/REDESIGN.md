@@ -34,6 +34,7 @@ in `settings.typography.fontSizes`.
 | Buttons and default text | the preset `medium`, `fontSize.defaultWide` | buttons, the search field of the 404 page, the link to the next essay, and text with no size of its own. `defaultWide` is that text from 1440px |
 | Running text | the presets `prose`, `prose-lg`, `reading`, `caption`, `nav`, `small` | text of pages, notes and lists. `nav` is the menu |
 | Line height | `lineHeight` | `tight` to `titleSmall` titles, `normal`, `snug`, `loose` text |
+| Color of a strong line | `color.line-strong` | the lines above and below sections, the box of contents, pull quotes, the closing rule of a note. Written as a palette color it follows the dark side |
 | Lines | `line.thin`, `line.medium`, `line.thick` | borders and rules |
 | Corners | `radius.control`, `radius.panel`, `radius.media` | buttons and fields, boxes, pictures |
 | Shadows | `shadow` | note cards, pop-up panels, hovered buttons, the play button |

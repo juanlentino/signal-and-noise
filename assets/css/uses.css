@@ -14,6 +14,7 @@
 :where(:root) {
 	--wp--custom--line--thin: 1px;
 	--wp--custom--line--medium: 2px;
+	--wp--custom--color--line-strong: var(--wp--preset--color--bone);
 	--wp--custom--text-case--label: uppercase;
 	--wp--custom--text-case--heading: uppercase;
 	--wp--custom--font-weight--heading: 400;
@@ -80,7 +81,7 @@
 	grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
 	gap: 1rem 3rem;
 	padding: var(--wp--custom--air--sm) 0;
-	border-top: var(--wp--custom--line--medium) solid var(--wp--preset--color--bone);
+	border-top: var(--wp--custom--line--medium) solid var(--wp--custom--color--line-strong);
 }
 .sn-uses-section-head {
 	display: flex;
