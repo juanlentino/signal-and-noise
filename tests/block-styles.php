@@ -318,14 +318,15 @@ foreach ( $partials as $slug => $v ) {
 	$new_css[ $slug ] = $new_rules;
 }
 
-// !important survives only where the cascade still needs it: the Epigraph's
-// margin-left against the constrained layout's `margin-left: auto !important`,
+// !important stands only where the cascade needs it: a margin-left of the
+// Epigraph, of any length, against the constrained layout's `margin-left: auto !important`,
 // also 0-1-0, also in global-styles, which core prints before any variation.
 foreach ( $partials as $slug => $v ) {
 	$imp = preg_match_all( '/!important/', json_encode( $v ) );
 	if ( 'epigraph' === $slug ) {
-		ok( 1 === $imp && false !== strpos( $v['styles']['css'] ?? '', 'margin-left:0 !important' ),
-			'epigraph: exactly one !important, margin-left:0, in the css key (the layout rule it beats is !important too)' );
+		$left  = preg_match_all( '/(?<![\w-])margin-left:[^;{}]*/', $v['styles']['css'] ?? '', $m ) ? $m[0] : array();
+		$right = $imp === count( $left ) && count( $left ) === count( preg_grep( '/!important$/', $left ) ) && ! isset( $v['styles']['spacing']['margin']['left'] );
+		ok( $right, 'epigraph: !important stands on margin-left and on nothing else' . ( $right ? '' : '. The layout of a page sets margin-left with !important: write "margin-left:2rem !important" in the css key, or leave margin-left out, and write no other !important' ) );
 	} else {
 		ok( 0 === $imp, "$slug: no !important anywhere" );
 	}

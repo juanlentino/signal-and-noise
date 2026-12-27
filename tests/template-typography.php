@@ -150,48 +150,18 @@ ok( $on_disk === $listed,
 	'the expectation map COVERS styles/blocks/ - on disk [' . implode( ', ', $on_disk )
 	. '] vs listed [' . implode( ', ', $listed ) . ']. A new variation must be described here, not shipped unchecked.' );
 
-// The vocabularies a variation may reference. Resolved from theme.json, never
-// restated: "an invented name is silent" - WP emits no rule for a preset slug
-// that does not exist, so the block renders at the inherited value and nothing
-// anywhere reports an error.
-$known_font_sizes = array();
-foreach ( $theme['settings']['typography']['fontSizes'] ?? array() as $fs ) { $known_font_sizes[] = $fs['slug']; }
-$known_letter_spacing = array_keys( $theme['settings']['custom']['letterSpacing'] ?? array() );
-$known_font_weight    = array_keys( $theme['settings']['custom']['font-weight'] ?? array() );
-$known_line_height    = array_keys( $theme['settings']['custom']['lineHeight'] ?? array() );
-ok( count( $known_font_sizes ) > 5 && count( $known_letter_spacing ) > 1,
-	'the reference vocabularies resolved from theme.json (' . count( $known_font_sizes ) . ' font sizes, '
-	. count( $known_letter_spacing ) . ' letter-spacings) - empty ones would make every check below vacuous' );
-
 /**
- * Does a `var:preset|font-size|x` / `var:custom|letter-spacing|x` reference
- * name something that exists? Returns true for a non-reference (a keyword
- * value like `uppercase` is checked elsewhere).
- */
-$resolves = static function ( $val ) use ( $known_font_sizes, $known_letter_spacing, $known_line_height, $known_font_weight ) {
-	if ( 0 !== strpos( (string) $val, 'var:' ) ) { return true; }
-	if ( preg_match( '#^var:preset\|font-size\|(.+)$#', (string) $val, $m ) ) {
-		return in_array( $m[1], $known_font_sizes, true );
-	}
-	if ( preg_match( '#^var:custom\|letter-spacing\|(.+)$#', (string) $val, $m ) ) {
-		return in_array( $m[1], $known_letter_spacing, true );
-	}
-	if ( preg_match( '#^var:custom\|font-weight\|(.+)$#', (string) $val, $m ) ) {
-		return in_array( $m[1], $known_font_weight, true );
-	}
-	if ( preg_match( '#^var:custom\|line-height\|(.+)$#', (string) $val, $m ) ) {
-		return in_array( $m[1], $known_line_height, true );
-	}
-	return true; // a reference shape this suite does not model yet
-};
-
-/**
- * How a value is written that is no name: a size in rem that follows the number for small
- * text and stops at 11px or more, a letter spacing in em that follows its number, a weight.
- * Returns '' for such a value, and what to write for any other.
+ * How the value of a block style is written. A name of theme.json fits everywhere, in both
+ * spellings: tests/theme-json-names.php checks that theme.json sets it. Without a name: a size
+ * in rem that follows the number for small text and stops at 11px or more, a letter spacing in
+ * em that follows its number, a weight. A font and a line height are always names. Any other
+ * property (alignment, underline, italic ...) is free.
+ * Returns '' for a value that fits, and what to write for any other.
  */
 $literal = static function ( $prop, $val ) {
 	$num = '\d*\.?\d+';
+	$val = sn_css_var( $val );
+	if ( preg_match( '/^var\(--wp--(?:preset|custom)--[\w-]+\)$/', $val ) ) { return ''; }
 	if ( 'fontSize' === $prop ) {
 		$is = preg_match( "/^max\(calc\({$num}rem \* var\(--wp--custom--font-size--small-text-scale\)\), ?({$num})px\)$/", $val, $m ) && (float) $m[1] >= 11;
 		return $is ? '' : 'write a preset (var:preset|font-size|...) or max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)),11px), with 11px or more at the end';
@@ -202,7 +172,7 @@ $literal = static function ( $prop, $val ) {
 	if ( 'fontWeight' === $prop ) {
 		return preg_match( '/^[1-9]00$/', $val ) ? '' : 'write a weight from 100 to 900, or var:custom|font-weight|...';
 	}
-	return 'write a name of theme.json (var:...)';
+	return array( 'fontFamily' => 'write var:preset|font-family|body or another font of theme.json', 'lineHeight' => 'write var:custom|line-height|snug or another line height of theme.json' )[ $prop ] ?? '';
 };
 foreach ( array(
 	array( 'fontSize', 'max(calc(0.9rem * var(--wp--custom--font-size--small-text-scale)),12px)', true ),
@@ -214,6 +184,10 @@ foreach ( array(
 	array( 'fontWeight', '400', true ),
 	array( 'fontWeight', '450', false ),
 	array( 'lineHeight', '1.6', false ),
+	array( 'lineHeight', 'var:custom|line-height|snug', true ),
+	array( 'fontFamily', 'Georgia, serif', false ),
+	array( 'fontFamily', 'var(--wp--preset--font-family--heading)', true ),
+	array( 'textAlign', 'center', true ),
 ) as list( $prop, $val, $fits ) ) {
 	ok( $fits === ( '' === $literal( $prop, $val ) ), "planted: $prop $val is " . ( $fits ? 'accepted' : 'refused' ) );
 }
@@ -233,17 +207,8 @@ foreach ( $variation_files as $path ) {
 
 	foreach ( $typo_sets as $prefix => $typo ) {
 		foreach ( $typo as $prop => $val ) {
-			// Keyword properties are exempt because 'uppercase' and 'italic' ARE
-			// the value; there is no token form of them.
-			if ( in_array( $prop, array( 'textTransform', 'fontStyle' ), true ) ) { continue; }
-			$key = $prefix . $prop;
-			if ( 0 !== strpos( (string) $val, 'var:' ) ) {
-				$write = $literal( $prop, (string) $val );
-				ok( '' === $write, "$name.$key follows the numbers for small text ($val)" . ( $write ? ": $write" : '' ) );
-				continue;
-			}
-			ok( $resolves( $val ),
-				"$name.$key RESOLVES to something theme.json defines (got: $val) - a phantom slug paints nothing and errors nowhere" );
+			$write = $literal( $prop, (string) $val );
+			ok( '' === $write, "$name.$prefix$prop follows theme.json or has no name there ($val)" . ( $write ? ": $write" : '' ) );
 		}
 	}
 }
