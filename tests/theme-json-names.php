@@ -107,7 +107,7 @@ foreach ( $files as $file ) {
 			$on_accent[] = $where;
 		}
 		// What a drawing reads: its own rules, and those for any element, such as ::selection.
-		if ( preg_match( '/content svg|provenance-svg|(?:^|,)\s*(?:\*|::?(?!root))/', $rule[1] ) ) {
+		if ( preg_match( '/content svg|provenance-svg|(?:^|,)\s*(?:\*|:(?!root|where|is\())/', $rule[1] ) ) {
 			preg_match_all( '/var\(\s*(--wp--custom--color--[\w-]+)/', $rule[2], $colors );
 			$drawn = array_merge( $drawn, $colors[1] );
 		}

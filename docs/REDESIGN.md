@@ -136,8 +136,8 @@ node --test tests/js/*.test.cjs   # the scripts
   height from the files and names the one to raise. It does not know how wide the
   letters of a new font are. It is red when even narrow letters do not fit, and
   prints a note for each width where wide ones do not: look at the page there.
-  At 375 pixels the row is full: a font wider than Bebas Neue puts the menu
-  button on a second row, so raise `room.headerPhone`.
+  At 375 pixels the row is full: a font wider than Bebas Neue can put the
+  menu button on a second row. Then raise `room.headerPhone`.
 
 ## What stays apart
 
