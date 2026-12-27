@@ -57,7 +57,7 @@ $wm   = preg_match( '/\.sn-wordmark\s*\{([^}]*)\}/s', $crit, $wb ) ? $wb[1] : ''
 // The name keeps its font when a redesign changes the heading font: it reads a name of
 // its own, and that name holds the font docs/BRAND.md gives the wordmark. A look's list
 // of fonts takes the place of theme.json's list, so each list has to load the font file.
-// A font that every computer has needs no file: then no list loads it.
+// A font that every computer has needs no file: then no list loads it and assets/fonts/ has none.
 $first = static fn( $stack ) => trim( strtok( (string) $stack, ',' ), " '\"" );
 $fonts = static fn( $file ) => json_decode( (string) file_get_contents( $file ), true )['settings']['typography']['fontFamilies'] ?? null;
 $brand = $first( json_decode( (string) file_get_contents( $root . '/theme.json' ), true )['settings']['custom']['fontFamily']['brand'] ?? '' );
@@ -70,8 +70,9 @@ foreach ( array_filter( array_merge( array( $root . '/theme.json' ), glob( $root
 	$loads[ basename( $file ) ] = array() !== array_filter( $fonts( $file ), static fn( $row ) => $brand === $first( $row['fontFamily'] ) && ! empty( $row['fontFace'] ) );
 }
 ok( array() !== $loads, 'the lists of fonts are read (' . implode( ', ', array_keys( $loads ) ) . ')' );
-if ( ! array_filter( $loads ) ) { echo "NOTE: no list of fonts has a file for $brand, so the name in the header is in it only where the computer has it.\n"; }
-foreach ( array_filter( $loads ) ? $loads : array() as $file => $has ) {
+$needs = array_filter( $loads ) || glob( $root . '/assets/fonts/' . strtolower( str_replace( ' ', '-', $brand ) ) . '-*.woff*' );
+if ( ! $needs ) { echo "NOTE: no list of fonts has a file for $brand, so the name in the header is in it only where the computer has it.\n"; }
+foreach ( $needs ? $loads : array() as $file => $has ) {
 	ok( $has, "$file loads the font of the name in the header" . ( $has ? " ($brand)" : ": give $brand a row in its fontFamilies, with the files in fontFace" ) );
 }
 $custom = json_decode( (string) file_get_contents( $root . '/theme.json' ), true )['settings']['custom'];
