@@ -96,6 +96,7 @@ foreach ( array_merge( array( "$root/theme.json" ), glob( "$root/styles/*.json" 
 	}
 }
 $is_glyphs = static fn( $f ) => str_starts_with( $f['file'], 'sn-glyphs-' );
+if ( ! array_filter( $faces, $is_glyphs ) ) { echo "NOTE: no list of fonts names a glyph file (sn-glyphs-), so nothing is checked about them. Arrows and the numero sign come from the fonts themselves: look at them on a page.\n"; }
 foreach ( array_filter( $faces, $is_glyphs ) as $f ) {
 	$name  = "{$f['family']}: {$f['file']}";
 	$range = array();

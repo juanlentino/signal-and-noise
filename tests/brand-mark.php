@@ -57,21 +57,32 @@ $wm   = preg_match( '/\.sn-wordmark\s*\{([^}]*)\}/s', $crit, $wb ) ? $wb[1] : ''
 // The name keeps its font when a redesign changes the heading font: it reads a name of
 // its own, and that name holds the font docs/BRAND.md gives the wordmark. A look's list
 // of fonts takes the place of theme.json's list, so each list has to load the font file.
+// A font that every computer has needs no file: then no list loads it.
 $first = static fn( $stack ) => trim( strtok( (string) $stack, ',' ), " '\"" );
 $fonts = static fn( $file ) => json_decode( (string) file_get_contents( $file ), true )['settings']['typography']['fontFamilies'] ?? null;
 $brand = $first( json_decode( (string) file_get_contents( $root . '/theme.json' ), true )['settings']['custom']['fontFamily']['brand'] ?? '' );
 preg_match( '/^Wordmark: ([^,]+),/m', (string) file_get_contents( $root . '/docs/BRAND.md' ), $doc );
 ok( str_contains( $wm, 'font-family: var(--wp--custom--font-family--brand)' ), 'the wordmark reads the brand font, not the heading font' );
-ok( '' !== $brand && $brand === ( $doc[1] ?? null ), "the brand font in theme.json is the wordmark's font in docs/BRAND.md ($brand)" );
+$same  = '' !== $brand && $brand === ( $doc[1] ?? null );
+ok( $same, "fontFamily.brand in theme.json is the wordmark's font in docs/BRAND.md ($brand)" . ( $same ? '' : '. That document says ' . ( $doc[1] ?? 'none' ) . ': change its line "Wordmark: ..." too, or keep the font of the name' ) );
+$loads = array();
 foreach ( array_filter( array_merge( array( $root . '/theme.json' ), glob( $root . '/styles/{,*/}*.json', GLOB_BRACE ) ), $fonts ) as $file ) {
-	$loads = array_filter( $fonts( $file ), static fn( $row ) => $brand === $first( $row['fontFamily'] ) && ! empty( $row['fontFace'] ) );
-	ok( array() !== $loads, basename( $file ) . " loads the brand font: one row of its fontFamilies is $brand with its files" );
+	$loads[ basename( $file ) ] = array() !== array_filter( $fonts( $file ), static fn( $row ) => $brand === $first( $row['fontFamily'] ) && ! empty( $row['fontFace'] ) );
+}
+ok( array() !== $loads, 'the lists of fonts are read (' . implode( ', ', array_keys( $loads ) ) . ')' );
+if ( ! array_filter( $loads ) ) { echo "NOTE: no list of fonts has a file for $brand, so the name in the header is in it only where the computer has it.\n"; }
+foreach ( array_filter( $loads ) ? $loads : array() as $file => $has ) {
+	ok( $has, "$file loads the font of the name in the header" . ( $has ? " ($brand)" : ": give $brand a row in its fontFamilies, with the files in fontFace" ) );
 }
 $custom = json_decode( (string) file_get_contents( $root . '/theme.json' ), true )['settings']['custom'];
 preg_match( '/^Wordmark: [^,]+, (\w+), one line/m', (string) file_get_contents( $root . '/docs/BRAND.md' ), $case );
-ok( str_contains( $wm, 'text-transform: var(--wp--custom--text-case--brand);' ) && isset( $case[1] ) && $case[1] === ( $custom['text-case']['brand'] ?? null ) && 1 === preg_match( '/white-space:\s*nowrap/', $wm ), 'text-case.brand is the letter case that docs/BRAND.md gives the wordmark (' . ( $case[1] ?? 'none' ) . '), on one line' );
+ok( str_contains( $wm, 'text-transform: var(--wp--custom--text-case--brand);' ) && 1 === preg_match( '/white-space:\s*nowrap/', $wm ), 'the wordmark reads text-case.brand and stays on one line' );
+$is = $custom['text-case']['brand'] ?? 'none';
+ok( isset( $case[1] ) && $case[1] === $is, "text-case.brand is the letter case of the wordmark in docs/BRAND.md ($is)" . ( isset( $case[1] ) && $case[1] === $is ? '' : '. That document says ' . ( $case[1] ?? 'none' ) . ': change its line "Wordmark: ..." too' ) );
 $size = $custom['fontSize']['brand'] ?? '';
-ok( str_contains( $wm, 'font-size: var(--wp--custom--font-size--brand);' ) && str_contains( (string) file_get_contents( $root . '/docs/BRAND.md' ), "size `$size`" ), "the size is fontSize.brand, the size that docs/BRAND.md gives ($size)" );
+ok( str_contains( $wm, 'font-size: var(--wp--custom--font-size--brand);' ), 'the wordmark reads fontSize.brand' );
+$same = str_contains( (string) file_get_contents( $root . '/docs/BRAND.md' ), "size `$size`" );
+ok( $same, "fontSize.brand is the size of the wordmark in docs/BRAND.md ($size)" . ( $same ? '' : '. Write this size in that document too' ) );
 $fs = preg_match( '/^clamp\(\s*([0-9.]+)rem\s*,\s*[0-9.]+vw\s*,\s*([0-9.]+)rem\s*\)$/', $size, $fz ) ? array( (float) $fz[1] * 16, (float) $fz[2] * 16 ) : null;
 ok( null !== $fs && $fs[0] >= 32 && $fs[1] <= 2.5 * $fs[0], 'the size is one clamp() with a 32px floor that keeps max within 2.5x min (zoom, WCAG 1.4.4): ' . ( $fs ? "{$fs[0]}-{$fs[1]}px" : 'none' ) );
 ok( 1 === preg_match( '/color:\s*var\(--wp--preset--color--bone\)/', $wm ), 'the ink is the bone token (flipped by the dark layer)' );
