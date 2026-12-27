@@ -119,7 +119,7 @@
 		--wp--preset--color--void: var(--wp--custom--color--dark--void);
 		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
 		--wp--preset--color--concrete: var(--wp--custom--color--dark--concrete);
-		--sn-pulse: var(--wp--preset--color--concrete);
+		--sn-pulse: var(--wp--preset--color--rust);
 		--wp--preset--color--rust: var(--wp--custom--color--dark--rust);
 		--wp--preset--color--bone: var(--wp--custom--color--dark--bone);
 		--wp--preset--color--blood: var(--wp--custom--color--dark--blood);
@@ -140,7 +140,7 @@
 		--wp--preset--color--void: var(--wp--custom--color--dark--void);
 		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
 		--wp--preset--color--concrete: var(--wp--custom--color--dark--concrete);
-		--sn-pulse: var(--wp--preset--color--concrete);
+		--sn-pulse: var(--wp--preset--color--rust);
 		--wp--preset--color--rust: var(--wp--custom--color--dark--rust);
 		--wp--preset--color--bone: var(--wp--custom--color--dark--bone);
 		--wp--preset--color--blood: var(--wp--custom--color--dark--blood);
