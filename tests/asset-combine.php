@@ -251,7 +251,7 @@ ac_eq( 'assets/css/article.css', end( $ac_sources_for_end ) ?: '', 'article.css 
 // article.css copied into the fixture theme above).
 ac_true( false !== strpos( $built, '.sn-post-frontmatter{' ), 'combined output contains a known moved selector (.sn-post-frontmatter)' );
 ac_true( false !== strpos( $built, '.single-post .wp-block-footnotes' ), 'combined output contains the moved footnote rules' );
-ac_true( false !== strpos( $built, '@view-transition' ), 'combined output carries the @view-transition opt-in (moved with the back half; the combined sheet is render-blocking, so it is present before first render)' );
+ac_true( false === strpos( $built, '@view-transition' ) && false !== strpos( $real_critical, '@view-transition' ), 'the @view-transition opt-in is in the head block (critical.css), not in the linked combined sheet: the browser reads it before that sheet has to be there' );
 
 // ─── Test 7: missing source → null signature (fail open) ──────────────
 echo "\nTest 7: missing source\n";

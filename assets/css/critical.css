@@ -63,6 +63,11 @@
 	--sn-panel-edge: var(--wp--custom--color--panel-edge);
 	--sn-panel-shadow: var(--wp--preset--color--void);
 
+	/* The accent as text on a gray ground: a gray box of a note, a row of the notes
+	   list under the pointer. On the light side it is the accent with a little of the
+	   text color, a share set in theme.json. The dark accent needs none. */
+	--sn-accent-on-gray: var(--wp--preset--color--blood);
+
 	/* Backdrop behind third-party embeds whose own chrome is always dark
 	   (Spotify). DELIBERATELY IDENTICAL IN BOTH SCHEMES — it is matching
 	   somebody else's card, not ours, and that card does not care what
@@ -116,6 +121,7 @@
 		--sn-panel-ink-dim: var(--wp--preset--color--rust);
 		--sn-panel-edge: var(--wp--preset--color--rust);
 		--sn-panel-shadow: #000000;
+		--sn-accent-on-gray: var(--wp--preset--color--blood);
 		--wp--preset--color--void: var(--wp--custom--color--dark--void);
 		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
 		--wp--preset--color--concrete: var(--wp--custom--color--dark--concrete);
@@ -137,6 +143,7 @@
 		--sn-panel-ink-dim: var(--wp--preset--color--rust);
 		--sn-panel-edge: var(--wp--preset--color--rust);
 		--sn-panel-shadow: #000000;
+		--sn-accent-on-gray: var(--wp--preset--color--blood);
 		--wp--preset--color--void: var(--wp--custom--color--dark--void);
 		--wp--preset--color--asphalt: var(--wp--custom--color--dark--asphalt);
 		--wp--preset--color--concrete: var(--wp--custom--color--dark--concrete);
@@ -158,6 +165,7 @@
 	:root {
 		--sn-panel-ink-dim: color-mix(in srgb, var(--wp--custom--color--panel-text) var(--wp--custom--color--panel-quiet-share), var(--wp--custom--color--panel));
 		--sn-scanline: color-mix(in srgb, var(--wp--preset--color--bone) 4%, transparent);
+		--sn-accent-on-gray: color-mix(in srgb, var(--wp--preset--color--blood) var(--wp--custom--color--accent-on-gray-share), var(--wp--preset--color--bone));
 	}
 	@media screen {
 		:root[data-theme="dark"] {
@@ -207,6 +215,21 @@ html {
 	}
 }
 
+/* The change from page to page (cross-document view transition). THE SINGLE
+   OPT-IN of the theme. The browser reads it when it reaches <body> and does not
+   wait for a linked stylesheet to do so. This file is printed in the head, so
+   the rule is there by then. The names and the animation
+   are in article.css: they are needed later, when the page is drawn. Of the two
+   rules the last one that applies decides. Pinned by tests/view-transitions.php. */
+@view-transition {
+	navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+}
+
 body {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
@@ -216,6 +239,7 @@ body {
 ::selection {
 	background: var(--wp--custom--color--accent-fill);
 	color: var(--wp--custom--color--accent-fill-text);
+	fill: var(--wp--custom--color--accent-fill-text); /* the text of a drawing */
 }
 
 /* --- Film Grain Overlay --- */
@@ -283,11 +307,13 @@ body::after {
    that is 2.5:1 light and 1.2:1 dark against the words around it, below the
    3:1 a color-only link needs, so these links read as plain text until
    hovered. Found 2026-10-06 by a sitewide audit: /contact/personal's rust
-   paragraph, the /provenance sidenotes, the /resume rail. Underlined at rest.
+   paragraph, the /provenance sidenotes, the /resume rail. A correction in a
+   note is rust text as well. Underlined at rest.
    Paragraphs only: a rust post-terms list (a Note's frontmatter tags) is a
    row of standalone targets kept bare on purpose (article.css). */
 p.has-rust-color a:not(.wp-element-button),
 .sn-sidenote a:not(.wp-element-button),
+.sn-correction a:not(.wp-element-button),
 .sn-resume-rail a:not(.wp-element-button) {
 	text-decoration-line: underline;
 	text-decoration-thickness: 1px;
@@ -1045,9 +1071,8 @@ body:has(.sn-hero) .wp-site-blocks > footer {
    (assets/css/forms.css) was later removed wholesale in v10.12.2 when the
    contact form was retired — no form styling ships anywhere now. */
 
-/* v10.49.0: everything below this point (the v9.0.0 view-transitions block
-   through the article/pattern/frontmatter/typography rules) moved VERBATIM
-   to assets/css/article.css — served via the render-blocking combined
-   stylesheet (inc/asset-combine.php), LAST in the cascade, instead of being
+/* v10.49.0: everything below this point (the article/pattern/frontmatter/
+   typography rules) moved VERBATIM to assets/css/article.css, served via the
+   render-blocking combined stylesheet (inc/asset-combine.php), LAST in the cascade, instead of being
    inlined into every page head. critical.css now carries only first-paint +
    interaction-timing chrome. */

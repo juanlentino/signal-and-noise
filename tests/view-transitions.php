@@ -10,8 +10,9 @@
  *      sn-note-<slug> into the outer heading/anchor tag.
  *   3. Slug sanitization: a slug like "foo_bar baz" normalizes to
  *      "foo-bar-baz" (underscores/spaces collapse, lowercase).
- *   4. The reduced-motion guard in assets/css/critical.css is intact
- *      (was added in v9.0.0; test guards against accidental removal).
+ *   4. The opt-in for the change from page to page stands in
+ *      assets/css/critical.css, which is printed in the head, with its
+ *      reduced-motion guard after it, and in no other stylesheet.
  *
  * Run from theme root:  php tests/view-transitions.php
  *
@@ -170,42 +171,34 @@ $vt_src = (string) file_get_contents( __DIR__ . '/../inc/blocks-view-transitions
 ha_true( 0 === preg_match( '/preg_replace\s*\(\s*[\'"][^\'"]*(?:style|<)|substr_replace\s*\(|PREG_OFFSET_CAPTURE/', $vt_src ), '#383: inc/blocks-view-transitions.php carries no offset capture, no substr_replace and no preg_replace over markup' );
 ha_true( false !== strpos( $vt_src, 'new WP_HTML_Tag_Processor(' ) && false !== strpos( $vt_src, "set_attribute( 'style'" ), '#383: the style lands through set_attribute() on the processor' );
 
-// --- Test 6: reduced-motion guard intact in article.css -----------------
-// (v10.49.0: the @view-transition block moved verbatim from critical.css's
-// back half to assets/css/article.css, last in the combined cascade.)
-echo "\nTest: reduced-motion guard intact in assets/css/article.css\n";
-$css = file_get_contents( __DIR__ . '/../assets/css/article.css' );
+// --- Test 6: the reduced-motion guard follows the opt-in -----------------
+// Of two @view-transition rules that apply, the last one decides.
+echo "\nTest: opt-in and reduced-motion guard in assets/css/critical.css\n";
+$css = file_get_contents( __DIR__ . '/../assets/css/critical.css' );
 ha_true(
-	false !== strpos( $css, '@media (prefers-reduced-motion: reduce)' ),
-	'@media (prefers-reduced-motion: reduce) block exists'
-);
-ha_true(
-	false !== strpos( $css, 'navigation: none' ),
-	'reduced-motion block disables navigation transitions'
+	1 === preg_match( '/@view-transition\s*\{\s*navigation:\s*auto;\s*\}.*@media \(prefers-reduced-motion: reduce\)\s*\{\s*@view-transition\s*\{\s*navigation:\s*none;\s*\}\s*\}/s', $css ),
+	'the opt-in comes first, then the reduced-motion block that turns it off'
 );
 
-// --- Test 7: exactly ONE @view-transition opt-in in the theme (v12.1.1) ---
-// The duplicate this guards against was REAL: base.css carried a second
-// @view-transition from v11.9.2 until v12.1.1, added three versions after this
-// block moved to article.css, with a different conditional shape. Two at-rules
-// for one decision agreed only by accident of cascade order — edit either and
-// it silently stops mattering. There is no error state for that, which is why
-// it survived two minor versions. Count the at-rules; do not trust a comment.
+// --- Test 7: one place for the opt-in, inside the page -------------------
+// The browser reads the opt-in when it reaches <body>. A rule in the page's
+// own head is there by then; a rule in a linked file may still be on its way.
+// So critical.css, which inc/assets-frontend.php prints in the head, is the
+// one file that holds it. Count the at-rules, not the word in the notes.
 echo "\nTest: exactly one @view-transition opt-in across the theme's CSS\n";
 $vt_files = glob( __DIR__ . '/../assets/css/*.css' );
 $vt_owners = array();
 foreach ( $vt_files as $vt_file ) {
 	$body = (string) file_get_contents( $vt_file );
-	// The AT-RULE, not the word: comments mention it deliberately.
 	$n = preg_match_all( '/@view-transition\s*\{/', $body );
 	if ( $n > 0 ) {
 		$vt_owners[ basename( $vt_file ) ] = $n;
 	}
 }
 ha_eq(
-	array( 'article.css' => 2 ),
+	array( 'critical.css' => 2 ),
 	$vt_owners,
-	'article.css alone declares @view-transition (opt-in + reduced-motion guard); no other stylesheet does'
+	'critical.css alone declares @view-transition (opt-in + reduced-motion guard); no other stylesheet does'
 );
 
 echo "\nResult: $pass passed, $fail failed.\n";

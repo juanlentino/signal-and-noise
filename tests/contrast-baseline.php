@@ -118,21 +118,19 @@ foreach ( $looks as $label => $look ) {
 		. ( $fits ? '' : ( $look['dark'] ? '. This side takes a dark ground: choose a darker void in settings.custom.color.dark' : '. This side takes a light ground: choose a lighter void in settings.color.palette. A dark ground goes in settings.custom.color.dark' ) ) );
 }
 
-/** The pairs that the styles make with the names of the palette: text or mark, ground, least contrast, where. */
+/**
+ * The pairs that the styles make with the names of the palette: text or mark, ground, least contrast, where.
+ * The accent in a gray box is a mix: tests/front-end-css-contrast.php measures it.
+ */
 const PAIRS = array(
 	array( 'bone', 'void', 4.5, 'text on the page' ),
 	array( 'bone', 'asphalt', 4.5, 'text in a gray box' ),
 	array( 'rust', 'void', 4.5, 'quiet text on the page' ),
 	array( 'rust', 'asphalt', 4.5, 'quiet text in a gray box' ),
 	array( 'blood', 'void', 4.5, 'a link on the page' ),
-	array( 'blood', 'asphalt', 4.5, 'a link in a gray box' ),
 	array( 'accent-fill-text', 'accent-fill', 4.5, 'text on the accent fill' ),
 	array( 'signal', 'void', 3.0, 'dots and marks, never text: see Test 8' ),
 	array( 'blood', 'bone', 3.0, 'a link beside text, where color alone marks it' ),
-);
-/** A pair that is too weak today, and why it is. One that is strong enough again does not belong here. */
-const TOO_WEAK = array(
-	'high-contrast light: blood on asphalt' => 'a link in the steps list (.sn-pattern-steps-enumerated) or in a correction (.sn-correction) of assets/css/article.css takes the accent on the gray box. The repair changes how these links look, so it is a change of its own',
 );
 /**
  * Whether a look underlines a link in running text at rest, so that color is not alone. Two values
@@ -146,16 +144,10 @@ function cb_link_has_line( array $look, array $styles ) {
 }
 $styles_of = static fn( $file ) => json_decode( (string) file_get_contents( __DIR__ . "/../$file" ), true )['styles'] ?? array();
 echo "\nTest 2: every pair of the palette can be read in every look\n";
-$weak = array();
 foreach ( $looks as $label => $look ) {
 	foreach ( PAIRS as list( $ink, $ground, $least, $where ) ) {
 		$ratio = snt_test_contrast_ratio( $look['colors'][ $ink ], $look['colors'][ $ground ] );
 		$pair  = "$label: $ink on $ground";
-		if ( $ratio < $least && isset( TOO_WEAK[ $pair ] ) ) {
-			$weak[ $pair ] = 1;
-			printf( "  KNOWN: %s is %.2f:1: %s\n", $pair, $ratio, TOO_WEAK[ $pair ] );
-			continue;
-		}
 		if ( 'blood on bone' === "$ink on $ground" && cb_link_has_line( $look, array_replace_recursive( $styles_of( 'theme.json' ), $styles_of( $look['file'] ) ) ) ) {
 			cb_gte( $ratio, 1.0, "$pair (a link beside text has a line of its own)" );
 			continue;
@@ -169,15 +161,6 @@ $under = array( 'elements' => array( 'link' => array( 'typography' => array( 'te
 $faint = array( 'colors' => array( 'link-line' => '#cccccc' ) + $plain['colors'] );
 $clear = array( 'colors' => array( 'link-line' => 'transparent' ) + $plain['colors'] );
 cb_gte( (int) ( array( true, false, false, false ) === array( cb_link_has_line( $plain, $under ), cb_link_has_line( $plain, array() ), cb_link_has_line( $faint, $under ), cb_link_has_line( $clear, $under ) ) ), 1, 'planted: a link has a line with both values, not with one, a faint or a transparent color' );
-$over = array_diff_key( TOO_WEAK, $weak );
-if ( array() === $over ) {
-	$pass++;
-	echo "  PASS: every exception is still needed\n";
-} else {
-	$fail++;
-	echo '  FAIL: an exception is not needed any more: the pair is strong enough now, or its look is gone. Delete in TOO_WEAK of this file the line "' . implode( '" and the line "', array_keys( $over ) ) . "\"\n";
-}
-
 // ─── Test 6: the SERVED palette is root or a shipped variation ─────
 //
 // A look is chosen in the Styles screen, so the served colors can differ from
@@ -527,6 +510,24 @@ foreach ( $looks as $label => $look ) {
 		if ( 2 === count( $known ) ) {
 			cb_gte( snt_test_contrast_ratio( ...$known ), 4.5, "$label: $where" );
 		}
+	}
+}
+
+/* The plugin draws a share image for each note and page, with the four names of
+ * settings.custom.share-image and the light palette. It reads #rgb, #rrggbb and
+ * var(--wp--preset--color--...), and draws in its own colors when one of the
+ * four is anything else. */
+echo "\nGroup: share images can be read in every look\n";
+$share_of = static fn( $file ) => json_decode( (string) file_get_contents( dirname( __DIR__ ) . "/$file" ), true )['settings']['custom']['share-image'] ?? array();
+foreach ( $looks as $label => $look ) {
+	if ( $look['dark'] ) { continue; }
+	$share = array();
+	foreach ( array_merge( $share_of( 'theme.json' ), $share_of( $look['file'] ) ) as $name => $value ) {
+		$share[ $name ] = snt_test_norm_hex( preg_match( '/^var\(--wp--preset--color--([\w-]+)\)$/', $value, $m ) ? $look['colors'][ $m[1] ] ?? '' : $value );
+	}
+	foreach ( array( 'ground', 'text', 'quiet', 'accent' ) as $name ) {
+		cb_gte( (int) preg_match( '/^[0-9a-f]{6}$/', $share[ $name ] ?? '' ), 1, "$label: share-image.$name is a color the plugin can draw" );
+		if ( 'ground' !== $name ) { cb_gte( snt_test_contrast_ratio( $share[ $name ] ?? '', $share['ground'] ?? '' ), 4.5, "$label: share-image.$name on share-image.ground" ); }
 	}
 }
 

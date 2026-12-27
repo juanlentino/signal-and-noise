@@ -17,10 +17,15 @@
 	padding: 0.4rem 0;
 	border: 0;
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-bottom-color: color-mix(in srgb, var(--wp--preset--color--bone) 42%, transparent); /* the edge of the field: 3:1 */
 	background: transparent;
 	font-family: var(--wp--preset--font-family--body), monospace;
 	font-size: var(--wp--preset--font-size--medium);
 	color: var(--wp--preset--color--bone);
+}
+.sn-404-search__input::placeholder {
+	color: var(--wp--preset--color--rust);
+	opacity: 1; /* Firefox fades a placeholder */
 }
 .sn-404-search__input:focus-visible {
 	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);

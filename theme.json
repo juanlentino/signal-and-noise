@@ -180,6 +180,7 @@
 			"color": {
 				"accent-fill": "var(--wp--preset--color--blood)",
 				"accent-fill-text": "var(--wp--preset--color--void)",
+				"accent-on-gray-share": "90%",
 				"line-strong": "var(--wp--preset--color--bone)",
 				"link-line": "transparent",
 				"panel": "var(--wp--preset--color--bone)",
@@ -230,6 +231,12 @@
 				"grain": "0.035",
 				"grainPhone": "0.015",
 				"scanlines": "0.01"
+			},
+			"share-image": {
+				"ground": "var(--wp--preset--color--void)",
+				"text": "var(--wp--preset--color--bone)",
+				"quiet": "#666666",
+				"accent": "var(--wp--preset--color--blood)"
 			},
 			"text-case": {
 				"label": "uppercase",
