@@ -55,16 +55,26 @@ They read the palette, the fonts, `line`, `radius.control`, `radius.panel`, `tex
 `focus.ring`, `font-weight.heading`, the two `smallTextScale`, the letter spacing of labels,
 `pageTrack` and the size `x-large` (headings of Roadmap and Stats). Its stylesheets hold the other sizes and colors and most of the spacing.
 
+The plugin's page `/verify/` loads no stylesheet of the theme and follows the look in use all the
+same: the palette without `signal`, the fonts and their files, `line`, `radius.control`,
+`radius.panel`, `text-case`, `focus.ring` (3px or more there), `font-weight.heading`,
+`font-weight.label`, the two `smallTextScale` and `motion.plugin`. Shades that have no name here are
+mixed again from its colors when the page, the text or the accent changes. Its larger sizes with
+their letter spacing, its line heights, its spacing, the square frames of its two forms and the lines
+that mark a state are its own. Its dark side is warmer than `color.dark`: each color stays its own
+until that color of `color.dark` differs from today's. So change all six, or some warmer ones stay
+beside the new ones. The red of a failure is the light `blood` on both sides.
+
 ## Order of work
 
 1. Put new font files in `assets/fonts/` and name them in the `fontFace` of their row in
    `fontFamilies`, in `theme.json` or in the look. If `heading` gets another font, the font of the
-   name in the header (`fontFamily.brand`) needs a row of its own with its file.
+   name in the header (`fontFamily.brand`) needs a row of its own with its file. The Colophon prints
+   the `name` of the rows `heading` and `body`.
    - A font that every computer has, such as Georgia, needs no file and no `fontFace`. End its row
      with `serif`, `sans-serif` or `monospace`.
-   - **The four files of Bebas Neue and DM Mono stay in `assets/fonts/`**: `/verify/` of the plugin
-     loads them by their address. Take out any other file that no list names, but keep `og/`: its
-     fonts draw the share images.
+   - Take out a file that no list names: `tests/font-files.php` finds it. Keep `og/`: its fonts draw
+     the share images. `assets/brand/og-image.html` reads two files of DM Mono.
    - The `sn-glyphs-` files draw arrows and the numero sign for a font without them.
      `tools/build-house-glyphs.py` draws them: add the font to its list `FACES` (Python with
      `fonttools` and `brotli`). Name them after the main files of the row, each with its
@@ -145,7 +155,7 @@ the page and on an inverted band (the text color as the ground, as on the plugin
 | Pages that PHP draws | `/notes/`, its search and the tag archives (`inc/page-notes-render.php`, `inc/notes-index-row.php`), `/notes/tags/` and `/index/` take the names, but their arrangement is in PHP. `templates/page-notes.html` does not change `/notes/` |
 | Titles typed in capitals | `templates/404.html`, `patterns/hero-dossier.php` and stored pages: type them in normal case, and `text-case.heading` raises them |
 | The veil behind the command palette and the keyboard help | `void` on the light side, black on the dark side |
-| The rest of the plugin | `/verify/` has a look of its own. The share images take colors and fonts from here, and keep their sizes, their arrangement and their capitals. The Colophon names the fonts in its text. The resume pages: see the next section |
+| The rest of the plugin | Share images: only the colors have names (`share-image`). Their two fonts are the files that `inc/og-fonts.php` names; sizes, arrangement and capitals are in the plugin. The Colophon names the fonts by itself, but what each is used for is typed there. `/verify/`: see above. The resume pages: see the next section |
 | Print and forced colors | black on white (docs/RESUME-PDF.md for the resume); the colors of the system, with lines that are always there |
 | The Spotify player, colors with a meaning | its own corners; such as the green in a drawing |
 | The lists at `:where(:root)` in eight stylesheets | they serve pages stored before these names and keep the values of that time |
@@ -155,8 +165,13 @@ the page and on an inverted band (the text color as the ground, as on the plugin
 Sizes, capitals and words in a page do not follow the design files. Edit the page. Titles with
 `font-size:clamp(...)` keep that size, and a wider font can break their words: write
 `var(--wp--custom--font-size--page-headline)`. Look for them in every page: `/services/`, `/music/`
-and `/built-on-core/` are examples. The plugin writes `/resume/` and `/cv/`, so a change by hand is
-lost: the titles and their sizes are in its PHP.
+and `/built-on-core/` are examples.
+
+The plugin writes `/resume/` and `/cv/`, so a change by hand is lost. What it writes takes the title
+size from `fontSize.pageHeadline`, the line heights from `lineHeight.headline`, `title` and `loose`,
+the size of the summary from the preset `prose`, and the capitals from `text-case.heading`. A page
+stored with typed values keeps them until the plugin writes it again, and building the resume PDF
+writes both. The size of the section titles, the widths and the PDF are set in the plugin.
 
 ## Limits
 
