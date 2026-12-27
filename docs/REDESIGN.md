@@ -56,7 +56,7 @@ in `settings.typography.fontSizes`.
      with `serif`, `sans-serif` or `monospace`.
    - **The four files of Bebas Neue and DM Mono stay in `assets/fonts/`** as long as the plugin's
      public pages read them: `/verify/` loads them by their address. Take out any other file that no
-     list names.
+     list names, but keep `og/`: its fonts draw the share images.
    - The `sn-glyphs-` files draw arrows and the numero sign for a font without them.
      `tools/build-house-glyphs.py` draws them: add the font to its list `FACES` (Python with
      `fonttools` and `brotli`). Name them after the main files of the row, each with its
@@ -94,7 +94,8 @@ SNT_WP_HTML_API=/tmp/wp-includes/html-api bash tests/run.sh   # every PHP suite
 node --test tests/js/*.test.cjs   # the scripts
 ```
 
-A line with NOTE is no error: it names something a test cannot see.
+A line with NOTE is no error: it names something a test cannot see. The tests read `@mobile` and
+`@tablet` of a block style only in part: look at its sizes and colors on a narrow screen.
 `node tools/contrast-ci.mjs <address of a site>` measures the text of drawn pages, stored ones too
 (it needs `playwright`).
 
@@ -158,8 +159,7 @@ pages below it, `/music/`, `/resume/`, `/built-on-core/`, their Spanish pages, a
 - **A fill of the accent needs 3 to 1 against the panel** of the command palette and the keyboard
   help. It is the selected row, the text cursor, the checkbox and its focus ring. On the light side
   the panel has the text color: a black fill needs another `color.panel`.
-- **A look with a color or a shadow** lies directly in `styles/`. One that sets a shadow sets a
-  color too.
+- **A look with a color or a shadow** lies directly in `styles/`. A shadow comes with a color.
 - **A line** is one number with its unit, `2px` or `0.1rem`; no line is `0px`. The focus ring is in
   px, 2px or more.
 - **A label size** is 11px or more, in px or rem. From 14px a preset has no `"fluid": false`, except
