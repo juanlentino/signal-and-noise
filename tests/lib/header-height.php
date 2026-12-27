@@ -94,7 +94,8 @@ function hh_height( $part, $name, $wide, array $names, array $css, $other = NARR
 	$size   = $px( $names['--wp--preset--font-size--nav'] );
 	$em     = static fn( $v ) => (float) $v; // A letter spacing in em.
 	$mean   = $letter( '--wp--preset--font-family--heading' );
-	$menu   = strlen( implode( '', $words[1] ) ) * $size * ( $mean + $em( $names['--wp--custom--letter-spacing--wide'] ) ) + ( count( $words[1] ) - 1 ) * $px( $nav['style']['spacing']['blockGap'] ?? '0px' );
+	$space  = sn_css_var( $nav['style']['typography']['letterSpacing'] ?? 'var:custom|letter-spacing|wide' );
+	$menu   = strlen( implode( '', $words[1] ) ) * $size * ( $mean + $em( $names[ substr( $space, 4, -1 ) ] ?? 0 ) ) + ( count( $words[1] ) - 1 ) * $px( $nav['style']['spacing']['blockGap'] ?? '0px' );
 	$brand  = strlen( $name ) * $px( $names['--wp--custom--font-size--brand'] ) * ( $letter( '--wp--custom--font-family--brand' ) + $em( $names['--wp--custom--letter-spacing--brand'] ) );
 	$items  = array_filter( array(
 		'title'  => array( $brand, $css['box'] + 2 * $css['clear'] ),

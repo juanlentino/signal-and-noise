@@ -143,17 +143,18 @@ foreach ( $names as $file => $look ) {
 	$high = 44 + 2 * (float) hh_px( preg_match( '/"padding":\{"top":"(var:[^"]+)"/', $footer, $m ) ? sn_css_var( $m[1] ) : '', 1280, $look );
 	ok( $room >= $high, sprintf( '%s: room.footerDesktop is %.0fpx for a footer of %.0fpx in one row', $file, $room, $high ) . ( $room >= $high ? '' : '. The footer covers the end of the page: raise room.footerDesktop' ) );
 }
-// Planted headers. Part and values are written here, so a new look does not change them. The heights are those a browser gives, the last one is added up.
+// Planted headers. Part and values are written here, so a new look does not change them. The heights are those a browser gives, the last two are added up.
 $row    = '"layout":{"type":"flex","flexWrap":"wrap"}';
 $own    = '"layout":{"selfStretch":"fixed","flexSize":"clamp(0px, (100vw - 899px) * 9999, 100%)"},';
 $plant  = static fn( $row, $own = '' ) => '<!-- wp:group {"style":{"spacing":{"padding":{"top":"1rem","left":"2.25rem"}}},' . $row . '} --><!-- wp:group {} --><!-- wp:navigation {"style":{' . $own . '"spacing":{"blockGap":"1rem"}}} -->'
 	. implode( '', array_map( static fn( $word ) => '<!-- wp:navigation-link {"label":"' . $word . '"} /-->', array( 'Home', 'About', 'Resume', 'Music', 'Services', 'Notes', 'Contact' ) ) );
 $base   = array(
-	'custom'     => array( 'fontFamily' => array( 'brand' => "'Bebas Neue', Impact" ), 'fontSize' => array( 'brand' => 'clamp(2rem, 10vw, 2.875rem)' ), 'letterSpacing' => array( 'brand' => '0.04em', 'wide' => '0.15em' ), 'room' => array( 'headerDesktop' => 'calc(118px + 2 * (var(--wp--preset--spacing--40) - 1rem))', 'headerTablet' => '80px', 'headerPhone' => '78px' ) ),
+	'custom'     => array( 'fontFamily' => array( 'brand' => "'Bebas Neue', Impact" ), 'fontSize' => array( 'brand' => 'clamp(2rem, 10vw, 2.875rem)' ), 'letterSpacing' => array( 'brand' => '0.04em', 'wide' => '0.15em', 'labelWide' => '0.4em' ), 'room' => array( 'headerDesktop' => 'calc(118px + 2 * (var(--wp--preset--spacing--40) - 1rem))', 'headerTablet' => '80px', 'headerPhone' => '78px' ) ),
 	'spacing'    => array( 'spacingSizes' => array( array( 'slug' => '40', 'size' => '1rem' ) ) ),
 	'typography' => array( 'fluid' => array( 'minViewportWidth' => '320px', 'maxViewportWidth' => '1400px' ), 'fontSizes' => array( array( 'slug' => 'nav', 'size' => '1.125rem' ) ), 'fontFamilies' => array( array( 'slug' => 'heading', 'fontFamily' => "'Bebas Neue', Impact" ) ) ),
 );
 $nav    = static fn( $size ) => array( 'fontSizes' => array( array( 'slug' => 'nav', 'size' => $size ) ) );
+$spaced = '"typography":{"letterSpacing":"var(--wp--custom--letter-spacing--label-wide)"},';
 $other  = array( 'fontFamilies' => array( array( 'slug' => 'heading', 'fontFamily' => 'Beiruti, sans-serif' ) ) ); // Narrow, and not in LETTER.
 foreach ( array(
 	'one row'                         => array( $plant( $row ), NAME, 'base', 900, 104, 118 ),
@@ -165,6 +166,7 @@ foreach ( array(
 	'larger words in the menu'        => array( $plant( $row ), NAME, 'base', 900, 104, 118, $nav( '1.45rem' ) ),
 	'another font'                    => array( $plant( $row ), NAME, 'base', 900, 104, 118, $other ),
 	'another font, too large'         => array( $plant( $row ), NAME, 'base', 900, 154, 118, $other + $nav( '1.75rem' ) ),
+	'a menu with a wider name for its spacing' => array( $plant( $row, $spaced ), NAME, 'base', 900, 142, 118 ),
 	'parts that stand below each other' => array( $plant( '"layout":{"type":"default"}' ), NAME, 'base', 782, 208, 118 ),
 ) as $what => $case ) {
 	list( $part, $name, $bp, $screen, $real, $room ) = $case;

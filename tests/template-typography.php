@@ -25,6 +25,7 @@ if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/lib/custom-colors.php';
 $theme_root = realpath( __DIR__ . '/..' );
 $pass = 0; $fail = 0;
 function ok( $cond, $label ) {
@@ -260,14 +261,14 @@ foreach ( $variations as $name => $expect ) {
 	}
 }
 
-// 9. The eyebrow pair carries the shared letter-spacing token and the case of a label.
-//    They share one token, so the 21 eyebrow sites cannot drift apart again.
+// 9. The eyebrow pair reads a letter spacing of theme.json and the case of a label.
+//    Which spacing it is today is in tests/look-of-today.php.
+$spacing = static fn( $value ) => 1 === preg_match( '/^var\(--wp--custom--letter-spacing--[\w-]+\)$/', sn_css_var( (string) $value ) );
 foreach ( array( 'eyebrow', 'eyebrow-lg' ) as $name ) {
 	$path = "$theme_root/styles/blocks/$name.json";
 	$v = file_exists( $path ) ? json_decode( file_get_contents( $path ), true ) : array();
 	$typo = $v['styles']['typography'] ?? array();
-	ok( ( $typo['letterSpacing'] ?? '' ) === 'var:custom|letter-spacing|wide',
-		"$name uses the shared letterSpacing.wide token" );
+	ok( $spacing( $typo['letterSpacing'] ?? '' ), "$name reads a letter spacing of theme.json: letterSpacing is var:custom|letter-spacing|..." );
 	ok( ( $typo['textTransform'] ?? '' ) === 'var:custom|text-case|label', "$name reads the case of a label" );
 }
 
@@ -345,15 +346,11 @@ foreach ( $files as $f ) {
 
 echo "\n  -- declared exemptions still standing: " . count( $exempt ) . " file(s) --\n";
 
-// 12. THE ONE DECLARED VISUAL CHANGE. parts/header.html's navigation carried
-//     letter-spacing:0.14em against 0.15em at the other twenty sites. It now
-//     points at the shared token. Measured before the change: +0.176px per
-//     character, ~7px across the nav, against 16px of slack at 1280px and
-//     259.9px at 800px. No wrap at any width.
-$header = (string) file_get_contents( "$theme_root/parts/header.html" );
-ok( false === strpos( $header, '0.14em' ), 'the 0.14em nav drift is gone' );
-ok( false !== strpos( $header, 'var(--wp--custom--letter-spacing--wide)' ),
-	'the nav now uses the same letter-spacing token as every other eyebrow' );
+// 12. The menu of the header reads a letter spacing of theme.json.
+//     Which one it is today is in tests/look-of-today.php.
+preg_match( '/<!-- wp:navigation (\{.*?\}) -->/s', (string) file_get_contents( "$theme_root/parts/header.html" ), $nav );
+ok( $spacing( json_decode( $nav[1] ?? '', true )['style']['typography']['letterSpacing'] ?? '' ),
+	'the menu in parts/header.html reads a letter spacing of theme.json: letterSpacing is var(--wp--custom--letter-spacing--...)' );
 
 // 13. NO PHANTOM TOKEN. Every var(--wp--...) reference in block markup must
 //     resolve to something theme.json actually defines. A reference to a token
