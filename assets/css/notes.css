@@ -672,6 +672,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	gap: 0.5rem;
 	margin-bottom: var(--wp--custom--air--sm);
 	border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);
+	border-bottom-color: color-mix(in srgb, var(--wp--preset--color--bone) 42%, transparent); /* the edge of the field: 3:1 */
 	transition: border-color var(--wp--custom--motion--normal) ease;
 }
 .sn-notes-search:focus-within {
@@ -711,6 +712,7 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 }
 .sn-notes-search input[type="search"]::placeholder {
 	color: var(--wp--preset--color--rust);
+	opacity: 1; /* Firefox fades a placeholder */
 	text-transform: var(--wp--custom--text-case--label);
 	letter-spacing: calc(0.16em * var(--wp--custom--letter-spacing--small-text-scale));
 	font-size: 0.78em;

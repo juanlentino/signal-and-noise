@@ -501,6 +501,17 @@ foreach ( $palettes as $id => $p ) {
 		ok( null !== $r && $r >= $least, sprintf( '%s: the accent on gray against %s is %.2f:1 (needs %.1f)', $id, $on, (float) $r, $least ) . ( $r < $least ? ( str_ends_with( $id, ' dark' ) ? '. Choose another settings.custom.color.dark.blood' : '. Change settings.custom.color.accent-on-gray-share of this look: less of it is nearer to the text color' ) : '' ) );
 	}
 }
+// The line under a search field is all that shows where the field is. Its prompt is text.
+foreach ( array( '.sn-404-search__input' => 'components-13-404-search.css', '.sn-notes-search' => 'notes.css' ) as $field => $file ) {
+	$rules  = sn_fecc_rules( $css_of( $file ) );
+	$of     = static fn( $sel, $prop ) => implode( '', array_map( static fn( $rule ) => $sel === $rule[0] ? ( sn_fecc_decls( $rule[1] )[ $prop ] ?? '' ) : '', $rules ) );
+	$prompt = '.sn-notes-search' === $field ? "$field input[type=\"search\"]::placeholder" : "$field::placeholder";
+	foreach ( $palettes as $id => $p ) {
+		$edge = sn_fecc_ratio( sn_fecc_over( $of( $field, 'border-bottom-color' ), $p['void'], $p ), $p['void'] );
+		$text = sn_fecc_ratio( sn_fecc_resolve( $of( $prompt, 'color' ), $p ), $p['void'] );
+		ok( $edge >= 3.0 && $text >= 4.5 && '1' === $of( $prompt, 'opacity' ), sprintf( '%s: %s has a line of %.2f:1 (needs 3.0) and a prompt of %.2f:1 (needs 4.5), not faded', $id, $field, (float) $edge, (float) $text ) );
+	}
+}
 // Every gray box of a note is in the list of that rule, and what has the accent on the gray row reads the same name.
 preg_match_all( '/([^{}]+)\{[^{}]*background:\s*var\(--wp--preset--color--asphalt\)/', (string) preg_replace( '#/\*.*?\*/#s', '', $css_of( 'article.css' ) ), $boxes );
 $missing = array_filter( explode( ',', implode( ',', $boxes[1] ) ), static fn( $one ) => ! preg_match( '/\.(?:sn|is-style)-[\w-]+(?=\s*$)/', $one, $m ) || ! preg_match( '/' . preg_quote( $m[0], '/' ) . '[,)]/', SN_FECC_GRAY_LINKS ) );
