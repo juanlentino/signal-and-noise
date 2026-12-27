@@ -121,7 +121,7 @@
 }
 
 .sn-cmdk-input {
-	caret-color: var(--wp--preset--color--blood);
+	caret-color: var(--wp--custom--color--accent-fill, var(--wp--preset--color--blood)); /* visible on the panel in every look */
 	display: block;
 	width: 100%;
 	box-sizing: border-box;

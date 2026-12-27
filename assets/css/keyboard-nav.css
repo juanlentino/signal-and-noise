@@ -151,7 +151,8 @@
 }
 
 /* WCAG 2.1.4 off switch (2026.10). The whole label row is the target, held
-   at 24px or more; the checkbox takes the accent so it reads as on. */
+   at 24px or more. The checkbox and its focus ring take the accent fill, which
+   every look keeps visible on the panel. */
 .sn-kbdn-toggle {
 	display: flex;
 	align-items: center;
@@ -171,10 +172,10 @@
 	width: 1.1rem;
 	height: 1.1rem;
 	margin: 0;
-	accent-color: var(--wp--preset--color--blood);
+	accent-color: var(--wp--custom--color--accent-fill, var(--wp--preset--color--blood));
 }
 
 .sn-kbdn-toggle input:focus-visible {
-	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
+	outline: var(--wp--custom--focus--ring) solid var(--wp--custom--color--accent-fill, var(--wp--preset--color--blood));
 	outline-offset: 2px;
 }

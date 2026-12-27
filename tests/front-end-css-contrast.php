@@ -157,6 +157,8 @@ $on_surface = array(
 	'.sn-kbdn-title'                                  => array( array( 'from' => '.sn-kbdn-panel' ) ),
 	'.sn-kbdn-list dd'                                => array( array( 'from' => '.sn-kbdn-panel' ) ),
 	'.sn-kbdn-toggle'                                 => array( array( 'from' => '.sn-kbdn-panel' ) ), // 2026.10: the 2.1.4 off switch's label sits on the panel
+	'.sn-kbdn-toggle input'                           => array( array( 'from' => '.sn-kbdn-panel' ) ), // the fill of its checkbox
+	'.sn-kbdn-toggle input:focus-visible'             => array( array( 'from' => '.sn-kbdn-panel' ) ), // and the ring around it
 	// The play mark of a track stands on the button, which each state fills.
 	'@media (hover: hover) .sn-disco-track__play:hover .sn-disco-track__icon'
 		=> array( array( 'from' => '@media (hover: hover) .sn-disco-track__play:hover' ) ),
@@ -293,6 +295,8 @@ function sn_fecc_over( $value, $surface, $tokens ) {
  * SCOPE IS DERIVED FROM WHAT THE SELECTOR MEANS, not from a file list:
  *   - every OUTLINE with a colour, because a focus indicator is never
  *     decorative — it is the only thing telling a keyboard user where they are;
+ *   - every CARET and every fill of a checkbox (accent-color): the text cursor of a
+ *     field without an outline is its focus sign;
  *   - every BORDER on a rule whose selector carries a STATE (:focus, :hover,
  *     .is-active, [aria-current], :target, .is-selected), because 1.4.11 covers
  *     "visual information required to identify components and their states".
@@ -326,6 +330,9 @@ function sn_fecc_nontext_audit( $file, $palettes, $on_surface, $root, $local ) {
 		foreach ( array( 'outline-color', 'outline' ) as $p ) {
 			if ( isset( $decls[ $p ] ) ) { $marks[] = array( 'outline', $p, $decls[ $p ] ); break; }
 		}
+		foreach ( array( 'caret-color', 'accent-color' ) as $p ) {
+			if ( isset( $decls[ $p ] ) ) { $marks[] = array( 'inside', $p, $decls[ $p ] ); }
+		}
 		if ( preg_match( $state_re, $flat ) ) {
 			// Every form a border colour can arrive in, including the per-side
 			// SHORTHANDS. Listing only `border` and `border-*-color` missed
@@ -348,9 +355,9 @@ function sn_fecc_nontext_audit( $file, $palettes, $on_surface, $root, $local ) {
 			}
 			if ( in_array( strtolower( trim( $value ) ), $skip, true ) ) { continue; }
 
-			// An outline meets the ancestor ground; a border meets its own fill.
+			// An outline meets the ancestor ground; a border and a caret meet their own fill.
 			$own = $decls['background-color'] ?? ( $decls['background'] ?? '' );
-			if ( 'border' === $kind && '' !== $own && ( false !== strpos( $own, 'var(' ) || null !== sn_fecc_rgb( $own ) ) ) {
+			if ( 'outline' !== $kind && '' !== $own && ( false !== strpos( $own, 'var(' ) || null !== sn_fecc_rgb( $own ) ) ) {
 				$surfaces = array( $own );
 			} elseif ( isset( $on_surface[ $flat ] ) ) {
 				$surfaces = $on_surface[ $flat ];
@@ -405,7 +412,7 @@ $tokens_all = sn_fecc_theme_tokens( $files );
 $inked = array(); $inside = array( '.sn-disco-chip.is-active .sn-disco-chip__count' => 'not set' );
 foreach ( $files as $file ) {
 	foreach ( sn_fecc_rules( (string) file_get_contents( $file ) ) as $rule ) {
-		if ( array_intersect_key( sn_fecc_decls( $rule[1] ), array( 'color' => 1, 'border-left-color' => 1 ) ) ) { $inked[ trim( preg_replace( '/\s+/', ' ', $rule[0] ) ) ] = 1; }
+		if ( array_intersect_key( sn_fecc_decls( $rule[1] ), array( 'color' => 1, 'border-left-color' => 1, 'outline' => 1, 'accent-color' => 1 ) ) ) { $inked[ trim( preg_replace( '/\s+/', ' ', $rule[0] ) ) ] = 1; }
 		// Text inside a control that fills with the accent: the shortcut and the word on the search button, the theme toggle, the active chip.
 		if ( preg_match( '/\.sn-cmdk-(?:hint|trigger-label|trigger[^\s,]*\s+[^\s,])|\.sn-theme-toggle__label|\.sn-disco-chip\.is-active \.sn-disco-chip__count/', $rule[0] ) && isset( sn_fecc_decls( $rule[1] )['color'] ) ) {
 			$inside[ trim( preg_replace( '/\s+/', ' ', $rule[0] ) ) ] = sn_fecc_decls( $rule[1] )['color'];
