@@ -132,6 +132,17 @@ const PAIRS = array(
 const TOO_WEAK = array(
 	'high-contrast light: blood on asphalt' => 'a link in the steps list (.sn-pattern-steps-enumerated) or in a correction (.sn-correction) of assets/css/article.css takes the accent on the gray box. The repair changes how these links look, so it is a change of its own',
 );
+/**
+ * Whether a look underlines a link in running text at rest, so that color is not alone. Two values
+ * make the line: styles.elements.link gives one to every link, in a list or a caption too, and
+ * color.link-line is the color of it in a paragraph. It has to be seen on the page and in a gray box.
+ */
+function cb_link_has_line( array $look, array $styles ) {
+	$line = $look['colors']['link-line'];
+	return 'underline' === ( $styles['elements']['link']['typography']['textDecoration'] ?? '' ) && 'transparent' !== $line
+		&& min( snt_test_contrast_ratio( $line, $look['colors']['void'] ), snt_test_contrast_ratio( $line, $look['colors']['asphalt'] ) ) >= 3.0;
+}
+$styles_of = static fn( $file ) => json_decode( (string) file_get_contents( __DIR__ . "/../$file" ), true )['styles'] ?? array();
 echo "\nTest 2: every pair of the palette can be read in every look\n";
 $weak = array();
 foreach ( $looks as $label => $look ) {
@@ -143,9 +154,19 @@ foreach ( $looks as $label => $look ) {
 			printf( "  KNOWN: %s is %.2f:1: %s\n", $pair, $ratio, TOO_WEAK[ $pair ] );
 			continue;
 		}
-		cb_gte( $ratio, $least, "$pair ($where)" );
+		if ( 'blood on bone' === "$ink on $ground" && cb_link_has_line( $look, array_replace_recursive( $styles_of( 'theme.json' ), $styles_of( $look['file'] ) ) ) ) {
+			cb_gte( $ratio, 1.0, "$pair (a link beside text has a line of its own)" );
+			continue;
+		}
+		cb_gte( $ratio, $least, "$pair ($where)" . ( $ratio < $least && 'bone' === $ground ? ', or give links a line: styles.elements.link.typography.textDecoration "underline" and a color.link-line of 3:1' : '' ) );
 	}
 }
+// Planted looks: only the two values together are a line, and only when the line can be seen.
+$plain = array( 'colors' => array( 'void' => '#ffffff', 'asphalt' => '#eeeeee', 'link-line' => '#0a0a0a' ) );
+$under = array( 'elements' => array( 'link' => array( 'typography' => array( 'textDecoration' => 'underline' ) ) ) );
+$faint = array( 'colors' => array( 'link-line' => '#cccccc' ) + $plain['colors'] );
+$clear = array( 'colors' => array( 'link-line' => 'transparent' ) + $plain['colors'] );
+cb_gte( (int) ( array( true, false, false, false ) === array( cb_link_has_line( $plain, $under ), cb_link_has_line( $plain, array() ), cb_link_has_line( $faint, $under ), cb_link_has_line( $clear, $under ) ) ), 1, 'planted: a link has a line with both values, not with one, a faint or a transparent color' );
 $over = array_diff_key( TOO_WEAK, $weak );
 cb_gte( (int) ( array() === $over ), 1, 'every exception is still needed' . ( $over ? ', not: ' . implode( ', ', array_keys( $over ) ) : '' ) );
 
@@ -434,8 +455,7 @@ function pairs_of_json( array $node, $path, array $above = array() ) {
 	return $out;
 }
 echo "\nGroup: every pair of theme.json, of the block styles and of a look can be read\n";
-$styles_of = static fn( $file ) => json_decode( (string) file_get_contents( __DIR__ . "/../$file" ), true )['styles'] ?? array();
-$blocks    = array();
+$blocks = array();
 foreach ( glob( __DIR__ . '/../styles/blocks/*.json' ) as $file ) { $blocks += pairs_of_json( $styles_of( 'styles/blocks/' . basename( $file ) ), basename( $file ) ); }
 foreach ( $looks as $label => $look ) {
 	$pairs = pairs_of_json( array_replace_recursive( $styles_of( 'theme.json' ), $styles_of( $look['file'] ) ), 'theme.json' ) + $blocks;

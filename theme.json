@@ -181,6 +181,7 @@
 				"accent-fill": "var(--wp--preset--color--blood)",
 				"accent-fill-text": "var(--wp--preset--color--void)",
 				"line-strong": "var(--wp--preset--color--bone)",
+				"link-line": "transparent",
 				"panel-quiet-share": "87.8%",
 				"panel-quiet-share-dark": "62.4%",
 				"dark": {

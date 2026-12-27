@@ -35,6 +35,7 @@ in `settings.typography.fontSizes`.
 | Running text | the presets `prose`, `prose-lg`, `reading`, `caption`, `nav`, `small` | text of pages, notes and lists. `nav` is the menu |
 | Line height | `lineHeight` | `tight` to `titleSmall` titles, `normal`, `snug`, `loose` text |
 | Color of a strong line | `color.line-strong` | the lines above and below sections, the box of contents, pull quotes, the closing rule of a note. Written as a palette color it follows the dark side |
+| Line under a link | `color.link-line`, `styles.elements.link.typography.textDecoration` | the underline of a link in running text before anyone points at it. `transparent` and `none`: the color alone marks a link. For a line, set a color and `underline` |
 | Lines | `line.thin`, `line.medium`, `line.thick` | borders and rules |
 | Corners | `radius.control`, `radius.panel`, `radius.media` | buttons and fields, boxes, pictures |
 | Shadows | `shadow` | note cards, pop-up panels, hovered buttons, the play button |
@@ -98,7 +99,8 @@ node --test tests/js/*.test.cjs   # the scripts
   there.
 - **Colors** are `#rgb` or `#rrggbb`, a share is 0% to 100%. Text needs 4.5 to 1
   on the page, on a gray box and on the accent fill. The accent needs 3 to 1
-  against the text color, because in a line of text the color marks a link.
+  against the text color, because in a line of text the color marks a link. It can
+  come closer when links have a line of 3 to 1 on the page and on a gray box.
 - **Quiet text on a panel too weak?** Raise the share. At 100% it is the text
   color.
 - **A browser without `color-mix()`** shows the panels in plain colors of the look.

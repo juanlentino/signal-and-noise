@@ -50,7 +50,7 @@ ok( 1 === preg_match( '/\nbutton:focus-visible,[^{]*\{[^}]*outline:\s*var\(--wp-
 echo "\nGroup 9: signal lock links\n";
 $lnk = '.wp-block-post-content p:not(.has-rust-color, .wp-block-signal-noise-sidenote) a:not(.wp-element-button, sup a)';
 ok( false !== strpos( $article, $lnk . ' {' ), 'scoped to prose links, never rust paragraphs or sidenotes (underlined at rest already) or footnote markers' );
-ok( 1 === preg_match( '/' . preg_quote( $lnk, '/' ) . '\s*\{[^}]*text-decoration-color:\s*transparent/s', $article ), 'at rest the underline is drawn transparent: the link looks exactly as it does today' );
+ok( 1 === preg_match( '/' . preg_quote( $lnk, '/' ) . '\s*\{[^}]*text-decoration-color:\s*var\(--wp--custom--color--link-line\)/s', $article ), 'at rest the underline has the color that theme.json gives the line of a link' );
 ok( 1 === preg_match( '/' . preg_quote( $lnk, '/' ) . ':focus-visible\s*\{[^}]*text-decoration-color:\s*currentColor[^}]*text-underline-offset:\s*3px/s', $article ), 'keyboard focus locks it in at the house 3px offset' );
 ok( 1 === preg_match( '/@media\s*\(hover:\s*hover\)\s*\{\s*' . preg_quote( $lnk, '/' ) . ':hover\s*\{[^}]*text-decoration-color:\s*currentColor[^}]*text-underline-offset:\s*3px/s', $article ), '...and so does hover, only where the pointer hovers (no sticky tap on touch)' );
 ok( 1 === preg_match( '/' . preg_quote( $lnk, '/' ) . '\s*\{[^}]*transition:[^}]*steps\(3/s', $article ), 'it tunes in over three hard steps, not a glide' );
