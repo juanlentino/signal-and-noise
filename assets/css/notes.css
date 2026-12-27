@@ -338,13 +338,14 @@
 	font-weight: var(--wp--custom--font-weight--medium);
 	white-space: nowrap;
 }
+/* The row is gray now, so its date and its title take the accent for a gray ground. */
 .sn-notes-row:focus-within .sn-notes-row-date {
-	color: var(--wp--preset--color--blood);
+	color: var(--sn-accent-on-gray, var(--wp--preset--color--blood));
 }
 
 @media (hover: hover) {
 	.sn-notes-row:hover .sn-notes-row-date {
-		color: var(--wp--preset--color--blood);
+		color: var(--sn-accent-on-gray, var(--wp--preset--color--blood));
 	}
 }
 
@@ -424,13 +425,13 @@
 	padding-bottom: 2px;
 }
 .sn-notes-row-title a:focus-visible {
-	color: var(--wp--preset--color--blood);
+	color: var(--sn-accent-on-gray, var(--wp--preset--color--blood));
 	background-size: 100% var(--wp--custom--line--thin);
 }
 
 @media (hover: hover) {
 	.sn-notes-row-title a:hover {
-		color: var(--wp--preset--color--blood);
+		color: var(--sn-accent-on-gray, var(--wp--preset--color--blood));
 		background-size: 100% var(--wp--custom--line--thin);
 	}
 }
