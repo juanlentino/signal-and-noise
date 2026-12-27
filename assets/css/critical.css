@@ -224,6 +224,7 @@ body {
 ::selection {
 	background: var(--wp--custom--color--accent-fill);
 	color: var(--wp--custom--color--accent-fill-text);
+	fill: var(--wp--custom--color--accent-fill-text); /* the text of a drawing */
 }
 
 /* --- Film Grain Overlay --- */

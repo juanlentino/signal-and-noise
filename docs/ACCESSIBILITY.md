@@ -164,7 +164,7 @@ What theme 2026.10.11 added, and how each piece stays usable.
 
 The blanket load-in fades (`fadeInUp` on groups, columns, images and covers, `fadeIn` on the header) were removed in 2026.10.11. A page reached directly or reloaded now appears at once. The home hero keeps its own entrance.
 
-**Forced colors.** The timeline markers and the current-page underline take system colors, and so does the tuning dial's needle, so reading position still shows (`tests/forced-colors.php`). The home pulse and the 404 bars drop out, which leaves the content they decorate unchanged.
+**Forced colors.** The timeline markers and the current-page underline take system colors, and so does the tuning dial's needle, so reading position still shows (`tests/forced-colors.php`). The theme button and the language link show focus with an outline, the current language stays filled, and the square of the theme button is filled on the light side and hollow on the dark side. The home pulse and the 404 bars drop out, which leaves the content they decorate unchanged.
 
 **Contrast.** Text in all four reading aids is `currentColor` or a palette token, so it inherits the palette's measured pairs above. The blood accent is non-text (the timeline markers, the term's rule, the nav underline): 5.0 : 1 on the light ground and 6.0 : 1 on the dark, against a 3 : 1 floor. A text-fragment highlight reuses the selection pair.
 
