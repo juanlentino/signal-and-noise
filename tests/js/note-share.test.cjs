@@ -1,10 +1,10 @@
 // assets/js/note-share.js wires the [sn_note_share] row (inc/post-share.php:
-// a visible COPY LINK button and a SHARE button that ships `hidden`, each
+// a visible Copy link button and a Share button that ships `hidden`, each
 // carrying data-sn-share-url and data-sn-share-title). Pinned: COPY writes the
-// copy permalink to the clipboard, swaps its label to COPIED or COPY FAILED
+// copy permalink to the clipboard, swaps its label to Copied or Copy failed
 // (refused, or no Clipboard API) and back after 1.6 s, and says so through
 // core's wp.a11y.speak() (2026-11-10), since a label swap on the focused button
-// is not reliably announced. SHARE is revealed and calls navigator.share only
+// is not reliably announced. Share is revealed and calls navigator.share only
 // where the Web Share API exists; elsewhere it stays hidden. Drives the REAL file.
 const { test, mock } = require('node:test');
 const assert = require('node:assert/strict');
@@ -31,9 +31,9 @@ function el(tag, attrs = {}) {
 // The row exactly as sn_note_share_shortcode() prints it.
 function page({ clipboard = 'ok', share = null, url = true, helper = true, a11y = true } = {}) {
   const copy = el('BUTTON', url ? { 'data-sn-share-url': COPY_URL, 'data-sn-share-title': 'A note' } : {});
-  copy.textContent = 'COPY LINK';
+  copy.textContent = 'Copy link';
   const native = el('BUTTON', { 'data-sn-share-url': NATIVE_URL, 'data-sn-share-title': 'A note' });
-  native.textContent = 'SHARE';
+  native.textContent = 'Share';
   native.hidden = true;
   const row = el('DIV');
   row.querySelector = (sel) => ({ '.sn-note-share__copy': copy, '.sn-note-share__native': native })[sel] || null;
@@ -67,42 +67,42 @@ async function withTimers(fn) {
   try { await fn(); } finally { mock.timers.reset(); }
 }
 
-test('COPY writes the permalink, shows COPIED, announces it politely, and reverts after 1.6 s', () => withTimers(async () => {
+test('COPY writes the permalink, shows Copied, announces it politely, and reverts after 1.6 s', () => withTimers(async () => {
   const p = page();
   assert.deepEqual(p.log.spoken, [], 'silent until something happens');
   assert.equal(p.row.children.length, 0, 'no region of its own: core keeps the one polite region');
   p.copy.listeners.click();
   await flush();
   assert.deepEqual(p.log.writes, [COPY_URL]);
-  assert.equal(p.copy.textContent, 'COPIED');
+  assert.equal(p.copy.textContent, 'Copied');
   assert.ok(p.copy.classList.contains('is-copied'));
   assert.deepEqual(p.log.spoken, [['Link copied to clipboard', undefined]], 'once, at core\'s default politeness (polite)');
   mock.timers.tick(1599);
-  assert.equal(p.copy.textContent, 'COPIED', 'not before the 1.6 s');
+  assert.equal(p.copy.textContent, 'Copied', 'not before the 1.6 s');
   mock.timers.tick(1);
-  assert.equal(p.copy.textContent, 'COPY LINK');
+  assert.equal(p.copy.textContent, 'Copy link');
   assert.ok(!p.copy.classList.contains('is-copied'));
 }));
 
-test('a refused clipboard shows COPY FAILED, announces it, and reverts', () => withTimers(async () => {
+test('a refused clipboard shows Copy failed, announces it, and reverts', () => withTimers(async () => {
   const p = page({ clipboard: 'fail' });
   p.copy.listeners.click();
   await flush();
-  assert.equal(p.copy.textContent, 'COPY FAILED');
+  assert.equal(p.copy.textContent, 'Copy failed');
   assert.ok(!p.copy.classList.contains('is-copied'));
   assert.deepEqual(p.log.spoken, [['Copy failed', undefined]]);
   mock.timers.tick(1600);
-  assert.equal(p.copy.textContent, 'COPY LINK');
+  assert.equal(p.copy.textContent, 'Copy link');
 }));
 
-test('without the Clipboard API (plain http) it shows COPY FAILED, announces it, and reverts', () => withTimers(async () => {
+test('without the Clipboard API (plain http) it shows Copy failed, announces it, and reverts', () => withTimers(async () => {
   const p = page({ clipboard: null });
   p.copy.listeners.click();
   await flush();
-  assert.equal(p.copy.textContent, 'COPY FAILED');
+  assert.equal(p.copy.textContent, 'Copy failed');
   assert.deepEqual(p.log.spoken, [['Copy failed', undefined]]);
   mock.timers.tick(1600);
-  assert.equal(p.copy.textContent, 'COPY LINK');
+  assert.equal(p.copy.textContent, 'Copy link');
 }));
 
 test('a second copy inside the window restarts the 1.6 s', () => withTimers(async () => {
@@ -113,13 +113,13 @@ test('a second copy inside the window restarts the 1.6 s', () => withTimers(asyn
   p.copy.listeners.click();
   await flush();
   mock.timers.tick(1000);
-  assert.equal(p.copy.textContent, 'COPIED', 'the first timer no longer reverts it');
+  assert.equal(p.copy.textContent, 'Copied', 'the first timer no longer reverts it');
   mock.timers.tick(600);
-  assert.equal(p.copy.textContent, 'COPY LINK');
+  assert.equal(p.copy.textContent, 'Copy link');
   assert.deepEqual(p.log.spoken.map((x) => x[0]), ['Link copied to clipboard', 'Link copied to clipboard'], 'the repeat is said again (core repeats an identical message)');
 }));
 
-test('a failure right after a success drops the COPIED style and restarts the 1.6 s', () => withTimers(async () => {
+test('a failure right after a success drops the Copied style and restarts the 1.6 s', () => withTimers(async () => {
   const p = page();
   p.copy.listeners.click();
   await flush();
@@ -127,16 +127,16 @@ test('a failure right after a success drops the COPIED style and restarts the 1.
   p.ctl.clipboard = 'fail';
   p.copy.listeners.click();
   await flush();
-  assert.equal(p.copy.textContent, 'COPY FAILED');
+  assert.equal(p.copy.textContent, 'Copy failed');
   assert.ok(!p.copy.classList.contains('is-copied'), 'a failure is not drawn as a success');
   mock.timers.tick(1000);
-  assert.equal(p.copy.textContent, 'COPY FAILED', 'the failure gets its own 1.6 s');
+  assert.equal(p.copy.textContent, 'Copy failed', 'the failure gets its own 1.6 s');
   mock.timers.tick(600);
-  assert.equal(p.copy.textContent, 'COPY LINK');
+  assert.equal(p.copy.textContent, 'Copy link');
   assert.ok(!p.copy.classList.contains('is-copied'));
 }));
 
-test('SHARE is revealed where Web Share exists and shares the native permalink', async () => {
+test('Share is revealed where Web Share exists and shares the native permalink', async () => {
   const p = page({ share: 'ok' });
   assert.equal(p.native.hidden, false);
   p.native.listeners.click();
@@ -147,14 +147,14 @@ test('SHARE is revealed where Web Share exists and shares the native permalink',
   assert.equal(dismissed.log.shares.length, 1);
 });
 
-test('negative control: no Web Share keeps SHARE hidden and unwired; no URL makes COPY a no-op', async () => {
+test('negative control: no Web Share keeps Share hidden and unwired; no URL makes COPY a no-op', async () => {
   const p = page({ url: false });
   assert.equal(p.native.hidden, true);
   assert.equal(p.native.listeners.click, undefined);
   p.copy.listeners.click();
   await flush();
   assert.deepEqual(p.log.writes, []);
-  assert.equal(p.copy.textContent, 'COPY LINK');
+  assert.equal(p.copy.textContent, 'Copy link');
 });
 
 // The cite line (inc/note-cite.php) rides the same wiring: each
@@ -165,9 +165,9 @@ const BIB = '@online{lentino2026note,\n  author = {Lentino, Juan},\n  doi = {10.
 function citePage({ clipboard = 'ok', helper = true } = {}) {
   const spoken = [];
   const apa = el('BUTTON', { 'data-sn-copy-text': APA, 'data-sn-copied': 'APA citation copied to clipboard' });
-  apa.textContent = 'COPY APA';
+  apa.textContent = 'Copy APA';
   const bib = el('BUTTON', { 'data-sn-copy-text': BIB, 'data-sn-copied': 'BibTeX copied to clipboard' });
-  bib.textContent = 'COPY BIBTEX';
+  bib.textContent = 'Copy BibTeX';
   const row = el('DIV');
   row.querySelectorAll = (sel) => (sel === '.sn-note-cite__copy' ? [apa, bib] : []);
   const log = { writes: [] };
@@ -187,36 +187,36 @@ function citePage({ clipboard = 'ok', helper = true } = {}) {
   return { apa, bib, row, spoken, log };
 }
 
-test('cite: COPY BIBTEX writes the whole entry, shows COPIED, announces its own message, and reverts', () => withTimers(async () => {
+test('cite: Copy BibTeX writes the whole entry, shows Copied, announces its own message, and reverts', () => withTimers(async () => {
   const p = citePage();
   assert.equal(p.row.children.length, 0, 'no region of its own: core keeps the one polite region');
   p.bib.listeners.click();
   await flush();
   assert.deepEqual(p.log.writes, [BIB], 'the multi-line entry, byte for byte');
-  assert.equal(p.bib.textContent, 'COPIED');
+  assert.equal(p.bib.textContent, 'Copied');
   assert.ok(p.bib.classList.contains('is-copied'));
   assert.deepEqual(p.spoken, ['BibTeX copied to clipboard']);
-  assert.equal(p.apa.textContent, 'COPY APA', 'the other button is untouched');
+  assert.equal(p.apa.textContent, 'Copy APA', 'the other button is untouched');
   mock.timers.tick(1600);
-  assert.equal(p.bib.textContent, 'COPY BIBTEX');
+  assert.equal(p.bib.textContent, 'Copy BibTeX');
   p.apa.listeners.click();
   await flush();
   assert.deepEqual(p.log.writes, [BIB, APA]);
   assert.deepEqual(p.spoken, ['BibTeX copied to clipboard', 'APA citation copied to clipboard']);
 }));
 
-test('cite: a refused clipboard shows COPY FAILED, drops the copied style, and announces it', () => withTimers(async () => {
+test('cite: a refused clipboard shows Copy failed, drops the copied style, and announces it', () => withTimers(async () => {
   const p = citePage({ clipboard: 'fail' });
   p.apa.listeners.click();
   await flush();
-  assert.equal(p.apa.textContent, 'COPY FAILED');
+  assert.equal(p.apa.textContent, 'Copy failed');
   assert.ok(!p.apa.classList.contains('is-copied'));
   assert.deepEqual(p.spoken, ['Copy failed']);
   mock.timers.tick(1600);
-  assert.equal(p.apa.textContent, 'COPY APA');
+  assert.equal(p.apa.textContent, 'Copy APA');
 }));
 
-test('without the copy helper COPY stays unwired and SHARE still works (no throw)', () => {
+test('without the copy helper COPY stays unwired and Share still works (no throw)', () => {
   const p = page({ helper: false, share: 'ok' });
   assert.equal(p.copy.listeners.click, undefined);
   assert.equal(p.native.hidden, false);
@@ -235,9 +235,9 @@ test('a stale page without core\'s wp-a11y still copies and swaps the label, and
   p.copy.listeners.click();
   await flush();
   assert.deepEqual(p.log.writes, [COPY_URL]);
-  assert.equal(p.copy.textContent, 'COPIED');
+  assert.equal(p.copy.textContent, 'Copied');
   mock.timers.tick(1600);
-  assert.equal(p.copy.textContent, 'COPY LINK');
+  assert.equal(p.copy.textContent, 'Copy link');
 }));
 
 // 2026-10-31: the formats line's Print is drawn here, so it never ships dead.

@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function sn_post_pillar_html() {
 	$pillar_map = array(
 		'provenance' => array(
-			'label' => 'PROVENANCE',
+			'label' => 'Provenance',
 			'href'  => '/provenance/over-detection/',
 		),
 		// Add additional pillars here as their essay URLs are published.

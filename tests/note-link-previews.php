@@ -75,7 +75,7 @@ $in  = '<p>See <a href="https://x.test/notes/two-kinds/">this note</a> for more.
 $out = sn_note_link_previews_filter( $in );
 ok( false !== strpos( $out, 'data-sn-preview-title="Two kinds of provenance"' ), 'absolute same-site link stamped with title' );
 ok( false !== strpos( $out, 'data-sn-preview-summary="The opening, hand-set."' ), 'summary uses the hand-set excerpt (the opening)' );
-ok( false !== strpos( $out, 'data-sn-preview-meta="2026.08.26 · 03 MIN"' ), 'meta joins the real date and reading-time helpers' );
+ok( false !== strpos( $out, 'data-sn-preview-meta="2026.08.26 · 03 min"' ), 'meta joins the real date and reading-time helpers' );
 ok( false !== strpos( $out, '>this note</a>' ), 'anchor text and close survive intact' );
 
 // ── 2. No excerpt → trimmed opening words with ellipsis, tags stripped ──
@@ -123,12 +123,12 @@ ok( 2 === substr_count( $multi, 'data-sn-preview-title=' ), 'two qualifying link
 // shape (tags, decoded attributes, text) is identical, which is what a reader
 // and the preview script see.
 $captured = array(
-	'absolute' => array( $in, '<p>See <a href="https://x.test/notes/two-kinds/" data-sn-preview-title="Two kinds of provenance" data-sn-preview-summary="The opening, hand-set." data-sn-preview-meta="2026.08.26 · 03 MIN">this note</a> for more.</p>' ),
-	'derived'  => array( '<a href="/notes/no-excerpt/">x</a>', '<a href="/notes/no-excerpt/" data-sn-preview-title="A note with no excerpt" data-sn-preview-summary="word word word word word word word word word word word word word word word word word word word word word word word word word word word word…" data-sn-preview-meta="2026.08.26 · 03 MIN">x</a>' ),
-	'fragment' => array( '<a href="/notes/two-kinds/#section">deep</a>', '<a href="/notes/two-kinds/#section" data-sn-preview-title="Two kinds of provenance" data-sn-preview-summary="The opening, hand-set." data-sn-preview-meta="2026.08.26 · 03 MIN">deep</a>' ),
-	'hostile'  => array( '<a href="/notes/hostile/">h</a>', '<a href="/notes/hostile/" data-sn-preview-title="A &quot;quoted&quot; &lt;title&gt;" data-sn-preview-summary="Summary with &quot;quotes&quot; &amp; ampersand." data-sn-preview-meta="2026.08.26 · 03 MIN">h</a>' ),
-	'two'      => array( '<a href="/notes/two-kinds/">a</a> and <a href="/notes/no-excerpt/">b</a>', '<a href="/notes/two-kinds/" data-sn-preview-title="Two kinds of provenance" data-sn-preview-summary="The opening, hand-set." data-sn-preview-meta="2026.08.26 · 03 MIN">a</a> and <a href="/notes/no-excerpt/" data-sn-preview-title="A note with no excerpt" data-sn-preview-summary="word word word word word word word word word word word word word word word word word word word word word word word word word word word word…" data-sn-preview-meta="2026.08.26 · 03 MIN">b</a>' ),
-	'attrs'    => array( '<a class="x" href="/notes/two-kinds/" rel="bookmark">c</a>', '<a class="x" href="/notes/two-kinds/" rel="bookmark" data-sn-preview-title="Two kinds of provenance" data-sn-preview-summary="The opening, hand-set." data-sn-preview-meta="2026.08.26 · 03 MIN">c</a>' ),
+	'absolute' => array( $in, '<p>See <a href="https://x.test/notes/two-kinds/" data-sn-preview-title="Two kinds of provenance" data-sn-preview-summary="The opening, hand-set." data-sn-preview-meta="2026.08.26 · 03 min">this note</a> for more.</p>' ),
+	'derived'  => array( '<a href="/notes/no-excerpt/">x</a>', '<a href="/notes/no-excerpt/" data-sn-preview-title="A note with no excerpt" data-sn-preview-summary="word word word word word word word word word word word word word word word word word word word word word word word word word word word word…" data-sn-preview-meta="2026.08.26 · 03 min">x</a>' ),
+	'fragment' => array( '<a href="/notes/two-kinds/#section">deep</a>', '<a href="/notes/two-kinds/#section" data-sn-preview-title="Two kinds of provenance" data-sn-preview-summary="The opening, hand-set." data-sn-preview-meta="2026.08.26 · 03 min">deep</a>' ),
+	'hostile'  => array( '<a href="/notes/hostile/">h</a>', '<a href="/notes/hostile/" data-sn-preview-title="A &quot;quoted&quot; &lt;title&gt;" data-sn-preview-summary="Summary with &quot;quotes&quot; &amp; ampersand." data-sn-preview-meta="2026.08.26 · 03 min">h</a>' ),
+	'two'      => array( '<a href="/notes/two-kinds/">a</a> and <a href="/notes/no-excerpt/">b</a>', '<a href="/notes/two-kinds/" data-sn-preview-title="Two kinds of provenance" data-sn-preview-summary="The opening, hand-set." data-sn-preview-meta="2026.08.26 · 03 min">a</a> and <a href="/notes/no-excerpt/" data-sn-preview-title="A note with no excerpt" data-sn-preview-summary="word word word word word word word word word word word word word word word word word word word word word word word word word word word word…" data-sn-preview-meta="2026.08.26 · 03 min">b</a>' ),
+	'attrs'    => array( '<a class="x" href="/notes/two-kinds/" rel="bookmark">c</a>', '<a class="x" href="/notes/two-kinds/" rel="bookmark" data-sn-preview-title="Two kinds of provenance" data-sn-preview-summary="The opening, hand-set." data-sn-preview-meta="2026.08.26 · 03 min">c</a>' ),
 );
 foreach ( $captured as $name => $pair ) {
 	ok( snt_html_shape( $pair[1] ) === snt_html_shape( sn_note_link_previews_filter( $pair[0] ) ), "#383 $name: the port paints the DOM origin/main's regex painted (same anchor, same three stamps, same text)" );
@@ -136,7 +136,7 @@ foreach ( $captured as $name => $pair ) {
 // Where the stamp sits: right after the tag name, the HTML API's placement.
 // Several attributes added at one point serialise in byte order of their
 // text (the processor's tie-break), so meta, summary, title.
-ok( 0 === strpos( sn_note_link_previews_filter( '<a href="/notes/two-kinds/">a</a>' ), '<a data-sn-preview-meta="2026.08.26 · 03 MIN" data-sn-preview-summary="The opening, hand-set." data-sn-preview-title="Two kinds of provenance" href="/notes/two-kinds/">' ), '#383: the three stamps land after the tag name, before href, in the processor\'s order (meta, summary, title)' );
+ok( 0 === strpos( sn_note_link_previews_filter( '<a href="/notes/two-kinds/">a</a>' ), '<a data-sn-preview-meta="2026.08.26 · 03 min" data-sn-preview-summary="The opening, hand-set." data-sn-preview-title="Two kinds of provenance" href="/notes/two-kinds/">' ), '#383: the three stamps land after the tag name, before href, in the processor\'s order (meta, summary, title)' );
 // A texturized excerpt (&#8217;, &amp;) and an apostrophe in a title reach
 // the reader as their characters: decoded once (sn_link_preview_text),
 // encoded once (set_attribute), never doubled. The excerpt is what
