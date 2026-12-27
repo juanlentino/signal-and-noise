@@ -15,6 +15,7 @@
 tests/            export-ignore
 .github/          export-ignore
 docs/             export-ignore
+tools/            export-ignore
 CHANGELOG.md      export-ignore
 REVIEW.md         export-ignore
 composer.json     export-ignore
