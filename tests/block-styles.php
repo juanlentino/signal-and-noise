@@ -19,7 +19,8 @@ require_once __DIR__ . '/lib/components-source.php'; // the component layer, joi
  *      0-1-0, before the theme's own sheets. A later theme rule of equal or higher
  *      specificity on the same property would win, so none may match.
  *   5. The base rule of a separator is in theme.json, where core prints it before
- *      any variation.
+ *      any variation. Its color and its width are names, so they follow the dark
+ *      side and a look.
  *   6. Fluid typography leaves the sizes of these files alone.
  *
  * Run from theme root:  php tests/block-styles.php
@@ -403,9 +404,11 @@ echo '  skipped (selectors the resolver cannot judge, listed so the silence is h
 // ── Group 5: THE BASE RULE lives in theme.json now ────────────────────────
 echo "\nGroup 5: the separator base rule is theme.json's, printed before any variation\n";
 $sep = $theme['styles']['blocks']['core/separator'] ?? array();
-ok( ( $sep['border']['color'] ?? '' ) === 'var(--wp--preset--color--concrete)', 'theme.json core/separator: border.color is concrete' );
-ok( ( $sep['border']['width'] ?? '' ) === 'var(--wp--custom--line--thin)' && ( $sep['color']['text'] ?? '' ) === 'var(--wp--preset--color--concrete)', 'theme.json core/separator: a thin line, its text color concrete' );
-ok( isset( $sep['css'] ) && 1 === preg_match( '/^opacity:\s*0?\.6;?$/', $sep['css'] ), 'theme.json core/separator: css carries the 0.6 opacity the old base rule set' );
+// tests/theme-json-names.php checks that theme.json sets the names. The values of today are in tests/look-of-today.php.
+foreach ( array( 'border.color' => $sep['border']['color'] ?? '', 'border.width' => $sep['border']['width'] ?? '' ) + ( isset( $sep['color']['text'] ) ? array( 'color.text' => $sep['color']['text'] ) : array() ) as $key => $value ) {
+	$named = 1 === preg_match( '/^var(?::|\(--wp--)(?:preset|custom)\b/', $value );
+	ok( $named, "theme.json core/separator: $key is a name" . ( $named ? " ($value)" : ", not \"$value\". Write var(--wp--...) with a color or a line of theme.json" ) );
+}
 ok( false === strpos( json_encode( $sep ), '!important' ), 'theme.json core/separator: no !important' );
 $components = preg_replace( '~/\*.*?\*/~s', '', snt_components_source() );
 ok( 0 === preg_match( '/(^|[\s,}])\.wp-block-separator\s*[{,]/m', $components ), 'components.css has no .wp-block-separator rule' );

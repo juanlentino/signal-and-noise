@@ -38,7 +38,7 @@ in `settings.typography.fontSizes`.
 | Line height | `lineHeight` | `tight` to `titleSmall` titles, `normal`, `snug`, `loose` text |
 | Color of a strong line | `color.line-strong` | the lines above and below sections, the box of contents, pull quotes, the closing rule of a note. Written as a palette color it follows the dark side |
 | Line under a link | `color.link-line`, `styles.elements.link.typography.textDecoration` | the underline of a link in running text before anyone points at it. `transparent` and `none`: the color alone marks a link. For a line, set a color and `underline` |
-| Lines | `line.thin`, `line.medium`, `line.thick` | how wide borders and rules are. The line beside a Signal quote is in `styles/blocks/signal.json` |
+| Lines | `line.thin`, `line.medium`, `line.thick` | how wide borders and rules are. The line beside a Signal quote is in `styles/blocks/signal.json`, the line between two blocks in `styles.blocks.core/separator`, with its own opacity |
 | Corners | `radius.control`, `radius.panel`, `radius.media` | buttons, boxes, album covers and embedded documents. For all other pictures and for groups, add `border.radius` to `core/image` and `core/group` in `styles.blocks` |
 | Shadows | `shadow` | `card`: the card that pops up over a link. `panel`: the command palette and the keyboard help. `button`, `play`: the button under the pointer, the play button |
 | Focus ring | `focus.ring` | the ring around what the keyboard is on |

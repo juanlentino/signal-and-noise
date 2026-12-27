@@ -8,8 +8,8 @@ require_once __DIR__ . '/lib/components-source.php'; // the component layer, joi
  * concrete !important; opacity: .6 }`, and an `!important` declaration beats a
  * plain one regardless of specificity, so `article.css` had to answer with
  * `border-top-color: bone !important` of its own. The base rule now lives in
- * theme.json `styles.blocks.core/separator` (border.color and `css:
- * opacity:0.6`), which core prints in global-styles at `:root :where(...)`,
+ * theme.json `styles.blocks.core/separator` (border.color and an opacity in
+ * `css`, values in tests/look-of-today.php), which core prints in global-styles at `:root :where(...)`,
  * specificity 0-1-0, BEFORE the theme's own sheets. `.sn-post-closing__rule`
  * is 0-1-0 too and prints later, so bone at full opacity wins on source order
  * and neither side needs `!important`. The markup still carries both classes
@@ -33,8 +33,7 @@ ok( '' !== $article && '' !== $components && is_array( $theme ), 'article.css, c
 
 // The base rule is theme.json's now, and carries no !important.
 $sep = $theme['styles']['blocks']['core/separator'] ?? array();
-ok( ( $sep['border']['color'] ?? '' ) === 'var(--wp--preset--color--concrete)' && isset( $sep['css'] ) && 1 === preg_match( '/^opacity:\s*0?\.6;?$/', (string) $sep['css'] ),
-	'theme.json core/separator paints concrete at 60% opacity, the old components.css base rule' );
+ok( isset( $sep['border'] ), 'theme.json has the base rule of core/separator' );
 ok( false === strpos( json_encode( $sep ), '!important' ), 'the base rule carries no !important' );
 ok( 0 === preg_match( '/(^|[\s,}])\.wp-block-separator\s*[{,]/m', $components ), 'components.css no longer carries a .wp-block-separator rule' );
 
@@ -43,7 +42,7 @@ preg_match( '/\.sn-post-closing__rule\s*\{([^}]*)\}/s', $article, $m );
 $rule = $m[1] ?? '';
 ok( '' !== $rule, '.sn-post-closing__rule is still a rule in article.css' );
 ok( 1 === preg_match( '/border-top:\s*var\(--wp--custom--line--thin\) solid var\(--wp--custom--color--line-strong\)/', $rule ), '#320: .sn-post-closing__rule sets a thin top border in the color of a strong line' );
-ok( 1 === preg_match( '/opacity:\s*1\b/', $rule ), '#320: .sn-post-closing__rule resets opacity to 1, undoing the base rule\'s 60%' );
+ok( 1 === preg_match( '/opacity:\s*1\b/', $rule ), '#320: .sn-post-closing__rule resets opacity to 1, whatever the opacity of the base rule' );
 ok( false === strpos( $rule, '!important' ), 'the closing rule carries no !important: with the base rule un-important, source order is enough' );
 
 // The theme's sheets print after global-styles: both enqueue on
