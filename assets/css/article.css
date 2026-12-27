@@ -1110,7 +1110,7 @@
    settled design; blood on bone text is 4.2:1). On hover and keyboard focus
    its underline tunes in: it drops from a loose 8px to the house 3px offset
    and thickens to 2px in three hard steps. The resting underline has the color
-   color.link-line of theme.json, transparent, so there is something to tune. Rust paragraphs and sidenotes are
+   color.link-line of theme.json, transparent, so there is something to tune. Rust paragraphs, sidenotes and corrections are
    underlined at rest already and keep their rules (the sidenote by its block
    class: .sn-sidenote stays out of this sheet); footnote markers have their
    own. Hover only where the pointer hovers, so a tap never sticks. The global reduced-motion reset makes it a plain swap. */
