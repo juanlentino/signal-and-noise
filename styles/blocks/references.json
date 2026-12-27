@@ -14,7 +14,7 @@
 			}
 		},
 		"typography": {
-			"fontSize": "max(0.85rem,12px)",
+			"fontSize": "max(calc(0.85rem * var(--wp--custom--font-size--small-text-scale)),12px)",
 			"lineHeight": "var:custom|line-height|snug"
 		},
 		"css": "list-style:none;& li{padding-left:1.5rem;text-indent:-1.5rem;margin-bottom:0.6rem;color:var(--wp--preset--color--bone)}& li a{overflow-wrap:break-word}"

@@ -16,7 +16,7 @@
  *
  * The expected vocabulary mirrors the existing brutalist caption vocabulary
  * in assets/css/components.css (.sn-provenance-caption-sub): mono body family
- * (DM Mono), fontSize max(0.75rem, 11px) — honouring the 11px type floor,
+ * (DM Mono), fontSize 0.75rem times the number for small text, 11px or more, honouring the 11px type floor,
  * uppercase, tracked letter-spacing, rust text color.
  *
  * @since theme v9.10.0
@@ -71,7 +71,7 @@ tje_ok( is_array( $elements ) && ! empty( $elements ), 'styles.elements exists a
 
 $mono_family = 'var(--wp--preset--font-family--body)'; // DM Mono — the brand mono.
 $rust_color  = 'var(--wp--preset--color--rust)';
-$font_size   = 'max(0.75rem, 11px)';                    // honours the 11px floor.
+$font_size   = 'max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 11px)'; // honours the 11px floor.
 
 // ─── Test 1: caption element ───────────────────────────────────────
 echo "\nTest 1: styles.elements.caption (figcaption vocabulary)\n";

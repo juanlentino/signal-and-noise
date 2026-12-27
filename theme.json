@@ -424,9 +424,9 @@
 			"caption": {
 				"typography": {
 					"fontFamily": "var(--wp--preset--font-family--body)",
-					"fontSize": "max(0.75rem, 11px)",
+					"fontSize": "max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 11px)",
 					"textTransform": "var(--wp--custom--text-case--label)",
-					"letterSpacing": "0.1em"
+					"letterSpacing": "calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale))"
 				},
 				"color": {
 					"text": "var(--wp--preset--color--rust)"
@@ -435,9 +435,9 @@
 			"cite": {
 				"typography": {
 					"fontFamily": "var(--wp--preset--font-family--body)",
-					"fontSize": "max(0.75rem, 11px)",
+					"fontSize": "max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)), 11px)",
 					"textTransform": "var(--wp--custom--text-case--label)",
-					"letterSpacing": "0.1em"
+					"letterSpacing": "calc(0.1em * var(--wp--custom--letter-spacing--small-text-scale))"
 				},
 				"color": {
 					"text": "var(--wp--preset--color--rust)"

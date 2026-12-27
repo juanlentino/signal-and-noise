@@ -119,8 +119,8 @@ foreach ( array_keys( $sizes ) as $slug ) {
 //    Since #390 the map also carries the four styles inc/block-styles.php used
 //    to register (Hairline, Signal, Epigraph, References), ported as partials.
 //    Their typography is the one-off set the PHP strings carried: 11px-floored
-//    max() sizes, a 0.08em tracking, weights. No token names those values and
-//    minting tokens is a vocabulary change the port does not make, so each
+//    max() sizes and a 0.08em tracking, each times the number of theme.json for
+//    small text, and weights. No token names those values, so each
 //    literal is GOVERNED HERE instead: listed per file under `literals`, and
 //    the generic check below accepts a literal only when this map names it.
 //    tests/block-styles.php pins the values themselves against the PHP output.
@@ -130,11 +130,11 @@ $variations = array(
 	'caption'    => array( 'title' => 'Caption',         'block' => 'core/paragraph', 'fontSize' => 'var:preset|font-size|caption' ),
 	'hairline'   => array( 'title' => 'Hairline',        'block' => 'core/separator' ),
 	'signal'     => array( 'title' => 'Signal',          'block' => 'core/quote',
-		'literals' => array( 'fontWeight' => '600', 'elements.cite.fontWeight' => '400', 'elements.cite.fontSize' => 'max(0.75rem,11px)', 'elements.cite.letterSpacing' => '0.08em' ) ),
+		'literals' => array( 'fontWeight' => '600', 'elements.cite.fontWeight' => '400', 'elements.cite.fontSize' => 'max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)),11px)', 'elements.cite.letterSpacing' => 'calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale))' ) ),
 	'epigraph'   => array( 'title' => 'Epigraph',        'block' => 'core/quote',
-		'literals' => array( 'fontSize' => 'max(0.95rem,14px)', 'elements.cite.fontSize' => 'max(0.7rem,11px)', 'elements.cite.letterSpacing' => '0.08em' ) ),
+		'literals' => array( 'fontSize' => 'max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)),14px)', 'elements.cite.fontSize' => 'max(calc(0.7rem * var(--wp--custom--font-size--small-text-scale)),11px)', 'elements.cite.letterSpacing' => 'calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale))' ) ),
 	'references' => array( 'title' => 'References',      'block' => 'core/list',
-		'literals' => array( 'fontSize' => 'max(0.85rem,12px)' ) ),
+		'literals' => array( 'fontSize' => 'max(calc(0.85rem * var(--wp--custom--font-size--small-text-scale)),12px)' ) ),
 	// The 2026-10 reading aids: their type lives in the `css` string (boxes,
 	// hairlines, the small-caps header row), so no typography key to govern.
 	'checklist'  => array( 'title' => 'Checklist',       'block' => 'core/list' ),

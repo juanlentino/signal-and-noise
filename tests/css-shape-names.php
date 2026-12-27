@@ -48,7 +48,7 @@ function typed_in_json( array $node, $path ) {
 	foreach ( $node as $key => $value ) {
 		if ( is_array( $value ) ) {
 			$typed = array_merge( $typed, typed_in_json( $value, "$path $key" ) );
-		} elseif ( preg_match( '/^(width|radius|(top|bottom)(Left|Right)|textTransform|fontWeight|lineHeight|letterSpacing)$/', $key ) && ( 'width' !== $key || '0' !== $value ) && ! preg_match( '/^var[(:]/', $value ) ) {
+		} elseif ( preg_match( '/^(width|radius|(top|bottom)(Left|Right)|textTransform|fontWeight|lineHeight|letterSpacing)$/', $key ) && ( 'width' !== $key || '0' !== $value ) && ! preg_match( '/^var[(:]|^calc\([\d.]+em \* var\(/', $value ) ) {
 			$typed[] = "$path { $key: $value }";
 		}
 	}
@@ -76,7 +76,7 @@ const STORED = array( // The look of the pages stored before these names.
 	'font-size--resume-headline' => 'clamp(1.75rem, 3.5vw, 2.6rem)', 'font-size--resume-role' => 'clamp(1.5rem, 3vw, 2rem)', 'font-size--resume-number' => 'clamp(2.75rem, 6vw, 4.5rem)',
 );
 const MARKS  = 12;
-const JSON   = 9;
+const JSON   = 5;
 const TYPED  = 2;
 const DOOR   = '/^\.sn-door-label$/'; // An h2, in the heading font of theme.json.
 

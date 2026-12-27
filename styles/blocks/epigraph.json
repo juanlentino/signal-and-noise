@@ -32,7 +32,7 @@
 		},
 		"typography": {
 			"fontStyle": "italic",
-			"fontSize": "max(0.95rem,14px)",
+			"fontSize": "max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)),14px)",
 			"lineHeight": "var:custom|line-height|snug"
 		},
 		"css": "margin-left:0 !important;max-width:46ch",
@@ -48,9 +48,9 @@
 				},
 				"typography": {
 					"fontStyle": "normal",
-					"fontSize": "max(0.7rem,11px)",
+					"fontSize": "max(calc(0.7rem * var(--wp--custom--font-size--small-text-scale)),11px)",
 					"textTransform": "var:custom|text-case|label",
-					"letterSpacing": "0.08em"
+					"letterSpacing": "calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale))"
 				},
 				"css": "display:block"
 			}

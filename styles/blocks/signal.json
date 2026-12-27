@@ -45,9 +45,9 @@
 				"typography": {
 					"fontStyle": "normal",
 					"fontWeight": "400",
-					"fontSize": "max(0.75rem,11px)",
+					"fontSize": "max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)),11px)",
 					"textTransform": "var:custom|text-case|label",
-					"letterSpacing": "0.08em"
+					"letterSpacing": "calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale))"
 				},
 				"css": "display:block"
 			}
