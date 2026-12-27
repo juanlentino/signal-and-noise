@@ -140,6 +140,10 @@ $unset = array_diff_key( $read, array_flip( $names ) );
 ok( array() === $unset, 'theme.json sets every name that is read' . implode( '', array_map( static fn( $name, $in ) => "\n  $name in $in[0]", array_keys( $unset ), $unset ) ) );
 $unread = array_diff( $custom, array_keys( $read ) );
 ok( array() === $unread, 'every name of settings.custom is read' . ( $unread ? ': not ' . implode( ', ', $unread ) : '' ) );
+foreach ( array( 'line-strong' => 18, 'panel' => 2, 'panel-text' => 2 ) as $name => $least ) {
+	$count = count( preg_grep( '/\.css$/', $read[ "custom--color--$name" ] ?? array() ) );
+	ok( $count >= $least, "$count places in the stylesheets read color.$name" . ( $count >= $least ? '' : ", not $least: a line or a panel reads another color again" ) );
+}
 $unknown = array();
 foreach ( glob( "$root/styles/{,*/}*.json", GLOB_BRACE ) as $file ) {
 	foreach ( array_diff( custom_names( json_decode( (string) file_get_contents( $file ), true )['settings']['custom'] ?? array() ), $custom ) as $name ) { $unknown[] = basename( $file ) . ": $name"; }
