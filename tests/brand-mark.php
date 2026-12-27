@@ -17,6 +17,8 @@ if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) { http_response_code( 404 ); 
 $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m\n"; } else { $fail++; echo "FAIL: $m\n"; } }
 
+require_once __DIR__ . '/lib/custom-colors.php';
+require_once __DIR__ . '/lib/header-height.php';
 $root   = dirname( __DIR__ );
 $header = (string) file_get_contents( $root . '/parts/header.html' );
 
@@ -84,8 +86,10 @@ $size = $custom['fontSize']['brand'] ?? '';
 ok( str_contains( $wm, 'font-size: var(--wp--custom--font-size--brand);' ), 'the wordmark reads fontSize.brand' );
 $same = str_contains( (string) file_get_contents( $root . '/docs/BRAND.md' ), "size `$size`" );
 ok( $same, "fontSize.brand is the size of the wordmark in docs/BRAND.md ($size)" . ( $same ? '' : '. Write this size in that document too' ) );
-$fs = preg_match( '/^clamp\(\s*([0-9.]+)rem\s*,\s*[0-9.]+vw\s*,\s*([0-9.]+)rem\s*\)$/', $size, $fz ) ? array( (float) $fz[1] * 16, (float) $fz[2] * 16 ) : null;
-ok( null !== $fs && $fs[0] >= 32 && $fs[1] <= 2.5 * $fs[0], 'the size is one clamp() with a 32px floor that keeps max within 2.5x min (zoom, WCAG 1.4.4): ' . ( $fs ? "{$fs[0]}-{$fs[1]}px" : 'none' ) );
+// The size on the narrowest and on the widest screen: a plain length is the same on both.
+$fs    = array_map( static fn( $wide ) => hh_px( $size, $wide, array() ), array( 0, 100000 ) );
+$right = null !== $fs[0] && $fs[0] >= 32 && $fs[1] <= 2.5 * $fs[0];
+ok( $right, 'the size of the name is 32px or more, and its largest is at most 2.5 times its smallest (zoom, WCAG 1.4.4): ' . ( null === $fs[0] ? $size : "{$fs[0]}-{$fs[1]}px" ) . ( $right ? '' : '. Write one length, 2rem, or clamp(2rem, 10vw, 2.875rem)' ) );
 ok( 1 === preg_match( '/color:\s*var\(--wp--preset--color--bone\)/', $wm ), 'the ink is the bone token (flipped by the dark layer)' );
 ok( false === strpos( $crit, 'data-theme="dark"] .sn-wordmark' ), 'no second dark-mode rule for the wordmark: the token layer already does it' );
 
@@ -99,8 +103,6 @@ echo "\nGroup 5: at every width a page keeps enough room for the two bars\n";
 // the one of parts/header.html with the padding and the box of the name of that width: its rows,
 // also when a part of it takes a row of its own or a long name pushes the menu to a second one
 // (tests/lib/header-height.php).
-require_once __DIR__ . '/lib/custom-colors.php';
-require_once __DIR__ . '/lib/header-height.php';
 const NAME = 'Juan Lentino';
 /** The rules of critical.css for a wide screen (base) and those of each max-width. */
 function bm_contexts( $css ) {
