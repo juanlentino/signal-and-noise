@@ -42,10 +42,16 @@ in `settings.typography.fontSizes`.
 | Shadows | `shadow` | `card`: the card that pops up over a link. `panel`: the command palette and the keyboard help. `button`, `play`: the button under the pointer, the play button |
 | Focus ring | `focus.ring` | the ring around what the keyboard is on |
 | Motion | `motion.quick`, `normal`, `slow`, `image` | how long a change of color, place or picture takes under the pointer. It does not stop the movements listed below |
+| Public pages of the plugin | `shadow.block`, `shadow.blockHover`, `font-weight.label`, `motion.plugin` | these pages alone (see below): the one shadow of their boxes and tables, the shadow of a Maturity card under the pointer, the weight of their labels and of some figures, the one time of their transitions. **None is set today**, and the pages keep their own values. A design can add them, in `theme.json` or in a look |
 | Texture | `texture` | film grain and scan lines over the page, from 0 (none) to 0.1 |
 | Spacing | `settings.spacing.spacingSizes`, `air`, `padPage` | steps inside boxes, air between sections, edges of a page. From 1440px the button padding is steps 40 and 60; below, it is in `styles.elements.button` |
 | Widths | `settings.layout`, `pageTrack`, `measure` | the reading column, the wide pages (`pageTrack` ends at the `wideSize`), the length of a line of text. `measure` is in `ch`, the width of a zero: 0.60 of the size in DM Mono, 0.61 in Georgia, 0.56 in Arial. Letters of another font need other numbers |
 | Room for the bars | `room.headerDesktop`, `room.headerTablet`, `room.headerPhone`, `room.footerDesktop`, `room.footerPhone` | the space a page keeps free for the header and the footer: from 782px, from 481px, and below. `footerDesktop` starts at 481px. The two for a wide screen follow the spacing steps 40 and 20; a plain length in px, rem or vw works too |
+
+The plugin draws Maturity, Roadmap, Stats, the Colophon, the reading path and the provenance panel.
+They read the colors, the fonts, `line`, `radius`, `text-case`, `focus.ring`, `font-weight.heading`,
+the two `smallTextScale`, the letter spacing of labels and `pageTrack`. The sizes of most titles and
+figures, most of the spacing and the colors of a status are in the stylesheets of the plugin.
 
 ## Order of work
 
@@ -54,18 +60,16 @@ in `settings.typography.fontSizes`.
    name in the header (`fontFamily.brand`) needs a row of its own with its file.
    - A font that every computer has, such as Georgia, needs no file and no `fontFace`. End its row
      with `serif`, `sans-serif` or `monospace`.
-   - **The four files of Bebas Neue and DM Mono stay in `assets/fonts/`** as long as the plugin's
-     public pages read them: `/verify/` loads them by their address. Take out any other file that no
-     list names, but keep `og/`: its fonts draw the share images.
+   - **The four files of Bebas Neue and DM Mono stay in `assets/fonts/`**: `/verify/` of the plugin
+     loads them by their address. Take out any other file that no list names, but keep `og/`: its
+     fonts draw the share images.
    - The `sn-glyphs-` files draw arrows and the numero sign for a font without them.
      `tools/build-house-glyphs.py` draws them: add the font to its list `FACES` (Python with
      `fonttools` and `brotli`). Name them after the main files of the row, each with its
      `unicodeRange` and the weight of a main file.
-2. Set the colors, light and dark. Write the light ones in the look that the
-   site uses too: its palette replaces the one of `theme.json`.
+2. Set the colors, light and dark. The look that the site uses has its own palette: set it too.
 3. Set capitals, weight, lines, corners, shadows, focus ring, motion.
-4. Set the sizes and the spacing. Look at 320, 390, 781, 900, 1280 and 1440
-   pixels, light and dark.
+4. Set the sizes and the spacing. Look at 320, 390, 781, 900, 1280 and 1440 pixels, light and dark.
 5. Change the arrangement in the templates, if you want another one.
 6. Bring these files up to date:
 
@@ -92,12 +96,11 @@ php tests/accessibility-doc-parity.php  # prints the contrast tables
 bash tools/fetch-wp-test-core.sh /tmp/wp-includes
 SNT_WP_HTML_API=/tmp/wp-includes/html-api bash tests/run.sh   # every PHP suite
 node --test tests/js/*.test.cjs   # the scripts
+node tools/contrast-ci.mjs https://example.org   # text of drawn pages, stored ones too; needs playwright
 ```
 
 A line with NOTE is no error: it names something a test cannot see. The tests read `@mobile` and
 `@tablet` of a block style only in part: look at its sizes and colors on a narrow screen.
-`node tools/contrast-ci.mjs <address of a site>` measures the text of drawn pages, stored ones too
-(it needs `playwright`).
 
 **Look at the two bars in pictures of one screen**, at the top and at the end of a page, at each
 width of step 4 and with the real name of the site. A picture of the full page shows the footer
@@ -131,6 +134,7 @@ the page and on an inverted band (the text color as the ground, as on the plugin
 | Pages that PHP draws | `/notes/`, its search and the tag archives (`inc/page-notes-render.php`, `inc/notes-index-row.php`), `/notes/tags/` and `/index/` take the names, but their arrangement is in PHP. `templates/page-notes.html` does not change `/notes/` |
 | Titles typed in capitals | `templates/404.html`, `patterns/hero-dossier.php` and stored pages: type them in normal case, and `text-case.heading` raises them |
 | The veil behind the command palette and the keyboard help | `void` on the light side, black on the dark side |
+| The rest of the plugin | `/verify/` and the share images have a look of their own. The Colophon names the fonts in its text. The resume pages: see the next section |
 | Print and forced colors | black on white (docs/RESUME-PDF.md for the resume); the colors of the system, with lines that are always there |
 | The Spotify player, colors with a meaning | its own corners; such as the green in a drawing |
 | The lists at `:where(:root)` in eight stylesheets | they serve pages stored before these names and keep the values of that time |
@@ -139,9 +143,9 @@ the page and on an inverted band (the text color as the ground, as on the plugin
 
 Sizes, capitals and words in a page do not follow the design files. Edit the page. Titles with
 `font-size:clamp(...)` keep that size, and a wider font can break their words: write
-`var(--wp--custom--font-size--page-headline)`. They are on `/services/`, `/music/`, `/resume/`,
-`/built-on-core/`, their Spanish pages and below `/services/` and `/provenance/`. The plugin writes
-`/resume/` when the resume is saved, so a change by hand is lost: edit its titles in the plugin.
+`var(--wp--custom--font-size--page-headline)`. Look for them in every page: `/services/`, `/music/`
+and `/built-on-core/` are examples. The plugin writes `/resume/` and `/cv/`, so a change by hand is
+lost: the titles and their sizes are in its PHP.
 
 ## Limits
 
@@ -169,22 +173,18 @@ Sizes, capitals and words in a page do not follow the design files. Edit the pag
   pixels. To keep more, write `"fluid": { "min": "1.0625rem", "max": "1.1875rem" }`.
 - **A title size in `clamp()`** has both ends in rem or both in px, and the largest is at most 2.5
   times the smallest, so the zoom of the browser works.
-- **The sizes that grow** do so between the two widths of `settings.typography.fluid`. Both stay
-  written there: other widths change every such size. `display-sm`, `display-md` and `display-lg`
-  are a `size` with `fluid`, where `max` is the size. For one size on every screen, write it in
-  `min` too.
+- **The sizes that grow** do so between the two widths of `settings.typography.fluid`: leave both,
+  other widths change every such size. `display-sm`, `display-md` and `display-lg` are a `size` with
+  `fluid`, where `max` is the size. For one size on every screen, write it in `min` too.
 - **A step of `air`** is `clamp()` in rem, vw, rem. For a fixed step, repeat the value:
   `clamp(3rem, 0vw, 3rem)`. When a stylesheet has the same `clamp()` for one place,
   `tests/air-scale.php` names it: choose a value that differs.
 - **A wider heading font** makes titles run over more lines and the menu longer. Lower the title
-  sizes, on the home page `fontSize.displayXxl` and `fontSize.displayXxlPhone`. From 900 pixels the
-  menu shares one row with the name: lower `nav` or `letterSpacing.wide` until it fits. Or give it a
-  row of its own: add
+  sizes, at home `fontSize.displayXxl` and `fontSize.displayXxlPhone`. From 900 pixels the menu
+  shares one row with the name: lower `nav` or `letterSpacing.wide` until it fits, or give it a row
+  of its own. For that, add
   `"layout":{"selfStretch":"fixed","flexSize":"clamp(0px, (100vw - 899px) * 9999, 100%)"}` to the
-  `style` of the navigation in `parts/header.html`. A header of two rows, or a longer name, needs
-  more room, or it covers the top of the page: `tests/brand-mark.php` counts its height and names
-  the value of `room` to raise. It does not know how wide the letters of a new font are: look at the
-  page at each width it prints a note for. At 375 pixels the row is full, and a wider font can put
-  the menu button on a second row.
-
-Not covered: the share images and the public pages of the plugin (`/colophon/` names the fonts).
+  `style` of the navigation in `parts/header.html`. Two rows or a longer name need more room, or the
+  header covers the top of the page: `tests/brand-mark.php` counts its height and names the value of
+  `room` to raise. It does not know how wide the letters of a new font are: look at each width it
+  prints a note for. At 375 pixels a wider font can put the menu button on a second row.
