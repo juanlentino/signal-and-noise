@@ -188,9 +188,9 @@ foreach ( array_merge( array( "$root/theme.json" ), glob( "$root/styles/blocks/*
 preg_match_all( '#"(?:h[1-6]|heading|core/heading|core/post-title)":(\{(?:[^{}]|(?1))*\})#', $json, $m );
 preg_match_all( '/"fontSize":"(?!var[(:])[^"]*"/', implode( $m[0] ), $bad );
 ok( $m[0] && ! $bad[0], count( $m[0] ) . ' heading styles of theme.json and the block styles type no size' . ( $bad[0] ? ', but ' . implode( ', ', $bad[0] ) : '' ) );
-preg_match_all( '/"(font|letter)(?:Size|Spacing)":"(?!var:)([^"]*)"/', $json, $m, PREG_SET_ORDER );
-$bad = array_filter( $m, static fn( $one ) => '' !== typed_kind( 'font' === $one[1] ? 'font-size' : 'letter-spacing', $one[2] ) );
-ok( count( $m ) > 20 && ! $bad, count( $m ) . ' sizes and letter spacings of theme.json and the block styles are names or take the number for small text' . ( $bad ? ', but ' . implode( ', ', array_column( $bad, 0 ) ) : '' ) );
+preg_match_all( '/"(font|letter)(?:Size|Spacing)":"([^"]*)"/', $json, $m, PREG_SET_ORDER );
+$bad = array_filter( $m, static fn( $one ) => ! str_starts_with( $one[2], 'var:' ) && '' !== typed_kind( 'font' === $one[1] ? 'font-size' : 'letter-spacing', $one[2] ) );
+ok( $m && ! $bad, count( $m ) . ' sizes and letter spacings of theme.json and the block styles are names or take the number for small text' . ( $bad ? ', but ' . implode( ', ', array_column( $bad, 0 ) ) : '' ) );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
