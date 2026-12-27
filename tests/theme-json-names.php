@@ -11,8 +11,8 @@
  * Where the fill is the only sign of focus it is the accent itself, with the
  * color of the page on it: contrast-baseline measures that pair in every look.
  * A hover fill never covers it: it stands before the focus rule or leaves focus
- * out. A rule that gives a part of the page a palette of its own sets the names
- * that take their value from that palette as well, with two different accents.
+ * out. A rule that gives the drawings a palette of their own sets the colors of
+ * settings.custom that a drawing reads as well, with two different accents.
  * Words, lines and focus rings read the accent itself: a look may set a pale fill.
  *
  * Run: php tests/theme-json-names.php
@@ -78,8 +78,7 @@ foreach ( array( 'assets', 'blocks', 'inc', 'parts', 'patterns', 'styles', 'temp
 	}
 }
 
-$read = array(); $on_accent = array(); $as_ink = array(); $bare = 0; $bad_focus = array(); $marks = array(); $bad_marks = array(); $scopes = 0; $bad_scopes = array();
-$from_palette = array_map( 'color_name', array_filter( $set['custom']['color'], 'is_string' ) );
+$read = array(); $on_accent = array(); $as_ink = array(); $bare = 0; $bad_focus = array(); $marks = array(); $bad_marks = array(); $scopes = array(); $bad_scopes = array(); $drawn = array();
 foreach ( $files as $file ) {
 	$text = str_ends_with( $file, '.php' ) ? php_strip_whitespace( $file ) : (string) file_get_contents( $file );
 	if ( preg_match( '/\.(css|js)$/', $file ) ) { $text = (string) preg_replace( '#/\*.*?\*/|(?<=\s)//\s[^\n]*#s', '', $text ); } // A name in a comment is not read.
@@ -107,11 +106,13 @@ foreach ( $files as $file ) {
 		} elseif ( isset( $fill[1] ) && ( '' !== $ink || ( ! $mark && ACCENT !== color_name( $fill[1] ) ) ) && wrong_pair( $fill[1], $ink ) ) {
 			$on_accent[] = $where;
 		}
+		// What a drawing reads: its own rules, and those for any element, such as ::selection.
+		if ( preg_match( '/content svg|provenance-svg|(?:^|,)\s*(?:\*|::?(?!root))/', $rule[1] ) ) {
+			preg_match_all( '/var\(\s*(--wp--custom--color--[\w-]+)/', $rule[2], $colors );
+			$drawn = array_merge( $drawn, $colors[1] );
+		}
 		if ( preg_match( '/--wp--preset--color--\w+:/', $rule[2] ) && ! str_starts_with( trim( $rule[1] ), ':root' ) ) {
-			++$scopes;
-			foreach ( $from_palette as $name => $color ) {
-				if ( str_contains( $rule[2], "--wp--$color:" ) && ! str_contains( $rule[2], "--wp--custom--color--$name:" ) ) { $bad_scopes[] = "$where: $name"; }
-			}
+			$scopes[ $where ] = $rule[2];
 			preg_match_all( '/--wp--custom--color--accent-fill(?:-text)?:\s*([^;]+)/', $rule[2], $two );
 			if ( count( $two[1] ) !== count( array_unique( $two[1] ) ) ) { $bad_scopes[] = "$where: the fill and its text have one color"; }
 		}
@@ -129,6 +130,9 @@ foreach ( $files as $file ) {
 		$as_ink    = array_merge( $as_ink, fill_as_ink( $styles, basename( $file ) ) );
 	}
 }
+foreach ( $scopes as $where => $sets ) {
+	foreach ( array_unique( $drawn ) as $name ) { if ( ! str_contains( $sets, "$name:" ) ) { $bad_scopes[] = "$where: $name"; } }
+}
 $read = array_filter( $read, static fn( $name ) => 1 === preg_match( '/^(custom|preset--(color|font-family|font-size|spacing))--/', $name ), ARRAY_FILTER_USE_KEY );
 ok( count( $files ) > 150 && count( $read ) > 50, count( $files ) . ' files read ' . count( $read ) . ' names' );
 
@@ -145,7 +149,7 @@ ok( array() === preg_grep( '/[A-Z]/', array_keys( $set['custom']['color'] ) ), '
 ok( array() === $on_accent, 'text on the accent reads custom--color--accent-fill and custom--color--accent-fill-text' . ( $on_accent ? ', not here:' . "\n  " . implode( "\n  ", $on_accent ) : '' ) );
 ok( array() === $as_ink, 'words, lines and focus rings read the accent itself (blood), not its fill' . ( $as_ink ? ', not here:' . "\n  " . implode( "\n  ", $as_ink ) : '' ) );
 ok( $bare > 0 && array() === $bad_focus, "$bare controls show focus by their fill alone, and it is the accent itself" . ( $bad_focus ? ', not here:' . "\n  " . implode( "\n  ", $bad_focus ) : '' ) );
-ok( $scopes > 0 && array() === $bad_scopes, "$scopes rule gives a part of the page its own palette, and the names of settings.custom that read it" . ( $bad_scopes ? ', not here:' . "\n  " . implode( "\n  ", $bad_scopes ) : '' ) );
+ok( 1 === count( $scopes ) && count( $drawn ) > 1 && array() === $bad_scopes, count( $scopes ) . ' rule gives the drawings a palette of their own, and the colors of settings.custom that they read' . ( $bad_scopes ? ', not here:' . "\n  " . implode( "\n  ", $bad_scopes ) : '' ) );
 ok( 7 === count( $marks ) && array() === $bad_marks, count( $marks ) . ' rules draw the play and pause marks, each in the fill or in the text made for it' . ( $bad_marks ? ', not here:' . "\n  " . implode( "\n  ", $bad_marks ) : '' ) );
 
 echo "\nResult: $pass passed, $fail failed.\n";

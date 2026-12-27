@@ -155,9 +155,9 @@ foreach ( array( 'font', 'capitals', 'line', 'corner', 'weight', 'shadow', 'colo
 	$bad = $typed[ $kind ] ?? array();
 	ok( ! $bad, "no stylesheet types a value of the kind $kind" . ( $bad ? ', not here:' . "\n  " . implode( "\n  ", $bad ) : '' ) );
 }
-$system = preg_grep( '/^assets\/css\/components-17-dark-figures\.css @media \(forced-colors: active\) .*--[\w-]+: Canvas(Text)? }$/', $set );
+$system = preg_grep( '/^assets\/css\/components-17-dark-figures\.css @media \(forced-colors: active\) .*--accent-fill(-text)?: Canvas(Text)? }$/', $set );
 $bad    = array_diff( $set, $system );
-ok( 6 === count( $system ) && ! $bad, 'no stylesheet sets a name of settings.custom, only the six colors that a drawing in forced colors takes from the system (' . count( $system ) . ')' . ( $bad ? ', not here (set the value in theme.json or in a look):' . "\n  " . implode( "\n  ", $bad ) : '' ) );
+ok( 2 === count( $system ) && ! $bad, 'no stylesheet sets a name of settings.custom, only the two accent names of a drawing in forced colors, to a system color' . ( $bad ? ', not here (set the value in theme.json or in a look):' . "\n  " . implode( "\n  ", $bad ) : '' ) );
 foreach ( ALLOWED as $i => list( $kind, $where, $count, $why ) ) {
 	ok( count( $used[ $i ] ) === $count, "$count typed ($kind): $why" . ( count( $used[ $i ] ) === $count ? '' : ', but ' . count( $used[ $i ] ) . " match $where:\n  " . implode( "\n  ", $used[ $i ] ) ) );
 }
