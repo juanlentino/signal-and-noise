@@ -117,7 +117,8 @@ On white with black text and the gray box of High Contrast, and on the dark side
 | dark | `#509c6a` | 3.33 | 5.94 | 5.38 | fits |
 
 For a deep or a very light accent, give links a line (`color.link-line` and `underline`). Then only
-the page and the gray box count.
+the page and the gray box count for links. The focus ring takes the accent too: it needs 3 to 1 on
+the page and on an inverted band (the text color as the ground, as on the plugin's Colophon page).
 
 ## What no name reaches
 
@@ -136,11 +137,11 @@ the page and the gray box count.
 
 ## Pages stored in WordPress
 
-Sizes, capitals and words written into a page do not follow the design files. Edit the page. A title
-with `font-size:clamp(...)` in its code keeps that size, and a wider font can break its words: write
-`var(--wp--custom--font-size--page-headline)` there. Today such titles are on `/services/` and the
-pages below it, `/music/`, `/resume/`, `/built-on-core/`, their Spanish pages, and pages below
-`/provenance/`.
+Sizes, capitals and words in a page do not follow the design files. Edit the page. Titles with
+`font-size:clamp(...)` keep that size, and a wider font can break their words: write
+`var(--wp--custom--font-size--page-headline)`. They are on `/services/`, `/music/`, `/resume/`,
+`/built-on-core/`, their Spanish pages and below `/services/` and `/provenance/`. The plugin writes
+`/resume/` when the resume is saved, so a change by hand is lost: edit its titles in the plugin.
 
 ## Limits
 
@@ -186,5 +187,4 @@ pages below it, `/music/`, `/resume/`, `/built-on-core/`, their Spanish pages, a
   page at each width it prints a note for. At 375 pixels the row is full, and a wider font can put
   the menu button on a second row.
 
-Not covered here: the share images and the public pages of the plugin. Its `/colophon/` names the
-fonts.
+Not covered: the share images and the public pages of the plugin (`/colophon/` names the fonts).
