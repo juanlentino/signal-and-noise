@@ -1,34 +1,32 @@
 # Change the design
 
-Colors, fonts, sizes, corners, lines, capitals, spacing, shadows and motion are
-values in design files: `theme.json`, the looks in `styles/` and the fonts in
-`assets/fonts/`. The stylesheets read their names. A new look
-changes no stylesheet, no script and no PHP of the site; at the end, two tests
-and one document take over the new values. The arrangement of a page is in
-`templates/`, `parts/` and `patterns/`.
+Colors, fonts, sizes, corners, lines, capitals, spacing, shadows and motion are values in design files:
+`theme.json`, the looks in `styles/`, the block styles in `styles/blocks/` and the fonts in
+`assets/fonts/`. The stylesheets read their names, so a look made of these names changes no stylesheet,
+no script and no PHP. "What no name reaches" lists the rest. At the end, a few tests and documents take
+over the new values (step 6). The arrangement of a page is in `templates/`, `parts/` and `patterns/`.
 
-A look is a file in `styles/`. It sets the values that differ from `theme.json`,
-under the same names. A list (`palette`, `fontFamilies`, `fontSizes`,
-`spacingSizes`) replaces the whole list of `theme.json`, so it holds every slug.
-The slugs stay as they are: saved pages use them. The dark colors of a look are
-in its own `settings.custom.color.dark`, beside the two shares of the quiet text.
-One color there is enough: the others come from `theme.json`.
+A look is a file in `styles/`. It sets the values that differ from `theme.json`, under the same names. A
+list (`palette`, `fontFamilies`, `fontSizes`, `spacingSizes`) replaces the whole list of `theme.json`,
+so it holds every slug. The slugs stay as they are: saved pages use them. The dark colors of a look are
+in its own `settings.custom.color.dark`, beside the two shares of the quiet text. One color there is
+enough: the others come from `theme.json`.
 
 ## What to change where
 
-Names without a path are under `settings.custom` in `theme.json`. The presets are
-in `settings.typography.fontSizes`.
+Names without a path are under `settings.custom` in `theme.json`. The presets are in
+`settings.typography.fontSizes`.
 
 | To change | Name | What it moves |
 |---|---|---|
 | Colors, light side | `settings.color.palette` | `void` page, `asphalt` gray box, `concrete` lines, `rust` quiet text, `bone` text, `blood` accent for links and focus, `signal` small marks |
 | Colors, dark side | `color.dark` | the same seven, in the dark |
 | Accent as a fill | `color.accent-fill`, `color.accent-fill-text` | hovered buttons, the selected row, play buttons, and the text on them. On a panel also the text cursor, the checkbox and its focus ring |
-| Panels | `color.panel`, `color.panel-text`, `color.panel-edge`, `color.panel-quiet-plain` | the command palette, the keyboard help and the skip link on the light side: ground, text, edge, and the quiet text in a browser without `color-mix()`. On the dark side they follow `void` and `bone` |
+| Panels | `color.panel`, `color.panel-text`, `color.panel-edge`, `color.panel-quiet-plain` | the command palette, the keyboard help and the skip link on the light side: ground, text, edge, and the quiet text in a browser without `color-mix()`. On the dark side they follow `void` and `bone`, and that quiet text and the edge are `rust` |
 | Quiet text on a panel | `color.panel-quiet-share`, `color.panel-quiet-share-dark` | how much of the text color it has: the first on the light side, the second on the dark side |
-| Fonts | `settings.typography.fontFamilies` | `heading`: titles, menu, buttons. `body`: all other text |
+| Fonts | `settings.typography.fontFamilies` | `heading`: titles, menu, buttons and some small interface text (see below). `body`: all other text |
 | Capitals and weight | `text-case`, `font-weight` | `label` and `heading` set the letter case, `heading` and `medium` the weight |
-| Labels | `fontSize.micro`, the presets `eyebrow` and `eyebrow-lg`, `letterSpacing.label`, `letterSpacing.labelWide`, `letterSpacing.wide` | size and letter spacing of small labels. `wide` also spaces the menu and the buttons |
+| Labels | `fontSize.micro`, the presets `eyebrow` and `eyebrow-lg`, `letterSpacing.label`, `letterSpacing.labelWide`, `letterSpacing.wide` | size and letter spacing of small labels. `wide` spaces the menu, the buttons and the labels typed in templates: to set them apart, change the templates |
 | Other small text | `fontSize.smallTextScale`, `letterSpacing.smallTextScale` | two numbers. The first multiplies the size of text without a name of its own: dates, counts, small labels, asides, quotes, footnotes and lists. It never makes text smaller than 11px; some rules stop at 12, 13 or 14px. The second multiplies the letter spacing of such text, of a few small titles and of the open menu. 1 is as set, a spacing of 0 is none |
 | Titles | the other names in `fontSize`, the presets `display-sm`, `display-md`, `display-lg`, and `large`, `x-large`, `xx-large`, `xxx-large` | one name for each kind of title: `displayXxl` home, `sideTitle` and `pageHeadline` pages, `display-lg` a note or a plain page, `rowTitle` and its variants lists, `resume...` the resume, `menuItem` the open menu. `large` to `xxx-large`: headings h4 to h1 with no size of their own |
 | Letter spacing of titles | `letterSpacing.displayTight`, `letterSpacing.tight`, `letterSpacing.snug`, `letterSpacing.title`, `letterSpacing.titleWide` | in this order: the home title; h1 and the titles of Notes and Provenance; h2 and the titles of other pages; titles in lists; section titles, the resume, the latest notes on the home page and the links from note to note |
@@ -37,40 +35,46 @@ in `settings.typography.fontSizes`.
 | Line height | `lineHeight` | `tight` to `titleSmall` titles, `normal`, `snug`, `loose` text |
 | Color of a strong line | `color.line-strong` | the lines above and below sections, the box of contents, pull quotes, the closing rule of a note. Written as a palette color it follows the dark side |
 | Line under a link | `color.link-line`, `styles.elements.link.typography.textDecoration` | the underline of a link in running text before anyone points at it. `transparent` and `none`: the color alone marks a link. For a line, set a color and `underline` |
-| Lines | `line.thin`, `line.medium`, `line.thick` | borders and rules |
-| Corners | `radius.control`, `radius.panel`, `radius.media` | buttons and fields, boxes, pictures |
-| Shadows | `shadow` | note cards, pop-up panels, hovered buttons, the play button |
+| Lines | `line.thin`, `line.medium`, `line.thick` | how wide borders and rules are. The line beside a Signal quote is in `styles/blocks/signal.json` |
+| Corners | `radius.control`, `radius.panel`, `radius.media` | buttons, boxes, album covers and embedded documents. For all other pictures and for groups, add `border.radius` to `core/image` and `core/group` in `styles.blocks` |
+| Shadows | `shadow` | `card`: the card that pops up over a link. `panel`: the command palette and the keyboard help. `button`, `play`: the button under the pointer, the play button |
 | Focus ring | `focus.ring` | the ring around what the keyboard is on |
-| Motion | `motion.quick`, `normal`, `slow`, `image` | how long a change of color, place or picture takes |
+| Motion | `motion.quick`, `normal`, `slow`, `image` | how long a change of color, place or picture takes under the pointer. It does not stop the movements listed below |
 | Texture | `texture` | film grain and scan lines over the page, from 0 (none) to 0.1 |
 | Spacing | `settings.spacing.spacingSizes`, `air`, `padPage` | steps inside boxes, air between sections, edges of a page. From 1440px the button padding is steps 40 and 60; below, it is in `styles.elements.button` |
-| Widths | `settings.layout`, `pageTrack`, `measure` | the reading column, the wide pages, the length of a line of text |
+| Widths | `settings.layout`, `pageTrack`, `measure` | the reading column, the wide pages (`pageTrack` ends at the `wideSize`), the length of a line of text. `measure` is in `ch`, the width of a zero: 0.60 of the size in DM Mono, 0.61 in Georgia, 0.56 in Arial. Letters of another font need other numbers |
 | Room for the bars | `room.headerDesktop`, `room.headerTablet`, `room.headerPhone`, `room.footerDesktop`, `room.footerPhone` | the space a page keeps free for the header and the footer: from 782px, from 481px, and below. `footerDesktop` starts at 481px. The two for a wide screen follow the spacing steps 40 and 20; a plain length in px, rem or vw works too |
 
 ## Order of work
 
-1. Put new font files in `assets/fonts/` and name them in the `fontFace` of their
-   row in `fontFamilies`, in `theme.json` or in the look. If `heading` gets
-   another font, the font of the name in the header (`fontFamily.brand`) needs a
-   row of its own with its file. Take out the files that no list names any more.
-   When DM Mono goes, change its two addresses in `assets/brand/og-image.html` too,
-   the source of a share image.
-   The `sn-glyphs-` files draw arrows and the numero sign for a font without them.
-   A font that has them needs none: take these files out too. For any other font,
-   name them after the main files of its row, each with its `unicodeRange` and the
-   weight of a main file. Today's are drawn by `tools/build-house-glyphs.py`, whose
-   list `FACES` names the fonts.
-2. Set the colors, light and dark. Write the light ones in the look that the
-   site uses too: its palette replaces the one of `theme.json`.
+1. Put new font files in `assets/fonts/` and name them in the `fontFace` of their row in `fontFamilies`,
+   in `theme.json` or in the look. If `heading` gets another font, the font of the name in the header
+   (`fontFamily.brand`) needs a row of its own with its file.
+   - A font that every computer has, such as Georgia, needs no file and no `fontFace`. End its row with
+     `serif`, `sans-serif` or `monospace`.
+   - **The four files of Bebas Neue and DM Mono stay in `assets/fonts/`** as long as the plugin's public
+     pages read them: `/verify/` loads them by their address. Take out any other file that no list
+     names.
+   - The `sn-glyphs-` files draw arrows and the numero sign for a font without them.
+     `tools/build-house-glyphs.py` draws them: add the font to its list `FACES` (Python with `fonttools`
+     and `brotli`). Name them after the main files of the row, each with its `unicodeRange` and the
+     weight of a main file.
+2. Set the colors, light and dark. Write the light ones in the look that the site uses too: its palette
+   replaces the one of `theme.json`.
 3. Set capitals, weight, lines, corners, shadows, focus ring, motion.
-4. Set the sizes and the spacing. Look at 320, 390, 781, 900, 1280 and 1440
-   pixels, light and dark.
+4. Set the sizes and the spacing. Look at 320, 390, 781, 900, 1280 and 1440 pixels, light and dark.
 5. Change the arrangement in the templates, if you want another one.
-6. Bring three files up to date. `tests/look-of-today.php` holds today's values
-   and says so when it is red. `tests/fluid-type-presets.php` holds the sizes
-   that grow with the screen. A red line in them prints the new value.
-   `docs/ACCESSIBILITY.md` has the contrast tables; its suite prints the new
-   ones, ready to paste.
+6. Bring these files up to date:
+
+   | File | When | What tells you |
+   |---|---|---|
+   | `tests/look-of-today.php`, `tests/fluid-type-presets.php` | any value; a size that grows with the screen | their red lines print the new value |
+   | `docs/ACCESSIBILITY.md` | a color | its suite prints the tables. The ratios in the text below them: by hand |
+   | `docs/BRAND.md` | font, size or capitals of the name in the header | `tests/brand-mark.php` |
+   | `tests/contrast-baseline.php` | a known weak pair is strong enough now | it names the line to delete in `TOO_WEAK` |
+   | `README.md`, `readme.txt`, `style.css` | they name the fonts and describe the look; `readme.txt` has the font licenses | nothing |
+   | `assets/brand/og-image.html`, `docs/TEMPLATES.md` | the source of the share image has colors and fonts of its own; another arrangement | nothing |
+
 7. After the update, choose the look again on the site (see the limits).
 
 ## Check it
@@ -87,69 +91,104 @@ SNT_WP_HTML_API=/tmp/wp-includes/html-api bash tests/run.sh   # every PHP suite
 node --test tests/js/*.test.cjs   # the scripts
 ```
 
+A line with NOTE is no error: it names something a test cannot see.
+`node tools/contrast-ci.mjs <address of a site>` measures the text of drawn pages, stored ones too (it
+needs `playwright`).
+
+**Look at the two bars in pictures of one screen**, at the top and at the end of a page, at each width
+of step 4 and with the real name of the site. A picture of the full page shows the footer across the
+content and the film grain on the first screen only: neither is a mistake.
+
+## Choose the accent
+
+A link has to stand out from the page and from the text around it, so the accent is a middle tone. On
+white with black text and the gray box of High Contrast, and on the dark side of today:
+
+| Side | Green | On the text (3) | On the page (4.5) | On the gray box (4.5) | |
+|---|---|---|---|---|---|
+| light | `#1f4d38` | 2.18 | 9.65 | 7.31 | too close to the text |
+| light | `#19703f` | 3.43 | 6.12 | 4.64 | fits |
+| light | `#2f8a5a` | 4.90 | 4.28 | 3.24 | too close to the page |
+| dark | `#9fcfae` | 1.75 | 11.32 | 10.25 | too close to the text |
+| dark | `#509c6a` | 3.33 | 5.94 | 5.38 | fits |
+
+For a deep or a very light accent, give links a line (`color.link-line` and `underline`). Then only the
+page and the gray box count.
+
+## What no name reaches
+
+- **Movements** when a page loads, changes or scrolls: the parts of the home page and of Notes, the
+  change from page to page, the 404 digits, the blinking mark, the opening of a panel, smooth scrolling.
+  A link in running text, an album cover, a picture and a row of an essay keep their own time under the
+  pointer. A reader who asks the system for less motion gets none.
+- **Search fields** are one line with text above it, not a box, and have no corners. **Cards at rest**
+  have no shadow.
+- **Small interface text in the heading font**: the language switch, the Search and the light and dark
+  buttons, the skip link, "Contents", the title of the keyboard help and labels on the 404 and
+  Provenance pages. They have no weight of their own.
+- **Pages that PHP draws**: `/notes/`, its search and the tag archives (`inc/page-notes-render.php`,
+  `inc/notes-index-row.php`), `/notes/tags/` and `/index/`. They take the names, but their arrangement
+  is in PHP. `templates/page-notes.html` does not change `/notes/`.
+
+## Pages stored in WordPress
+
+Sizes, capitals and words written into a page do not follow the design files. Edit the page. A title
+with `font-size:clamp(...)` in its code keeps that size, and a wider font can break its words: write
+`var(--wp--custom--font-size--page-headline)` there. Today these are `/services/` and the pages below
+it, `/music/`, `/resume/`, `/built-on-core/`, their Spanish pages, and pages below `/provenance/`. A
+title typed in capitals, also on the home page, stays in capitals: type it in normal case and
+`text-case.heading` raises it.
+
 ## Limits
 
-- **The Styles screen of WordPress has no control for `settings.custom`.** Dark
-  colors, corners, lines and title sizes are changed in the files. A font chosen
-  on that screen does not change `heading` and `body`, which the rules read.
-- **A look in use is a copy.** WordPress saves it in the database when it is
-  chosen. A later change of the file reaches the site when the look is chosen
-  again, or when the styles are reset in the Styles screen. Values that the look
-  does not set come from `theme.json`.
-- **A template saved in the Site Editor wins over the file** until it is reset
-  there.
-- **Colors** are `#rgb` or `#rrggbb`, a share is 0% to 100%. Text needs 4.5 to 1
-  on the page, on a gray box and on the accent fill. The accent needs 3 to 1
-  against the text color, because in a line of text the color marks a link. It can
-  come closer when links have a line of 3 to 1 on the page and on a gray box.
-- **Quiet text on a panel too weak?** Raise the share. At 100% it is the text
-  color.
-- **A browser without `color-mix()`** shows the panels in plain colors of the look.
-  Quiet text there is `color.panel-quiet-plain` on the light side. On the dark side it is `rust`
-  like the edge of the panel, and the panel is `void`.
-- **A fill of the accent needs 3 to 1 against the panel** of the command palette
-  and the keyboard help. It is the selected row, the text cursor, the checkbox and
-  its focus ring. On the light side the panel has the text color, so a black fill
-  is refused there while `color.panel` is black.
-- **A look with a color or a shadow** lies directly in `styles/`. One that sets a
-  shadow sets a color too.
-- **A line** is one number with its unit, `2px` or `0.1rem`. For no line, write `0px`.
-- **The focus ring** is in px, 2px or more.
-- **A label size** is 11px or more, in px or rem. From 14px a preset has no
-  `"fluid": false`, except `reading`. A size that can go lower has its floor in `clamp()`:
-  `clamp(11px, 0.6rem, 14px)`.
-- **A title size in `clamp()`** has both ends in rem or both in px, and the
-  largest is at most 2.5 times the smallest, so the zoom of the browser works.
-- **The sizes that grow** do so between the two widths of
-  `settings.typography.fluid`. Both stay written there: other widths change every such size.
-- **`display-sm`, `display-md` and `display-lg`** are a `size` with `fluid`, where
-  `max` is the size. For one size on every screen, write it in `min` too.
-- **A step of `air`** is `clamp()` in rem, vw, rem. For a fixed step, repeat the
-  value: `clamp(3rem, 0vw, 3rem)`. When a stylesheet has the same `clamp()` for one
-  place, `tests/air-scale.php` names it: choose a value that differs.
-- **`pageTrack`** ends at the `wideSize` of `settings.layout` on a large screen.
-- **A wider heading font** makes titles run over more lines and the menu longer.
-  Lower the title sizes, on the home page `fontSize.displayXxl` and
-  `fontSize.displayXxlPhone`. From 900px the menu shares one row with the name: lower
-  `nav` or `letterSpacing.wide` until it fits, or the header covers the top of
-  the page. For a header of two rows, or a longer name, raise `room.headerDesktop`,
-  `room.headerTablet` and `room.headerPhone`. `tests/brand-mark.php` counts the
-  height from the files and names the one to raise. It does not know how wide the
-  letters of a new font are. It is red when even narrow letters do not fit, and
-  prints a note for each width where wide ones do not: look at the page there.
-  At 375 pixels the row is full: a font wider than Bebas Neue can put the
-  menu button on a second row. Then raise `room.headerPhone`.
+- **The Styles screen of WordPress has no control for `settings.custom`.** Dark colors, corners, lines
+  and title sizes are changed in the files. A font chosen on that screen does not change `heading` and
+  `body`, which the rules read.
+- **A look in use is a copy.** WordPress saves it in the database when it is chosen. A later change of
+  the file reaches the site when the look is chosen again, or when the styles are reset in the Styles
+  screen. Values that the look does not set come from `theme.json`.
+- **A template saved in the Site Editor wins over the file** until it is reset there.
+- **Colors** are `#rgb` or `#rrggbb`, a share is 0% to 100%. Text needs 4.5 to 1 on the page, on a gray
+  box and on the accent fill, the line of a link 3 to 1.
+- **The light side is light.** Its `void` is nearer to white than to black, because the browser draws
+  scrollbars and fields to match. A dark ground goes in `color.dark`.
+- **A fill of the accent needs 3 to 1 against the panel** of the command palette and the keyboard help.
+  It is the selected row, the text cursor, the checkbox and its focus ring. On the light side the panel
+  has the text color: a black fill needs another `color.panel`.
+- **A look with a color or a shadow** lies directly in `styles/`. One that sets a shadow sets a color
+  too.
+- **A line** is one number with its unit, `2px` or `0.1rem`; no line is `0px`. The focus ring is in px,
+  2px or more.
+- **A label size** is 11px or more, in px or rem. From 14px a preset has no `"fluid": false`, except
+  `reading`. A size that can go lower has its floor in `clamp()`: `clamp(11px, 0.6rem, 14px)`.
+- **A plain preset size over 14px shrinks on a narrow screen**: 1.1875rem, 19px, is 14px at 320 pixels.
+  To keep more, write `"fluid": { "min": "1.0625rem", "max": "1.1875rem" }`.
+- **A title size in `clamp()`** has both ends in rem or both in px, and the largest is at most 2.5 times
+  the smallest, so the zoom of the browser works.
+- **The sizes that grow** do so between the two widths of `settings.typography.fluid`. Both stay written
+  there: other widths change every such size. `display-sm`, `display-md` and `display-lg` are a `size`
+  with `fluid`, where `max` is the size. For one size on every screen, write it in `min` too.
+- **A step of `air`** is `clamp()` in rem, vw, rem. For a fixed step, repeat the value:
+  `clamp(3rem, 0vw, 3rem)`. When a stylesheet has the same `clamp()` for one place,
+  `tests/air-scale.php` names it: choose a value that differs.
+- **A wider heading font** makes titles run over more lines and the menu longer. Lower the title sizes,
+  on the home page `fontSize.displayXxl` and `fontSize.displayXxlPhone`. From 900 pixels the menu shares
+  one row with the name: lower `nav` or `letterSpacing.wide` until it fits. Or give it a row of its own:
+  add `"layout":{"selfStretch":"fixed","flexSize":"clamp(0px, (100vw - 899px) * 9999, 100%)"}` to the
+  `style` of the navigation in `parts/header.html`. A header of two rows, or a longer name, needs more
+  room, or it covers the top of the page: `tests/brand-mark.php` counts its height and names the value
+  of `room` to raise. It does not know how wide the letters of a new font are: look at the page at each
+  width it prints a note for. At 375 pixels the row is full, and a wider font can put the menu button on
+  a second row.
 
 ## What stays apart
 
 - The name in the header has names of its own: `fontFamily.brand`, `fontSize.brand`,
   `letterSpacing.brand` and `text-case.brand` (docs/BRAND.md).
-- The Spotify player: its corners are Spotify's.
-- Print: paper is black on white (docs/RESUME-PDF.md for the resume).
-- Forced colors: the system's colors, with lines that are always there.
-- Colors with a meaning, such as the green in a drawing.
-- The lists at `:where(:root)` in eight stylesheets: they serve pages stored
-  before these names and keep the values of that time.
+- Print is black on white (docs/RESUME-PDF.md for the resume). Forced colors are those of the system,
+  with lines that are always there.
+- The corners of the Spotify player, and colors with a meaning, such as the green in a drawing.
+- The lists at `:where(:root)` in eight stylesheets: they serve pages stored before these names and keep
+  the values of that time.
 
-Not covered here: the public pages of the plugin, the share images, and the
-arrangement of the pages that PHP draws. They follow in later work.
+Not covered here: the share images and the public pages of the plugin. Its `/colophon/` names the fonts.
