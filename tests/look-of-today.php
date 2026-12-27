@@ -33,6 +33,7 @@ $today = array(
 		'button' => '0 4px 20px color-mix(in srgb, var(--wp--custom--color--accent-fill) 20%, transparent)',
 		'play'   => '0 6px 22px color-mix(in srgb, var(--wp--custom--color--accent-fill) 40%, transparent)',
 	),
+	'share-image'   => array( 'ground' => 'var(--wp--preset--color--void)', 'text' => 'var(--wp--preset--color--bone)', 'quiet' => '#666666', 'accent' => 'var(--wp--preset--color--blood)' ),
 	'texture'       => array( 'grain' => '0.035', 'grainPhone' => '0.015', 'scanlines' => '0.01' ),
 	'text-case'     => array( 'label' => 'uppercase', 'heading' => 'uppercase', 'brand' => 'uppercase' ),
 	'font-weight'   => array( 'heading' => '400', 'medium' => '500' ),

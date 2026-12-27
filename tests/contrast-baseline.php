@@ -530,6 +530,24 @@ foreach ( $looks as $label => $look ) {
 	}
 }
 
+/* The plugin draws a share image for each note and page, with the four names of
+ * settings.custom.share-image and the light palette. It reads #rgb, #rrggbb and
+ * var(--wp--preset--color--...), and draws in its own colors when one of the
+ * four is anything else. */
+echo "\nGroup: share images can be read in every look\n";
+$share_of = static fn( $file ) => json_decode( (string) file_get_contents( dirname( __DIR__ ) . "/$file" ), true )['settings']['custom']['share-image'] ?? array();
+foreach ( $looks as $label => $look ) {
+	if ( $look['dark'] ) { continue; }
+	$share = array();
+	foreach ( array_merge( $share_of( 'theme.json' ), $share_of( $look['file'] ) ) as $name => $value ) {
+		$share[ $name ] = snt_test_norm_hex( preg_match( '/^var\(--wp--preset--color--([\w-]+)\)$/', $value, $m ) ? $look['colors'][ $m[1] ] ?? '' : $value );
+	}
+	foreach ( array( 'ground', 'text', 'quiet', 'accent' ) as $name ) {
+		cb_gte( (int) preg_match( '/^[0-9a-f]{6}$/', $share[ $name ] ?? '' ), 1, "$label: share-image.$name is a color the plugin can draw" );
+		if ( 'ground' !== $name ) { cb_gte( snt_test_contrast_ratio( $share[ $name ] ?? '', $share['ground'] ?? '' ), 4.5, "$label: share-image.$name on share-image.ground" ); }
+	}
+}
+
 /* WordPress offers every .json file below styles/ as a look, in any folder,
  * unless the file has blockTypes. The checks above measure the looks that
  * sn_looks() reads. A look that sets no color has the colors of

@@ -231,6 +231,12 @@
 				"grainPhone": "0.015",
 				"scanlines": "0.01"
 			},
+			"share-image": {
+				"ground": "var(--wp--preset--color--void)",
+				"text": "var(--wp--preset--color--bone)",
+				"quiet": "#666666",
+				"accent": "var(--wp--preset--color--blood)"
+			},
 			"text-case": {
 				"label": "uppercase",
 				"heading": "uppercase",

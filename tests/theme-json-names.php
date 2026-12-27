@@ -4,8 +4,8 @@
  *
  * A rule that reads a name theme.json does not set has no value. A name under
  * settings.custom that no rule reads changes nothing. The same goes for a misspelled
- * name in a look. Four names are for the public pages of the plugin: theme.json or a look
- * may set them, and no rule here reads them. Text that stands on the
+ * name in a look. Eight names are for the plugin, four for its public pages and four for
+ * the share images it draws: theme.json or a look may set them, and no rule here reads them. Text that stands on the
  * accent reads the two names made for it, so a look can set that pair. The two
  * names go together: one of them beside another color is a pair nobody set, and
  * so is a fill that names no text color. The play button carries a drawn mark.
@@ -43,8 +43,8 @@ function color_name( $value ) {
 const ON_ACCENT = array( 'custom--color--accent-fill', 'custom--color--accent-fill-text' );
 const ACCENT    = 'preset--color--blood';
 
-/** What only the public pages of the plugin read, docs/REDESIGN.md. */
-const FOR_PLUGIN = array( 'custom--shadow--block', 'custom--shadow--block-hover', 'custom--font-weight--label', 'custom--motion--plugin' );
+/** What only the plugin reads: its public pages, and the share images it draws. docs/REDESIGN.md. */
+const FOR_PLUGIN = array( 'custom--shadow--block', 'custom--shadow--block-hover', 'custom--font-weight--label', 'custom--motion--plugin', 'custom--share-image--ground', 'custom--share-image--text', 'custom--share-image--quiet', 'custom--share-image--accent' );
 
 /** The one ring that stands on a panel: a look keeps the fill at 3 to 1 there, tests/front-end-css-contrast.php measures it. */
 const RING_ON_PANEL = '.sn-kbdn-toggle input:focus-visible';

@@ -43,6 +43,7 @@ in `settings.typography.fontSizes`.
 | Focus ring | `focus.ring` | the ring around what the keyboard is on |
 | Motion | `motion.quick`, `normal`, `slow`, `image` | how long a change of color, place or picture takes under the pointer. It does not stop the movements listed below |
 | Public pages of the plugin | `shadow.block`, `shadow.blockHover`, `font-weight.label`, `motion.plugin` | these pages alone (see below): the one shadow of their boxes and tables, the shadow of a Maturity card under the pointer, the weight of their labels, of some figures and of the titles in the reading path and on the Maturity cards, the one time of their transitions. **None is set today**, and the pages keep their own values. A design can add them, in `theme.json` or in a look |
+| Share images | `share-image.ground`, `share-image.text`, `share-image.quiet`, `share-image.accent` | the picture the plugin draws for each note and page: the ground; the title; the site name and the summary; the bar and the last line. Each is `#rgb`, `#rrggbb` or `var(--wp--preset--color--...)`, a color of the light side. `quiet` is a gray of its own, not `rust`: High Contrast has a darker `rust`. When one of the four is missing or written another way, the plugin draws all four in its own colors, those of today. A new color reaches an image when it is drawn again (step 8) |
 | Texture | `texture` | film grain and scan lines over the page, from 0 (none) to 0.1 |
 | Spacing | `settings.spacing.spacingSizes`, `air`, `padPage` | steps inside boxes, air between sections, edges of a page. From 1440px the button padding is steps 40 and 60; below, it is in `styles.elements.button` |
 | Widths | `settings.layout`, `pageTrack`, `measure` | the reading column, the wide pages (`pageTrack` ends at the `wideSize`), the length of a line of text. `measure` is in `ch`, the width of a zero: 0.60 of the size in DM Mono, 0.61 in Georgia, 0.56 in Arial. Letters of another font need other numbers |
@@ -80,9 +81,19 @@ They read the palette, the fonts, `line`, `radius.control`, `radius.panel`, `tex
    | `docs/BRAND.md` | font, size or capitals of the name in the header | `tests/brand-mark.php` |
    | `tests/contrast-baseline.php` | a known weak pair is strong enough now | it names the line to delete in `TOO_WEAK` |
    | `README.md`, `readme.txt`, `style.css` | they name the fonts and describe the look; `readme.txt` has the font licenses | nothing |
-   | `assets/brand/og-image.html`, `docs/TEMPLATES.md` | the source of the share image has colors and fonts of its own; another arrangement | nothing |
+   | `assets/brand/og-image.html`, `docs/TEMPLATES.md` | the source of the site's one general share image has colors and fonts of its own; another arrangement | nothing |
 
 7. After the update, choose the look again on the site (see the limits).
+8. Draw the share images again. Each is a stored file and keeps its colors until then. It is drawn when
+   its note or page is saved, or with **S&N > Regen OG Card** in the toolbar of that note or page. All
+   of them at once, with WP-CLI:
+
+   ```sh
+   wp eval 'foreach ( get_posts( array( "post_type" => array( "post", "page" ), "numberposts" => -1, "fields" => "ids" ) ) as $id ) { sn_generate_og_card( $id ); }'
+   ```
+
+   A save gives the image a new address. The other two ways keep the address: run **SN: Purge all
+   caches** from the command palette afterwards. Social networks keep the copy they already have.
 
 ## Check it
 
@@ -134,7 +145,7 @@ the page and on an inverted band (the text color as the ground, as on the plugin
 | Pages that PHP draws | `/notes/`, its search and the tag archives (`inc/page-notes-render.php`, `inc/notes-index-row.php`), `/notes/tags/` and `/index/` take the names, but their arrangement is in PHP. `templates/page-notes.html` does not change `/notes/` |
 | Titles typed in capitals | `templates/404.html`, `patterns/hero-dossier.php` and stored pages: type them in normal case, and `text-case.heading` raises them |
 | The veil behind the command palette and the keyboard help | `void` on the light side, black on the dark side |
-| The rest of the plugin | `/verify/` and the share images have a look of their own. The Colophon names the fonts in its text. The resume pages: see the next section |
+| The rest of the plugin | `/verify/` has a look of its own. The share images take colors and fonts from here, and keep their sizes, their arrangement and their capitals. The Colophon names the fonts in its text. The resume pages: see the next section |
 | Print and forced colors | black on white (docs/RESUME-PDF.md for the resume); the colors of the system, with lines that are always there |
 | The Spotify player, colors with a meaning | its own corners; such as the green in a drawing |
 | The lists at `:where(:root)` in eight stylesheets | they serve pages stored before these names and keep the values of that time |
