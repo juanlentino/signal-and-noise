@@ -1,7 +1,8 @@
 <?php
 /**
  * The look of today, in one place: the values of theme.json that give the site its
- * colors, its fonts and its shape, and the colors of the looks in styles/. The other suites check rules and pass with any readable look.
+ * colors, its fonts and its shape, the colors of the looks in styles/, four block styles in
+ * styles/blocks/ and the title of the home page. The other suites check rules and pass with any readable look.
  * One more holds values: fluid-type-presets.php, for the sizes that grow with the screen.
  *
  * A red line here means the look changed. When that is wanted, change it here too.
@@ -69,11 +70,57 @@ $today = array(
 		'resumeRole'         => 'clamp(1.5rem, 3vw, 2rem)',
 		'resumeNumber'       => 'clamp(2.75rem, 6vw, 4.5rem)',
 	),
+	'block hairline' => array(
+		'border.width' => '0', 'border.style' => 'none', 'border.color' => 'currentcolor', 'border.top.width' => 'var(--wp--custom--line--thin)', 'border.top.style' => 'solid', 'border.top.color' => 'var(--wp--preset--color--concrete)',
+		'dimensions.height' => '0',
+		'spacing.margin.top' => '1.5rem', 'spacing.margin.bottom' => '1.5rem',
+		'css' => 'opacity:1;max-width:none',
+	),
+	'block signal' => array(
+		'border.left.width' => '4px', 'border.left.style' => 'solid', 'border.left.color' => 'var(--wp--preset--color--blood)',
+		'color.background' => 'var(--wp--preset--color--asphalt)', 'color.text' => 'var(--wp--preset--color--bone)',
+		'spacing.padding.top' => '1rem', 'spacing.padding.right' => '1.25rem', 'spacing.padding.bottom' => '1rem', 'spacing.padding.left' => '1.25rem', 'spacing.margin.top' => '1.5rem', 'spacing.margin.bottom' => '1.5rem',
+		'typography.fontStyle' => 'normal', 'typography.fontWeight' => '600',
+		'elements.cite.color.text' => 'var(--wp--preset--color--rust)',
+		'elements.cite.spacing.margin.top' => '0.5rem',
+		'elements.cite.typography.fontStyle' => 'normal', 'elements.cite.typography.fontWeight' => '400', 'elements.cite.typography.fontSize' => 'max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)),11px)', 'elements.cite.typography.textTransform' => 'var:custom|text-case|label', 'elements.cite.typography.letterSpacing' => 'calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale))',
+		'elements.cite.css' => 'display:block',
+	),
+	'block epigraph' => array(
+		'border.width' => '0', 'border.style' => 'none', 'border.color' => 'currentcolor', 'border.left.width' => 'var(--wp--custom--line--thin)', 'border.left.style' => 'solid', 'border.left.color' => 'var(--wp--preset--color--concrete)',
+		'color.text' => 'var(--wp--preset--color--rust)',
+		'spacing.margin.top' => 'clamp(1.5rem,3vw,2.5rem)', 'spacing.margin.bottom' => 'clamp(1.5rem,3vw,2.5rem)', 'spacing.padding.top' => '0.1rem', 'spacing.padding.right' => '0', 'spacing.padding.bottom' => '0.1rem', 'spacing.padding.left' => '1.25rem',
+		'typography.fontStyle' => 'italic', 'typography.fontSize' => 'max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)),14px)', 'typography.lineHeight' => 'var:custom|line-height|snug',
+		'css' => 'margin-left:0 !important;max-width:46ch',
+		'elements.cite.color.text' => 'var(--wp--preset--color--rust)',
+		'elements.cite.spacing.margin.top' => '0.6rem',
+		'elements.cite.typography.fontStyle' => 'normal', 'elements.cite.typography.fontSize' => 'max(calc(0.7rem * var(--wp--custom--font-size--small-text-scale)),11px)', 'elements.cite.typography.textTransform' => 'var:custom|text-case|label', 'elements.cite.typography.letterSpacing' => 'calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale))',
+		'elements.cite.css' => 'display:block',
+	),
+	'block references' => array(
+		'spacing.margin.left' => '0', 'spacing.padding.left' => '0',
+		'typography.fontSize' => 'max(calc(0.85rem * var(--wp--custom--font-size--small-text-scale)),12px)', 'typography.lineHeight' => 'var:custom|line-height|snug',
+		'css' => 'list-style:none;& li{padding-left:1.5rem;text-indent:-1.5rem;margin-bottom:0.6rem;color:var(--wp--preset--color--bone)}& li a{overflow-wrap:break-word}',
+	),
+	'home'          => array( 'title' => 'I BUILD THINGS<br>THAT SOUND RIGHT.' ),
 );
-$read     = static fn( $file ) => json_decode( (string) file_get_contents( dirname( __DIR__ ) . "/$file" ), true )['settings'];
+$json     = static fn( $file ) => json_decode( (string) file_get_contents( dirname( __DIR__ ) . "/$file" ), true );
+$read     = static fn( $file ) => $json( $file )['settings'];
 $colors   = static fn( $set ) => array_column( $set['color']['palette'], 'color', 'slug' );
 $settings = $read( 'theme.json' );
-$now_all  = array( 'link' => json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/theme.json' ), true )['styles']['elements']['link']['typography'], 'palette' => $colors( $settings ), 'high-contrast' => $colors( $read( 'styles/high-contrast.json' ) ), 'dark' => $settings['custom']['color']['dark'], 'fontFamilies' => array_column( $settings['typography']['fontFamilies'], 'fontFamily', 'slug' ), 'fontSizes' => array_column( $settings['typography']['fontSizes'], 'size', 'slug' ) ) + array( 'layout' => $settings['layout'] + array( 'pageTrack' => $settings['custom']['pageTrack'] ?? null ) ) + $settings['custom'];
+$now_all  = array( 'link' => $json( 'theme.json' )['styles']['elements']['link']['typography'], 'palette' => $colors( $settings ), 'high-contrast' => $colors( $read( 'styles/high-contrast.json' ) ), 'dark' => $settings['custom']['color']['dark'], 'fontFamilies' => array_column( $settings['typography']['fontFamilies'], 'fontFamily', 'slug' ), 'fontSizes' => array_column( $settings['typography']['fontSizes'], 'size', 'slug' ) ) + array( 'layout' => $settings['layout'] + array( 'pageTrack' => $settings['custom']['pageTrack'] ?? null ) ) + $settings['custom'];
+$flat     = static function ( $node, $path = '' ) use ( &$flat ) {
+	$out = array();
+	foreach ( $node as $key => $value ) { $out += is_array( $value ) ? $flat( $value, "$path$key." ) : array( "$path$key" => $value ); }
+	return $out;
+};
+foreach ( preg_grep( '/^block /', array_keys( $today ) ) as $group ) {
+	$file = 'styles/blocks/' . substr( $group, 6 ) . '.json';
+	$now_all[ $group ] = $flat( $json( $file )['styles'] );
+	$new  = array_diff_key( $now_all[ $group ], $today[ $group ] );
+	ok( array() === $new, "$file has no other value" . ( $new ? ' than those here, but it has ' . implode( ', ', array_keys( $new ) ) . '. A wanted change of the look belongs in this file too' : '' ) );
+}
+$now_all['home'] = array( 'title' => preg_match( '/<h1[^>]*>(.*?)<\/h1>/s', (string) file_get_contents( dirname( __DIR__ ) . '/patterns/home-hero.php' ), $m ) ? $m[1] : null );
 foreach ( $today as $group => $values ) {
 	foreach ( $values as $name => $value ) {
 		$now = $now_all[ $group ][ $name ] ?? null;

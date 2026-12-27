@@ -16,7 +16,16 @@ ok( false === strpos( $tpl, 'class="sn-hero' ), 'no hero markup left in the temp
 
 $pat = (string) file_get_contents( "$root/patterns/home-hero.php" );
 ok( false !== strpos( $pat, 'Slug: signal-noise/home-hero' ) && false !== strpos( $pat, 'Inserter: no' ), 'the hero pattern is registered and kept out of the inserter' );
-ok( false !== strpos( $pat, 'I BUILD THINGS<br>THAT SOUND RIGHT.' ) && false !== strpos( $pat, 'class="sn-hero-subtitle' ) && false !== strpos( $pat, 'href="/services"' ) && false !== strpos( $pat, 'href="/about"' ) && false !== strpos( $pat, 'sn-hero-accent' ), 'the pattern carries the whole hero: title, subtitle, line, both buttons' );
+// The words of the title are in tests/look-of-today.php.
+foreach ( array(
+	'one title (h1) with words'  => '/^(?!.*<h1.*<h1).*<h1[^>]*class="[^"]*sn-hero-title[^>]*>(?:\s|<(?!\/h1)[^>]*>)*[^\s<]/s',
+	'a subtitle with words'      => '/<p class="sn-hero-subtitle[^>]*>(?:\s|<(?!\/p)[^>]*>)*[^\s<]/',
+	'the accent line'            => '/<div class="sn-hero-accent" aria-hidden="true">/',
+	'a button to /services'      => '/<a class="wp-block-button__link[^>]*href="\/services">\s*[^\s<]/',
+	'a button to /about'         => '/<a class="wp-block-button__link[^>]*href="\/about">\s*[^\s<]/',
+) as $what => $rule ) {
+	ok( 1 === preg_match( $rule, $pat ), "the pattern carries $what" );
+}
 ok( false !== strpos( $pat, '<!-- wp:group {"className":"sn-hero-inner"' ) && false === strpos( $pat, '<div class="sn-hero-inner">' ), 'the inner wrapper is a Group, not an unbalanced raw-HTML div' );
 $body = substr( $pat, strpos( $pat, '?>' ) + 2 );
 ok( substr_count( $body, '<div' ) === substr_count( $body, '</div>' ) && substr_count( $body, '<!-- wp:group' ) === substr_count( $body, '<!-- /wp:group -->' ), 'the pattern balances' );

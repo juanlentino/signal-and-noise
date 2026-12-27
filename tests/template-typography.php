@@ -116,25 +116,18 @@ foreach ( array_keys( $sizes ) as $slug ) {
 //    directory and reconciled against the map, and every file is checked
 //    generically whether or not it is listed.
 //
-//    Since #390 the map also carries the four styles inc/block-styles.php used
-//    to register (Hairline, Signal, Epigraph, References), ported as partials.
-//    Their typography is the one-off set the PHP strings carried: 11px-floored
-//    max() sizes and a 0.08em tracking, each times the number of theme.json for
-//    small text, and weights. No token names those values, so each
-//    literal is GOVERNED HERE instead: listed per file under `literals`, and
-//    the generic check below accepts a literal only when this map names it.
-//    tests/block-styles.php pins the values themselves against the PHP output.
+//    Hairline, Signal, Epigraph and References have sizes, spacings and weights
+//    that no name holds. $literal below says how such a value is written, so that
+//    it stays readable and follows the numbers of theme.json for small text. The
+//    values of today are in tests/look-of-today.php.
 $variations = array(
 	'eyebrow'    => array( 'title' => 'Eyebrow',         'block' => 'core/paragraph', 'fontSize' => 'var:preset|font-size|eyebrow' ),
 	'eyebrow-lg' => array( 'title' => 'Eyebrow (Large)', 'block' => 'core/paragraph', 'fontSize' => 'var:preset|font-size|eyebrow-lg' ),
 	'caption'    => array( 'title' => 'Caption',         'block' => 'core/paragraph', 'fontSize' => 'var:preset|font-size|caption' ),
 	'hairline'   => array( 'title' => 'Hairline',        'block' => 'core/separator' ),
-	'signal'     => array( 'title' => 'Signal',          'block' => 'core/quote',
-		'literals' => array( 'fontWeight' => '600', 'elements.cite.fontWeight' => '400', 'elements.cite.fontSize' => 'max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)),11px)', 'elements.cite.letterSpacing' => 'calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale))' ) ),
-	'epigraph'   => array( 'title' => 'Epigraph',        'block' => 'core/quote',
-		'literals' => array( 'fontSize' => 'max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)),14px)', 'elements.cite.fontSize' => 'max(calc(0.7rem * var(--wp--custom--font-size--small-text-scale)),11px)', 'elements.cite.letterSpacing' => 'calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale))' ) ),
-	'references' => array( 'title' => 'References',      'block' => 'core/list',
-		'literals' => array( 'fontSize' => 'max(calc(0.85rem * var(--wp--custom--font-size--small-text-scale)),12px)' ) ),
+	'signal'     => array( 'title' => 'Signal',          'block' => 'core/quote' ),
+	'epigraph'   => array( 'title' => 'Epigraph',        'block' => 'core/quote' ),
+	'references' => array( 'title' => 'References',      'block' => 'core/list' ),
 	// The 2026-10 reading aids: their type lives in the `css` string (boxes,
 	// hairlines, the small-caps header row), so no typography key to govern.
 	'checklist'  => array( 'title' => 'Checklist',       'block' => 'core/list' ),
@@ -163,6 +156,7 @@ ok( $on_disk === $listed,
 $known_font_sizes = array();
 foreach ( $theme['settings']['typography']['fontSizes'] ?? array() as $fs ) { $known_font_sizes[] = $fs['slug']; }
 $known_letter_spacing = array_keys( $theme['settings']['custom']['letterSpacing'] ?? array() );
+$known_font_weight    = array_keys( $theme['settings']['custom']['font-weight'] ?? array() );
 $known_line_height    = array_keys( $theme['settings']['custom']['lineHeight'] ?? array() );
 ok( count( $known_font_sizes ) > 5 && count( $known_letter_spacing ) > 1,
 	'the reference vocabularies resolved from theme.json (' . count( $known_font_sizes ) . ' font sizes, '
@@ -173,7 +167,7 @@ ok( count( $known_font_sizes ) > 5 && count( $known_letter_spacing ) > 1,
  * name something that exists? Returns true for a non-reference (a keyword
  * value like `uppercase` is checked elsewhere).
  */
-$resolves = static function ( $val ) use ( $known_font_sizes, $known_letter_spacing, $known_line_height ) {
+$resolves = static function ( $val ) use ( $known_font_sizes, $known_letter_spacing, $known_line_height, $known_font_weight ) {
 	if ( 0 !== strpos( (string) $val, 'var:' ) ) { return true; }
 	if ( preg_match( '#^var:preset\|font-size\|(.+)$#', (string) $val, $m ) ) {
 		return in_array( $m[1], $known_font_sizes, true );
@@ -181,11 +175,47 @@ $resolves = static function ( $val ) use ( $known_font_sizes, $known_letter_spac
 	if ( preg_match( '#^var:custom\|letter-spacing\|(.+)$#', (string) $val, $m ) ) {
 		return in_array( $m[1], $known_letter_spacing, true );
 	}
+	if ( preg_match( '#^var:custom\|font-weight\|(.+)$#', (string) $val, $m ) ) {
+		return in_array( $m[1], $known_font_weight, true );
+	}
 	if ( preg_match( '#^var:custom\|line-height\|(.+)$#', (string) $val, $m ) ) {
 		return in_array( $m[1], $known_line_height, true );
 	}
 	return true; // a reference shape this suite does not model yet
 };
+
+/**
+ * How a value is written that is no name: a size in rem that follows the number for small
+ * text and stops at 11px or more, a letter spacing in em that follows its number, a weight.
+ * Returns '' for such a value, and what to write for any other.
+ */
+$literal = static function ( $prop, $val ) {
+	$num = '\d*\.?\d+';
+	if ( 'fontSize' === $prop ) {
+		$is = preg_match( "/^max\(calc\({$num}rem \* var\(--wp--custom--font-size--small-text-scale\)\), ?({$num})px\)$/", $val, $m ) && (float) $m[1] >= 11;
+		return $is ? '' : 'write a preset (var:preset|font-size|...) or max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)),11px), with 11px or more at the end';
+	}
+	if ( 'letterSpacing' === $prop ) {
+		return preg_match( "/^calc\(-?{$num}em \* var\(--wp--custom--letter-spacing--small-text-scale\)\)$/", $val ) ? '' : 'write var:custom|letter-spacing|... or calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale))';
+	}
+	if ( 'fontWeight' === $prop ) {
+		return preg_match( '/^[1-9]00$/', $val ) ? '' : 'write a weight from 100 to 900, or var:custom|font-weight|...';
+	}
+	return 'write a name of theme.json (var:...)';
+};
+foreach ( array(
+	array( 'fontSize', 'max(calc(0.9rem * var(--wp--custom--font-size--small-text-scale)),12px)', true ),
+	array( 'fontSize', 'max(calc(0.6rem * var(--wp--custom--font-size--small-text-scale)),10px)', false ),
+	array( 'fontSize', 'max(0.75rem,11px)', false ),
+	array( 'fontSize', '1rem', false ),
+	array( 'letterSpacing', 'calc(0.02em * var(--wp--custom--letter-spacing--small-text-scale))', true ),
+	array( 'letterSpacing', '0.08em', false ),
+	array( 'fontWeight', '400', true ),
+	array( 'fontWeight', '450', false ),
+	array( 'lineHeight', '1.6', false ),
+) as list( $prop, $val, $fits ) ) {
+	ok( $fits === ( '' === $literal( $prop, $val ) ), "planted: $prop $val is " . ( $fits ? 'accepted' : 'refused' ) );
+}
 
 // EVERY file on disk, listed or not. The block's own typography and any
 // element's (a variation may style `elements.cite` etc.) are both checked.
@@ -195,7 +225,6 @@ foreach ( $variation_files as $path ) {
 	ok( is_array( $v ), "$name.json parses" );
 	if ( ! is_array( $v ) ) { continue; }
 	ok( ( $v['slug'] ?? '' ) === $name, "$name slug === $name" );
-	$governed = $variations[ $name ]['literals'] ?? array();
 	$typo_sets = array( '' => $v['styles']['typography'] ?? array() );
 	foreach ( $v['styles']['elements'] ?? array() as $el => $node ) {
 		$typo_sets[ "elements.$el." ] = $node['typography'] ?? array();
@@ -207,23 +236,14 @@ foreach ( $variation_files as $path ) {
 			// the value; there is no token form of them.
 			if ( in_array( $prop, array( 'textTransform', 'fontStyle' ), true ) ) { continue; }
 			$key = $prefix . $prop;
-			if ( array_key_exists( $key, $governed ) ) {
-				ok( $governed[ $key ] === (string) $val,
-					"$name.$key is the literal the map governs (got: $val)" );
+			if ( 0 !== strpos( (string) $val, 'var:' ) ) {
+				$write = $literal( $prop, (string) $val );
+				ok( '' === $write, "$name.$key follows the numbers for small text ($val)" . ( $write ? ": $write" : '' ) );
 				continue;
 			}
-			ok( strpos( (string) $val, 'var:' ) === 0,
-				"$name.$key is a token reference, not a literal (got: $val)" );
 			ok( $resolves( $val ),
 				"$name.$key RESOLVES to something theme.json defines (got: $val) - a phantom slug paints nothing and errors nowhere" );
 		}
-	}
-	// A governed literal that the file no longer carries is a stale entry.
-	foreach ( $governed as $key => $lit ) {
-		$parts = explode( '.', $key );
-		$node  = 'elements' === $parts[0] ? ( $v['styles']['elements'][ $parts[1] ]['typography'] ?? array() ) : ( $v['styles']['typography'] ?? array() );
-		$prop  = end( $parts );
-		ok( isset( $node[ $prop ] ), "$name.$key: the governed literal is still in the file (a stale entry hides finished work)" );
 	}
 }
 

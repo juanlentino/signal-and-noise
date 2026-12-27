@@ -1,54 +1,28 @@
 <?php
 require_once __DIR__ . '/lib/components-source.php'; // the component layer, joined (2026-10-31 split)
 /**
- * The four block style variations are theme.json partials, and they paint what
- * the PHP strings painted (#390).
+ * Four block styles (Hairline, Signal, Epigraph, References) are files in
+ * styles/blocks/, and what they say reaches the page. Their values of today are in
+ * tests/look-of-today.php: a look can change them.
  *
- * Until v13.4.0 inc/block-styles.php registered Hairline, Signal, Epigraph and
- * References with register_block_style() and a hand-concatenated inline_style
- * each. Core appended the string to the block's stylesheet and never parsed it,
- * so nothing that reads theme.json (Styles > Blocks in the Site Editor, the
- * global styles REST route, the schema) could see them. They now live in
- * styles/blocks/<slug>.json, the 6.6 partial form the eyebrow pair and caption
- * already use, which core reads through
- * WP_Theme_JSON_Resolver::get_style_variations( 'block' ).
+ * The rules checked here:
  *
- * The public page must not move. This suite proves it three ways:
- *
- *   1. THE FIXTURE PIN. $old holds the four inline_style strings exactly as
- *      origin/main's PHP produced them (captured 2026-09-20 at 7f5e9e5, by
- *      running the file under a register_block_style stub). Each partial is
- *      compiled the way core compiles it (structured keys through
- *      WP_Theme_JSON::PROPERTIES_METADATA, the `css` key through
- *      process_blocks_custom_css, both read from class-wp-theme-json.php at
- *      7.2.0), both sides expand their shorthands to longhands, and
- *      the declaration maps must be EQUAL per selector. Two named exceptions,
- *      each asserted on its own: the Hairline's border-top-color drops its
- *      !important (the base rule it fought lost its own, see 3), and the
- *      References print block moves to assets/css/print.css (core drops any
- *      `css` part with nested braces, so an at-rule inside a partial emits
- *      nothing).
- *
- *   2. THE SOURCE-ORDER PIN. Core prints a variation at :root :where(...),
- *      specificity 0-1-0, in block-style-variation-styles, which lands after
- *      global-styles and BEFORE the theme's own sheets. The PHP strings sat at
- *      0-2-0 and 0-3-0 and beat every theme rule on specificity; at 0-1-0 they
- *      lose to any later theme rule of equal specificity that touches the same
- *      property. So every screen rule in assets/css/*.css that matches one of
- *      the styled elements is checked against the variation's declarations.
- *      Against origin/main this finds components.css `.wp-block-separator
- *      { border-color: concrete !important; opacity: 0.6 }`, which would have
- *      faded the Hairline to 0.6.
- *
- *   3. THE BASE RULE. That separator rule now lives in theme.json
- *      styles.blocks.core/separator (border.color and `css: opacity:0.6`),
- *      where core prints it in global-styles before any variation, and the
- *      !important on it and on the Hairline both go.
+ *   1. Each file has the form WordPress reads: slug, title, block, schema, known keys.
+ *   2. WordPress prints every value of the file. A misspelled key prints nothing and
+ *      reports nothing. Each file is compiled the way core compiles it: structured
+ *      keys through WP_Theme_JSON::PROPERTIES_METADATA, the `css` key through
+ *      process_blocks_custom_css, both as in class-wp-theme-json.php at 7.2.0.
+ *      An !important stands only where the cascade needs it.
+ *   3. The print rules of References are in assets/css/print.css. Core drops any
+ *      `css` part with nested braces, so an at-rule in such a file prints nothing.
+ *   4. The source order. Core prints a variation at :root :where(...), specificity
+ *      0-1-0, before the theme's own sheets. A later theme rule of equal or higher
+ *      specificity on the same property would win, so none may match.
+ *   5. The base rule of a separator is in theme.json, where core prints it before
+ *      any variation.
+ *   6. Fluid typography leaves the sizes of these files alone.
  *
  * Run from theme root:  php tests/block-styles.php
- *
- * @since theme v9.10.0
- * @since theme v13.4.1 rewritten against the partials (#390)
  */
 
 // SECURITY: CLI / WP-CLI only. Mirrors every other tests/*.php fixture.
@@ -65,14 +39,6 @@ function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m
 $root  = dirname( __DIR__ );
 $theme = json_decode( (string) file_get_contents( "$root/theme.json" ), true );
 
-// ── The fixture: the inline_style strings the PHP carried. What a name of
-// theme.json holds today is written as that name, so a look can change it. ──
-$old = array(
-	'hairline'   => '.wp-block-separator.is-style-hairline{border:0;border-top:var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);border-top-color:var(--wp--preset--color--concrete) !important;opacity:1;height:0;margin-block:1.5rem;max-width:none;}',
-	'signal'     => '.wp-block-quote.is-style-signal{border-left:4px solid var(--wp--preset--color--blood);background-color:var(--wp--preset--color--asphalt);color:var(--wp--preset--color--bone);padding:1rem 1.25rem;margin-block:1.5rem;font-style:normal;font-weight:600;}.wp-block-quote.is-style-signal cite{display:block;margin-top:0.5rem;font-style:normal;font-weight:400;font-size:max(calc(0.75rem * var(--wp--custom--font-size--small-text-scale)),11px);text-transform:var(--wp--custom--text-case--label);letter-spacing:calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale));color:var(--wp--preset--color--rust);}',
-	'epigraph'   => '.wp-block-quote.is-style-epigraph{border:0;border-left:var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete);margin-block:clamp(1.5rem,3vw,2.5rem);margin-left:0 !important;padding:0.1rem 0 0.1rem 1.25rem;max-width:46ch;font-style:italic;font-size:max(calc(0.95rem * var(--wp--custom--font-size--small-text-scale)),14px);line-height:var(--wp--custom--line-height--snug);color:var(--wp--preset--color--rust);}.wp-block-quote.is-style-epigraph cite{display:block;margin-top:0.6rem;font-style:normal;font-size:max(calc(0.7rem * var(--wp--custom--font-size--small-text-scale)),11px);text-transform:var(--wp--custom--text-case--label);letter-spacing:calc(0.08em * var(--wp--custom--letter-spacing--small-text-scale));color:var(--wp--preset--color--rust);}',
-	'references' => '.wp-block-list.is-style-references{list-style:none;margin-left:0;padding-left:0;font-size:max(calc(0.85rem * var(--wp--custom--font-size--small-text-scale)),12px);line-height:var(--wp--custom--line-height--snug);}.wp-block-list.is-style-references li{padding-left:1.5rem;text-indent:-1.5rem;margin-bottom:0.6rem;color:var(--wp--preset--color--bone);}.wp-block-list.is-style-references li a{overflow-wrap:break-word;}@media print{.wp-block-list.is-style-references li{break-inside:avoid;}.wp-block-list.is-style-references li a[href]::after{content:" (" attr(href) ")";font-size:0.85em;color:var(--wp--preset--color--rust);word-break:break-all;}}',
-);
 $block_of  = array( 'hairline' => 'core/separator', 'signal' => 'core/quote', 'epigraph' => 'core/quote', 'references' => 'core/list' );
 $label_of  = array( 'hairline' => 'Hairline', 'signal' => 'Signal', 'epigraph' => 'Epigraph', 'references' => 'References' );
 $block_sel = array( 'core/separator' => '.wp-block-separator', 'core/quote' => '.wp-block-quote', 'core/list' => '.wp-block-list' );
@@ -85,6 +51,10 @@ $block_sel = array( 'core/separator' => '.wp-block-separator', 'core/quote' => '
 $properties_metadata = array(
 	'background-color'    => array( 'color', 'background' ),
 	'border-radius'       => array( 'border', 'radius' ),
+	'border-top-left-radius'     => array( 'border', 'radius', 'topLeft' ),
+	'border-top-right-radius'    => array( 'border', 'radius', 'topRight' ),
+	'border-bottom-left-radius'  => array( 'border', 'radius', 'bottomLeft' ),
+	'border-bottom-right-radius' => array( 'border', 'radius', 'bottomRight' ),
 	'border-color'        => array( 'border', 'color' ),
 	'border-width'        => array( 'border', 'width' ),
 	'border-style'        => array( 'border', 'style' ),
@@ -256,21 +226,19 @@ function sn_bs_expand( $decls ) {
 	return $map;
 }
 
-/** Resolve the theme's own custom-property tokens so 1.6 and var(--wp--custom--line-height--snug) compare equal. */
-function sn_bs_resolve( $map, $theme ) {
-	foreach ( $map as $k => $v ) {
-		if ( preg_match( '/^var\(--wp--custom--([a-z-]+)--([a-z-]+)\)$/', $v, $m ) ) {
-			$group = lcfirst( str_replace( ' ', '', ucwords( str_replace( '-', ' ', $m[1] ) ) ) );
-			$slug  = lcfirst( str_replace( ' ', '', ucwords( str_replace( '-', ' ', $m[2] ) ) ) );
-			if ( isset( $theme['settings']['custom'][ $group ][ $slug ] ) ) {
-				$map[ $k ] = (string) $theme['settings']['custom'][ $group ][ $slug ];
-			}
-		}
+/** The keys of a node with a value that core prints nowhere: not in $map, or empty. The space between blocks goes another way in core. */
+function sn_bs_unprinted( $node, $map, $path = array() ) {
+	$out = array();
+	foreach ( $node as $key => $value ) {
+		$at = array_merge( $path, array( $key ) );
+		if ( array() === $path && in_array( $key, array( 'css', 'elements', 'blocks' ), true ) ) { continue; }
+		if ( is_array( $value ) ) { $out = array_merge( $out, sn_bs_unprinted( $value, $map, $at ) ); continue; }
+		if ( array( 'spacing', 'blockGap' ) !== $at && ( ! in_array( $at, $map, true ) || '' === (string) $value ) ) { $out[] = implode( '.', $at ); }
 	}
-	return $map;
+	return $out;
 }
 
-echo "Block style variations as theme.json partials (#390)\n\n";
+echo "Block styles in styles/blocks/\n\n";
 
 // ── Group 1: the PHP module is gone, the partials exist ───────────────────
 echo "Group 1: the registration moved\n";
@@ -283,7 +251,7 @@ ok( 0 === $php_calls, "no register_block_style() call in inc/*.php or functions.
 ok( false === strpos( (string) file_get_contents( "$root/functions.php" ), 'block-styles.php' ), 'functions.php does not require the deleted module' );
 
 $partials = array();
-foreach ( $old as $slug => $css ) {
+foreach ( $block_of as $slug => $block ) {
 	$path = "$root/styles/blocks/$slug.json";
 	ok( file_exists( $path ), "styles/blocks/$slug.json exists" );
 	$v = file_exists( $path ) ? json_decode( (string) file_get_contents( $path ), true ) : null;
@@ -291,7 +259,7 @@ foreach ( $old as $slug => $css ) {
 	if ( ! is_array( $v ) ) { continue; }
 	$partials[ $slug ] = $v;
 	ok( ( $v['slug'] ?? '' ) === $slug, "$slug: slug equals the basename" );
-	ok( ( $v['title'] ?? '' ) === $label_of[ $slug ], "$slug: title is {$label_of[ $slug ]}, the label the PHP registered" );
+	ok( ( $v['title'] ?? '' ) === $label_of[ $slug ], "$slug: title is {$label_of[ $slug ]}" );
 	ok( ( $v['blockTypes'] ?? array() ) === array( $block_of[ $slug ] ), "$slug: blockTypes names {$block_of[ $slug ]} and nothing else" );
 	ok( 3 === ( $v['version'] ?? 0 ), "$slug: version 3" );
 	ok( array() === array_diff( array_keys( $v['styles'] ?? array() ), $variation_keys ),
@@ -313,8 +281,8 @@ foreach ( (array) glob( "$root/styles/blocks/*.json" ) as $f ) {
 $hc = json_decode( (string) file_get_contents( "$root/styles/high-contrast.json" ), true );
 ok( ( $hc['$schema'] ?? '' ) === $want_schema, 'styles/high-contrast.json carries the same $schema as theme.json' );
 
-// ── Group 2: THE FIXTURE PIN, declarations equal per selector ─────────────
-echo "\nGroup 2: the partial paints what the PHP string painted\n";
+// ── Group 2: every value of the file is printed ───────────────────────────
+echo "\nGroup 2: WordPress prints every value of the file\n";
 $new_css = array(); // slug => the CSS core emits, by selector role
 foreach ( $partials as $slug => $v ) {
 	$styles = $v['styles'];
@@ -340,30 +308,11 @@ foreach ( $partials as $slug => $v ) {
 		}
 	}
 
-	// The old side, minus the print block (pinned separately below).
-	$old_screen = preg_replace( '/@media print\{.*\}\}$/s', '', $old[ $slug ] );
-	$old_rules  = sn_bs_rules( $old_screen );
-
-	ok( array_keys( $old_rules ) === array_keys( $new_rules ),
-		"$slug: same selectors, same order: [" . implode( ' | ', array_keys( $new_rules ) ) . ']' );
-
-	foreach ( $old_rules as $s => $ds ) {
-		$o = sn_bs_resolve( sn_bs_expand( $ds ), $theme );
-		$n = sn_bs_resolve( sn_bs_expand( $new_rules[ $s ] ?? array() ), $theme );
-		if ( 'hairline' === $slug && $sel === $s ) {
-			// Named exception 1: the !important goes with the base rule it fought.
-			ok( ( $o['border-top-color'] ?? '' ) === 'var(--wp--preset--color--concrete) !important'
-				&& ( $n['border-top-color'] ?? '' ) === 'var(--wp--preset--color--concrete)',
-				'hairline: border-top-color keeps its value and drops the !important the old base rule forced' );
-			$o['border-top-color'] = $n['border-top-color'] ?? '';
-		}
-		$diff = array();
-		foreach ( array_unique( array_merge( array_keys( $o ), array_keys( $n ) ) ) as $k ) {
-			if ( ( $o[ $k ] ?? null ) !== ( $n[ $k ] ?? null ) ) {
-				$diff[] = $k . ': ' . var_export( $o[ $k ] ?? null, true ) . ' -> ' . var_export( $n[ $k ] ?? null, true );
-			}
-		}
-		ok( array() === $diff, "$slug: $s paints the same " . count( $o ) . ' longhands' . ( $diff ? ' (' . implode( '; ', $diff ) . ')' : '' ) );
+	foreach ( array( '' => $styles ) + ( $styles['elements'] ?? array() ) as $el => $node ) {
+		$lost = sn_bs_unprinted( $node, $properties_metadata );
+		ok( array() === $lost, "$slug" . ( $el ? " $el" : '' ) . ': WordPress prints every value' . ( $lost ? '. It has no property for ' . implode( ', ', $lost ) . ': look for a misspelled key in styles/blocks/' . $slug . '.json' : '' ) );
+		$lost = array_filter( explode( '&', $node['css'] ?? '' ), static fn( $part ) => '' !== trim( $part ) && ! sn_bs_rules( sn_bs_process_custom_css( $part, $sel ) ) );
+		ok( array() === $lost, "$slug" . ( $el ? " $el" : '' ) . ': WordPress prints each part of its css key' . ( $lost ? ', but not "&' . implode( '", "&', $lost ) . '": it drops a part with braces inside braces' : '' ) );
 	}
 	$new_css[ $slug ] = $new_rules;
 }
@@ -381,15 +330,12 @@ foreach ( $partials as $slug => $v ) {
 	}
 }
 
-// Named exception 2: the References print block lives in print.css now.
-echo "\nGroup 3: the References print rule moved to print.css\n";
+echo "\nGroup 3: the print rules of References are in print.css\n";
 $print = (string) file_get_contents( "$root/assets/css/print.css" );
 $print = preg_replace( '~/\*.*?\*/~s', '', $print );
 $print_rules = sn_bs_rules( $print );
-preg_match( '/@media print\{(.*)\}$/s', $old['references'], $pm );
-$old_print = sn_bs_rules( $pm[1] ?? '' );
-ok( 2 === count( $old_print ), 'fixture: the old print block had two rules (guard: the loop below has subjects)' );
-foreach ( $old_print as $s => $ds ) {
+$want_print = sn_bs_rules( '.wp-block-list.is-style-references li{break-inside:avoid;}.wp-block-list.is-style-references li a[href]::after{content:" (" attr(href) ")";font-size:0.85em;color:var(--wp--preset--color--rust);word-break:break-all;}' );
+foreach ( $want_print as $s => $ds ) {
 	$o = sn_bs_expand( $ds );
 	$n = sn_bs_expand( $print_rules[ $s ] ?? array() );
 	ok( isset( $print_rules[ $s ] ) && $o === $n, "print.css carries `$s` with the same " . count( $o ) . ' declarations' );
