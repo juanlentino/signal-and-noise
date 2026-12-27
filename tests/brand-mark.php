@@ -95,7 +95,7 @@ ok( false === strpos( $crit, 'data-theme="dark"] .sn-wordmark' ), 'no second dar
 
 echo "\nGroup 4: the corner of a button\n";
 $tj = json_decode( (string) file_get_contents( $root . '/theme.json' ), true );
-ok( 'var(--wp--custom--radius--control)' === ( $tj['styles']['elements']['button']['border']['radius'] ?? '' ), 'theme.json: a button reads the corner of a control' );
+ok( 'var(--wp--custom--radius--control)' === sn_css_var( $tj['styles']['elements']['button']['border']['radius'] ?? '' ), 'theme.json: a button reads the corner of a control' );
 
 echo "\nGroup 5: at every width a page keeps enough room for the two bars\n";
 // Both bars are fixed, so a page starts below the header and ends above the footer. The room is a
