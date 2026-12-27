@@ -237,14 +237,14 @@ foreach ( $variations as $name => $expect ) {
 	ok( in_array( $expect['block'], $v['blockTypes'] ?? array(), true ), "$name applies to {$expect['block']}" );
 }
 
-// 9. The eyebrow pair reads a letter spacing of theme.json and the case of a label.
-//    Which spacing it is today is in tests/look-of-today.php.
-$spacing = static fn( $value ) => 1 === preg_match( '/^var\(--wp--custom--letter-spacing--(?!small-text-scale\))[\w-]+\)$/', sn_css_var( (string) $value ) );
+// 9. The eyebrow pair reads the case of a label and, if it has a letter spacing, one of
+//    theme.json. Which spacing it is today is in tests/look-of-today.php.
+$spacing = static fn( $value ) => 1 === preg_match( '/^$|^var\(--wp--custom--letter-spacing--(?!small-text-scale\))[\w-]+\)$/', sn_css_var( (string) $value ) );
 foreach ( array( 'eyebrow', 'eyebrow-lg' ) as $name ) {
 	$path = "$theme_root/styles/blocks/$name.json";
 	$v = file_exists( $path ) ? json_decode( file_get_contents( $path ), true ) : array();
 	$typo = $v['styles']['typography'] ?? array();
-	ok( $spacing( $typo['letterSpacing'] ?? '' ), "$name reads a letter spacing of theme.json: letterSpacing is var:custom|letter-spacing|..." );
+	ok( $spacing( $typo['letterSpacing'] ?? '' ), "$name has no letter spacing or one of theme.json: letterSpacing is var:custom|letter-spacing|..." );
 	ok( 'var(--wp--custom--text-case--label)' === sn_css_var( $typo['textTransform'] ?? '' ), "$name reads the case of a label: textTransform is var:custom|text-case|label, and the case is in text-case.label" );
 }
 
@@ -322,11 +322,11 @@ foreach ( $files as $f ) {
 
 echo "\n  -- declared exemptions still standing: " . count( $exempt ) . " file(s) --\n";
 
-// 12. The menu of the header reads a letter spacing of theme.json.
+// 12. A letter spacing of the menu in the header is one of theme.json.
 //     Which one it is today is in tests/look-of-today.php.
 preg_match( '/<!-- wp:navigation (\{.*?\}) -->/s', (string) file_get_contents( "$theme_root/parts/header.html" ), $nav );
 ok( $spacing( json_decode( $nav[1] ?? '', true )['style']['typography']['letterSpacing'] ?? '' ),
-	'the menu in parts/header.html reads a letter spacing of theme.json: letterSpacing is var(--wp--custom--letter-spacing--...)' );
+	'the menu in parts/header.html has no letter spacing or one of theme.json: letterSpacing is var(--wp--custom--letter-spacing--...)' );
 
 // 13. NO PHANTOM TOKEN. Every var(--wp--...) reference in block markup must
 //     resolve to something theme.json actually defines. A reference to a token

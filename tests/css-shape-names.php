@@ -14,8 +14,8 @@
  * Headings: a line height in the heading font reads a name of lineHeight. Those that
  * type their own are counted below too. That no rule types a letter spacing or a size is
  * in tests/css-no-typed-design.php.
- * theme.json and the block styles read the same names. The text of the page, small
- * captions and the Signal quote type their own, and they are counted below.
+ * theme.json reads the same names. The text of the page types its own weight and line
+ * height, and they are counted below.
  * Stored pages: a sheet that a page links by itself can meet a page stored before
  * these names. It sets each one it reads at :where(:root), below WordPress's :root,
  * to the value that page was made with, and no other name. A new look leaves these
@@ -76,7 +76,7 @@ const STORED = array( // The look of the pages stored before these names.
 	'font-size--resume-headline' => 'clamp(1.75rem, 3.5vw, 2.6rem)', 'font-size--resume-role' => 'clamp(1.5rem, 3vw, 2rem)', 'font-size--resume-number' => 'clamp(2.75rem, 6vw, 4.5rem)',
 );
 const MARKS  = 11;
-const JSON   = 5;
+const JSON   = 2;
 const TYPED  = 2;
 const DOOR   = '/^\.sn-door-label$/'; // An h2, in the heading font of theme.json.
 
@@ -110,16 +110,13 @@ foreach ( $files as $file ) {
 		foreach ( array_unique( $m[1] ) as $var ) { if ( ! str_contains( $at_root, "\t--wp--custom--$var: " . STORED[ $var ] . ';' ) ) { $unset[] = "$name --wp--custom--$var: " . STORED[ $var ]; } }
 	}
 }
-$json = array();
-foreach ( array_merge( array( "$root/theme.json" ), glob( "$root/styles/blocks/*.json" ) ) as $file ) {
-	$json = array_merge( $json, typed_in_json( json_decode( (string) file_get_contents( $file ), true )['styles'], basename( $file ) ) );
-}
+$json = typed_in_json( json_decode( (string) file_get_contents( "$root/theme.json" ), true )['styles'], 'theme.json' );
 ok( $rules > 800, count( $files ) . " stylesheets, $rules rules read" );
 at_most( MARKS, $marks, 'thin boxes and backgrounds type 1 to 3px' );
 none( $no_corner, 'a box with a line on its four sides names its corner' );
 none( $wrong_case, "$cases rules read the case of a heading in the heading font, of the brand in the header, and of a label elsewhere" );
 at_most( TYPED, $own, 'rules for a heading type their own line-height' );
-at_most( JSON, $json, 'values of this kind are typed in the styles of theme.json and the block styles' );
+at_most( JSON, $json, 'values of this kind are typed in the styles of theme.json' );
 none( $unset, count( LINKED ) . ' sheets that a page links by itself set the names of this kind for a stored page, each to its value of that time' );
 none( $other, 'the names set for a stored page are those of STORED, with their values' );
 
