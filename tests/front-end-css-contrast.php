@@ -429,6 +429,13 @@ ok( array() === $gone, 'every rule named in $on_surface sets the color of its te
 $own_ink = array_diff( $inside, array( 'inherit' ) );
 ok( array() === $own_ink, 'text inside a control that fills with the accent has the color of the control (color: inherit)' . ( $own_ink ? ', not: ' . implode( ' | ', array_keys( $own_ink ) ) : '' ) );
 
+// An opacity takes contrast from text that has none to spare: on a fill of the accent the shortcut shows in full, and so does a download button under the pointer.
+$full = array( '.sn-cmdk-trigger:focus-visible .sn-cmdk-hint' => 'command-palette.css', '@media (hover: hover) .sn-cmdk-trigger:hover .sn-cmdk-hint' => 'command-palette.css', '@media (hover: hover) .wp-block-file.sn-resume-download a.wp-block-file__button:hover' => 'resume.css' );
+foreach ( $full as $sel => $file ) {
+	$found = array_filter( sn_fecc_rules( (string) file_get_contents( "$root/assets/css/$file" ) ), static fn( $rule ) => $sel === $rule[0] && '1' === ( sn_fecc_decls( $rule[1] )['opacity'] ?? '' ) );
+	ok( array() !== $found, "$file: `$sel` is not faded" );
+}
+
 ok( isset( $tokens_all['light']['--sn-panel'], $tokens_all['dark']['--sn-panel'] ), 'theme tokens are collected across ALL stylesheets — --sn-panel is declared in critical.css and consumed elsewhere' );
 
 $contrast = array(); $unmapped = array(); $unresolved = array();

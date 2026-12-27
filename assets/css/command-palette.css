@@ -64,6 +64,15 @@
 	color: inherit;
 	opacity: 0.75;
 }
+/* On the accent fill the shortcut needs all of its color. */
+.sn-cmdk-trigger:focus-visible .sn-cmdk-hint {
+	opacity: 1;
+}
+@media (hover: hover) {
+	.sn-cmdk-trigger:hover .sn-cmdk-hint {
+		opacity: 1;
+	}
+}
 
 /* No physical keyboard on touch devices — hide the ⌘K hint, keep the button. */
 @media (pointer: coarse) {
