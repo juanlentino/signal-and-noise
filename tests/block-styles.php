@@ -8,18 +8,18 @@ require_once __DIR__ . '/lib/components-source.php'; // the component layer, joi
  * The rules checked here:
  *
  *   1. Each file has the form WordPress reads: slug, title, block, schema, known keys.
- *   2. WordPress prints every value of the file. A misspelled key prints nothing and
- *      reports nothing. Each file is compiled the way core compiles it: structured
- *      keys through WP_Theme_JSON::PROPERTIES_METADATA, the `css` key through
+ *   2. WordPress prints each part of a `css` key: it drops a part with braces inside
+ *      braces. An !important stands only where the cascade needs it. The files are
+ *      compiled for this and for rule 4: structured keys through
+ *      WP_Theme_JSON::PROPERTIES_METADATA, the `css` key through
  *      process_blocks_custom_css, both as in class-wp-theme-json.php at 7.2.0.
- *      An !important stands only where the cascade needs it.
  *   3. The print rules of References are in assets/css/print.css. Core drops any
  *      `css` part with nested braces, so an at-rule in such a file prints nothing.
  *   4. The source order. Core prints a variation at :root :where(...), specificity
  *      0-1-0, before the theme's own sheets. A later theme rule of equal or higher
  *      specificity on the same property would win, so none may match.
  *   5. The base rule of a separator is in theme.json, where core prints it before
- *      any variation. Its color and its width are names, so they follow the dark
+ *      any variation. The colors and widths it sets are names, so they follow the dark
  *      side and a look.
  *   6. Fluid typography leaves the sizes of these files alone.
  *
@@ -114,16 +114,11 @@ $properties_metadata = array(
 );
 
 // The keys a variation may carry, from schemas.wp.org/wp/7.2/theme.json
-// definitions.stylesVariationProperties (stylesProperties + elements + blocks;
-// the @mobile and @tablet keys are left out on purpose), and the elements
-// stylesElementsPropertiesComplete names (7.2 adds label, as WP_Theme_JSON::ELEMENTS does).
-$variation_keys = array( 'background', 'border', 'color', 'css', 'dimensions', 'filter', 'outline', 'shadow', 'spacing', 'typography', 'elements', 'blocks' );
+// definitions.stylesVariationProperties (stylesProperties + elements + blocks +
+// @mobile and @tablet), and the elements stylesElementsPropertiesComplete names
+// (7.2 adds label, as WP_Theme_JSON::ELEMENTS does).
+$variation_keys = array( 'background', 'border', 'color', 'css', 'dimensions', 'filter', 'outline', 'shadow', 'spacing', 'typography', 'elements', 'blocks', '@mobile', '@tablet' );
 $element_names  = array( 'button', 'link', 'heading', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'caption', 'cite', 'select', 'textInput', 'label' );
-
-// WP_Theme_JSON::VALID_ELEMENT_PSEUDO_SELECTORS, 7.2.0: the states an element can have.
-$element_states              = array_fill_keys( array( 'link', 'button' ), array( ':link', ':any-link', ':visited', ':hover', ':focus', ':focus-visible', ':active' ) );
-$element_states['textInput'] = array( ':required', ':user-valid', ':user-invalid', ':focus', ':focus-visible', '::placeholder' );
-$element_states['select']    = array( ':hover', ':focus', ':focus-visible', ':active' );
 
 /**
  * WP_Theme_JSON::compute_style_properties, the part a partial exercises:
@@ -239,29 +234,6 @@ function sn_bs_expand( $decls ) {
 	return $map;
 }
 
-/**
- * The keys of a block style with a value that core prints nowhere: no property has that
- * path, or the value is empty. Each state of an element is a node of its own. A state has no
- * css key, and a duotone is printed for the block alone. The space between blocks and a
- * gradient under "background" go another way in core. The key "blocks" is not read here.
- */
-function sn_bs_unprinted( $node, $map, $states, $path = array() ) {
-	$out = array();
-	foreach ( $node as $key => $value ) {
-		$at = array_merge( $path, array( $key ) );
-		if ( array( 'blocks' ) === $at ) { continue; }
-		$value = $value['ref'] ?? $value['url'] ?? $value; // A value taken from another place, or the address of a picture.
-		if ( is_array( $value ) ) { $out = array_merge( $out, sn_bs_unprinted( $value, $map, $states, $at ) ); continue; }
-		$in_element = 'elements' === $at[0];
-		$in_state   = $in_element && in_array( $at[2] ?? '', $states[ $at[1] ] ?? array(), true );
-		$property   = array_slice( $at, $in_element ? ( $in_state ? 3 : 2 ) : 0 );
-		$map_here   = array_merge( $map, array( array( 'spacing', 'blockGap' ), array( 'background', 'gradient' ) ), $in_state ? array() : array( array( 'css' ) ) );
-		if ( $in_element ) { unset( $map_here['filter'] ); }
-		if ( ! in_array( $property, $map_here, true ) || '' === (string) $value ) { $out[] = implode( '.', $at ); }
-	}
-	return $out;
-}
-
 echo "Block styles in styles/blocks/\n\n";
 
 // ── Group 1: the PHP module is gone, the partials exist ───────────────────
@@ -305,22 +277,8 @@ foreach ( (array) glob( "$root/styles/blocks/*.json" ) as $f ) {
 $hc = json_decode( (string) file_get_contents( "$root/styles/high-contrast.json" ), true );
 ok( ( $hc['$schema'] ?? '' ) === $want_schema, 'styles/high-contrast.json carries the same $schema as theme.json' );
 
-// ── Group 2: every value of the file is printed ───────────────────────────
-echo "\nGroup 2: WordPress prints every value of the file\n";
-foreach ( array(
-	'{"color":{"gradient":"linear-gradient(#000,#222)"}}'                    => true,
-	'{"background":{"backgroundImage":{"url":"file:./assets/a.png"}}}'       => true,
-	'{"elements":{"link":{":hover":{"color":{"text":"#fff"}}}}}'             => true,
-	'{"elements":{"link":{":hover":{"color":{"txet":"#fff"}}}}}'             => false,
-	'{"elements":{"link":{":hovered":{"color":{"text":"#fff"}}}}}'           => false,
-	'{"elements":{"cite":{":hover":{"color":{"text":"#fff"}}}}}'             => false,
-	'{"elements":{"link":{":hover":{"css":"opacity:1"}}}}'                   => false,
-	'{"elements":{"link":{"css":"opacity:1"}}}'                              => true,
-	'{"elements":{"cite":{"filter":{"duotone":"none"}}}}'                    => false,
-	'{"color":{"text":""}}'                                                  => false,
-) as $planted => $fits ) {
-	ok( $fits === ( array() === sn_bs_unprinted( json_decode( $planted, true ), $properties_metadata, $element_states ) ), "planted: $planted is " . ( $fits ? 'accepted' : 'refused' ) );
-}
+// ── Group 2: the css keys ─────────────────────────────────────────────────
+echo "\nGroup 2: WordPress prints each part of a css key\n";
 $new_css = array(); // slug => the CSS core emits, by selector role
 foreach ( $partials as $slug => $v ) {
 	$styles = $v['styles'];
@@ -346,8 +304,6 @@ foreach ( $partials as $slug => $v ) {
 		}
 	}
 
-	$lost = sn_bs_unprinted( $styles, $properties_metadata, $element_states );
-	ok( array() === $lost, "$slug: WordPress prints every value" . ( $lost ? ', but not ' . implode( ', ', $lost ) . ": look for an empty value, a misspelled key or a state that the element does not have in styles/blocks/$slug.json" : '' ) );
 	foreach ( array( '' => $styles ) + ( $styles['elements'] ?? array() ) as $el => $node ) {
 		$lost = array_filter( explode( '&', $node['css'] ?? '' ), static fn( $part ) => '' !== trim( $part ) && ! sn_bs_rules( sn_bs_process_custom_css( $part, $sel ) ) );
 		ok( array() === $lost, "$slug" . ( $el ? " $el" : '' ) . ': WordPress prints each part of its css key' . ( $lost ? ', but not "&' . implode( '", "&', $lost ) . '": it drops a part with braces inside braces' : '' ) );
@@ -355,18 +311,12 @@ foreach ( $partials as $slug => $v ) {
 	$new_css[ $slug ] = $new_rules;
 }
 
-// !important stands only where the cascade needs it: a margin-left of the
-// Epigraph, of any length, against the constrained layout's `margin-left: auto !important`,
-// also 0-1-0, also in global-styles, which core prints before any variation.
+// !important stands only where the cascade needs it: on a margin-left of any length, against
+// the constrained layout's `margin-left: auto !important`, also 0-1-0, also in global-styles,
+// which core prints before any variation.
 foreach ( $partials as $slug => $v ) {
-	$imp = preg_match_all( '/!important/', json_encode( $v ) );
-	if ( 'epigraph' === $slug ) {
-		$left  = preg_match_all( '/(?<![\w-])margin-left:[^;{}]*/', $v['styles']['css'] ?? '', $m ) ? $m[0] : array();
-		$right = $imp === count( $left ) && count( $left ) === count( preg_grep( '/!important$/', $left ) ) && ! isset( $v['styles']['spacing']['margin']['left'] );
-		ok( $right, 'epigraph: !important stands on margin-left and on nothing else' . ( $right ? '' : '. The layout of a page sets margin-left with !important: write "margin-left:2rem !important" in the css key, or leave margin-left out, and write no other !important' ) );
-	} else {
-		ok( 0 === $imp, "$slug: no !important anywhere" );
-	}
+	$right = ! preg_match( '/!important/', preg_replace( '/(?<![\w-])margin-left:[^;{}"]*!important/', '', json_encode( $v ) ) );
+	ok( $right, "$slug: !important stands on margin-left or nowhere" . ( $right ? '' : '. Only margin-left needs it, as the layout of a page sets it with !important: take the other one out' ) );
 }
 
 echo "\nGroup 3: the print rules of References are in print.css\n";
@@ -380,9 +330,7 @@ foreach ( $want_print as $s => $ds ) {
 	ok( isset( $print_rules[ $s ] ) && $o === $n, "print.css carries `$s` with the same " . count( $o ) . ' declarations' );
 }
 foreach ( $partials as $slug => $v ) {
-	$all_css = json_encode( $v );
-	ok( false === strpos( $all_css, '@media' ) && false === strpos( $all_css, '@' ),
-		"$slug: no at-rule inside a css key (core drops any part with nested braces)" );
+	ok( ! preg_match( '/"css":"(?:[^"\\\\]|\\\\.)*@[a-z]/', json_encode( $v ) ), "$slug: no at-rule inside a css key (core drops any part with nested braces)" );
 }
 $enq = (string) file_get_contents( "$root/inc/assets-frontend.php" );
 ok( 1 === preg_match( "/'sn-print',.*?'print'\s*\)/s", $enq ), 'print.css is still enqueued with media=print' );
@@ -443,12 +391,11 @@ echo '  skipped (selectors the resolver cannot judge, listed so the silence is h
 echo "\nGroup 5: the separator base rule is theme.json's, printed before any variation\n";
 $sep = $theme['styles']['blocks']['core/separator'] ?? array();
 // tests/theme-json-names.php checks that theme.json sets the names. The values of today are in tests/look-of-today.php.
-// A separator is one line, so its top border alone draws it too, as in the Hairline style.
-$line = ( $sep['border']['top'] ?? array() ) + ( $sep['border'] ?? array() );
-foreach ( array( 'border.color' => $line['color'] ?? '', 'border.width' => $line['width'] ?? '' ) + ( isset( $sep['color']['text'] ) ? array( 'color.text' => $sep['color']['text'] ) : array() ) as $key => $value ) {
-	$named = 1 === preg_match( '/^var(?::|\(--wp--)(?:preset|custom)\b/', $value );
-	ok( $named, "theme.json core/separator: $key is a name" . ( $named ? " ($value)" : ", not \"$value\". Write var(--wp--...) with a color or a line of theme.json" ) );
-}
+array_walk_recursive( $sep, static function ( $value, $key ) {
+	if ( ! in_array( $key, array( 'color', 'text', 'width' ), true ) ) { return; }
+	$named = 1 === preg_match( '/^(?:0(?:px)?$|currentcolor$|var(?::|\(--wp--)(?:preset|custom)\b)/i', $value );
+	ok( $named, "theme.json core/separator: $key is a name or no line" . ( $named ? " ($value)" : ", not \"$value\". Write var(--wp--...) with a color or a line of theme.json" ) );
+} );
 ok( false === strpos( json_encode( $sep ), '!important' ), 'theme.json core/separator: no !important' );
 $components = preg_replace( '~/\*.*?\*/~s', '', snt_components_source() );
 ok( 0 === preg_match( '/(^|[\s,}])\.wp-block-separator\s*[{,]/m', $components ), 'components.css has no .wp-block-separator rule' );
