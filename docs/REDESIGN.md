@@ -42,7 +42,7 @@ in `settings.typography.fontSizes`.
 | Shadows | `shadow` | `card`: the card that pops up over a link. `panel`: the command palette and the keyboard help. `button`, `play`: the button under the pointer, the play button |
 | Focus ring | `focus.ring` | the ring around what the keyboard is on |
 | Motion | `motion.quick`, `normal`, `slow`, `image` | how long a change of color, place or picture takes under the pointer. It does not stop the movements listed below |
-| Public pages of the plugin | `shadow.block`, `shadow.blockHover`, `font-weight.label`, `motion.plugin` | these pages alone (see below): the one shadow of their boxes and tables, the shadow of a Maturity card under the pointer, the weight of their labels and of some figures, the one time of their transitions. **None is set today**, and the pages keep their own values. A design can add them, in `theme.json` or in a look |
+| Public pages of the plugin | `shadow.block`, `shadow.blockHover`, `font-weight.label`, `motion.plugin` | these pages alone (see below): the one shadow of their boxes and tables, the shadow of a Maturity card under the pointer, the weight of their labels, of some figures and of the titles in the reading path and on the Maturity cards, the one time of their transitions. **None is set today**, and the pages keep their own values. A design can add them, in `theme.json` or in a look |
 | Texture | `texture` | film grain and scan lines over the page, from 0 (none) to 0.1 |
 | Spacing | `settings.spacing.spacingSizes`, `air`, `padPage` | steps inside boxes, air between sections, edges of a page. From 1440px the button padding is steps 40 and 60; below, it is in `styles.elements.button` |
 | Widths | `settings.layout`, `pageTrack`, `measure` | the reading column, the wide pages (`pageTrack` ends at the `wideSize`), the length of a line of text. `measure` is in `ch`, the width of a zero: 0.60 of the size in DM Mono, 0.61 in Georgia, 0.56 in Arial. Letters of another font need other numbers |
@@ -50,8 +50,8 @@ in `settings.typography.fontSizes`.
 
 The plugin draws Maturity, Roadmap, Stats, the Colophon, the reading path and the provenance panel.
 They read the palette, the fonts, `line`, `radius.control`, `radius.panel`, `text-case`,
-`focus.ring`, `font-weight.heading`, the two `smallTextScale`, the letter spacing of labels and
-`pageTrack`. Its stylesheets hold the other sizes and colors and most of the spacing.
+`focus.ring`, `font-weight.heading`, the two `smallTextScale`, the letter spacing of labels,
+`pageTrack` and the size `x-large` (headings of Roadmap and Stats). Its stylesheets hold the other sizes and colors and most of the spacing.
 
 ## Order of work
 
@@ -96,7 +96,7 @@ php tests/accessibility-doc-parity.php  # prints the contrast tables
 bash tools/fetch-wp-test-core.sh /tmp/wp-includes
 SNT_WP_HTML_API=/tmp/wp-includes/html-api bash tests/run.sh   # every PHP suite
 node --test tests/js/*.test.cjs   # the scripts
-node tools/contrast-ci.mjs https://example.org   # text of drawn pages, stored ones too; needs playwright
+node tools/contrast-ci.mjs https://example.org   # put your site's address: text of drawn pages, stored ones too; needs playwright
 ```
 
 A line with NOTE is no error: it names something a test cannot see. The tests read `@mobile` and
