@@ -26,9 +26,9 @@ if (typeof nodeModule.registerHooks === 'function') {
 const MODULE = pathToFileURL(path.join(__dirname, '../../assets/js/dark-mode-toggle.js')).href;
 let n = 0;
 
-async function fixture({ stored = null, dark = false, readFails = false, writeFails = false } = {}) {
+async function fixture({ stored = null, dark = false, readFails = false, writeFails = false, sides = 2 } = {}) {
   const attributes = {};
-  const metas = [{ content: '#fafbfc', media: '(prefers-color-scheme: light)' }, { content: '#0b0c0d', media: '(prefers-color-scheme: dark)' }].map((m) => ({ attributes: m, getAttribute(k) { return this.attributes[k] ?? null; }, setAttribute(k, v) { this.attributes[k] = v; } }));
+  const metas = [{ content: '#fafbfc', media: '(prefers-color-scheme: light)' }, { content: '#0b0c0d', media: '(prefers-color-scheme: dark)' }].slice(0, sides).map((m) => ({ attributes: m, getAttribute(k) { return this.attributes[k] ?? null; }, setAttribute(k, v) { this.attributes[k] = v; } }));
   const mq = { matches: dark, addEventListener(type, fn) { this[type] = fn; } };
   global.document = {
     documentElement: { setAttribute(k, v) { attributes[k] = v; } },
@@ -80,6 +80,13 @@ for (const scenario of [
     assert.equal(f.attributes['data-theme'], initial.toLowerCase());
   });
 }
+
+test('without a dark theme-color tag the light one keeps its color', async () => {
+  const f = await fixture({ sides: 1 });
+  f.s.actions.toggle();
+  assert.equal(f.s.state.label, 'Dark');
+  assert.equal(f.metas[0].attributes.content, '#fafbfc');
+});
 
 test('without a choice the label follows OS changes', async () => {
   const f = await fixture();

@@ -118,7 +118,10 @@ add_action(
 			'light' => sn_theme_served_palette(),
 			'dark'  => sn_theme_dark_palette(),
 		) as $side => $colors ) {
-			printf( '<meta name="theme-color" content="%1$s" media="(prefers-color-scheme: %2$s)">' . "\n", esc_attr( $colors['void'] ?? '' ), esc_attr( $side ) );
+			if ( empty( $colors['void'] ) ) {
+				continue; // No ground, no tag: an empty one tells the browser nothing.
+			}
+			printf( '<meta name="theme-color" content="%1$s" media="(prefers-color-scheme: %2$s)">' . "\n", esc_attr( $colors['void'] ), esc_attr( $side ) );
 		}
 
 		if ( function_exists( 'has_site_icon' ) && has_site_icon() ) {

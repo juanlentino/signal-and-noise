@@ -162,6 +162,7 @@ foreach ( array( 'print_emoji_detection_script', 'wp_enqueue_emoji_styles' ) as 
 
 // Core's inline-style API, recorded: src-less handle, inline CSS, printed by handle.
 $GLOBALS['__styles'] = array();
+function wp_parse_url( $url, $part = -1 ) { return parse_url( $url, $part ); }
 function wp_register_style( $h, $src, $deps = array(), $ver = false ) { $GLOBALS['__styles'][ $h ] = array( 'src' => $src, 'css' => array() ); return true; }
 function wp_add_inline_style( $h, $css ) { $GLOBALS['__styles'][ $h ]['css'][] = $css; return true; }
 function wp_print_styles( $h = '' ) { $GLOBALS['__printed'][] = $h; echo '<style id="' . $h . '-inline-css">' . "\n" . implode( "\n", $GLOBALS['__styles'][ $h ]['css'] ?? array() ) . "\n</style>\n"; return array( $h ); }
@@ -173,11 +174,12 @@ require __DIR__ . '/../inc/assets-frontend.php';
 require_once __DIR__ . '/lib/wp-inline-script.php';
 snt_require_wp_inline_script();
 $GLOBALS['__fonts'] = array( 'theme' => json_decode( (string) file_get_contents( __DIR__ . '/../theme.json' ), true )['settings']['typography']['fontFamilies'] );
+$GLOBALS['__dark']  = array( 'void' => '#0B0C0D' );
 /** What the site serves: two grounds that stand in no file, and the fonts of theme.json. */
 function wp_get_global_settings( $path ) {
 	return array(
 		'color/palette'     => array( 'theme' => array( array( 'slug' => 'void', 'color' => '#ffffff' ) ), 'custom' => array( array( 'slug' => 'void', 'color' => '#FAFBFC' ) ) ),
-		'custom/color/dark' => array( 'void' => '#0B0C0D' ),
+		'custom/color/dark' => $GLOBALS['__dark'],
 		'typography/fontFamilies' => $GLOBALS['__fonts'],
 	)[ implode( '/', $path ) ];
 }
@@ -213,6 +215,7 @@ ok( implode( "\n", $sn_want ) === sn_font_preloads( $sn_both ), 'one file of the
 ok( count( $sn_want ) === count( $sn_pre[1] ) && array() === array_diff( $sn_pre[1], $sn_srcs ), 'the whole head has these font preloads and no other, each at a URL core prints for a theme.json face' );
 ok( $sn_tag( get_theme_file_uri( 'a/head.woff2' ) ) . "\n" . $sn_tag( 'https://example.org/text.woff', 'woff' ) === sn_font_preloads( array( $sn_face( 'body', 'https://example.org/text.woff', 'file:./b.woff2' ), $sn_face( 'other', 'file:./c.woff2' ), $sn_face( 'heading', array( 'file:./a/head.woff', 'file:./a/head.woff2' ) ) ) ), 'other fonts bring their own files: by role, in any order, with a full address, and the .woff2 file of a list' );
 ok( $sn_tag( get_theme_file_uri( 'one.woff2' ) ) === sn_font_preloads( array( $sn_face( 'heading', 'file:./one.woff2' ), $sn_face( 'body', 'file:./one.woff2' ) ) ) && '' === sn_font_preloads( array( array( 'slug' => 'heading', 'fontFamily' => 'serif' ) ) ), 'one file for both roles is loaded once, and a font without a file not at all' );
+ok( str_ends_with( sn_font_preloads( array( $sn_face( 'heading', 'https://example.org/a.woff2?x="><script>' ) ) ), ' as="font" type="font/woff2" crossorigin>' ), 'the type of a font comes from the path of its address, without the query' );
 $GLOBALS['__fonts'] = array( 'theme' => $sn_both );
 
 // 2026-11-10: critical.css goes through core's inline-style API at priority 50.
@@ -254,6 +257,10 @@ ok( strpos( $head1, 'content="#fafbfc" media="(prefers-color-scheme: light)"' ) 
 	'the light theme-color is the served `void`, the saved copy before theme.json' );
 ok( strpos( $head1, 'content="#0b0c0d" media="(prefers-color-scheme: dark)"' ) !== false,
 	'the dark theme-color is settings.custom.color.dark.void' );
+foreach ( array( 'missing' => array(), 'not hex' => array( 'void' => 'rgb(1 2 3)' ) ) as $sn_what => $GLOBALS['__dark'] ) {
+	preg_match_all( '/<meta name="theme-color"[^>]*>/', strtolower( render_wp_head_at( 1 ) ), $sn_meta );
+	ok( array( '<meta name="theme-color" content="#fafbfc" media="(prefers-color-scheme: light)">' ) === $sn_meta[0], "a dark ground that is $sn_what gives no dark theme-color, and the light one stays" );
+}
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

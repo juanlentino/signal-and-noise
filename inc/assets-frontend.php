@@ -145,7 +145,7 @@ add_action( 'wp_head', function() {
 	}
 	foreach ( array_unique( array_filter( $files ) ) as $file ) {
 		$url = str_starts_with( $file, 'file:./' ) ? get_theme_file_uri( substr( $file, 7 ) ) : $file;
-		echo '<link rel="preload" href="' . esc_url( $url ) . '" as="font" type="' . esc_attr( 'font/' . pathinfo( $file, PATHINFO_EXTENSION ) ) . '" crossorigin>' . "\n";
+		echo '<link rel="preload" href="' . esc_url( $url ) . '" as="font" type="' . esc_attr( 'font/' . pathinfo( (string) wp_parse_url( $file, PHP_URL_PATH ), PATHINFO_EXTENSION ) ) . '" crossorigin>' . "\n";
 	}
 }, 1 );
 

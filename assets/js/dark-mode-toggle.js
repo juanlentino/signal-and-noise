@@ -78,6 +78,9 @@ function effective() {
 /** Push the chosen theme onto browser chrome (theme-color). */
 function syncChrome( isDark ) {
 	const color = isDark ? CHROME_COLOR.dark : CHROME_COLOR.light;
+	if ( ! color ) {
+		return; // inc/dark-mode.php prints no tag for a side without a ground.
+	}
 	document.querySelectorAll( 'meta[name="theme-color"]' ).forEach( ( meta ) => {
 		meta.setAttribute( 'content', color );
 	} );
