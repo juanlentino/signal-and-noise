@@ -157,7 +157,7 @@ ok( in_array( 'sn_print_running_head', $GLOBALS['__actions']['wp_enqueue_scripts
 
 echo "\nGroup 6: red caret\n";
 ok( 1 === preg_match( '/\.sn-notes-search input\[type="search"\]\s*\{[^}]*caret-color:\s*var\(--wp--preset--color--blood\)/s', $css( 'notes.css' ) ), '/notes search' );
-ok( 1 === preg_match( '/\.sn-cmdk-input\s*\{[^}]*caret-color:\s*var\(--wp--preset--color--blood\)/s', $css( 'command-palette.css' ) ), 'the command palette' );
+ok( 1 === preg_match( '/\.sn-cmdk-input\s*\{[^}]*caret-color:\s*var\(--wp--custom--color--accent-fill, var\(--wp--preset--color--blood\)\)/s', $css( 'command-palette.css' ) ), 'the command palette, in the fill of the accent, which is seen on the panel' );
 $comp = $css( 'components.css' );
 ok( 1 === preg_match( '/\.atf-form \.atf-input\s*\{[^}]*caret-color:\s*var\(--wp--preset--color--blood\)/s', $comp ), 'the contact form fields' );
 ok( 1 === preg_match( '/@supports\s*\(field-sizing:\s*content\)\s*\{\s*\.atf-form \.atf-textarea\s*\{[^}]*field-sizing:\s*content;[^}]*min-height:\s*calc\(5lh/s', $comp ), 'the message box grows with its text, from today\'s five-line height (rows stops counting under field-sizing)' );

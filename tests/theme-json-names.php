@@ -42,6 +42,9 @@ function color_name( $value ) {
 const ON_ACCENT = array( 'custom--color--accent-fill', 'custom--color--accent-fill-text' );
 const ACCENT    = 'preset--color--blood';
 
+/** The one ring that stands on a panel: a look keeps the fill at 3 to 1 there, tests/front-end-css-contrast.php measures it. */
+const RING_ON_PANEL = '.sn-kbdn-toggle input:focus-visible';
+
 /** True where a fill and its text touch the accent and are not the two names made for that. */
 function wrong_pair( $fill, $text ) {
 	$pair = array( color_name( $fill ), color_name( $text ) );
@@ -93,7 +96,7 @@ foreach ( $files as $file ) {
 		$fills = preg_match( '/background(?:-color)?:([^;]+)/', $rule[2], $fill ) && ( ACCENT === color_name( $fill[1] ) || in_array( color_name( $fill[1] ), ON_ACCENT, true ) );
 		$ink   = preg_match( '/(?<![\w-])color:([^;]+)/', $rule[2], $ink ) ? $ink[1] : '';
 		$mark  = preg_match( '/sn-disco-play-circle|sn-disco-track__play(:hover|:focus-visible|\.is-playing)/', $rule[1] );
-		if ( preg_match( '/(?<![\w-])(?:color|outline(?:-color)?|text-decoration(?:-color)?|fill|stroke):[^;]*--accent-fill(?![\w-])/', $rule[2] ) ) { $as_ink[] = $where; }
+		if ( RING_ON_PANEL !== trim( $rule[1] ) && preg_match( '/(?<![\w-])(?:color|outline(?:-color)?|text-decoration(?:-color)?|fill|stroke):[^;]*--accent-fill(?![\w-])/', $rule[2] ) ) { $as_ink[] = $where; }
 		$focus = (string) current( preg_grep( '/:focus-visible$/', array_map( 'trim', explode( ',', $rule[1] ) ) ) );
 		if ( $fills && '' !== $focus && preg_match( '/outline:\s*(none|0)/', $rule[2] ) && ! preg_match( '/' . preg_quote( $focus, '/' ) . '\s*\{[^}]*outline:\s*(?:[1-9]|var\()/', $text ) ) {
 			++$bare;
@@ -151,7 +154,7 @@ foreach ( glob( "$root/styles/{,*/}*.json", GLOB_BRACE ) as $file ) {
 ok( array() === $unknown, 'a look sets only names of settings.custom that theme.json sets' . ( $unknown ? ', not ' . implode( ', ', $unknown ) : '' ) );
 ok( array() === preg_grep( '/[A-Z]/', array_keys( $set['custom']['color'] ) ), 'colors of settings.custom are spelled as in the variable, so the Styles screen can show which palette color they are' );
 ok( array() === $on_accent, 'text on the accent reads custom--color--accent-fill and custom--color--accent-fill-text' . ( $on_accent ? ', not here:' . "\n  " . implode( "\n  ", $on_accent ) : '' ) );
-ok( array() === $as_ink, 'words, lines and focus rings read the accent itself (blood), not its fill' . ( $as_ink ? ', not here:' . "\n  " . implode( "\n  ", $as_ink ) : '' ) );
+ok( array() === $as_ink, 'words, lines and focus rings read the accent itself (blood), not its fill, but for the ring on a panel' . ( $as_ink ? ', not here:' . "\n  " . implode( "\n  ", $as_ink ) : '' ) );
 ok( $bare > 0 && array() === $bad_focus, "$bare controls show focus by their fill alone, and it is the accent itself" . ( $bad_focus ? ', not here:' . "\n  " . implode( "\n  ", $bad_focus ) : '' ) );
 ok( 1 === count( $scopes ) && count( $drawn ) > 1 && array() === $bad_scopes, count( $scopes ) . ' rule gives the drawings a palette of their own, and the colors of settings.custom that they read' . ( $bad_scopes ? ', not here:' . "\n  " . implode( "\n  ", $bad_scopes ) : '' ) );
 ok( 7 === count( $marks ) && array() === $bad_marks, count( $marks ) . ' rules draw the play and pause marks, each in the fill or in the text made for it' . ( $bad_marks ? ', not here:' . "\n  " . implode( "\n  ", $bad_marks ) : '' ) );
