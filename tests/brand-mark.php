@@ -117,14 +117,18 @@ $measure = static function ( $part, $name, $bp, $wide, array $names, $other = NA
 };
 /** The narrowest screens of each breakpoint, where the header has the least width: from 900px the menu stands in the row, from 375px the language switch does. */
 const SCREENS = array( array( 'base', 900 ), array( 'base', 782 ), array( '781', 481 ), array( '480', 375 ), array( '480', 320 ) );
+/** What a room that is no such length is told. */
+const UNREAD = '%s: this test cannot read %s. Write it in px, rem or vw, alone or in calc(), clamp(), min() or max()';
 foreach ( $names as $file => $look ) {
 	foreach ( SCREENS as list( $bp, $wide ) ) {
 		list( $high, $room, $which ) = $measure( $header, NAME, $bp, $wide, $look );
-		ok( null !== $room && $room >= $high, sprintf( '%s at %dpx: %s is %s for a header of %.0fpx', $file, $wide, $which, null === $room ? 'no length this test can read' : round( $room ) . 'px', $high ) . ( null !== $room && $room >= $high ? '' : sprintf( '. The header covers the top of the page: raise %s to %dpx or more, or make the header lower', $which, ceil( $high ) ) ) );
+		if ( null === $room ) { ok( false, sprintf( UNREAD, "$file at {$wide}px", $which ) ); continue; }
+		ok( $room >= $high, sprintf( '%s at %dpx: %s is %.0fpx for a header of %.0fpx', $file, $wide, $which, $room, $high ) . ( $room >= $high ? '' : sprintf( '. The header covers the top of the page: raise %s to %dpx or more, or make the header lower', $which, ceil( $high ) ) ) );
 		list( $most ) = $measure( $header, NAME, $bp, $wide, $look, WIDE );
 		if ( $most > $room && $high <= $room ) { printf( "NOTE: %s at %dpx: with wide letters the header is %.0fpx high and %s too low. This test does not know how wide the letters of %s are: look at the page.\n", $file, $wide, $most, $which, implode( ' and ', hh_unknown( $look ) ) ); }
 	}
-	$room = (float) hh_px( $look['--wp--custom--room--footer-desktop'] ?? '', 1280, $look );
+	$room = hh_px( $look['--wp--custom--room--footer-desktop'] ?? '', 1280, $look );
+	if ( null === $room ) { ok( false, sprintf( UNREAD, $file, 'room.footerDesktop' ) ); continue; }
 	$high = 44 + 2 * (float) hh_px( preg_match( '/"padding":\{"top":"(var:[^"]+)"/', $footer, $m ) ? sn_css_var( $m[1] ) : '', 1280, $look );
 	ok( $room >= $high, sprintf( '%s: room.footerDesktop is %.0fpx for a footer of %.0fpx in one row', $file, $room, $high ) . ( $room >= $high ? '' : '. The footer covers the end of the page: raise room.footerDesktop' ) );
 }
@@ -158,6 +162,7 @@ foreach ( array(
 }
 list( $most, $now ) = $measure( $plant( $row ), NAME, 'base', 900, array( 'gap' => '0.67rem' ) + hh_names( $base, array( 'typography' => $other ) ), WIDE );
 ok( $most > $now && array( 'Beiruti' ) === hh_unknown( hh_names( $base, array( 'typography' => $other ) ) ), 'planted, another font: with wide letters it takes a second row, so the test prints a note with its name' );
+ok( array( 144.0, 144.0, 144.0, null, null, null ) === array_map( static fn( $v ) => hh_px( $v, 900, array() ), array( '144px', '9rem', 'max(16vw, 8rem)', '9em', '18vh', '20%' ) ), 'planted: a room in px, rem or vw is read, one in em, vh or % is not' );
 $css = (string) file_get_contents( $root . '/assets/css/base.css' );
 ok( 1 === preg_match( '/scroll-padding-top:\s*calc\(var\(--sn-chrome-top\)\s*\+\s*16px\)/', $css ), 'scroll-padding-top stays 16px past the body offset (it reads the variable)' );
 

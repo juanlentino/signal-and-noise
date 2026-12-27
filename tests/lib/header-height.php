@@ -32,11 +32,11 @@ function hh_sum( $text ) {
 	return $sum;
 }
 
-/** A length of CSS in px: a number with its unit, calc(), clamp(), min(), max() and the names in $names. Null for another form. */
-function hh_px( $value, $wide, array $names, $full = 0 ) {
+/** A length of CSS in px: a number in px, rem or vw, or in % of $full, calc(), clamp(), min(), max() and the names in $names. Null for another form. */
+function hh_px( $value, $wide, array $names, $full = null ) {
 	for ( $i = 0; $i < 5; $i++ ) { $value = (string) preg_replace_callback( '/var\((--[\w-]+)\)/', static fn( $m ) => isset( $names[ $m[1] ] ) ? "({$names[$m[1]]})" : $m[0], $value ); }
 	$unit  = array( 'px' => 1, 'rem' => 16, 'vw' => $wide / 100, '%' => $full / 100 );
-	$value = (string) preg_replace_callback( '/([\d.]+)(px|rem|vw|%)/', static fn( $m ) => sprintf( '%.4F', $m[1] * $unit[ $m[2] ] ), $value );
+	$value = (string) preg_replace_callback( '/([\d.]+)(px|rem|vw' . ( null === $full ? '' : '|%' ) . ')/', static fn( $m ) => sprintf( '%.4F', $m[1] * $unit[ $m[2] ] ), $value );
 	do {
 		$value = (string) preg_replace_callback( '/(calc|clamp|min|max)?\(([^()]*)\)/', static function ( $m ) {
 			$n = array_map( 'hh_sum', explode( ',', $m[2] ) );

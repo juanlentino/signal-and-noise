@@ -45,7 +45,7 @@ in `settings.typography.fontSizes`.
 | Texture | `texture` | film grain and scan lines over the page, from 0 (none) to 0.1 |
 | Spacing | `settings.spacing.spacingSizes`, `air`, `padPage` | steps inside boxes, air between sections, edges of a page. From 1440px the button padding is steps 40 and 60; below, it is in `styles.elements.button` |
 | Widths | `settings.layout`, `pageTrack`, `measure` | the reading column, the wide pages, the length of a line of text |
-| Room for the bars | `room.headerDesktop`, `room.headerTablet`, `room.headerPhone`, `room.footerDesktop`, `room.footerPhone` | the space a page keeps free for the header and the footer: from 782px, from 481px, and below. `footerDesktop` starts at 481px. The two for a wide screen follow the spacing steps 40 and 20; a plain length works too |
+| Room for the bars | `room.headerDesktop`, `room.headerTablet`, `room.headerPhone`, `room.footerDesktop`, `room.footerPhone` | the space a page keeps free for the header and the footer: from 782px, from 481px, and below. `footerDesktop` starts at 481px. The two for a wide screen follow the spacing steps 40 and 20; a plain length in px, rem or vw works too |
 
 ## Order of work
 
@@ -109,7 +109,8 @@ node --test tests/js/*.test.cjs   # the scripts
   like the edge of the panel, and the panel is `void`.
 - **A fill of the accent needs 3 to 1 against the panel** of the command palette
   and the keyboard help. It is the selected row, the text cursor, the checkbox and
-  its focus ring. On the light side the panel has the text color, so a black fill is refused there while `color.panel` is black.
+  its focus ring. On the light side the panel has the text color, so a black fill
+  is refused there while `color.panel` is black.
 - **A look with a color or a shadow** lies directly in `styles/`. One that sets a
   shadow sets a color too.
 - **A line** is one number with its unit, `2px` or `0.1rem`. For no line, write `0px`.
