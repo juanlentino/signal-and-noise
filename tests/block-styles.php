@@ -406,7 +406,9 @@ echo '  skipped (selectors the resolver cannot judge, listed so the silence is h
 echo "\nGroup 5: the separator base rule is theme.json's, printed before any variation\n";
 $sep = $theme['styles']['blocks']['core/separator'] ?? array();
 // tests/theme-json-names.php checks that theme.json sets the names. The values of today are in tests/look-of-today.php.
-foreach ( array( 'border.color' => $sep['border']['color'] ?? '', 'border.width' => $sep['border']['width'] ?? '' ) + ( isset( $sep['color']['text'] ) ? array( 'color.text' => $sep['color']['text'] ) : array() ) as $key => $value ) {
+// A separator is one line, so its top border alone draws it too, as in the Hairline style.
+$line = ( $sep['border']['top'] ?? array() ) + ( $sep['border'] ?? array() );
+foreach ( array( 'border.color' => $line['color'] ?? '', 'border.width' => $line['width'] ?? '' ) + ( isset( $sep['color']['text'] ) ? array( 'color.text' => $sep['color']['text'] ) : array() ) as $key => $value ) {
 	$named = 1 === preg_match( '/^var(?::|\(--wp--)(?:preset|custom)\b/', $value );
 	ok( $named, "theme.json core/separator: $key is a name" . ( $named ? " ($value)" : ", not \"$value\". Write var(--wp--...) with a color or a line of theme.json" ) );
 }
