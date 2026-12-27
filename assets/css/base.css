@@ -25,6 +25,10 @@ html {
 	   breathing room. --sn-chrome-top carries the per-breakpoint value, so
 	   this one line replaces the three it used to take. */
 	scroll-padding-top: calc(var(--sn-chrome-top) + 16px);
+	/* The same at the end of the screen: what the Tab key reaches scrolls to a
+	   place above the fixed footer, with its focus ring. On a phone the footer
+	   is not fixed and responsive.css sets 0. */
+	scroll-padding-bottom: calc(var(--sn-chrome-bottom) + 16px);
 }
 
 /* SIGNAL ACQUIRED (2026.10). Arriving by a link that points INTO a page:

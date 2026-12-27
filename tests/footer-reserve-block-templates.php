@@ -68,5 +68,16 @@ if ( preg_match( '/@media\s*\(\s*max-width:\s*480px\s*\)\s*\{(.*)\}\s*$/s', $res
 	ok( false, 'a `@media (max-width: 480px)` block exists in responsive.css' );
 }
 
+// What the Tab key reaches stops above the footer where it is fixed, and needs no room where it is not.
+$base = (string) file_get_contents( $root . '/assets/css/base.css' );
+ok( 1 === preg_match( '/\nhtml\s*\{[^}]*scroll-padding-bottom:\s*calc\(var\(--sn-chrome-bottom\) \+ 16px\)/s', $base ), 'base.css keeps the room of the fixed footer and 16px free under what gets the focus' );
+$static = array();
+preg_match_all( '/@media\s*([^{]*)(\{(?:[^{}]|(?2))*\})/', (string) preg_replace( '#/\*.*?\*/#s', '', $responsive ), $media, PREG_SET_ORDER );
+foreach ( $media as $m ) {
+	$is = array( (bool) preg_match( '/\.sn-footer\s*\{[^}]*position:\s*static/', $m[2] ), (bool) preg_match( '/(?<![\w-])html\s*\{[^}]*scroll-padding-bottom:\s*0;/', $m[2] ) );
+	if ( $is[0] || $is[1] ) { $static[ trim( $m[1] ) ] = $is; }
+}
+ok( array( '(max-width: 480px)' => array( true, true ) ) === $static, 'that room is 0 at the widths where the footer is not fixed, and only there' );
+
 echo sprintf( "\nResult: %d passed, %d failed.\n", $pass, $fail );
 exit( $fail > 0 ? 1 : 0 );

@@ -127,6 +127,9 @@
 	.sn-footer {
 		position: static;
 	}
+	html {
+		scroll-padding-bottom: 0; /* No bar covers the end of the screen here (base.css). */
+	}
 
 	/* The reserve is set in two different places and this must beat both:
 	 *   layout.css   main.wp-block-group { padding-bottom: 140px !important }
