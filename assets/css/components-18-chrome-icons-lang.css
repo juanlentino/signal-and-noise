@@ -128,6 +128,18 @@
 		line-height: 1;
 	}
 }
+/* The same for the footer's row of icons, so the bar stays one row high. */
+@media (min-width: 768px) and (max-width: 959px) {
+	.sn-footer nav {
+		position: relative;
+	}
+	.sn-footer nav > .sn-en-tag {
+		position: absolute;
+		top: 100%;
+		right: 0;
+		line-height: 1;
+	}
+}
 
 /* ES on an English page with no Spanish version (every note): a disabled
    link, not a way out (inc/lang-toggle.php, owner 2026-10-18). Rust, the
