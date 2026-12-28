@@ -199,6 +199,11 @@ ok( 1 === preg_match( '/\.sn-notes-pillar:hover[^{]*\{[^}]*text-decoration:\s*no
 ok( 1 === preg_match( '/\.sn-notes-pillar:focus-visible\s*\{[^}]*outline:/s', $pillar_css ), 'and replaces it with a real focus indicator — removing a decoration must not strand keyboard users' );
 ok( false === strpos( $pillar_css, 'text-decoration: none !important' ), 'without reaching for !important (the theme.json rule is only one specificity point up)' );
 
+// Large text on a phone: the number and the text of a card are wider together than the card.
+// The width is in rem, so it follows the size of the text; the queried box is the rail.
+ok( 1 === preg_match( '/\.sn-notes-pillars\s*\{[^}]*container:\s*sn-pillars \/ inline-size;/', $pillar_css ), 'the rail is the box the cards measure' );
+ok( 1 === preg_match( '/@container sn-pillars \(max-width: 15rem\)\s*\{\s*\.sn-notes-pillar,\s*\.is-compact \.sn-notes-pillar\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\);/', $pillar_css ), 'in a rail up to 15rem wide the text of a card stands below its number, at both densities' );
+
 // Subordination styling must key off the DENSITY, not the placement. The first
 // cut scoped the indent to .sn-notes-hero-side, so a compact rail anywhere else
 // silently rendered sub-pillars as peers.

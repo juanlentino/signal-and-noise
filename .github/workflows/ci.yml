@@ -144,7 +144,7 @@ jobs:
       # #383: four rewrite modules (article-toc, note-link-previews,
       # blocks-view-transitions, the Spotify oEmbed filter) run on WordPress's
       # own HTML API (WP_HTML_Tag_Processor), which a standalone sweep has no
-      # WordPress to load. Fetch the seven files from the core mirror at the
+      # WordPress to load. Fetch the files it needs from the core mirror at the
       # branch the theme runs against and point the suites at them through
       # tests/lib/wp-html-api.php. A suite that cannot load the API ends RED
       # with the fix printed, so a broken fetch is loud, never a green skip.
@@ -212,7 +212,7 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
           tools: none
-      # The same seven files the tests job fetches, for the same reason (#383):
+      # The same files the tests job fetches, for the same reason (#383):
       # the rewrite pins end RED without them, on every lane.
       - name: Fetch WordPress's HTML API for the rewrite pins
         continue-on-error: ${{ matrix.experimental }}

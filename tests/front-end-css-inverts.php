@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests: no stylesheet may paint a hardcoded colour.
+ * Tests: no screen stylesheet of assets/css/*.css may paint a hex or rgb() color of its own.
  *
  * Dark mode here is a TOKEN LAYER: `assets/css/critical.css` redefines the
  * `--wp--preset--color--*` custom properties under `:root[data-theme="dark"]`
@@ -13,7 +13,8 @@
  * found its own instances of this class by SCREENSHOT (the command palette,
  * v12.0.3).
  *
- * TWO EXEMPTIONS, BOTH DERIVED RATHER THAN LISTED:
+ * TWO EXEMPTIONS ARE DERIVED RATHER THAN LISTED (a var() fallback and a rule with an
+ * sn-allow-literal note are the others, in sn_naked_colours()):
  *
  * 1. CUSTOM-PROPERTY DECLARATIONS. A token definition is the one place a
  *    literal belongs — it is what every var() resolves to, and this theme OWNS
@@ -42,7 +43,7 @@ if ( PHP_SAPI !== 'cli' && ! defined( 'WP_CLI' ) ) { http_response_code( 404 ); 
 
 $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { ++$pass; echo "PASS: $m\n"; } else { ++$fail; echo "FAIL: $m\n"; } }
-echo "no stylesheet paints a hardcoded colour\n\n";
+echo "no screen stylesheet of assets/css/*.css paints a hex or rgb() color of its own\n\n";
 
 $root = realpath( __DIR__ . '/..' );
 require_once __DIR__ . '/lib/sn-print-media.php';
@@ -86,7 +87,7 @@ ok( array( 'p.css' ) === sn_print_media_sheets( "wp_enqueue_style( 'x', get_them
 // The async trick must never be read as a print stylesheet.
 ok( array() === sn_print_media_sheets( "\$html = str_replace( \" media='all'\", \" media='print' onload=\\\"this.media='all'\\\"\", \$html );" ), 'NEGATIVE CONTROL: the media=print onload LOADING trick is not an enqueue and grants no exemption' );
 
-echo "\nGroup: every screen stylesheet inverts with the palette\n";
+echo "\nGroup: every screen stylesheet of assets/css/*.css inverts with the palette\n";
 $files = glob( $root . '/assets/css/*.css' );
 ok( count( $files ) > 8, 'the sweep finds the stylesheets (guard: a glob matching nothing would pass vacuously)' );
 
@@ -100,7 +101,7 @@ foreach ( $files as $file ) {
 foreach ( $dirty as $base => $naked ) {
 	echo "  -> assets/css/$base: " . implode( ' ', array_slice( array_unique( $naked ), 0, 6 ) ) . "\n";
 }
-ok( empty( $dirty ), sprintf( 'NO screen stylesheet paints a hardcoded colour (%d file(s) with one)', count( $dirty ) ) );
+ok( empty( $dirty ), sprintf( 'NO screen stylesheet of assets/css/*.css paints a hex or rgb() color of its own (%d file(s) with one)', count( $dirty ) ) );
 
 echo "\nGroup: negative controls\n";
 ok( array() !== sn_naked_colours( '.x{background:#fff}' ), 'NEGATIVE CONTROL: a bare literal IS detected' );
@@ -108,7 +109,7 @@ ok( array() === sn_naked_colours( '.x{background:var(--wp--preset--color--void,#
 ok( array() === sn_naked_colours( '[fill="#222"]{fill:var(--wp--preset--color--bone)}' ), 'a literal in a SELECTOR is NOT flagged — an attribute selector matches, it does not paint (v12.7.4 SVG remap)' );
 ok( array() !== sn_naked_colours( '[fill="#222"]{fill:#fff}' ), 'NEGATIVE CONTROL: the same selector with a literal DECLARATION is still caught, so the selector exemption cannot be used to smuggle a paint' );
 ok( array() !== sn_naked_colours( '@media (prefers-color-scheme: dark){.x{color:#123456}}' ), 'NEGATIVE CONTROL: a literal nested inside an at-rule is still caught' );
-ok( array() === sn_naked_colours( '@media (x){[fill="#222"]{fill:var(--wp--preset--color--bone)}}' ), 'the FIRST selector inside an at-rule is stripped too — it follows `{`, not `}`, which a brace-only anchor misses' );
+ok( array() === sn_naked_colours( '@media (x){[fill="#222"]{fill:var(--wp--preset--color--bone)}}' ), 'the FIRST selector inside an at-rule is not read either: only the innermost {...} bodies are' );
 ok( array() === sn_naked_colours( ':root{--sn-x:#12703a}' ), 'a token DEFINITION is not flagged — that is where a literal belongs' );
 ok( array() !== sn_naked_colours( ':root{--sn-x:#12703a;background:#fff}' ), 'but a naked literal in the SAME rule as a definition still is' );
 ok( array() === sn_naked_colours( '/* the old value was #b00303 */ .x{color:var(--y)}' ), 'a hex quoted in a COMMENT is not a paint instruction' );

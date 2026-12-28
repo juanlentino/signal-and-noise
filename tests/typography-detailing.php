@@ -69,5 +69,11 @@ ok(
 	'article.css carries pretty for prose and does NOT balance body copy'
 );
 
+// Large text on a phone. $css still has its notes, so read it without them.
+$bare = (string) preg_replace( '#/\*.*?\*/#s', '', $css );
+ok( strpos( $bare, ".wp-block-post-content > :is(h1, h2),\n.wp-block-post-content :is(.sn-pull-quote__body, .sn-steps__list li) {\n\toverflow-wrap: break-word;" ) !== false, 'a word wider than its line breaks in a pull quote, a numbered step and an h1 or h2 directly in the content' );
+ok( preg_match( '/\.wp-block-post-content\s*\{[^}]*overflow-wrap/', $bare ) === 0, 'the content as a whole does not get that rule' );
+ok( preg_match( '/\.sn-steps__list li\s*\{[^}]*padding-left: min\(4\.5rem, 23vw\);/', $bare ) === 1, 'the column of the step numbers is at most 23vw, so the text beside it keeps its room' );
+
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

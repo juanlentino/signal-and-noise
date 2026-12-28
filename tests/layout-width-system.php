@@ -176,7 +176,8 @@ $gcrit = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( 
 $hdr   = (string) file_get_contents( "$root/parts/header.html" );
 $hslug = preg_match( '/"padding":\{[^}]*"left":"var:preset\|spacing\|(\d+)"/', $hdr, $hs ) ? $hs[1] : '';
 ok( '' !== $hslug && 1 === preg_match( '/--sn-gutter:\s*var\(--wp--preset--spacing--' . $hslug . '\)/', $gcrit ), "desktop --sn-gutter is the header part's own side padding (spacing-$hslug), not a copy of its value" );
-foreach ( array( '781' => '1.25rem', '480' => '1rem' ) as $bp => $v ) {
+// On a phone the space gives way to the name, about 9.3rem wide: at 320px with 32px text that is 298px.
+foreach ( array( '781' => '1.25rem', '480' => 'min(1rem, 100vw - 9.5rem)' ) as $bp => $v ) {
 	ok( 1 === preg_match( '/@media\s*\(max-width:\s*' . $bp . 'px\)\s*\{(?:[^{}]*\{[^{}]*\})*?[^{}]*:root\s*\{[^}]*--sn-gutter:\s*' . preg_quote( $v, '/' ) . '/s', $gcrit ), "critical.css overrides --sn-gutter to $v at $bp" . 'px' );
 }
 preg_match_all( '/\.wp-block-group\.sn-header\.has-background\s*\{([^}]*)\}/', $gcrit, $hr );
