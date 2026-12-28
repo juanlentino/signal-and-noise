@@ -12,6 +12,12 @@ adds a bullet below. A release is a separate, deliberate act:
 
 ## [Unreleased]
 
+### Fixed
+- **The `/provenance/` page keeps its text on the screen with large text.** On a phone with text at twice its normal size, the page title, the pull quote, the numbered steps and the essay cards ran past the edge. In the cards the text now stands below the number, also in the short list of essays on `/notes/`, and a word wider than its line breaks in the titles, the pull quote and the steps. At the normal size, the pages look the same.
+- **The name in the header stays on the screen at 320 px with large text.** The space beside it gets smaller first. At the normal size, the header is the same.
+- **Printing `/notes/` right after it opens prints the notes.** While the entrance effect ran, the notes were missing on paper.
+- **The list on a printed `/notes/` can be read on every sheet.** From the second sheet on, the short texts that open under a title printed over the rows below, and the header and the footer covered the first and last rows. On paper the short texts and the footer are left out, and the header prints once, at the top. A note's row stays whole on one sheet.
+
 ## [2026.12.13] - 2026-12-28 — Essays stay on the screen with large text, and an open search panel does not print
 
 ### Changed

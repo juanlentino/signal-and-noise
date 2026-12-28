@@ -883,6 +883,19 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
 	from { opacity: 0; transform: translateY(12px); }
 	to   { opacity: 1; transform: translateY(0); }
 }
+/* The effect starts at opacity 0. Print shows the page at any moment. The animation
+   stays: if print removed it, it would start again on the screen after the print. */
+@media print {
+	.sn-notes-page > * { opacity: 1 !important; transform: none !important; }
+	/* On paper the excerpts stay out, as in the list at rest on the screen. */
+	.sn-notes-row-excerpt-wrap { display: none; }
+	/* A fixed bar prints on every sheet, over the rows. The header prints once, the footer not at all. */
+	body { padding-top: 0 !important; }
+	.sn-header { position: static !important; }
+	.sn-footer { display: none !important; }
+	.sn-notes-page { padding-bottom: 0 !important; } /* the screen keeps this space for the footer bar */
+	.sn-notes-row { break-inside: avoid; }
+}
 @media (prefers-reduced-motion: reduce) {
 	.sn-notes-cursor { opacity: 0.6; }
 	.sn-notes-search button { transform: none; }

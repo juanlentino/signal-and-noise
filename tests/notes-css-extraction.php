@@ -142,5 +142,19 @@ ok( array() === $mismatched, 'each guarded :hover declares exactly what its focu
 // silence.
 ok( count( $solo ) <= 1, 'at most one hover-only rule, named: ' . ( $solo ? implode( ' | ', $solo ) : 'none' ) );
 
+// The page moves in with an effect that starts at opacity 0. Print does not wait for it, and
+// keeps the animation: one that is removed for print starts again on the screen after it.
+ok( 1 === preg_match( '/@media print\s*\{\s*\.sn-notes-page > \*\s*\{([^}]*)\}/', $css, $print ), 'the notes page has a print rule for its entrance effect' );
+ok( 1 === preg_match( '/opacity:\s*1 !important;\s*transform:\s*none !important;/', $print[1] ?? '' ), 'print shows the page at any moment of the effect' );
+ok( isset( $print[1] ) && false === strpos( $print[1], 'animation' ), 'and does not remove the animation, so the effect does not run again after a print' );
+// Paper has no screen to stay fixed to: a fixed bar prints on every sheet, over the rows there.
+// Other stylesheets of the page set these too, so each rule needs its !important.
+$print_all = preg_match( '/@media print\s*\{((?:[^{}]*\{[^}]*\})*)\s*\}/', $css, $m ) ? $m[1] : '';
+ok( 1 === preg_match( '/\.sn-notes-row-excerpt-wrap\s*\{\s*display:\s*none;/', $print_all ), 'print leaves the excerpts out of the notes list' );
+ok( 1 === preg_match( '/body\s*\{\s*padding-top:\s*0 !important;/', $print_all ) && 1 === preg_match( '/\.sn-header\s*\{\s*position:\s*static !important;/', $print_all ), 'the header prints once, above the notes' );
+ok( 1 === preg_match( '/\.sn-footer\s*\{\s*display:\s*none !important;/', $print_all ), 'the footer bar does not print over the notes' );
+ok( 1 === preg_match( '/\.sn-notes-page\s*\{\s*padding-bottom:\s*0 !important;/', $print_all ), 'the space kept for the footer bar does not print' );
+ok( 1 === preg_match( '/\.sn-notes-row\s*\{\s*break-inside:\s*avoid;/', $print_all ), 'a row prints whole, on one sheet' );
+
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

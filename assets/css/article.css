@@ -254,7 +254,7 @@
 .sn-steps__list li {
 	counter-increment: sn-step;
 	position: relative;
-	padding-left: 4.5rem;
+	padding-left: min(4.5rem, 23vw); /* 23vw: large text on a phone. With 16px text it is 4.5rem from 314px up. */
 	margin: 0 0 1.25rem 0;
 	font-family: var(--wp--preset--font-family--body);
 	font-size: max(calc(1.05rem * var(--wp--custom--font-size--small-text-scale)), 11px);
@@ -1037,6 +1037,13 @@
 .wp-block-post-content,
 .sn-pull-quote__body {
 	hanging-punctuation: first last allow-end;
+}
+
+/* Large text on a phone: a word wider than its line breaks in a pull quote, in a
+   numbered step and in an h1 or h2 that stands directly in the content, not in a group. */
+.wp-block-post-content > :is(h1, h2),
+.wp-block-post-content :is(.sn-pull-quote__body, .sn-steps__list li) {
+	overflow-wrap: break-word;
 }
 
 /* Orphan control on prose. `pretty` leaves the body of the paragraph on the

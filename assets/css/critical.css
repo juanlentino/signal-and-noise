@@ -895,7 +895,9 @@ body:has(.sn-hero) .wp-site-blocks > footer {
 	:root {
 		--sn-chrome-top: var(--wp--custom--room--header-phone);
 		--sn-chrome-bottom: var(--wp--custom--room--footer-phone);
-		--sn-gutter: 1rem;
+		/* Large text: the name is about 9.3rem wide, and the space beside it gives way
+		   first. With 16px text this is 1rem from 168px up. */
+		--sn-gutter: min(1rem, 100vw - 9.5rem);
 	}
 	.sn-hero {
 		padding-top: 3rem !important;

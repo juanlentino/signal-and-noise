@@ -42,6 +42,7 @@
 /* PILLAR CARDS ─────────────────────────────────────────────── */
 
 .sn-notes-pillars {
+	container: sn-pillars / inline-size; /* LARGE TEXT, at the end of this file */
 	display: grid;
 	grid-template-columns: 1fr;
 	gap: clamp(0.75rem, 1.5vw, 1rem);
@@ -300,4 +301,27 @@
    card itself stepping in rather than its contents. */
 .sn-notes-pillars-section:not(.is-compact) .sn-notes-pillar--sub {
 	margin-left: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* LARGE TEXT ───────────────────────────────────────────────────
+   On a phone with the text at twice its size, the number and the
+   text side by side are wider than the card, which clips. There
+   the text stands below the number. The width is in rem, so it
+   follows the size of the text: with 16px text, 240px.
+   ────────────────────────────────────────────────────────────── */
+@container sn-pillars (max-width: 15rem) {
+	.sn-notes-pillar,
+	.is-compact .sn-notes-pillar {
+		grid-template-columns: minmax(0, 1fr);
+		overflow-wrap: break-word;
+	}
+	.sn-notes-pillar-body {
+		padding: 0.5rem 1.1rem 1.1rem;
+	}
+	.is-compact .sn-notes-pillar-number {
+		padding-top: 0.7rem;
+	}
+	.is-compact .sn-notes-pillar-body {
+		padding: 0.2rem 0.9rem 0.7rem;
+	}
 }
