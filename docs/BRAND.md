@@ -40,7 +40,7 @@ caps/joins   butt / miter
   `translate(38 45.6) scale(0.85)`. Favicon, avatars, anywhere a platform
   forces a square or circle.
 
-## Colour
+## Color
 
 Uses the theme palette, no additions. In `theme.json` `void` is the GROUND
 (#ffffff) and `bone` the INK (#000000); the dark layer in `critical.css`

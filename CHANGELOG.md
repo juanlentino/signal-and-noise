@@ -12,6 +12,14 @@ adds a bullet below. A release is a separate, deliberate act:
 
 ## [Unreleased]
 
+### Changed
+- **The test setup gets its WordPress files with two git requests** instead of twenty single downloads from a server that sometimes refuses one. The files are the same.
+- **American English in what the theme tells a model or an agent**: the descriptions and the summary of the design system, and the agents file. The names of the response headers are the same.
+
+### Fixed
+- **The essays under `/provenance/` keep their figures and text on the screen with large text.** With the browser's text at twice its normal size, some figures went past the right edge of a 1200 to 1366 px wide screen, and long words and the verify link at the end of an essay went past the edge of a phone. At the normal size, the pages look the same.
+- **Printing with the search panel open prints the page**, on `/notes/` and on the page for an address that does not exist. The panel printed in its place, in pale gray.
+
 ## [2026.12.12] - 2026-12-27 — Small text is easier to read, and the page effect no longer waits for the stylesheet
 
 ### Changed

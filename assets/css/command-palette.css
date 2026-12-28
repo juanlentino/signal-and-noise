@@ -231,3 +231,10 @@
 		}
 	}
 }
+
+/* An open search panel does not print over the page. */
+@media print {
+	.sn-cmdk {
+		display: none;
+	}
+}

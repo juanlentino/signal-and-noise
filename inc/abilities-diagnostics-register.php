@@ -169,7 +169,7 @@ function sn_theme_register_diagnostics_abilities() {
 					'properties'  => array(
 						'served'   => array(
 							'type'        => 'string',
-							'description' => "Id of the shipped palette WordPress actually resolved ('root', a styles/*.json basename, or 'custom' when the owner has edited colours in the Site Editor and no shipped palette matches). Empty when WordPress cannot be asked.",
+							'description' => "Id of the shipped palette WordPress actually resolved ('root', a styles/*.json basename, or 'custom' when the owner has edited colors in the Site Editor and no shipped palette matches). Empty when WordPress cannot be asked.",
 						),
 						'resolved' => array(
 							'type'                 => 'object',
@@ -185,7 +185,7 @@ function sn_theme_register_diagnostics_abilities() {
 									'scheme' => array(
 										'type'        => 'string',
 										'enum'        => array( 'light', 'dark' ),
-										'description' => 'Colour scheme this palette belongs to. A field, not a key: variation and scheme are orthogonal, since the dark layer overrides :root and replaces whatever variation is active.',
+										'description' => 'Color scheme this palette belongs to. A field, not a key: variation and scheme are orthogonal, since the dark layer overrides :root and replaces whatever variation is active.',
 									),
 									'source' => array(
 										'type'        => 'string',

@@ -11,7 +11,7 @@ Theme version at audit: v7.2.7
 
 This document maps every developer-facing WordPress API in the [Common APIs Handbook](https://developer.wordpress.org/apis/) (plus 6.9 and 7.0 dev-note additions) to a specific adoption decision for the Signal & Noise theme. Refresh this doc when a new major WP version ships.
 
-The judgement throughout is "is this worth adopting *for a single-author, no-build, brutalist FSE theme that already self-updates from GitHub*?" — not "is this a good API?". Several genuinely interesting APIs (Connectors, sync providers, AI Client) get a hard skip because the theme has no plugin-distribution surface to expose them on.
+The judgment throughout is "is this worth adopting *for a single-author, no-build, brutalist FSE theme that already self-updates from GitHub*?", not "is this a good API?". Several genuinely interesting APIs (Connectors, sync providers, AI Client) get a hard skip because the theme has no plugin-distribution surface to expose them on.
 
 ## Top-line recommendations
 
@@ -55,7 +55,7 @@ Sorted by descending Value, then ascending Cost. Value 1 (niche) → 5 (unlocks 
 | [Abilities API (PHP, 6.9)](https://make.wordpress.org/core/2025/11/10/abilities-api-in-wordpress-6-9/) | 6.9 | No | 1 | M | Medium | Skip — single-author site has no need to expose capabilities to external agents. Revisit only if a personal AI workflow needs to drive the site. |
 | [Client-Side Abilities API (7.0)](https://make.wordpress.org/core/2026/03/24/client-side-abilities-api-in-wordpress-7-0/) | 7.0 | No | 1 | L | Medium | Skip — requires a JS build, single-user, no agents involved. |
 | [AI Client (7.0)](https://make.wordpress.org/core/2026/03/24/introducing-the-ai-client-in-wordpress-7-0/) | 7.0 | No | 1 | M | Medium | Skip — `wp_ai_client_prompt()` is for content/feature plugins. The theme has no UI surface that calls AI. Auto-tagging Notes could be a future fit. |
-| [Connectors API (7.0)](https://make.wordpress.org/core/2026/03/18/introducing-the-connectors-api-in-wordpress-7-0/) | 7.0 | No | 1 | M | Medium | Skip — connectors are a *site-admin* surface, not a theme one. The Cloudflare/Plausible integrations live in `inc/` because they're theme behaviour, not user-configurable connections. |
+| [Connectors API (7.0)](https://make.wordpress.org/core/2026/03/18/introducing-the-connectors-api-in-wordpress-7-0/) | 7.0 | No | 1 | M | Medium | Skip: connectors are a *site-admin* surface, not a theme one. The Cloudflare/Plausible integrations live in `inc/` because they're theme behavior, not user-configurable connections. |
 | [Interactivity API](https://developer.wordpress.org/block-editor/reference-guides/interactivity-api/) | 6.5+ | No | 1 | L | Medium | Skip until a feature actually needs it. Adopting it forces in `wp-scripts` + `node_modules` and breaks the no-build invariant the GitHub self-updater depends on. |
 | [Custom sync providers (7.0)](https://make.wordpress.org/core/2026/04/01/building-a-custom-sync-provider-for-real-time-collaboration/) | 7.0 | No | 1 | L | High | Skip — single author. Multi-user collab is a non-goal. |
 
@@ -227,7 +227,7 @@ These are fine as-is. Documented for completeness.
 
 ### Hard skips with reasons
 
-- **Abilities API (PHP) / Client-Side Abilities API / AI Client / Connectors API** — these four are the new WP 6.9/7.0 feature stack and they look exciting on the dev-note tag, but they all assume a *site* exposing capabilities to *external agents/users/services*. S&N is a single-author personal site. There is no agent driving it, no plugin distribution surface, no marketplace integration. The Cloudflare and Plausible integrations live in the theme intentionally — they're not user-configurable connections, they're theme behaviour. Re-evaluate when (a) the maintainer wants to drive the site from a personal AI workflow, or (b) any of these stop being plugin-shaped and become theme-shaped APIs.
+- **Abilities API (PHP) / Client-Side Abilities API / AI Client / Connectors API**: these four are the new WP 6.9/7.0 feature stack and they look exciting on the dev-note tag, but they all assume a *site* exposing capabilities to *external agents, users or services*. S&N is a single-author personal site. There is no agent driving it, no plugin distribution surface, no marketplace integration. The Cloudflare and Plausible integrations live in the theme intentionally: they're not user-configurable connections, they're theme behavior. Re-evaluate when (a) the maintainer wants to drive the site from a personal AI workflow, or (b) any of these stop being plugin-shaped and become theme-shaped APIs.
 - **Interactivity API** — would force in `wp-scripts` / `node_modules` / a build step. The GitHub-driven self-updater (`inc/updater.php`) ships built theme files directly from `main`. Introducing a build step means either committing built artifacts (ugly) or running CI on every push (overkill for a personal theme). Skip until a feature genuinely needs reactive UI.
 - **Custom sync providers (7.0)** — explicitly multi-user collaboration. Non-goal.
 - **Pattern Overrides for custom blocks (7.0)** — theme has no custom blocks. Revisit if v8 adds any.

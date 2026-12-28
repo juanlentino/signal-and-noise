@@ -11,7 +11,7 @@
 **Spec amendments decided while planning (applied in Task 0):**
 - The spec's "render `parts/post-frontmatter.html` through `do_blocks()` with the real source" needs a WordPress bootstrap the sweep does not have. Replaced by `tests/block-bindings-templates.php`: a parse-level pin over every template/part — each `signal-noise/post-field` binding names a key the source implements (derived from the source file), its `<p>` inner is empty (bindings fill it), and no migrated shortcode string survives — plus the source exercised with a `$block_instance` context (already in `tests/block-bindings.php`). The v9.11.1 fatal class is a mistyped core call; PHPStan (required) and the stub-parity sweep own that.
 - `[sn_reading_time]` is registered by the **plugin** (`inc/reading-time-*.php`); the theme's binding calls `sn_get_reading_time()` behind `function_exists`. Nothing changes in the plugin; the theme simply stops emitting the shortcode.
-- The renderers read the **queried** post (`get_queried_object_id()`, `get_the_ID()`, `get_post()`). On `single` the queried id and the block context `postId` are the same post, so parity is exact by construction; the render callbacks still honour a differing context id (`setup_postdata`) so a future Query Loop placement is correct.
+- The renderers read the **queried** post (`get_queried_object_id()`, `get_the_ID()`, `get_post()`). On `single` the queried id and the block context `postId` are the same post, so parity is exact by construction; the render callbacks still honor a differing context id (`setup_postdata`) so a future Query Loop placement is correct.
 
 ---
 

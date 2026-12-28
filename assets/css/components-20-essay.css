@@ -43,8 +43,9 @@
 /* Essay breakout (2026.10): the essay's <main> is the grid, with named lines:
    a margin lane, the reading column (the content width of Styles > Layout), and a
    right lane (the lanes open at 1200px; below that every line sits on the column).
-   The column leaves room for the margin lane, so its text stays on the screen with
-   any content width. The post-content element is unboxed (display: contents) so
+   The column leaves room for the margin lane, and the right lane is the first to
+   give way, so a wide column or large text keeps the text and the figures on the
+   screen. The post-content element is unboxed (display: contents) so
    its children and the tracklist, which is emitted outside the signed element,
    share one grid: the tracklist shows between the title and Section 1 although its
    markup comes first, and reading-flow keeps the tab order on what is seen where
@@ -62,6 +63,7 @@ main:has(> .wp-block-post-content > .sn-provenance-section) {
 	grid-template-columns: [full-start] minmax(0, 1fr) [margin-start content-start] min(var(--wp--style--global--content-size), 100%) [content-end margin-end] minmax(0, 1fr) [full-end];
 	align-content: start;
 	reading-flow: grid-order;
+	overflow-wrap: break-word; /* large text on a phone: a heading word can be wider than the screen */
 }
 main:has(> .wp-block-post-content > .sn-provenance-section) > .wp-block-post-content { display: contents; }
 main:has(> .wp-block-post-content > .sn-provenance-section) > *,
@@ -74,9 +76,9 @@ main:has(> .wp-block-post-content > .sn-provenance-hero) > .wp-block-post-conten
 main:has(> .wp-block-post-content > .sn-provenance-section) > .wp-block-post-content ~ * { order: 3; }
 @media (min-width: 1200px) {
 	main:has(> .wp-block-post-content > .sn-provenance-section) {
-		grid-template-columns: [full-start] minmax(0, 1fr) [margin-start] 9rem 2rem [content-start] min(var(--wp--style--global--content-size), 100% - 11rem) [content-end] 2rem 9rem [margin-end] minmax(0, 1fr) [full-end];
+		grid-template-columns: [full-start] minmax(0, 1fr) [margin-start] 9rem 2rem [content-start] min(var(--wp--style--global--content-size), 100% - 11rem) [content-end] minmax(0, 2rem) minmax(0, 9rem) [margin-end] minmax(0, 1fr) [full-end];
 	}
-	.wp-block-post-content > .sn-provenance-section { display: grid !important; grid-template-columns: 9rem 2rem minmax(0, 1fr) 2rem 9rem; }
+	.wp-block-post-content > .sn-provenance-section { display: grid !important; grid-template-columns: 9rem 2rem minmax(0, 1fr) 2rem 9rem; grid-template-columns: subgrid; }
 	.wp-block-post-content > .sn-provenance-section > * { grid-column: 3; max-width: none !important; margin-left: 0 !important; } /* not a track: the section's own grid sets the column */
 	.wp-block-post-content > .sn-provenance-section > .sn-provenance-section-eyebrow,
 	.wp-block-post-content > p.has-blood-color:has(+ h2.wp-block-heading) {
@@ -120,7 +122,7 @@ main:has(> .wp-block-post-content > .sn-provenance-section) > .wp-block-post-con
 .sn-essay-tracklist__head { display: flex; justify-content: space-between; margin: 0 0 0.6rem; color: var(--wp--preset--color--blood); }
 .sn-essay-tracklist ol { list-style: none; margin: 0; padding: 0; columns: 2 18rem; column-gap: 3rem; scroll-target-group: auto; }
 .sn-essay-tracklist li { break-inside: avoid; }
-.sn-essay-tracklist a { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: 0.6rem; padding: 0.22rem 0; color: inherit; text-decoration: none; }
+.sn-essay-tracklist a { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; gap: 0.6rem; padding: 0.22rem 0; color: inherit; text-decoration: none; }
 .sn-essay-tracklist__title { color: var(--wp--preset--color--bone); }
 .sn-essay-tracklist__len { font-variant-numeric: tabular-nums; }
 .sn-essay-tracklist a:target-current .sn-essay-tracklist__no::before { content: ""; position: absolute; margin: 0.4em 0 0 -1em; border: 3px solid var(--wp--preset--color--blood); border-radius: 50%; }
@@ -135,6 +137,9 @@ main:has(> .wp-block-post-content > .sn-provenance-section) > .wp-block-post-con
 .sn-essay-runout::before { content: ""; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid currentColor; outline: 1px solid currentColor; outline-offset: -6px; }
 .sn-essay-runout::after { content: ""; flex: 1; border-top: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete); }
 .sn-essay-runout a { color: inherit; text-decoration: none; border-bottom: var(--wp--custom--line--thin) solid var(--wp--preset--color--concrete); }
+/* Large text on a phone: the line takes several rows. The em is the browser's text
+   size, so with 16px text this applies only up to 240px. */
+@media (max-width: 15em) { .sn-essay-runout { flex-wrap: wrap; } }
 @media (hover: hover) {
 	.sn-essay-runout a:hover { border-bottom-color: currentColor; }
 }

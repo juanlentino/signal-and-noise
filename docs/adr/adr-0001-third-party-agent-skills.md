@@ -20,11 +20,11 @@ Findings that drove the decision:
 
 1. **Audit coverage is ~50 skills.** The skills.sh `/audits` page covers roughly fifty entries
    out of a directory with hundreds of published skills. "Check the audit first" is unactionable
-   for most of the catalogue because no audit exists.
+   for most of the catalog because no audit exists.
 
 2. **The three audit columns measure different things and disagree.**
    `microsoft/azure-skills/azure-validate` scores Safe (Gen Agent Trust Hub), 0 alerts (Socket),
-   and **Critical** (Snyk). Gen is behavioural, Socket is supply-chain, Snyk is dependency risk.
+   and **Critical** (Snyk). Gen is behavioral, Socket is supply-chain, Snyk is dependency risk.
    For a markdown-only skill the Snyk column is close to noise. A single green badge is not a
    verdict.
 
@@ -51,9 +51,9 @@ Findings that drove the decision:
    documentation discipline. Open issue #306 documents the skill transcribing unverified beliefs
    as facts, causing a reporter to rebuild a feature that already existed. Fix proposed, not merged.
 
-8. **Vercel's own evals favour AGENTS.md over skills.** Vercel published
+8. **Vercel's own evals favor AGENTS.md over skills.** Vercel published
    "AGENTS.md outperforms skills in our agent evals," and their KB directs users to AGENTS.md for
-   always-on rules and skills only for on-demand specialised workflows.
+   always-on rules and skills only for on-demand specialized workflows.
 
 9. **But the upstream AGENTS.md is 3,810 lines / 106 KB.** Roughly 25-30K tokens in every turn.
    Pasting it wholesale into an always-on file is not viable. Neither install nor wholesale copy
@@ -69,7 +69,7 @@ Findings that drove the decision:
 4. **Always-on context is budgeted.** `AGENTS.md` stays under ~4 KB per repo. Anything longer
    lives in a reference file loaded on demand, never in the always-on path.
 5. **Amendment, 2026-09-22: first-party WordPress skills are in scope.**
-   `WordPress/agent-skills` is published by the same organisation that ships core, the block
+   `WordPress/agent-skills` is published by the same organization that ships core, the block
    editor and OpenStation, GPL-licensed, with an eval harness and scenarios in the repository.
    The decision above was written against community registries whose failure mode is a silent
    post-install update from an unaccountable publisher; that premise does not hold for a
@@ -81,7 +81,7 @@ Findings that drove the decision:
    act. Skipped as inapplicable: `wp-plugin-directory-guidelines` (submission-only; our Plugin
    Check gate already drops that category), `wp-abilities-audit` (assumes a controller-backed
    plugin), and the introductory development skills. Everything outside the WordPress and
-   Anthropic organisations stays under the rule above, extract-not-install included.
+   Anthropic organizations stays under the rule above, extract-not-install included.
 6. **One extraction executed:** Vercel's React/Next.js performance rules, distilled into
    `AGENTS.md` for the private product repos. Source:
    `vercel-labs/agent-skills/skills/react-best-practices` (MIT, © Vercel). Full rule set left
@@ -109,7 +109,7 @@ Findings that drove the decision:
 
 ## Revisit triggers
 
-- Audit coverage on skills.sh moves from ~50 skills to a meaningful share of the catalogue.
+- Audit coverage on skills.sh moves from ~50 skills to a meaningful share of the catalog.
 - A registry ships version pinning with signature verification, so an installed skill cannot
   change under us without an explicit bump.
 - The Agent Skills spec (agentskills.io) adds a provenance or signing mechanism.

@@ -101,8 +101,8 @@ take it too. The share stands in `theme.json` (`color.accent-on-gray-share`), an
 | `tests/contrast-baseline.php` | the palette's own pairings in every look, light and dark: 4.5 : 1 for text, 3 : 1 for a mark and for a link beside text; the light side stays light and the dark side stays dark |
 | `tests/dark-mode.php` | the dark layer: both dark blocks set the same names, each from the dark colors of `theme.json` |
 | `tests/front-end-css-contrast.php` | **every ink/surface pair in every stylesheet, in every look, light and dark**, the panels included, plus 3 : 1 for focus rings and state marks |
-| `tests/front-end-css-inverts.php` | no stylesheet paints a hardcoded colour |
-| `tests/forced-colors.php` | forced-colors / Windows High Contrast behaviour |
+| `tests/front-end-css-inverts.php` | no stylesheet paints a hardcoded color |
+| `tests/forced-colors.php` | forced-colors / Windows High Contrast behavior |
 | `tests/links-in-dim-text.php` | links inside dimmed text (gray paragraphs, sidenotes, corrections, the resume rail) are underlined at rest, not marked by color alone (WCAG 1.4.1) |
 | `assets/css/critical.css` reduced-motion rule | under `prefers-reduced-motion: reduce`, the animations and transitions of elements, `::before` and `::after` are off |
 | `.github/workflows/contrast.yml` | **the rendered site**: on every push to main, daily at 06:41 UTC and on demand, `tools/contrast-ci.mjs` reads the sitemap's pages, its two newest notes and one tag archive, loads `tools/contrast-computed.js` into each with Playwright, and fails on text below AA or on a link in running text that is neither underlined nor 3:1 against its surrounding text (WCAG 1.4.1). It skips what it cannot measure: text over background images or gradients, pseudo-element, canvas and SVG text, single-character text, `aria-hidden` subtrees, and pages behind a login (the header of `tools/contrast-computed.js` lists them). A run that reaches measurement ends with a `contrast-summary` notice, which the plugin's Health report reads |
