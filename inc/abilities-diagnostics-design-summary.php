@@ -42,8 +42,8 @@ function sn_theme_ability_design_system_summary( $input = array() ) {
 	$summary = '';
 	switch ( $format ) {
 		case 'compact-text':
-			// EVERY palette, labelled with its id and scheme. A model told
-			// only one will happily approve a colour that is unreadable in
+			// EVERY palette, labeled with its id and scheme. A model told
+			// only one will happily approve a color that is unreadable in
 			// another — which is the whole reason this field changed shape.
 			$color_pairs = array();
 			foreach ( (array) ( $tokens['colors']['palettes'] ?? array() ) as $id => $meta ) {
@@ -85,7 +85,7 @@ function sn_theme_ability_design_system_summary( $input = array() ) {
 			$lines[] = '## Colors';
 			$served = isset( $tokens['colors']['served'] ) ? (string) $tokens['colors']['served'] : '';
 			$lines[] = '';
-			$lines[] = 'This site presents more than one palette. A colour choice must hold in ALL of them.';
+			$lines[] = 'This site presents more than one palette. A color choice must hold in ALL of them.';
 			if ( '' !== $served ) {
 				$lines[] = '';
 				$lines[] = 'custom' === $served

@@ -33,17 +33,44 @@ set -euo pipefail
 
 WP_REF="${WP_REF:-7.2.0}"
 dest="${1:?usage: fetch-wp-test-core.sh <dest-wp-includes-dir>}"
-base="https://raw.githubusercontent.com/WordPress/wordpress-develop/${WP_REF}/src/wp-includes"
+files=(
+	html-api/class-wp-html-tag-processor.php
+	html-api/class-wp-html-attribute-token.php
+	html-api/class-wp-html-span.php
+	html-api/class-wp-html-text-replacement.php
+	html-api/class-wp-html-decoder.php
+	html-api/html5-named-character-references.php
+	class-wp-token-map.php
+	speculative-loading.php
+	class-wp-speculation-rules.php
+	class-wp-url-pattern-prefixer.php
+	script-loader.php
+	class-wp-dependency.php
+	class-wp-dependencies.php
+	class-wp-scripts.php
+	functions.wp-scripts.php
+	assets/script-loader-packages.php
+	feed.php
+	interactivity-api/class-wp-interactivity-api.php
+	interactivity-api/class-wp-interactivity-api-directives-processor.php
+	interactivity-api/interactivity-api.php
+)
+files=("${files[@]/#/src/wp-includes/}")
 
-mkdir -p "$dest/html-api" "$dest/interactivity-api" "$dest/assets"
-for f in class-wp-html-tag-processor.php class-wp-html-attribute-token.php class-wp-html-span.php class-wp-html-text-replacement.php class-wp-html-decoder.php html5-named-character-references.php; do
-	curl -sSfL --connect-timeout 10 --max-time 60 --retry 2 "$base/html-api/$f" -o "$dest/html-api/$f"
-done
-for f in class-wp-token-map.php speculative-loading.php class-wp-speculation-rules.php class-wp-url-pattern-prefixer.php script-loader.php class-wp-dependency.php class-wp-dependencies.php class-wp-scripts.php functions.wp-scripts.php assets/script-loader-packages.php feed.php; do
-	curl -sSfL --connect-timeout 10 --max-time 60 --retry 2 "$base/$f" -o "$dest/$f"
-done
-for f in class-wp-interactivity-api.php class-wp-interactivity-api-directives-processor.php interactivity-api.php; do
-	curl -sSfL --connect-timeout 10 --max-time 60 --retry 2 "$base/interactivity-api/$f" -o "$dest/interactivity-api/$f"
-done
+# Two git requests: the tree of that version, then the files above in one batch.
+# The repository is a new one in the folder of TMPDIR (/tmp when it is not set), so
+# no other checkout is touched, whatever git variables the caller has set.
+unset $(git rev-parse --local-env-vars)
+export GIT_TERMINAL_PROMPT=0
+src="$(mktemp -d "${TMPDIR:-/tmp}/wp-core.XXXXXX")"
+git init -q "$src"
+core() { git -C "$src" -c core.autocrlf=false "$@"; }
+core config remote.origin.url https://github.com/WordPress/wordpress-develop.git
+core fetch -q --depth 1 --filter=blob:none origin "$WP_REF"
+core ls-tree FETCH_HEAD -- "${files[@]}" | awk '{ print $3 }' |
+	core -c fetch.negotiationAlgorithm=noop fetch -q --no-tags --no-write-fetch-head --filter=blob:none --stdin origin
+core checkout -q FETCH_HEAD -- "${files[@]}"
+mkdir -p "$dest"
+cp -R "$src/src/wp-includes/." "$dest/"
 
 echo "Fetched WordPress ${WP_REF} test core into $dest. Set SNT_WP_HTML_API=$dest/html-api"

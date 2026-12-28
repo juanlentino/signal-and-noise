@@ -196,6 +196,7 @@ ok( false === strpos( $foot, 'window.SN_CMDK' ), 'enqueue: the island assigns no
 // The overlay is display:flex, which beats the UA's dialog:not([open]) rule
 // (author origin wins), so without this rule a CLOSED dialog covers the page (review of #620).
 ok( 1 === preg_match( '/\.sn-cmdk:not\(\[open\]\)\s*\{\s*display:\s*none/', (string) file_get_contents( __DIR__ . '/../assets/css/command-palette.css' ) ), 'a closed sn-cmdk dialog is display:none' );
+ok( 1 === preg_match( '/@media print\s*\{\s*\.sn-cmdk\s*\{\s*display:\s*none/', (string) file_get_contents( __DIR__ . '/../assets/css/command-palette.css' ) ), 'an open sn-cmdk dialog does not print over the page' );
 
 echo "Result: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

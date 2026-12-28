@@ -103,9 +103,9 @@ function sn_agents_manifest() {
 			'type'        => 'JSON-LD',
 			'embedded_in' => 'the <head> of every page (schema.org @graph)',
 		),
-		// v12.12.0. `surfaces` lists things with URLs; this is a BEHAVIOUR of
+		// v12.12.0. `surfaces` lists things with URLs; this is a BEHAVIOR of
 		// every response, so it sits here beside structured_data, which already
-		// describes a behaviour rather than an address.
+		// describes a behavior rather than an address.
 		//
 		// Stated at all because sn-rights-signals v1.24.0's handshake is
 		// otherwise undiscoverable: only an agent that ALREADY signs would see
@@ -120,11 +120,11 @@ function sn_agents_manifest() {
 			'signed_agent_offer' => array(
 				'mechanism'     => 'Web Bot Auth (RFC 9421 Ed25519 HTTP Message Signatures), verified at the edge',
 				'header_prefix' => 'TDM-Licence-',
-				'description'   => 'A verified agent receives the licence terms in its response headers, keyed to the identity it proved.',
+				'description'   => 'A verified agent receives the license terms in its response headers, keyed to the identity it proved.',
 				// A FIELD, not a sentence in a description someone can drop. A
 				// manifest is read by machines that will not read prose, and the
 				// misreading available here — "signed, therefore licensed" —
-				// would have an agent take a licence it does not hold. Proving
+				// would have an agent take a license it does not hold. Proving
 				// WHO you are is not meeting the conditions.
 				'grants_licence' => false,
 				'conditions_apply_in_full' => true,

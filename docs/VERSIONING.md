@@ -53,7 +53,7 @@ under `## [Unreleased]`; the version digit is decided later, once, at the cut.
 | Content-only template edit (copy change in a static block) | **No** — see "Content edits" below |
 | `docs/` updates (README, this file, etc.) | **No** |
 | `CLAUDE.md` update | **No** |
-| `.github/workflows/` update | **Yes** if it changes deploy/test behaviour, else **No** |
+| `.github/workflows/` update | **Yes** if it changes deploy/test behavior, else **No** |
 | `CHANGELOG.md` only | **No** (CHANGELOG is paired with whatever change it documents) |
 
 ### Content edits

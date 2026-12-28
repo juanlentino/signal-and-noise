@@ -131,6 +131,7 @@ ok( isset( $rights['policy'] ) && false !== strpos( (string) $rights['policy'], 
 
 $hs = $rights['signed_agent_offer'] ?? null;
 ok( is_array( $hs ), 'and describes the signed-agent offer' );
+ok( 0 === strpos( (string) ( $hs['description'] ?? '' ), 'A verified agent receives the license terms' ), 'in American English, like the rest of the site' );
 ok( isset( $hs['mechanism'] ) && false !== stripos( (string) $hs['mechanism'], 'web bot auth' ), 'naming the mechanism that earns it' );
 ok( isset( $hs['header_prefix'] ) && 'TDM-Licence-' === $hs['header_prefix'], 'and the header prefix the terms arrive under' );
 

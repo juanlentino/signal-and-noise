@@ -340,6 +340,7 @@ $GLOBALS['__test_global_settings'] = array(
 $summary = sn_theme_ability_design_system_summary( array( 'format' => 'markdown' ) );
 dtk_true( is_array( $summary ), 'happy path: real origin-keyed tokens format without error' );
 dtk_true( is_array( $summary ) && false !== strpos( $summary['summary'], 'blood' ), 'happy path: real color slug appears in the formatted summary' );
+dtk_true( is_array( $summary ) && false !== strpos( $summary['summary'], 'A color choice must hold in ALL of them.' ), 'the summary says that a color choice holds in every palette' );
 
 // ── THE PAYLOAD MUST SATISFY ITS OWN DECLARED SCHEMA (v12.0.1) ─────────────
 // v12.0.0 reshaped `colors` and left `output_schema` describing the old shape.
