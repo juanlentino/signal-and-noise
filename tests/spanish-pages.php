@@ -54,5 +54,11 @@ $bones = static function ( $file ) use ( $root ) {
 };
 ok( count( $bones( '404.html' ) ) > 20 && $bones( '404.html' ) === $bones( '404-es.html' ), 'both templates have the same blocks and classes: change one, change the other' );
 
+foreach ( array( '404.html', '404-es.html' ) as $file ) {
+	preg_match( '~<!-- wp:search (\{.*\}) /-->~', (string) file_get_contents( "$root/templates/$file" ), $m );
+	$search = json_decode( $m[1] ?? '', true );
+	ok( ! empty( $search['placeholder'] ) && str_contains( $search['label'], rtrim( $search['placeholder'], '…' ) ), "$file: the name of the search field holds the words it shows" );
+}
+
 echo "Result: $pass passed, $fail failed.\n";
 exit( $fail ? 1 : 0 );
