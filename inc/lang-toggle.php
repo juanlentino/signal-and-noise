@@ -57,7 +57,9 @@ function sn_lang_toggle_html( $pair, $current ) {
 		} elseif ( ! $paired ) {
 			$items[] = '<span class="sn-lang-switch__seg is-unavailable" role="link" aria-disabled="true" tabindex="0" lang="es-AR" aria-label="' . esc_attr( 'ES, no disponible: solo en inglés.' ) . '" data-hint="' . esc_attr( 'Solo en inglés.' ) . '">ES</span>';
 		} else {
-			$items[] = '<a class="sn-lang-switch__seg" href="' . esc_url( $pair[ $code ] ) . '" hreflang="' . esc_attr( $code ) . '" lang="' . esc_attr( $text[2] ) . '" aria-label="' . esc_attr( $text[1] ) . '">' . esc_html( $text[0] ) . '</a>';
+			// A form page is not loaded ahead of a click: core's own classes for that.
+			$form    = function_exists( 'sn_lang_link_is_form' ) && sn_lang_link_is_form( $pair[ $code ] ) ? ' no-prerender no-prefetch' : '';
+			$items[] = '<a class="sn-lang-switch__seg' . $form . '" href="' . esc_url( $pair[ $code ] ) . '" hreflang="' . esc_attr( $code ) . '" lang="' . esc_attr( $text[2] ) . '" aria-label="' . esc_attr( $text[1] ) . '">' . esc_html( $text[0] ) . '</a>';
 		}
 	}
 	return '<nav class="sn-lang-switch" aria-label="' . esc_attr( 'es' === $current ? 'Idioma' : 'Language' ) . '">' . implode( '', $items ) . '</nav>';

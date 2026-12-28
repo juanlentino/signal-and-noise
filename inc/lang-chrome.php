@@ -95,7 +95,7 @@ function sn_lang_nav_link_html( $html, $label, $path, $es_url, $request ) {
 			}
 			if ( '/notes' === $path ) {
 				$tags->set_attribute( 'data-hint', 'En inglés. Podés leerlas con el traductor del navegador.' );
-				$tags->set_attribute( 'aria-label', 'Notas, en inglés: podés leerlas con el traductor del navegador.' );
+				$tags->set_attribute( 'aria-label', 'Notas (en inglés): podés leerlas con el traductor del navegador.' );
 			}
 		}
 		return $tags->get_updated_html();

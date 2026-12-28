@@ -35,6 +35,10 @@ is here. `tests/templates-print-no-notes.php` keeps it that way.
 
 ## templates/404.html
 
+- `templates/404-es.html` is this page in Spanish: the same blocks and classes, which
+  `tests/spanish-pages.php` compares. Change one, change the other.
+- `inc/404-recovery.php` picks the Spanish one for an address under a Spanish
+  page.
 - The digits are decoration (`aria-hidden`, a paragraph), and "Signal Lost" is
   the `h1`. They are a `wp:html` block because the paragraph block drops
   `aria-hidden` when the template is opened and repaired in the Site Editor.

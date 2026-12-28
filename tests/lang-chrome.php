@@ -43,7 +43,7 @@ ok( 1 === preg_match( '#<a [^>]*hreflang="en"[^>]*href="/notes"|<a [^>]*href="/n
 $nt = new WP_HTML_Tag_Processor( $notes );
 $nt->next_tag( 'A' );
 ok( 'En inglés. Podés leerlas con el traductor del navegador.' === $nt->get_attribute( 'data-hint' ), 'Notas carries the translator hint in data-hint (' . $notes . ')' );
-ok( 'Notas, en inglés: podés leerlas con el traductor del navegador.' === $nt->get_attribute( 'aria-label' ), 'its name starts with the visible "Notas" and carries the same words (WCAG 2.5.3)' );
+ok( 'Notas (en inglés): podés leerlas con el traductor del navegador.' === $nt->get_attribute( 'aria-label' ), 'its name starts with the visible "Notas" and carries the same words (WCAG 2.5.3)' );
 ok( null === $nt->get_attribute( 'title' ), 'no title on Notas: the browser would draw a second tooltip over the CSS hint' );
 ok( false === strpos( $es, 'data-hint' ) && false === strpos( $es, 'aria-label' ), 'a link to a published Spanish page gets no hint and no extra name' );
 $css = (string) preg_replace( '#/\*.*?\*/#s', '', snt_components_source() );
@@ -87,7 +87,10 @@ $nav = (string) shell_exec( 'php -r ' . escapeshellarg( 'define("ABSPATH","/"); 
 $es_nav = sn_lang_meta_nav( $nav );
 ok( '' !== $nav && 5 === substr_count( $es_nav, 'hreflang="en"' ), 'all five meta links switch, each marked hreflang="en"' );
 ok( false === strpos( $es_nav, 'title=' ), 'the Spanish footer carries no title either' );
-ok( false !== strpos( $es_nav, 'data-hint="Colofón"' ) && false !== strpos( $es_nav, '(en inglés)' ), 'labels are Spanish and say the page is English' );
+ok( false !== strpos( $es_nav, 'data-hint="Colofón (en inglés)"' ) && false !== strpos( $es_nav, '(en inglés)' ), 'labels are Spanish and say the page is English' );
+preg_match_all( '~aria-label="([^"]*)" data-hint="([^"]*)"~', $es_nav, $named, PREG_SET_ORDER );
+ok( 5 === count( $named ) && ! array_filter( $named, static fn( $m ) => ! str_starts_with( $m[1], $m[2] ) ), 'each icon\'s name starts with the hint a reader sees (WCAG 2.5.3)' );
+ok( str_ends_with( trim( $es_nav ), '<span class="sn-en-tag" aria-hidden="true">(en inglés)</span></nav>' ), 'the row of icons says it where it can be seen' );
 ok( false === strpos( $nav, 'Colofón' ), 'the English meta-nav is untouched (the pinned bytes render without the plugin)' );
 // HTML API, not exact bytes (2026-11-10): attribute order, an added class or
 // single quotes no longer stop the Spanish from applying.
@@ -97,7 +100,7 @@ ok( false !== strpos( $got, 'Navegación principal' ) && false !== strpos( $got,
 ok( '<p aria-label="Main navigation menu">Search</p>' === sn_lang_chrome_strings( '<p aria-label="Main navigation menu">Search</p>' ), 'only whole values are translated, and Search only in the trigger label' );
 $re = str_replace( '<a href="/now/" aria-label="Now: what I&#8217;m focused on" data-hint="Now">', '<a data-hint="Now" class="z" href="/now/" aria-label="Now: what I&#8217;m focused on">', $nav );
 $es_re = sn_lang_meta_nav( $re );
-ok( 5 === substr_count( $es_re, 'hreflang="en"' ) && false !== strpos( $es_re, 'data-hint="Ahora"' ), 'the meta-nav switches with its attributes reordered' );
+ok( 5 === substr_count( $es_re, 'hreflang="en"' ) && false !== strpos( $es_re, 'data-hint="Ahora (en inglés)"' ), 'the meta-nav switches with its attributes reordered' );
 
 // The footer's RSS link (core/social-link, service feed): its label in Spanish
 // on a Spanish page (owner, 2026-11-22). Core prints the label in a span; an
@@ -105,7 +108,7 @@ ok( 5 === substr_count( $es_re, 'hreflang="en"' ) && false !== strpos( $es_re, '
 $rss = '<li class="wp-social-link wp-social-link-feed  wp-block-social-link"><a href="https://x.test/notes/feed/" class="wp-block-social-link-anchor"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M2,8.667V12"></path></svg><span class="wp-block-social-link-label screen-reader-text">Subscribe via RSS</span></a></li>';
 ok( function_exists( 'sn_lang_feed_link' ), 'sn_lang_feed_link() is defined' );
 $es_rss = function_exists( 'sn_lang_feed_link' ) ? sn_lang_feed_link( $rss ) : '';
-ok( str_replace( 'Subscribe via RSS', 'Suscribite por RSS', $rss ) === $es_rss, 'the RSS label reads "Suscribite por RSS", and nothing else in the link moves: ' . $es_rss );
+ok( str_replace( 'Subscribe via RSS', 'Suscribite por RSS (en inglés)', $rss ) === $es_rss, 'the RSS label reads "Suscribite por RSS (en inglés)", and nothing else in the link moves: ' . $es_rss );
 ok( false !== strpos( $es_rss, 'href="https://x.test/notes/feed/"' ), 'the feed URL is the same' );
 $rss_named = str_replace( '<a href=', '<a title="Subscribe via RSS" aria-label="Subscribe via RSS" href=', $rss );
 $es_named  = function_exists( 'sn_lang_feed_link' ) ? sn_lang_feed_link( $rss_named ) : '';

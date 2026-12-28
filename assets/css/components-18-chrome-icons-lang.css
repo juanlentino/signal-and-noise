@@ -106,6 +106,41 @@
 	}
 }
 
+/* "(en inglés)" after a link on a Spanish page whose page is only in English.
+   The companion plugin writes it (inc/bilingual-links.php there); the footer
+   and the home line write their own. Smaller than the link, never broken in
+   two, in the link's own color. */
+.sn-en-tag {
+	font-family: var(--wp--preset--font-family--body);
+	font-size: max(0.72em, 11px);
+	font-style: normal;
+	letter-spacing: normal;
+	text-transform: none;
+	white-space: nowrap;
+}
+/* A narrow desktop header has no room for it in the row: it hangs under Notas,
+   out of the flow, so the header keeps the height it has without it. */
+@media (min-width: 782px) and (max-width: 1199px) {
+	.wp-block-navigation-item__content .sn-en-tag {
+		position: absolute;
+		top: 100%;
+		right: 0;
+		line-height: 1;
+	}
+}
+/* The same for the footer's row of icons, so the bar stays one row high. */
+@media (min-width: 768px) and (max-width: 959px) {
+	.sn-footer nav {
+		position: relative;
+	}
+	.sn-footer nav > .sn-en-tag {
+		position: absolute;
+		top: 100%;
+		right: 0;
+		line-height: 1;
+	}
+}
+
 /* ES on an English page with no Spanish version (every note): a disabled
    link, not a way out (inc/lang-toggle.php, owner 2026-10-18). Rust, the
    muted text token; no fill, no hover; same box as the other segment, so
