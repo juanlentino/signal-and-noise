@@ -43,6 +43,27 @@ function sn_discography_role_order() {
 }
 
 /**
+ * A credited role as the page's language says it. The store and the filter
+ * keep Muso's English name; a role without a Spanish name here shows as is.
+ *
+ * @param string $role Muso's role name.
+ * @return string
+ */
+function sn_discography_role_label( $role ) {
+	$es = array(
+		'Producer'           => 'Productor',
+		'Mixing'             => 'Mezcla',
+		'Mastering'          => 'Masterización',
+		'Engineer'           => 'Ingeniero',
+		'Composer'           => 'Compositor',
+		'Keyboard'           => 'Teclados',
+		'Synthesizer'        => 'Sintetizador',
+		'Assistant Producer' => 'Asistente de producción',
+	);
+	return sn_theme_t( (string) $role, $es[ $role ] ?? (string) $role );
+}
+
+/**
  * Collect the distinct credited roles across all entries, ordered by the
  * preferred sequence then any extras in first-encounter order.
  *
@@ -153,7 +174,7 @@ function sn_discography_shortcode() {
 	foreach ( $roles as $role ) {
 		$role_count = sn_discography_count_for_role( $entries, $role );
 		$out .= '<button type="button" class="sn-disco-chip" data-role="' . esc_attr( $role ) . '" data-count="' . (int) $role_count . '" aria-pressed="false">'
-			. esc_html( $role )
+			. esc_html( sn_discography_role_label( $role ) )
 			. ' <span class="sn-disco-chip__count">' . (int) $role_count . '</span></button>';
 	}
 	$out .= '</div>'; // .sn-disco-filters
@@ -237,7 +258,7 @@ function sn_discography_render_card( $entry ) {
 		$out .= '<p class="sn-disco-artist">' . esc_html( $artist ) . '</p>';
 	}
 	if ( ! empty( $roles ) ) {
-		$out .= '<p class="sn-disco-roles">' . esc_html( implode( ' · ', $roles ) ) . '</p>';
+		$out .= '<p class="sn-disco-roles">' . esc_html( implode( ' · ', array_map( 'sn_discography_role_label', $roles ) ) ) . '</p>';
 	}
 	$out .= sn_discography_render_note( $entry );
 	if ( '' !== $muso_url ) {
@@ -281,7 +302,7 @@ function sn_discography_render_liner( $entry ) {
 	foreach ( $tracks as $track ) {
 		$t_title = (string) ( $track['title'] ?? '' );
 		$t_roles = isset( $track['roles'] ) && is_array( $track['roles'] )
-			? implode( ' · ', array_values( array_filter( array_map( 'strval', $track['roles'] ) ) ) )
+			? implode( ' · ', array_map( 'sn_discography_role_label', array_values( array_filter( array_map( 'strval', $track['roles'] ) ) ) ) )
 			: '';
 		$t_prev  = (string) ( $track['preview_url'] ?? '' );
 

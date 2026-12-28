@@ -42,6 +42,7 @@ function sn_home_latest_line_html() {
 		. '<span class="sn-home-latest__k">' . esc_html( $label ) . '</span>'
 		. ( $no > 0 ? '<span>&#8470; ' . sprintf( '%03d', $no ) . '</span>' : '' )
 		. '<span class="sn-home-latest__t"' . ( $es ? ' lang="en"' : '' ) . '>' . esc_html( get_the_title( $note ) ) . '</span>'
+		. ( $es ? '<span class="sn-en-tag">(en inglés)</span>' : '' )
 		. '<span>' . esc_html( get_post_time( 'Y.m.d', false, $note ) ) . ' <span aria-hidden="true">&rarr;</span></span></a>';
 }
 

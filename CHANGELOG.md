@@ -12,6 +12,14 @@ adds a bullet below. A release is a separate, deliberate act:
 
 ## [Unreleased]
 
+### Added
+- **The "not found" page is in Spanish under a Spanish address,** such as `/servicios/nada/` (`templates/404-es.html`). The English one has a line in Spanish that leads to `/inicio/`.
+- **`/contacto/` shows the Spanish availability line** from the companion plugin's settings. Without one, it shows the English line marked as English.
+
+### Changed
+- **A Spanish page says "(en inglés)" beside each link to a page only in English:** the menu's Notas, the newest note on `/inicio/`, the footer icons, the RSS link, and the notes and essays in the search window. The mark has a style of its own, smaller than the link; between 782 and 1199 px it hangs under Notas, so the header keeps its height.
+- **The credited roles on `/musica/` are in Spanish,** in the filters and on the cards.
+
 ## [2026.12.14] - 2026-12-28 — Large text stays on the screen on /provenance/ and in the header, and /notes/ prints cleanly
 
 ### Fixed

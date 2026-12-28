@@ -21,11 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function sn_lang_meta_nav( $html ) {
 	$links = array(
-		'/now/'            => array( 'Ahora: en qué estoy (en inglés)', 'Ahora' ),
-		'/accessibility/'  => array( 'Declaración de accesibilidad (en inglés)', 'Accesibilidad' ),
-		'/colophon/'       => array( 'Colofón: cómo está hecho este sitio (en inglés)', 'Colofón' ),
-		'/stats/'          => array( 'Estadísticas: qué se lee acá (en inglés)', 'Estadísticas' ),
-		'/privacy-policy/' => array( 'Política de privacidad (en inglés)', 'Privacidad' ),
+		'/now/'            => array( 'Ahora: en qué estoy (en inglés)', 'Ahora (en inglés)' ),
+		'/accessibility/'  => array( 'Declaración de accesibilidad (en inglés)', 'Accesibilidad (en inglés)' ),
+		'/colophon/'       => array( 'Colofón: cómo está hecho este sitio (en inglés)', 'Colofón (en inglés)' ),
+		'/stats/'          => array( 'Estadísticas: qué se lee acá (en inglés)', 'Estadísticas (en inglés)' ),
+		'/privacy-policy/' => array( 'Política de privacidad (en inglés)', 'Privacidad (en inglés)' ),
 	);
 	// Keyed on the nav's label and each link's href with the HTML API, so an
 	// attribute reorder or an added class cannot stop the switch.
@@ -43,7 +43,9 @@ function sn_lang_meta_nav( $html ) {
 		$tags->set_attribute( 'aria-label', $links[ $href ][0] );
 		$tags->set_attribute( 'data-hint', $links[ $href ][1] );
 	}
-	return $tags->get_updated_html();
+	// The icons have no text at rest, so the row ends with what all five have in
+	// common; each link's own name says it to a screen reader.
+	return str_replace( '</nav>', '<span class="sn-en-tag" aria-hidden="true">(en inglés)</span></nav>', $tags->get_updated_html() );
 }
 
 /**
@@ -57,7 +59,7 @@ function sn_lang_meta_nav( $html ) {
  */
 function sn_lang_feed_link( $html ) {
 	$en   = 'Subscribe via RSS';
-	$es   = 'Suscribite por RSS';
+	$es   = 'Suscribite por RSS (en inglés)';
 	$tags = new WP_HTML_Tag_Processor( (string) $html );
 	while ( $tags->next_token() ) {
 		if ( '#text' === $tags->get_token_type() ) {
