@@ -105,5 +105,11 @@ ok( false !== strpos( sn_discography_shortcode_bridge_probe(), 'Solo desde 2022,
 $card = sn_discography_render_card( array( 'title' => 'T', 'spotify_id' => 'abc', 'muso_url' => 'https://muso.ai/x' ) );
 ok( false !== strpos( $card, 'aria-label="Reproducir T"' ) && false !== strpos( $card, 'Créditos' ), 'the card\'s play name and Credits link are Spanish' );
 
+// The switch to a form page is not loaded ahead of a click. The plugin says which page that is.
+ok( ! str_contains( $en, 'no-prerender' ), 'a switch to any other page has no such class' );
+function sn_lang_link_is_form( $url ) { return 'https://x.test/contacto/' === $url; }
+$form = sn_lang_toggle_html( array( 'en' => 'https://x.test/contact/', 'es' => 'https://x.test/contacto/' ), 'en' );
+ok( str_contains( $form, 'class="sn-lang-switch__seg no-prerender no-prefetch" href="https://x.test/contacto/"' ), 'the switch to /contacto/ carries core\'s two classes' );
+
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail ? 1 : 0 );

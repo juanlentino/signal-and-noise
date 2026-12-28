@@ -88,6 +88,8 @@ $es_nav = sn_lang_meta_nav( $nav );
 ok( '' !== $nav && 5 === substr_count( $es_nav, 'hreflang="en"' ), 'all five meta links switch, each marked hreflang="en"' );
 ok( false === strpos( $es_nav, 'title=' ), 'the Spanish footer carries no title either' );
 ok( false !== strpos( $es_nav, 'data-hint="Colofón (en inglés)"' ) && false !== strpos( $es_nav, '(en inglés)' ), 'labels are Spanish and say the page is English' );
+preg_match_all( '~aria-label="([^"]*)" data-hint="([^"]*)"~', $es_nav, $named, PREG_SET_ORDER );
+ok( 5 === count( $named ) && ! array_filter( $named, static fn( $m ) => ! str_starts_with( $m[1], $m[2] ) ), 'each icon\'s name starts with the hint a reader sees (WCAG 2.5.3)' );
 ok( str_ends_with( trim( $es_nav ), '<span class="sn-en-tag" aria-hidden="true">(en inglés)</span></nav>' ), 'the row of icons says it where it can be seen' );
 ok( false === strpos( $nav, 'Colofón' ), 'the English meta-nav is untouched (the pinned bytes render without the plugin)' );
 // HTML API, not exact bytes (2026-11-10): attribute order, an added class or

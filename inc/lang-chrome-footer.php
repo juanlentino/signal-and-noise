@@ -21,11 +21,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function sn_lang_meta_nav( $html ) {
 	$links = array(
-		'/now/'            => array( 'Ahora: en qué estoy (en inglés)', 'Ahora (en inglés)' ),
-		'/accessibility/'  => array( 'Declaración de accesibilidad (en inglés)', 'Accesibilidad (en inglés)' ),
-		'/colophon/'       => array( 'Colofón: cómo está hecho este sitio (en inglés)', 'Colofón (en inglés)' ),
-		'/stats/'          => array( 'Estadísticas: qué se lee acá (en inglés)', 'Estadísticas (en inglés)' ),
-		'/privacy-policy/' => array( 'Política de privacidad (en inglés)', 'Privacidad (en inglés)' ),
+		// The name starts with the hint, the words a reader sees (WCAG 2.5.3).
+		'/now/'            => array( 'Ahora (en inglés): en qué estoy', 'Ahora (en inglés)' ),
+		'/accessibility/'  => array( 'Accesibilidad (en inglés): declaración', 'Accesibilidad (en inglés)' ),
+		'/colophon/'       => array( 'Colofón (en inglés): cómo está hecho este sitio', 'Colofón (en inglés)' ),
+		'/stats/'          => array( 'Estadísticas (en inglés): qué se lee acá', 'Estadísticas (en inglés)' ),
+		'/privacy-policy/' => array( 'Privacidad (en inglés): política', 'Privacidad (en inglés)' ),
 	);
 	// Keyed on the nav's label and each link's href with the HTML API, so an
 	// attribute reorder or an added class cannot stop the switch.
