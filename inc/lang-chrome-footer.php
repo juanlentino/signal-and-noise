@@ -1,7 +1,8 @@
 <?php
 /**
  * Signal & Noise: the footer meta-nav's labels in Spanish on a Spanish page
- * (the pages stay English, so each link says so and carries hreflang="en").
+ * (the pages stay English: each link carries hreflang="en" and says so in its
+ * name, for a screen reader; nothing shows it).
  * The footer has no language link: the header's EN | ES switch is the one
  * place (owner, 2026-10-15). Loaded by inc/lang-chrome.php.
  *
@@ -22,11 +23,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 function sn_lang_meta_nav( $html ) {
 	$links = array(
 		// The name starts with the hint, the words a reader sees (WCAG 2.5.3).
-		'/now/'            => array( 'Ahora (en inglés): en qué estoy', 'Ahora (en inglés)' ),
-		'/accessibility/'  => array( 'Accesibilidad (en inglés): declaración', 'Accesibilidad (en inglés)' ),
-		'/colophon/'       => array( 'Colofón (en inglés): cómo está hecho este sitio', 'Colofón (en inglés)' ),
-		'/stats/'          => array( 'Estadísticas (en inglés): qué se lee acá', 'Estadísticas (en inglés)' ),
-		'/privacy-policy/' => array( 'Privacidad (en inglés): política', 'Privacidad (en inglés)' ),
+		'/now/'            => array( 'Ahora (en inglés): en qué estoy', 'Ahora' ),
+		'/accessibility/'  => array( 'Accesibilidad (en inglés): declaración', 'Accesibilidad' ),
+		'/colophon/'       => array( 'Colofón (en inglés): cómo está hecho este sitio', 'Colofón' ),
+		'/stats/'          => array( 'Estadísticas (en inglés): qué se lee acá', 'Estadísticas' ),
+		'/privacy-policy/' => array( 'Privacidad (en inglés): política', 'Privacidad' ),
 	);
 	// Keyed on the nav's label and each link's href with the HTML API, so an
 	// attribute reorder or an added class cannot stop the switch.
@@ -44,9 +45,7 @@ function sn_lang_meta_nav( $html ) {
 		$tags->set_attribute( 'aria-label', $links[ $href ][0] );
 		$tags->set_attribute( 'data-hint', $links[ $href ][1] );
 	}
-	// The icons have no text at rest, so the row ends with what all five have in
-	// common; each link's own name says it to a screen reader.
-	return str_replace( '</nav>', '<span class="sn-en-tag" aria-hidden="true">(en inglés)</span></nav>', $tags->get_updated_html() );
+	return $tags->get_updated_html();
 }
 
 /**

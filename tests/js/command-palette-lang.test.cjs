@@ -71,8 +71,8 @@ const EN = {
 };
 const ES = {
   chrome: ['Buscar y navegar', 'Buscar notas', 'Buscá notas, saltá a una página…', 'Resultados'],
-  empty: ['Buscar en todas las notas (en inglés) | Enter', 'Provenance | Pilar (en inglés)', 'A recent note | Nota (en inglés)', 'Desactivar los atajos de una tecla (/, J, K, ?) | Ajuste'],
-  typed: ['Provenance at scale | Nota (en inglés)', 'Provenance | Pilar (en inglés)', 'Buscar en las notas (en inglés) “prov” | Enter'],
+  empty: ['Buscar en todas las notas | Enter', 'Provenance | Pilar', 'A recent note | Nota', 'Desactivar los atajos de una tecla (/, J, K, ?) | Ajuste'],
+  typed: ['Provenance at scale | Nota', 'Provenance | Pilar', 'Buscar en las notas “prov” | Enter'],
   off: 'Activar los atajos de una tecla (/, J, K, ?) | Ajuste',
 };
 

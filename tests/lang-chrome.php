@@ -38,19 +38,19 @@ ok( false === strpos( $notes, 'aria-current' ), 'not current: no aria-current' )
 // covers the English). /notas/ is a 404, so Notas keeps /notes/ and says the
 // language changes, the way the footer's English links already do.
 ok( 1 === preg_match( '#<a [^>]*hreflang="en"[^>]*href="/notes"|<a [^>]*href="/notes"[^>]*hreflang="en"#', $notes ), 'Notas points at the English /notes/ and carries hreflang="en" (' . $notes . ')' );
-// Owner, 2026-10-18 (live v2026.10.21): the translator sentence belongs under
-// Notas, the link that actually leads to English notes, not on ES.
+// Owner, 2026-12-29: nothing on the screen says a link leads to English. Only
+// its name does, for a screen reader.
 $nt = new WP_HTML_Tag_Processor( $notes );
 $nt->next_tag( 'A' );
-ok( 'En inglés. Podés leerlas con el traductor del navegador.' === $nt->get_attribute( 'data-hint' ), 'Notas carries the translator hint in data-hint (' . $notes . ')' );
+ok( null === $nt->get_attribute( 'data-hint' ), 'Notas shows no hint (' . $notes . ')' );
 ok( 'Notas (en inglés): podés leerlas con el traductor del navegador.' === $nt->get_attribute( 'aria-label' ), 'its name starts with the visible "Notas" and carries the same words (WCAG 2.5.3)' );
-ok( null === $nt->get_attribute( 'title' ), 'no title on Notas: the browser would draw a second tooltip over the CSS hint' );
+ok( null === $nt->get_attribute( 'title' ), 'and no title, which the browser would draw' );
 ok( false === strpos( $es, 'data-hint' ) && false === strpos( $es, 'aria-label' ), 'a link to a published Spanish page gets no hint and no extra name' );
 $css = (string) preg_replace( '#/\*.*?\*/#s', '', snt_components_source() );
-ok( 1 === preg_match( '/\.wp-block-navigation-item__content\[data-hint\]:focus-visible::before[^{]*\{[^}]*content:\s*attr\(data-hint\)/', $css ), 'the Notas hint shows on keyboard focus, from data-hint' );
-ok( 1 === preg_match( '/@media \(hover: hover\)\s*\{[^@]*\.wp-block-navigation-item__content\[data-hint\]:hover::before/', $css ), '...and on hover where the pointer hovers' );
-ok( 1 === preg_match( '/__content\[data-hint\]::before,\s*\.sn-lang-switch__seg\.is-unavailable::after\s*\{([^}]*)\}/', $css, $hint ) && ! str_contains( $hint[1], 'content:' ), '...and never at rest, on Notas or on ES: the box is declared without content' );
-ok( 0 === preg_match( '/navigation-item__content\[data-hint\][^{,]*::after/', $css ), 'the hint never takes ::after, the nav link\'s underline (hidden with !important in the open menu)' );
+ok( 1 === preg_match( '/\.is-unavailable:focus-visible::after\s*\{[^}]*content:\s*attr\(data-hint\)/', $css ) && 1 === preg_match( '/@media \(hover: hover\)\s*\{\s*\.sn-lang-switch__seg\.is-unavailable:hover::after/', $css ), 'the hint on a disabled ES shows on keyboard focus and on hover' );
+ok( 1 === preg_match( '/\}\s*\.sn-lang-switch__seg\.is-unavailable::after\s*\{([^}]*)\}/', $css, $hint ) && ! str_contains( $hint[1], 'content:' ), '...and never at rest: the box is declared without content' );
+$critical = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( __DIR__ . '/../assets/css/critical.css' ) );
+ok( 1 === preg_match_all( '/\.sn-en-tag\b[^{]*\{([^}]*)\}/', $critical . $css, $tag ) && str_contains( $tag[1][0], 'clip-path: inset(50%)' ) && str_contains( $tag[1][0], 'position: absolute' ), 'the plugin\'s "(en inglés)" is hidden from the eye at every width, and kept for a screen reader' );
 ok( false === strpos( $es, 'hreflang' ), 'a link to a published Spanish page carries no hreflang="en"' );
 ok( $li === sn_lang_nav_link_html( $li, 'Gallery', '/gallery', '', '/musica' ), 'an unknown link is left alone' );
 // A URL is a replacement string for preg_replace(): "$1" or "\\1" in it would be
@@ -87,10 +87,10 @@ $nav = (string) shell_exec( 'php -r ' . escapeshellarg( 'define("ABSPATH","/"); 
 $es_nav = sn_lang_meta_nav( $nav );
 ok( '' !== $nav && 5 === substr_count( $es_nav, 'hreflang="en"' ), 'all five meta links switch, each marked hreflang="en"' );
 ok( false === strpos( $es_nav, 'title=' ), 'the Spanish footer carries no title either' );
-ok( false !== strpos( $es_nav, 'data-hint="Colofón (en inglés)"' ) && false !== strpos( $es_nav, '(en inglés)' ), 'labels are Spanish and say the page is English' );
+ok( false !== strpos( $es_nav, 'data-hint="Colofón"' ) && 5 === substr_count( $es_nav, '(en inglés)' ) && 0 === preg_match( '/data-hint="[^"]*ingl/', $es_nav ), 'the hints are the plain Spanish names; only the five names for a screen reader say the page is English' );
 preg_match_all( '~aria-label="([^"]*)" data-hint="([^"]*)"~', $es_nav, $named, PREG_SET_ORDER );
 ok( 5 === count( $named ) && ! array_filter( $named, static fn( $m ) => ! str_starts_with( $m[1], $m[2] ) ), 'each icon\'s name starts with the hint a reader sees (WCAG 2.5.3)' );
-ok( str_ends_with( trim( $es_nav ), '<span class="sn-en-tag" aria-hidden="true">(en inglés)</span></nav>' ), 'the row of icons says it where it can be seen' );
+ok( false === strpos( $es_nav, 'sn-en-tag' ), 'and the row of icons ends as it does in English' );
 ok( false === strpos( $nav, 'Colofón' ), 'the English meta-nav is untouched (the pinned bytes render without the plugin)' );
 // HTML API, not exact bytes (2026-11-10): attribute order, an added class or
 // single quotes no longer stop the Spanish from applying.
@@ -100,7 +100,7 @@ ok( false !== strpos( $got, 'Navegación principal' ) && false !== strpos( $got,
 ok( '<p aria-label="Main navigation menu">Search</p>' === sn_lang_chrome_strings( '<p aria-label="Main navigation menu">Search</p>' ), 'only whole values are translated, and Search only in the trigger label' );
 $re = str_replace( '<a href="/now/" aria-label="Now: what I&#8217;m focused on" data-hint="Now">', '<a data-hint="Now" class="z" href="/now/" aria-label="Now: what I&#8217;m focused on">', $nav );
 $es_re = sn_lang_meta_nav( $re );
-ok( 5 === substr_count( $es_re, 'hreflang="en"' ) && false !== strpos( $es_re, 'data-hint="Ahora (en inglés)"' ), 'the meta-nav switches with its attributes reordered' );
+ok( 5 === substr_count( $es_re, 'hreflang="en"' ) && false !== strpos( $es_re, 'data-hint="Ahora"' ), 'the meta-nav switches with its attributes reordered' );
 
 // The footer's RSS link (core/social-link, service feed): its label in Spanish
 // on a Spanish page (owner, 2026-11-22). Core prints the label in a span; an

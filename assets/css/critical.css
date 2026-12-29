@@ -364,7 +364,10 @@ p.has-rust-color a:not(.wp-element-button),
    others. Owning the rule in the always-inlined critical.css guarantees it,
    immune to that failure, and is a no-op duplicate when core's copy is present.
    Standard WP screen-reader-text; the :focus reveal is kept for parity so any
-   focusable SR text still surfaces on keyboard focus. */
+   focusable SR text still surfaces on keyboard focus.
+   .sn-en-tag is the "(en inglés)" that the companion plugin writes in a link on
+   a Spanish page: for a screen reader only (owner, 2026-12-29). */
+.sn-en-tag,
 .screen-reader-text {
 	border: 0;
 	clip-path: inset(50%);

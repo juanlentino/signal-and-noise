@@ -145,7 +145,7 @@
 
 		var searchItem = {
 			type: 'search',
-			label: trimmed ? t( 'Search notes for “', 'Buscar en las notas (en inglés) “' ) + trimmed + '”' : t( 'Search all notes', 'Buscar en todas las notas (en inglés)' ),
+			label: trimmed ? t( 'Search notes for “', 'Buscar en las notas “' ) + trimmed + '”' : t( 'Search all notes', 'Buscar en todas las notas' ),
 			sub: 'Enter',
 			query: trimmed
 		};
@@ -153,10 +153,10 @@
 		if ( ! trimmed ) {
 			out.push( searchItem );
 			for ( i = 0; i < data.pillars.length; i++ ) {
-				out.push( { type: 'pillar', label: data.pillars[ i ].t, sub: t( 'Pillar', 'Pilar (en inglés)' ), url: data.pillars[ i ].u } );
+				out.push( { type: 'pillar', label: data.pillars[ i ].t, sub: t( 'Pillar', 'Pilar' ), url: data.pillars[ i ].u } );
 			}
 			for ( i = 0; i < data.recent.length; i++ ) {
-				out.push( { type: 'note', label: data.recent[ i ].t, sub: t( 'Note', 'Nota (en inglés)' ), url: data.recent[ i ].u } );
+				out.push( { type: 'note', label: data.recent[ i ].t, sub: t( 'Note', 'Nota' ), url: data.recent[ i ].u } );
 			}
 			// WCAG 2.1.4: the switch for / and the note shortcuts j, k, ?.
 			out.push( {
@@ -169,13 +169,13 @@
 
 		var ranked = rankNotes( trimmed );
 		for ( i = 0; i < ranked.length; i++ ) {
-			out.push( { type: 'note', label: ranked[ i ].t, sub: t( 'Note', 'Nota (en inglés)' ), url: ranked[ i ].u } );
+			out.push( { type: 'note', label: ranked[ i ].t, sub: t( 'Note', 'Nota' ), url: ranked[ i ].u } );
 		}
 
 		var needle = fold( trimmed );
 		for ( i = 0; i < data.pillars.length; i++ ) {
 			if ( fold( data.pillars[ i ].t ).indexOf( needle ) !== -1 ) {
-				out.push( { type: 'pillar', label: data.pillars[ i ].t, sub: t( 'Pillar', 'Pilar (en inglés)' ), url: data.pillars[ i ].u } );
+				out.push( { type: 'pillar', label: data.pillars[ i ].t, sub: t( 'Pillar', 'Pilar' ), url: data.pillars[ i ].u } );
 			}
 		}
 

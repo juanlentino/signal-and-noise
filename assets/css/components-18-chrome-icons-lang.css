@@ -106,50 +106,13 @@
 	}
 }
 
-/* "(en inglés)" after a link on a Spanish page whose page is only in English.
-   The companion plugin writes it (inc/bilingual-links.php there); the footer
-   and the home line write their own. Smaller than the link, never broken in
-   two, in the link's own color. */
-.sn-en-tag {
-	font-family: var(--wp--preset--font-family--body);
-	font-size: max(0.72em, 11px);
-	font-style: normal;
-	letter-spacing: normal;
-	text-transform: none;
-	white-space: nowrap;
-}
-/* A narrow desktop header has no room for it in the row: it hangs under Notas,
-   out of the flow, so the header keeps the height it has without it. */
-@media (min-width: 782px) and (max-width: 1199px) {
-	.wp-block-navigation-item__content .sn-en-tag {
-		position: absolute;
-		top: 100%;
-		right: 0;
-		line-height: 1;
-	}
-}
-/* The same for the footer's row of icons, so the bar stays one row high. */
-@media (min-width: 768px) and (max-width: 959px) {
-	.sn-footer nav {
-		position: relative;
-	}
-	.sn-footer nav > .sn-en-tag {
-		position: absolute;
-		top: 100%;
-		right: 0;
-		line-height: 1;
-	}
-}
-
 /* ES on an English page with no Spanish version (every note): a disabled
    link, not a way out (inc/lang-toggle.php, owner 2026-10-18). Rust, the
    muted text token; no fill, no hover; same box as the other segment, so
    nothing shifts. Its
    data-hint is the hint, shown on keyboard focus and on hover like the footer's
    icon labels (layout.css); a title tooltip alone never reaches a keyboard, and
-   a title would draw the browser's tooltip over this box. The Spanish header's
-   Notas link (inc/lang-chrome.php) carries the same box for its translator
-   line. */
+   a title would draw the browser's tooltip over this box. */
 .sn-lang-switch__seg.is-unavailable {
 	position: relative;
 	color: var(--wp--preset--color--rust);
@@ -161,7 +124,6 @@
 	outline: var(--wp--custom--focus--ring) solid var(--wp--preset--color--blood);
 	outline-offset: 3px;
 }
-.wp-block-navigation-item__content[data-hint]::before,
 .sn-lang-switch__seg.is-unavailable::after {
 	position: absolute;
 	top: calc(100% + 8px);
@@ -180,30 +142,19 @@
 	border: var(--wp--custom--line--thin) solid var(--wp--preset--color--bone);
 	border-radius: var(--wp--custom--radius--control);
 }
-.wp-block-navigation-item__content[data-hint]:focus-visible::before,
 .sn-lang-switch__seg.is-unavailable:focus-visible::after {
 	content: attr(data-hint);
 }
 @media (hover: hover) {
-	.wp-block-navigation-item__content[data-hint]:hover::before,
 	.sn-lang-switch__seg.is-unavailable:hover::after {
 		content: attr(data-hint);
 	}
 }
 /* The menu copy sits at the left edge of the dialog: open the hint rightward. */
-.sn-lang-switch--menu .sn-lang-switch__seg.is-unavailable::after,
-.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content[data-hint]::before {
+.sn-lang-switch--menu .sn-lang-switch__seg.is-unavailable::after {
 	right: auto;
 	left: 0;
 }
-/* Notas on a Spanish page: the hint hangs from the link (right-aligned, as
-   Notas sits toward the right of the header row). It draws on ::before because
-   a nav link's ::after is its blood underline (critical.css), which the open
-   menu hides with !important. */
-.wp-block-navigation-item__content[data-hint] {
-	position: relative;
-}
-
 @media (max-width: 781px) {
 	.sn-theme-toggle--footer {
 		display: none;
