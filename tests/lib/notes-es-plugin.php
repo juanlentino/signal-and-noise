@@ -10,6 +10,7 @@ function sn_lang_current() { $q = get_queried_object_id(); return sn_lang_en_cou
 function sn_note_es_for( int $id ): int { return (int) ( $GLOBALS['snp']['es_notes'][ $id ] ?? 0 ); }
 function sn_note_es_original( int $id ): int { return (int) array_search( $id, $GLOBALS['snp']['es_notes'], true ); }
 function sn_note_es_tag_label( $tag ): string { return array( 'ai-music' => 'Música con IA' )[ $tag->slug ] ?? $tag->name; }
+function sn_note_es_known_excerpt( $slug ) { return array( 'n-1' => 'Quién firma una <em>partitura</em>.', 'n-3' => 'Un resumen que la nota ya reemplaza.' )[ $slug ] ?? ''; }
 
 /** Two paired pages, three English notes, and a Spanish one for the newest. */
 function snp_spanish_site() {

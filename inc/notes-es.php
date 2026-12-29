@@ -52,6 +52,17 @@ function sn_notes_es_is_read( $es_id ) {
 }
 
 /**
+ * The Spanish summary the plugin carries for an English note, or ''. The notes
+ * that were out before the translations have one.
+ *
+ * @param WP_Post $note The English note.
+ * @return string
+ */
+function sn_notes_es_known_summary( $note ) {
+	return function_exists( 'sn_note_es_known_excerpt' ) ? (string) sn_note_es_known_excerpt( $note->post_name ) : '';
+}
+
+/**
  * A tag's name in Spanish; its own name when it has no other.
  *
  * @param WP_Term $tag The tag.

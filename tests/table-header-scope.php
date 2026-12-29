@@ -17,6 +17,7 @@ define( 'ABSPATH', '/' );
 $GLOBALS['__filters'] = array();
 function add_filter( $h, $c, $p = 10, $a = 1 ) { $GLOBALS['__filters'][ $h ][] = $c; }
 if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $s ) { return trim( strip_tags( (string) $s ) ); } }
+function sn_theme_t( $en, $es ) { return empty( $GLOBALS['spanish'] ) ? $en : $es; }
 require_once __DIR__ . '/lib/wp-html-api.php';
 snt_require_wp_html_api();
 require_once __DIR__ . '/../inc/table-header-scope.php';
@@ -59,6 +60,9 @@ ok( strip_tags( $out ) === strip_tags( $cap ), 'the text is untouched (attribute
 $nocap = sn_table_scroll_region( '<figure class="wp-block-table is-style-sn-table"><table><tbody><tr><td>1</td></tr></tbody></table></figure>', $styled );
 $p = new WP_HTML_Tag_Processor( $nocap ); $p->next_tag( 'figure' );
 ok( 'Comparison table' === $p->get_attribute( 'aria-label' ) && null === $p->get_attribute( 'role' ), 'with no caption the focusable figure still has a name, and still no role' );
+$GLOBALS['spanish'] = true;
+ok( str_contains( sn_table_scroll_region( '<figure class="wp-block-table is-style-sn-table"><table></table></figure>', $styled ), 'aria-label="Tabla comparativa"' ), 'on a Spanish page that name is Spanish' );
+$GLOBALS['spanish'] = false;
 $own = sn_table_scroll_region( '<figure class="wp-block-table is-style-sn-table" tabindex="-1"><table></table></figure>', $styled );
 ok( false !== strpos( $own, 'tabindex="-1"' ) && false === strpos( $own, 'aria-label' ), 'a figure that already sets tabindex is left as the author made it' );
 ok( $editor_made !== sn_table_scroll_region( $editor_made, $styled ) && $cap === sn_table_scroll_region( $cap, array( 'blockName' => 'core/table', 'attrs' => array() ) ), 'only the comparison style is changed; an unstyled table is left exactly as stored' );

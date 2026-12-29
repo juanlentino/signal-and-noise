@@ -4,8 +4,9 @@
  *
  * inc/page-notes-render.php prints both lists, and inc/notes-index-row.php
  * their rows. A row stands for the English note: its date, its number and its
- * tags. It shows the Spanish note's title, summary, link and reading time, or
- * the English ones, marked as English, while there is no translation.
+ * tags. It shows the Spanish note's title, summary, link and reading time.
+ * While there is no translation it shows the English title and address, marked
+ * as English, over the Spanish summary if there is one, else the English one.
  *
  * Loaded by inc/notes-es.php.
  *
@@ -25,6 +26,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 function sn_notes_es_shown( $note ) {
 	$es = sn_notes_es_for( $note->ID );
 	return ( $es ? get_post( $es ) : null ) ?? $note;
+}
+
+/**
+ * The summary in that row: the Spanish note's, else the Spanish one known for
+ * the English note, else its own.
+ *
+ * @param WP_Post $note The English note.
+ * @return string
+ */
+function sn_notes_es_summary( $note ) {
+	$shown = sn_notes_es_shown( $note );
+	$known = $shown === $note ? sn_notes_es_known_summary( $note ) : '';
+	return '' !== $known ? $known : (string) get_the_excerpt( $shown );
 }
 
 /**
@@ -76,8 +90,7 @@ function sn_notes_es_query( $term ) {
 		array_filter(
 			$query->posts,
 			static function ( $note ) use ( $words ) {
-				$shown = sn_notes_es_shown( $note );
-				$text  = ' ' . implode( ' ', sn_notes_es_words( get_the_title( $shown ) . ' ' . get_the_excerpt( $shown ) ) );
+				$text = ' ' . implode( ' ', sn_notes_es_words( get_the_title( sn_notes_es_shown( $note ) ) . ' ' . sn_notes_es_summary( $note ) ) );
 				foreach ( $words as $word ) {
 					if ( ! str_contains( $text, ' ' . $word ) ) {
 						return false;

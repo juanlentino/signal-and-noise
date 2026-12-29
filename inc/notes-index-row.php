@@ -41,12 +41,13 @@ function sn_notes_render_row( $p, $args = array() ) {
 	$pinned    = ! empty( $args['pinned'] );
 	$show_type = ! empty( $args['show_type'] );
 	// On the Spanish list the row shows the Spanish note; without one it shows
-	// this note, and says that its title and summary are English.
+	// this note, and says what in it is English: the title, and the summary
+	// when it has none in Spanish.
 	$es    = ! empty( $args['es'] );
 	$shown = $es ? sn_notes_es_shown( $p ) : $p;
 	$lang  = $es && $shown === $p ? ' lang="en"' : '';
 
-	$excerpt = get_the_excerpt( $shown );
+	$excerpt = $es ? sn_notes_es_summary( $p ) : get_the_excerpt( $p );
 	// v13.0.0: in search mode the plugin may answer with the sentence that
 	// matched, query words in <mark>. Anything that is not literally the
 	// excerpt came from the filter and is trusted for exactly one tag.
@@ -133,7 +134,7 @@ function sn_notes_render_row( $p, $args = array() ) {
 			// styling bleed at worst, but one line closes it.
 			echo '<p class="sn-notes-row-excerpt">' . wp_kses( force_balance_tags( $snippet ), array( 'mark' => array() ) ) . '</p>';
 		} else {
-			echo '<p class="sn-notes-row-excerpt"' . $lang . '>' . esc_html( wp_strip_all_tags( $excerpt ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $lang is one of two literals.
+			echo '<p class="sn-notes-row-excerpt"' . ( $lang && '' === sn_notes_es_known_summary( $p ) ? $lang : '' ) . '>' . esc_html( wp_strip_all_tags( $excerpt ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $lang is one of two literals.
 		}
 		echo '</div>';
 	}

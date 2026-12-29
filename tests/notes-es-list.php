@@ -77,7 +77,10 @@ array_pop( $GLOBALS['snp']['tags'][3] );
 lacks( $es, 'sn-notes-row-prov', 'no version mark' );
 has( $es, '<span class="sn-notes-row-no" aria-hidden="true">003</span>', 'the catalog number of the note' );
 has( $es, '<a href="https://x.test/notes/n-2/" hreflang="en" lang="en">Second note</a>', 'a note without a translation keeps its English title and address, marked as English' );
-has( $es, '<p class="sn-notes-row-excerpt" lang="en">Summary 2.</p>', 'and its English summary is marked too' );
+has( $es, '<p class="sn-notes-row-excerpt" lang="en">Summary 2.</p>', 'with no Spanish summary either, its English one is marked too' );
+has( $es, '<a href="https://x.test/notes/n-1/" hreflang="en" lang="en">First note</a>', 'a note that has only its summary in Spanish keeps its English title, marked as English' );
+has( $es, '<p class="sn-notes-row-excerpt">Quién firma una partitura.</p>', 'over its Spanish summary, as plain text and with no mark' );
+lacks( $es, 'ya reemplaza', 'the summary of the Spanish note goes first' );
 ok( strpos( $es, 'La canción' ) < strpos( $es, 'Second note' ) && strpos( $es, 'Second note' ) < strpos( $es, 'First note' ), 'newest first' );
 ok( array( array( 103 ) ) === array_slice( $GLOBALS['snp']['primed'], -1 ), 'the Spanish notes are read in one go' );
 snp_add( snp_post( 9, 'Private note', '2026-12-29 10:00:00', array( 'post_password' => 'x' ) ) );
@@ -103,6 +106,9 @@ has( $hit, 'Notas: búsqueda &middot; &ldquo;CANCION grabacion&rdquo;', 'the lab
 has( $hit, '<a class="sn-notes-section-clear" href="https://x.test/notas/">Borrar &times;</a>', 'the way back is this page' );
 lacks( $hit, 'sn-notes-month-band', 'the result is a flat list' );
 has( $find( 'note' ), '>2 notas encontradas</p>', 'the words a row shows are searched, so an untranslated note is found by its English title' );
+$hit = $find( 'quien firma' );
+ok( 1 === substr_count( $hit, '<li class="sn-notes-row">' ) && str_contains( $hit, 'First note' ), 'and by its Spanish summary' );
+has( $find( 'summary' ), '>1 nota encontrada</p>', 'an English summary is looked through only where the row shows it' );
 $none = $find( '<b>zzz</b>' );
 has( $none, 'Ninguna nota coincide con &ldquo;zzz&rdquo;.', 'nothing found, in Spanish, with the words cleaned' );
 lacks( $none, 'Nothing matches', 'and not in English' );
@@ -142,8 +148,8 @@ $GLOBALS['snp']['queried'] = 0;
 lacks( sn_404_suggestions_shortcode(), 'canción', 'the English page lists the English ones' );
 
 echo "\nGroup: without the companion plugin\n";
-$code = 'define("ABSPATH","/"); function add_filter(){} function is_page(){return true;} require ' . var_export( "$root/inc/notes-es.php", true ) . '; echo json_encode( array( sn_notes_es_for(3), sn_notes_es_original(3), sn_notes_es_tag_label((object) array("name"=>"AI Music")), sn_notes_es_is_list(), sn_notes_es_links("<a>") ) );';
-ok( '[0,0,"AI Music",false,"<a>"]' === trim( (string) shell_exec( 'php -r ' . escapeshellarg( $code ) ) ), 'no Spanish note, no original, the English tag name, no Spanish list, the page as it is' );
+$code = 'define("ABSPATH","/"); function add_filter(){} function is_page(){return true;} require ' . var_export( "$root/inc/notes-es.php", true ) . '; echo json_encode( array( sn_notes_es_for(3), sn_notes_es_original(3), sn_notes_es_tag_label((object) array("name"=>"AI Music")), sn_notes_es_is_list(), sn_notes_es_links("<a>"), sn_notes_es_known_summary((object) array("post_name"=>"n-1")) ) );';
+ok( '[0,0,"AI Music",false,"<a>",""]' === trim( (string) shell_exec( 'php -r ' . escapeshellarg( $code ) ) ), 'no Spanish note, no original, the English tag name, no Spanish list, the page as it is, no Spanish summary' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );
