@@ -35,6 +35,7 @@ require_once __DIR__ . '/inc/purge-verify-cron.php'; // v10.25.0: deferred WP-Cr
 require_once __DIR__ . '/inc/notes-reading-time.php'; // v10.42.2: reading-time helper, extracted from page-notes-render.php so it is available in REST/MCP (the /notes renderer is template-route-only)
 require_once __DIR__ . '/inc/notes-index-helpers.php'; // v10.49.0: the /notes index pure helpers, which the /notes router and its renderer call
 require_once __DIR__ . '/inc/notes-index-row.php'; // v11.10.0: /notes index row + year-spine rendering, extracted from page-notes-render.php (needs the helpers above).
+require_once __DIR__ . '/inc/notes-es.php'; // The notes in Spanish: the list at /notas/ and the page of one note (the companion plugin keeps them)
 require_once __DIR__ . '/inc/notes-tags-data.php';
 require_once __DIR__ . '/inc/notes-tags-group-meta.php'; // 13.4.0: the Group field on Posts › Tags; the page files by term meta first.
 require_once __DIR__ . '/inc/page-notes-template.php';

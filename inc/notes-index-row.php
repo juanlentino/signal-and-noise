@@ -30,6 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param array   $args {
  *     @type bool $pinned    Render the blood "Start here" flag.
  *     @type bool $show_type Render the corpus-type label (search mode).
+ *     @type bool $es        A row of the Spanish list (inc/notes-es-list.php).
  * }
  * @return void Echoes.
  */
@@ -39,15 +40,21 @@ function sn_notes_render_row( $p, $args = array() ) {
 	}
 	$pinned    = ! empty( $args['pinned'] );
 	$show_type = ! empty( $args['show_type'] );
+	// On the Spanish list the row shows the Spanish note; without one it shows
+	// this note, and says that its title and summary are English.
+	$es    = ! empty( $args['es'] );
+	$shown = $es ? sn_notes_es_shown( $p ) : $p;
+	$lang  = $es && $shown === $p ? ' lang="en"' : '';
 
-	$excerpt = get_the_excerpt( $p );
+	$excerpt = get_the_excerpt( $shown );
 	// v13.0.0: in search mode the plugin may answer with the sentence that
 	// matched, query words in <mark>. Anything that is not literally the
 	// excerpt came from the filter and is trusted for exactly one tag.
-	$term    = sn_notes_search_term();
+	$term    = $es ? '' : sn_notes_search_term();
 	$snippet = ( '' !== $term ) ? (string) apply_filters( 'sn_notes_search_snippet', $excerpt, (int) $p->ID, $term ) : $excerpt;
-	$tags    = $pinned ? array() : sn_notes_row_tags( $p->ID, 2 );
-	$version = sn_notes_prov_version( $p->ID );
+	$tags    = $pinned ? array() : sn_notes_row_tags( $p->ID, 2, $es );
+	// The signed text is the English one.
+	$version = $es ? 0 : sn_notes_prov_version( $p->ID );
 
 	echo '<li class="sn-notes-row' . ( $pinned ? ' is-pinned' : '' ) . '">';
 
@@ -73,7 +80,7 @@ function sn_notes_render_row( $p, $args = array() ) {
 	// row out of render_block_core/post-title's reach — the note's hero kept its
 	// name, the row lost one, and a morph with a named destination and an
 	// unnamed source is just the root cross-fade. Same helper, same string.
-	$sn_vt = function_exists( 'sn_view_transition_name' ) ? sn_view_transition_name( $p->ID ) : '';
+	$sn_vt = function_exists( 'sn_view_transition_name' ) ? sn_view_transition_name( $shown->ID ) : '';
 	// H2, not H3. The page's only heading above a row is the H1 headline
 	// (inc/page-notes-render.php) -- the section label beneath it is a <p>
 	// wired through aria-labelledby, so an H3 here skipped a level on every
@@ -84,8 +91,8 @@ function sn_notes_render_row( $p, $args = array() ) {
 	if ( '' !== $sn_vt ) {
 		echo ' style="view-transition-name: ' . esc_attr( $sn_vt ) . ';"';
 	}
-	echo '><a href="' . esc_url( get_permalink( $p ) ) . '">'
-		. esc_html( get_the_title( $p ) ) . '</a></h2>';
+	echo '><a href="' . esc_url( get_permalink( $shown ) ) . '"' . ( $lang ? ' hreflang="en"' . $lang : '' ) . '>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $lang is one of two literals.
+		. esc_html( get_the_title( $shown ) ) . '</a></h2>';
 	// Search mode: where the term occurs across this note (inc/search-marker-lane.php).
 	if ( '' !== $term && function_exists( 'sn_notes_row_lane_html' ) ) {
 		$plain = wp_strip_all_tags( sn_visible_content( get_post_field( 'post_content', $p ) ) );
@@ -95,7 +102,7 @@ function sn_notes_render_row( $p, $args = array() ) {
 	echo '</div>';
 
 	echo '<div class="sn-notes-row-meta">';
-	echo '<span class="sn-notes-row-rt">' . esc_html( sn_notes_render_reading_time( $p->ID ) ) . '</span>';
+	echo '<span class="sn-notes-row-rt">' . esc_html( sn_notes_render_reading_time( $shown->ID ) ) . '</span>';
 	if ( $show_type ) {
 		echo '<span class="sn-notes-row-sep" aria-hidden="true">&middot;</span>';
 		echo '<span class="sn-notes-row-type">' . esc_html( sn_notes_result_type_label( $p ) ) . '</span>';
@@ -126,7 +133,7 @@ function sn_notes_render_row( $p, $args = array() ) {
 			// styling bleed at worst, but one line closes it.
 			echo '<p class="sn-notes-row-excerpt">' . wp_kses( force_balance_tags( $snippet ), array( 'mark' => array() ) ) . '</p>';
 		} else {
-			echo '<p class="sn-notes-row-excerpt">' . esc_html( wp_strip_all_tags( $excerpt ) ) . '</p>';
+			echo '<p class="sn-notes-row-excerpt"' . $lang . '>' . esc_html( wp_strip_all_tags( $excerpt ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $lang is one of two literals.
 		}
 		echo '</div>';
 	}
@@ -169,7 +176,7 @@ function sn_notes_render_months( $posts, $args = array(), &$shown = null ) {
 	}
 	foreach ( sn_notes_group_by_month( $posts ) as $key => $month_posts ) {
 		$count = count( $month_posts );
-		$label = date_i18n( 'F', strtotime( $key . '-01 00:00:00' ) );
+		$label = empty( $args['es'] ) ? date_i18n( 'F', strtotime( $key . '-01 00:00:00' ) ) : sn_notes_es_month( (int) substr( $key, 5 ) );
 		$band  = '<p class="sn-notes-month-band"><span class="sn-notes-month-m">' . esc_html( $label )
 			. '</span><span class="sn-notes-month-sep" aria-hidden="true">&middot;</span><span class="sn-notes-month-n">'
 			. esc_html( number_format_i18n( $count ) ) . '</span></p>';

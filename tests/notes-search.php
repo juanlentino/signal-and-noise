@@ -123,8 +123,8 @@ foreach ( $sn_label_bodies as $i => $body ) {
 	ok( false === strpos( $body, '&mdash;' ), "section label #$i emits no &mdash; entity" );
 	ok( false === strpos( $body, '—' ), "section label #$i emits no literal em-dash" );
 }
-ok( false !== strpos( $sn_render_src, '>Notes: Index<' ), 'index label reads "Notes: Index"' );
-ok( false !== strpos( $sn_render_src, '>Notes: Search &middot;' ), 'search label reads "Notes: Search &middot; …" (middot kept as the secondary separator)' );
+ok( false !== strpos( $sn_render_src, "sn_theme_t( 'Notes: Index', 'Notas: índice' )" ), 'index label reads "Notes: Index"' );
+ok( false !== strpos( $sn_render_src, "sn_theme_t( 'Notes: Search', 'Notas: búsqueda' ) ); ?> &middot;" ), 'search label reads "Notes: Search &middot; …" (middot kept as the secondary separator)' );
 ok( false !== strpos( $sn_render_src, '>Notes: Tag &middot;' ), 'tag label reads "Notes: Tag &middot; …"' );
 
 // The empty-search state is the other string this template renders to a reader. A crawl

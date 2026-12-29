@@ -1,0 +1,79 @@
+<?php
+/**
+ * Signal & Noise: the notes in Spanish.
+ *
+ * The companion plugin keeps the Spanish notes: a post type of their own,
+ * `sn_note_es`, one per English note. The theme draws them: the list at
+ * /notas/ (inc/notes-es-list.php, printed by the /notes renderer) and the page
+ * of one note (templates/single-sn_note_es.html, inc/notes-es-note.php).
+ *
+ * This file is the one place that asks the plugin. Without it every answer is
+ * "none", and the theme shows the English notes as always.
+ *
+ * @package SignalNoise
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** The post types whose own page is a note: the English one and the Spanish one. */
+const SN_THEME_NOTE_TYPES = array( 'post', 'sn_note_es' );
+
+/**
+ * The published Spanish note of an English one, or 0.
+ *
+ * @param int $en_id English note id.
+ * @return int
+ */
+function sn_notes_es_for( $en_id ) {
+	return function_exists( 'sn_note_es_for' ) ? (int) sn_note_es_for( (int) $en_id ) : 0;
+}
+
+/**
+ * The English note a Spanish one was made from, or 0.
+ *
+ * @param int $es_id Spanish note id.
+ * @return int
+ */
+function sn_notes_es_original( $es_id ) {
+	return function_exists( 'sn_note_es_original' ) ? (int) sn_note_es_original( (int) $es_id ) : 0;
+}
+
+/**
+ * A tag's name in Spanish; its own name when it has no other.
+ *
+ * @param WP_Term $tag The tag.
+ * @return string
+ */
+function sn_notes_es_tag_label( $tag ) {
+	return function_exists( 'sn_note_es_tag_label' ) ? (string) sn_note_es_tag_label( $tag ) : (string) $tag->name;
+}
+
+/**
+ * Is this request the Spanish list: the Page paired with the Notes Page?
+ *
+ * @return bool
+ */
+function sn_notes_es_is_list() {
+	if ( ! is_page() || ! function_exists( 'sn_lang_en_counterpart' ) ) {
+		return false;
+	}
+	$en    = (int) sn_lang_en_counterpart( get_queried_object_id() );
+	$notes = $en > 0 ? get_page_by_path( 'notes' ) : null;
+	return $notes && (int) $notes->ID === $en;
+}
+
+/**
+ * The words asked of the Spanish list (?buscar=), or ''. Its own name, because
+ * WordPress reads ?s= itself, on any address.
+ *
+ * @return string
+ */
+function sn_notes_es_search_term() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only search.
+	return isset( $_GET['buscar'] ) && sn_notes_es_is_list() ? trim( sanitize_text_field( wp_unslash( $_GET['buscar'] ) ) ) : '';
+}
+
+require_once __DIR__ . '/notes-es-list.php';
+require_once __DIR__ . '/notes-es-note.php';

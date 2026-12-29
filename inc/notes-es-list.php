@@ -1,0 +1,114 @@
+<?php
+/**
+ * Signal & Noise: what the /notes renderer needs for the Spanish list, /notas/.
+ *
+ * inc/page-notes-render.php prints both lists, and inc/notes-index-row.php
+ * their rows. A row stands for the English note: its date, its number and its
+ * tags. It shows the Spanish note's title, summary, link and reading time, or
+ * the English ones, marked as English, while there is no translation.
+ *
+ * Loaded by inc/notes-es.php.
+ *
+ * @package SignalNoise
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * What the row of an English note shows on the Spanish list.
+ *
+ * @param WP_Post $note The English note.
+ * @return WP_Post The Spanish note, or the English one when there is none.
+ */
+function sn_notes_es_shown( $note ) {
+	$es = sn_notes_es_for( $note->ID );
+	return ( $es ? get_post( $es ) : null ) ?? $note;
+}
+
+/**
+ * Text ready to compare: without accents, in lower case.
+ *
+ * @param string $text Any text.
+ * @return string
+ */
+function sn_notes_es_fold( $text ) {
+	return strtolower( remove_accents( wp_strip_all_tags( (string) $text ) ) );
+}
+
+/**
+ * The notes of the Spanish list, newest first: all of them, or those whose
+ * title and summary, as the row shows them, hold every word asked for.
+ *
+ * @param string $term The words, or ''.
+ * @return WP_Query
+ */
+function sn_notes_es_query( $term ) {
+	$query = new WP_Query(
+		array(
+			'post_type'           => 'post',
+			'post_status'         => 'publish',
+			'posts_per_page'      => -1,
+			'orderby'             => 'date',
+			'order'               => 'DESC',
+			'ignore_sticky_posts' => true, // A pinned note stays in its place by date.
+			'has_password'        => false,
+		)
+	);
+	// One read for all the Spanish notes, not one for each row.
+	_prime_post_caches( array_filter( array_map( 'sn_notes_es_for', array_column( $query->posts, 'ID' ) ) ), false );
+	if ( '' === $term ) {
+		return $query;
+	}
+	$words        = preg_split( '/\s+/', sn_notes_es_fold( $term ), -1, PREG_SPLIT_NO_EMPTY );
+	$query->posts = array_values(
+		array_filter(
+			$query->posts,
+			static function ( $note ) use ( $words ) {
+				$shown = sn_notes_es_shown( $note );
+				$text  = sn_notes_es_fold( get_the_title( $shown ) . ' ' . get_the_excerpt( $shown ) );
+				foreach ( $words as $word ) {
+					if ( ! str_contains( $text, $word ) ) {
+						return false;
+					}
+				}
+				return true;
+			}
+		)
+	);
+	$query->post_count  = count( $query->posts );
+	$query->found_posts = $query->post_count;
+	return $query;
+}
+
+/**
+ * A month's name in Spanish.
+ *
+ * @param int $month 1 to 12.
+ * @return string
+ */
+function sn_notes_es_month( $month ) {
+	return array( 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre' )[ (int) $month - 1 ] ?? '';
+}
+
+/**
+ * The page whose body fills the side column of the Spanish list: its own, or
+ * the Notes Page's while its own is empty, as on every Spanish page.
+ *
+ * @param WP_Post|null $notes The Notes Page.
+ * @return WP_Post|null
+ */
+function sn_notes_es_slot_page( $notes ) {
+	$own = get_post( get_queried_object_id() );
+	return $own && '' !== trim( (string) $own->post_content ) ? $own : $notes;
+}
+
+/**
+ * The address of the Spanish list being shown.
+ *
+ * @return string
+ */
+function sn_notes_es_list_url() {
+	return (string) get_permalink( get_queried_object_id() );
+}
