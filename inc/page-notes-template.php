@@ -310,6 +310,9 @@ add_action( 'template_redirect', function() {
 	// This handler exits before priority 100, where the edge cache headers
 	// hook; run the same policy here or /notes never carries them.
 	sn_edge_cache_template_redirect();
+	if ( sn_notes_es_is_list() ) {
+		ob_start( 'sn_notes_es_links' );
+	}
 	include $render;
 	exit;
 }, 0 );

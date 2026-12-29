@@ -102,6 +102,11 @@ ok( ! in_array( 'noindex', $robots( array() ), true ), 'search engines may keep 
 $_GET['buscar'] = 'cancion';
 ok( in_array( 'noindex', $robots( array() ), true ), 'but not a search of it' );
 
+echo "\nGroup: the links\n";
+function sn_lang_links_in_spanish( $html ) { return str_replace( '</a>', ' (en inglés)</a>', $html ); }
+ok( '<a>RSS (en inglés)</a>' === sn_notes_es_links( '<a>RSS</a>' ), 'the finished page goes through the companion plugin, as every Spanish page does' );
+ok( str_contains( (string) file_get_contents( "$root/inc/page-notes-template.php" ), "if ( sn_notes_es_is_list() ) {\n\t\tob_start( 'sn_notes_es_links' );\n\t}\n\tinclude \$render;" ), 'only the Spanish list is held for it' );
+
 echo "\nGroup: the English page beside it\n";
 snp_spanish_site();
 $GLOBALS['snp']['queried'] = 900;
@@ -114,8 +119,8 @@ foreach ( array( '>Notes.</h1>', '>Notes: Index</p>', 'Last updated 2026.12.28',
 foreach ( array( 'canción', 'Notas', 'Música con IA', 'buscar', 'hreflang' ) as $string ) { lacks( $en, $string, "/notes/ prints no \"$string\"" ); }
 
 echo "\nGroup: without the companion plugin\n";
-$code = 'define("ABSPATH","/"); function add_filter(){} function is_page(){return true;} require ' . var_export( "$root/inc/notes-es.php", true ) . '; echo json_encode( array( sn_notes_es_for(3), sn_notes_es_original(3), sn_notes_es_tag_label((object) array("name"=>"AI Music")), sn_notes_es_is_list() ) );';
-ok( '[0,0,"AI Music",false]' === trim( (string) shell_exec( 'php -r ' . escapeshellarg( $code ) ) ), 'no Spanish note, no original, the English tag name, no Spanish list' );
+$code = 'define("ABSPATH","/"); function add_filter(){} function is_page(){return true;} require ' . var_export( "$root/inc/notes-es.php", true ) . '; echo json_encode( array( sn_notes_es_for(3), sn_notes_es_original(3), sn_notes_es_tag_label((object) array("name"=>"AI Music")), sn_notes_es_is_list(), sn_notes_es_links("<a>") ) );';
+ok( '[0,0,"AI Music",false,"<a>"]' === trim( (string) shell_exec( 'php -r ' . escapeshellarg( $code ) ) ), 'no Spanish note, no original, the English tag name, no Spanish list, the page as it is' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

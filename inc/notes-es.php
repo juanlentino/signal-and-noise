@@ -75,5 +75,18 @@ function sn_notes_es_search_term() {
 	return isset( $_GET['buscar'] ) && sn_notes_es_is_list() ? trim( sanitize_text_field( wp_unslash( $_GET['buscar'] ) ) ) : '';
 }
 
+/**
+ * The finished list with its links as on every Spanish page: to the Spanish
+ * page when there is one, and one to an English page says so to a screen
+ * reader. The companion plugin does it. It waits for a template to load, and
+ * the list is printed before that.
+ *
+ * @param string $html The page.
+ * @return string
+ */
+function sn_notes_es_links( $html ) {
+	return function_exists( 'sn_lang_links_in_spanish' ) ? sn_lang_links_in_spanish( $html ) : $html;
+}
+
 require_once __DIR__ . '/notes-es-list.php';
 require_once __DIR__ . '/notes-es-note.php';
