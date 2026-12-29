@@ -55,6 +55,7 @@ function get_theme_file_path( $p = '' ) { return dirname( __DIR__ ) . '/' . $p; 
 function is_singular() { return true; }
 
 snt_require_wp_scripts();
+require dirname( __DIR__ ) . '/inc/notes-es.php'; // SN_THEME_NOTE_TYPES
 require dirname( __DIR__ ) . '/inc/assets-frontend.php';
 
 /**

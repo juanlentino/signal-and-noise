@@ -60,6 +60,9 @@ has( $es, '<span class="sn-notes-row-no" aria-hidden="true">003</span>', 'the ca
 has( $es, '<a href="https://x.test/notes/n-2/" hreflang="en" lang="en">Second note</a>', 'a note without a translation keeps its English title and address, marked as English' );
 has( $es, '<p class="sn-notes-row-excerpt" lang="en">Summary 2.</p>', 'and its English summary is marked too' );
 ok( strpos( $es, 'La canción' ) < strpos( $es, 'Second note' ) && strpos( $es, 'Second note' ) < strpos( $es, 'First note' ), 'newest first' );
+ok( array( array( 103 ) ) === array_slice( $GLOBALS['snp']['primed'], -1 ), 'the Spanish notes are read in one go' );
+snp_add( snp_post( 9, 'Private note', '2026-12-29 10:00:00', array( 'post_password' => 'x' ) ) );
+lacks( snp_render( $root ), 'Private note', 'a note with a password stays out' );
 for ( $i = 10; $i < 40; $i++ ) { snp_add( snp_post( $i, "Note $i", sprintf( '2026-%02d-05 10:00:00', 1 + $i % 12 ) ) ); }
 $long = snp_render( $root );
 foreach ( array( 'Enero', 'Agosto', 'Septiembre', 'Diciembre' ) as $month ) { has( $long, '<span class="sn-notes-month-m">' . $month . '</span>', "$month in Spanish" ); }
@@ -92,6 +95,12 @@ snp_spanish_site();
 $GLOBALS['snp']['queried'] = 951;
 $_GET['buscar']            = 'algo';
 ok( '' === sn_notes_es_search_term(), '?buscar= on another page is no search' );
+
+$robots = $GLOBALS['snp_filters']['sn_seo_robots_directives'];
+snp_spanish_site();
+ok( ! in_array( 'noindex', $robots( array() ), true ), 'search engines may keep the list' );
+$_GET['buscar'] = 'cancion';
+ok( in_array( 'noindex', $robots( array() ), true ), 'but not a search of it' );
 
 echo "\nGroup: the English page beside it\n";
 snp_spanish_site();

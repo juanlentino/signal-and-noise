@@ -131,7 +131,7 @@ if ( ! function_exists( 'do_blocks' ) ) {
 function paginate_links( $a ) { return array( '<a href="' . str_replace( '%#%', '2', $a['base'] ) . '&s=' . ( $a['add_args']['s'] ?? '' ) . '">2</a>' ); }
 function add_query_arg( $k, $v, $u ) { return $u . ( false === strpos( $u, '?' ) ? '?' : '&' ) . $k . '=' . $v; }
 function wp_list_pluck( $l, $k ) { return array_column( $l, $k ); }
-function _prime_post_caches( $ids ) {}
+function _prime_post_caches( $ids ) { $GLOBALS['snp']['primed'][] = array_values( $ids ); }
 
 // Text.
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }
