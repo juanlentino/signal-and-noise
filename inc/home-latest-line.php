@@ -37,12 +37,12 @@ function sn_home_latest_line_html() {
 	$no    = (int) sn_notes_catalog_number( $note->ID );
 	$es    = sn_theme_is_spanish();
 	$label = $es ? 'Lo último' : 'Latest';
-	// On the Spanish home the note is still English: say so (hreflang, lang).
+	// On the Spanish home the note is still English: say so (hreflang, lang, and to a screen reader).
 	return '<a class="sn-home-latest" href="' . esc_url( get_permalink( $note ) ) . '"' . ( $es ? ' hreflang="en"' : '' ) . '>'
 		. '<span class="sn-home-latest__k">' . esc_html( $label ) . '</span>'
 		. ( $no > 0 ? '<span>&#8470; ' . sprintf( '%03d', $no ) . '</span>' : '' )
 		. '<span class="sn-home-latest__t"' . ( $es ? ' lang="en"' : '' ) . '>' . esc_html( get_the_title( $note ) ) . '</span>'
-		. ( $es ? '<span class="sn-en-tag">(en inglés)</span>' : '' )
+		. ( $es ? '<span class="screen-reader-text">(en inglés)</span>' : '' )
 		. '<span>' . esc_html( get_post_time( 'Y.m.d', false, $note ) ) . ' <span aria-hidden="true">&rarr;</span></span></a>';
 }
 

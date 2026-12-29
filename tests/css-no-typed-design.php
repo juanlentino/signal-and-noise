@@ -62,7 +62,7 @@ const ALLOWED = array(
 	array( 'small size', PAPER, 13, 'paper has a look of its own' ),
 	array( 'small size', '/max-width: 782px\).*input|\.sn-cmdk-input$/', 3, 'a phone zooms in on a field with text under 16px' ),
 	array( 'small size', '/\.sn-notes-search button$|\.sn-resume-fold summary::after$/', 2, 'an arrow and a plus sign: icons' ),
-	array( 'small size', '/__scale$|-lane-n$|\[data-hint\]::(before|after)|li(:not\(.*\))?::before$|h2[^ ]*::before$|\.sn-signal-path$/', 8, 'its own size is 11px, not in rem; it takes the number of theme.json and keeps the floor' ),
+	array( 'small size', '/__scale$|-lane-n$|\[data-hint\]::(before|after)|\.is-unavailable::after$|li(:not\(.*\))?::before$|h2[^ ]*::before$|\.sn-signal-path$/', 8, 'its own size is 11px, not in rem; it takes the number of theme.json and keeps the floor' ),
 );
 /** Titles that take their font from an h1 or h2, which their selector does not name. A new class of that kind has to be added here. */
 const TITLES = '/\.sn-(door-label|hero-title|side-title)$/';

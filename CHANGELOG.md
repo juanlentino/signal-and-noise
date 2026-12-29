@@ -12,6 +12,9 @@ adds a bullet below. A release is a separate, deliberate act:
 
 ## [Unreleased]
 
+### Changed
+- **The Spanish pages no longer show "(en inglés)".** It is gone from the menu, buttons, links, the newest note on `/inicio/`, the search panel and the footer, and so are the hints that said it on Notas and the footer icons. A link to a page only in English keeps `hreflang="en"`, and its name still says so to a screen reader.
+
 ## [2026.12.15] - 2026-12-28 — Spanish pages stay in Spanish, and a link to an English page says so
 
 ### Added
