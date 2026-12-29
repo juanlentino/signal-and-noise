@@ -41,6 +41,17 @@ function sn_notes_es_original( $es_id ) {
 }
 
 /**
+ * Has the owner marked this Spanish note as read? Until then it stays out of
+ * search engines, and its Markdown address is not named.
+ *
+ * @param int $es_id Spanish note id.
+ * @return bool
+ */
+function sn_notes_es_is_read( $es_id ) {
+	return function_exists( 'sn_note_es_is_read' ) && sn_note_es_is_read( (int) $es_id );
+}
+
+/**
  * A tag's name in Spanish; its own name when it has no other.
  *
  * @param WP_Term $tag The tag.

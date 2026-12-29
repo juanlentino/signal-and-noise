@@ -112,7 +112,7 @@ function sn_notes_render_row( $p, $args = array() ) {
 		if ( '' !== $tag['url'] ) {
 			echo '<a class="sn-notes-row-tags" href="' . esc_url( $tag['url'] ) . '">' . esc_html( $tag['name'] ) . '</a>';
 		} else {
-			echo '<span class="sn-notes-row-tags">' . esc_html( $tag['name'] ) . '</span>';
+			echo '<span class="sn-notes-row-tags"' . ( 'en' === $tag['lang'] ? ' lang="en"' : '' ) . '>' . esc_html( $tag['name'] ) . '</span>';
 		}
 	}
 	// v2+ only. "Signed once" is true of nearly every Note, so rendering v1

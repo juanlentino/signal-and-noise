@@ -26,6 +26,9 @@ if ( ! function_exists( 'home_url' ) ) { function home_url( $path = '' ) { retur
 if ( ! function_exists( 'add_action' ) ) { function add_action() { return true; } }
 if ( ! function_exists( 'add_filter' ) ) { function add_filter() { return true; } }
 
+if ( ! function_exists( 'get_queried_object_id' ) ) { function get_queried_object_id() { return 103; } }
+
+require __DIR__ . '/../inc/notes-es.php'; // sn_notes_es_is_read()
 require __DIR__ . '/../inc/note-markdown.php';
 
 $pass = 0; $fail = 0;
@@ -50,6 +53,20 @@ sn_nm_view( array( 'permalink' => false ) );
 ok( '' === sn_nm_head(), 'no permalink, no link' );
 
 ok( 'https://juanlentino.com/notes/x.md' === sn_note_markdown_url( 'https://juanlentino.com/notes/x/' ), 'the .md URL drops the trailing slash' );
+
+// A Spanish note names its Markdown address once the owner has marked it as read.
+$spanish = array( 'singular' => 'sn_note_es', 'permalink' => 'https://juanlentino.com/notas/una-nota/' );
+sn_nm_view( $spanish );
+ok( '' === sn_nm_head(), 'a Spanish note gets no Markdown link when nobody can say it was read (no companion plugin)' );
+if ( ! function_exists( 'sn_note_es_is_read' ) ) { function sn_note_es_is_read( int $id ): bool { return 103 === $id && $GLOBALS['__view']['read']; } }
+sn_nm_view( $spanish + array( 'read' => false ) );
+ok( '' === sn_nm_head(), 'an unread Spanish note gets none' );
+sn_nm_view( $spanish + array( 'read' => true ) );
+ok( '<link rel="alternate" type="text/markdown" href="https://juanlentino.com/notas/una-nota.md" title="Esta nota en Markdown">' . "\n" === sn_nm_head(), 'a read one advertises /notas/<slug>.md, in Spanish' );
+foreach ( array( 'protected' => true, 'status' => 'draft', 'permalink' => false ) as $key => $value ) {
+	sn_nm_view( array( $key => $value, 'read' => true ) + $spanish );
+	ok( '' === sn_nm_head(), "and none, though read, with $key as on an English note" );
+}
 
 $s = sn_note_markdown_advertise_surface( array() );
 ok( 1 === count( $s ) && 'note-markdown' === $s[0]['type'] && 'text/markdown' === $s[0]['format'], 'the discovery manifest names the Markdown convention' );

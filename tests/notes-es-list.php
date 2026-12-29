@@ -1,7 +1,7 @@
 <?php
 /**
  * The notes list in Spanish (/notas/): the /notes renderer, printed for the
- * Spanish page, and the English page beside it.
+ * Spanish page. tests/notes-en-beside-es.php has the English page beside it.
  *
  * Run: php tests/notes-es-list.php
  */
@@ -13,12 +13,28 @@ $root = dirname( __DIR__ );
 foreach ( array( 'notes-index-helpers', 'notes-index-row', 'blocks-view-transitions', 'lang-toggle', 'notes-es', 'page-notes-template' ) as $module ) {
 	require "$root/inc/$module.php";
 }
+define( 'SN_404_RECOVERY_TEST', true );
+require "$root/inc/404-recovery.php";
 function sn_theme_t( $en, $es ) { return sn_theme_is_spanish() ? $es : $en; }
 
 $pass = 0; $fail = 0;
 function ok( $c, $m ) { global $pass, $fail; if ( $c ) { ++$pass; echo "PASS: $m\n"; } else { ++$fail; echo "FAIL: $m\n"; } }
 function has( $html, $needle, $m ) { ok( false !== strpos( $html, $needle ), $m ); }
 function lacks( $html, $needle, $m ) { ok( false === strpos( $html, $needle ), $m ); }
+
+// The answer to a request, as it is sent: the hooks print it and exit.
+function is_admin() { return false; }
+function is_feed() { return false; }
+function is_search() { return false; }
+function get_theme_file_path( $file ) { return dirname( __DIR__ ) . '/' . $file; }
+function sn_edge_cache_template_redirect() {}
+if ( isset( $argv[2] ) ) {
+	snp_spanish_site();
+	$GLOBALS['snp']['queried'] = (int) $argv[1];
+	$_SERVER['REQUEST_URI']    = $argv[2];
+	foreach ( $GLOBALS['snp_actions']['template_redirect'] as $hook ) { $hook(); }
+	exit;
+}
 
 echo "Group: which request is the Spanish list\n";
 snp_spanish_site();
@@ -55,6 +71,9 @@ has( $es, '<p class="sn-notes-row-excerpt">Qué pasó con la grabación.</p>', '
 has( $es, '>06 min<', 'the reading time of the Spanish text' );
 has( $es, '<span class="sn-notes-row-tags">Música con IA</span>', 'its tag in Spanish, plain text' );
 lacks( $es, '/tag/', 'no link to a tag archive' );
+$GLOBALS['snp']['tags'][3][] = (object) array( 'term_id' => 6, 'name' => 'New Tag', 'slug' => 'new-tag' );
+has( snp_render( $root ), '<span class="sn-notes-row-tags" lang="en">New Tag</span>', 'a tag without a Spanish name keeps its own, marked as English' );
+array_pop( $GLOBALS['snp']['tags'][3] );
 lacks( $es, 'sn-notes-row-prov', 'no version mark' );
 has( $es, '<span class="sn-notes-row-no" aria-hidden="true">003</span>', 'the catalog number of the note' );
 has( $es, '<a href="https://x.test/notes/n-2/" hreflang="en" lang="en">Second note</a>', 'a note without a translation keeps its English title and address, marked as English' );
@@ -101,22 +120,26 @@ snp_spanish_site();
 ok( ! in_array( 'noindex', $robots( array() ), true ), 'search engines may keep the list' );
 $_GET['buscar'] = 'cancion';
 ok( in_array( 'noindex', $robots( array() ), true ), 'but not a search of it' );
+$_GET['buscar'] = '0';
+ok( in_array( 'noindex', $robots( array() ), true ) && str_contains( snp_render( $root ), 'Ninguna nota coincide con &ldquo;0&rdquo;' ), 'a search for 0 is a search, for them too' );
 
 echo "\nGroup: the links\n";
 function sn_lang_links_in_spanish( $html ) { return str_replace( '</a>', ' (en inglés)</a>', $html ); }
 ok( '<a>RSS (en inglés)</a>' === sn_notes_es_links( '<a>RSS</a>' ), 'the finished page goes through the companion plugin, as every Spanish page does' );
-ok( str_contains( (string) file_get_contents( "$root/inc/page-notes-template.php" ), "if ( sn_notes_es_is_list() ) {\n\t\tob_start( 'sn_notes_es_links' );\n\t}\n\tinclude \$render;" ), 'only the Spanish list is held for it' );
+$sent = static fn( $page, $uri ) => (string) shell_exec( implode( ' ', array_map( 'escapeshellarg', array( PHP_BINARY, __FILE__, $page, $uri ) ) ) );
+$list = $sent( '950', '/notas/' );
+ok( str_contains( $list, '>Notas.</h1>' ) && str_contains( $list, 'RSS (en inglés)</a>' ), 'the Spanish list as it is sent has been through it' );
+$list = $sent( '900', '/notes/' );
+ok( str_contains( $list, '>Notes.</h1>' ) && ! str_contains( $list, '(en inglés)' ), 'and /notes/ has not' );
 
-echo "\nGroup: the English page beside it\n";
+echo "\nGroup: the \"not found\" page\n";
 snp_spanish_site();
-$GLOBALS['snp']['queried'] = 900;
-$_SERVER['REQUEST_URI']    = '/notes/';
-$_GET['buscar']            = 'cancion';
-$en = snp_render( $root );
-foreach ( array( '>Notes.</h1>', '>Notes: Index</p>', 'Last updated 2026.12.28', 'First time? Start here', 'All tags', 'name="s"', '>Third note</a>', '>04 min<', '>v3</span>', '<main class="sn-notes-page" id=' ) as $string ) {
-	has( $en, $string, "/notes/ prints \"$string\"" );
-}
-foreach ( array( 'canción', 'Notas', 'Música con IA', 'buscar', 'hreflang' ) as $string ) { lacks( $en, $string, "/notes/ prints no \"$string\"" ); }
+$GLOBALS['snp']['queried'] = 951;
+$lost = sn_404_suggestions_shortcode();
+has( $lost, '<a href="https://x.test/notas/la-cancion/">La canción &lt;que&gt; quedó</a>', 'under a Spanish address the newest notes are the Spanish ones' );
+has( $lost, '<a href="https://x.test/notes/n-2/" hreflang="en" lang="en">Second note</a>', 'and one without a translation is marked as English' );
+$GLOBALS['snp']['queried'] = 0;
+lacks( sn_404_suggestions_shortcode(), 'canción', 'the English page lists the English ones' );
 
 echo "\nGroup: without the companion plugin\n";
 $code = 'define("ABSPATH","/"); function add_filter(){} function is_page(){return true;} require ' . var_export( "$root/inc/notes-es.php", true ) . '; echo json_encode( array( sn_notes_es_for(3), sn_notes_es_original(3), sn_notes_es_tag_label((object) array("name"=>"AI Music")), sn_notes_es_is_list(), sn_notes_es_links("<a>") ) );';

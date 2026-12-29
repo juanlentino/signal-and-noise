@@ -63,7 +63,7 @@ function sn_notes_prov_version_is_notable( $version ) {
 }
 
 /**
- * Up to $limit tags for a row, as {name, url} pairs.
+ * Up to $limit tags for a row: name, address, and language when it is not the page's.
  *
  * Tags are the only cross-cutting structure the corpus actually has (the
  * TF-IDF topic partition covers 4 of 33 Notes, so it cannot carry a spine),
@@ -72,7 +72,7 @@ function sn_notes_prov_version_is_notable( $version ) {
  * @param int  $post_id
  * @param int  $limit
  * @param bool $es      Spanish names without an address: a tag's archive is English.
- * @return array<int,array{name:string,url:string}>
+ * @return array<int,array{name:string,url:string,lang:string}>
  */
 function sn_notes_row_tags( $post_id, $limit = 2, $es = false ) {
 	$tags = get_the_tags( (int) $post_id );
@@ -85,9 +85,11 @@ function sn_notes_row_tags( $post_id, $limit = 2, $es = false ) {
 			break;
 		}
 		$link  = $es ? '' : get_term_link( $tag );
+		$name  = $es ? sn_notes_es_tag_label( $tag ) : (string) $tag->name;
 		$out[] = array(
-			'name' => $es ? sn_notes_es_tag_label( $tag ) : (string) $tag->name,
+			'name' => $name,
 			'url'  => is_string( $link ) ? $link : '',
+			'lang' => $es && $name === (string) $tag->name ? 'en' : '',
 		);
 	}
 	return $out;

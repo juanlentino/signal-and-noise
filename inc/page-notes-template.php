@@ -400,7 +400,8 @@ function sn_notes_search_redirect_target( $term ) {
 // plugin passes its list of robots directives through this filter and hands the
 // result to the robots tag that core prints.
 add_filter( 'sn_seo_robots_directives', function( $directives ) {
-	return sn_notes_search_robots( (array) $directives, sn_notes_es_search_term() ?: sn_notes_search_term() );
+	$term = sn_notes_es_search_term();
+	return sn_notes_search_robots( (array) $directives, '' !== $term ? $term : sn_notes_search_term() );
 } );
 
 /**

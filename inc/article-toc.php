@@ -74,6 +74,12 @@ function sn_article_toc_apply( $html ) {
 			// raw markup used to (&lt;meta&gt;), and core's `&.+?;` kill keeps
 			// the id origin/main gave it, #the-meta-tag.
 			$base = sanitize_title( esc_html( $label ) );
+			// The heading right above the source list has one id in every
+			// language: the stylesheet numbers every heading but #references.
+			// The seek() below goes back from this look ahead.
+			if ( $tags->next_tag() && $tags->has_class( 'is-style-references' ) ) {
+				$base = 'references';
+			}
 			if ( '' === $base ) {
 				$base = 'section';
 			}
