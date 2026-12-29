@@ -73,6 +73,10 @@ has( $es, 'aria-label="Buscar"', 'its button is named in Spanish' );
 $hit = $find( 'CANCION grabacion' );
 ok( 1 === substr_count( $hit, '<li class="sn-notes-row">' ) && false !== strpos( $hit, 'La canción' ), 'every word is looked for in title and summary, without accents or capitals' );
 has( $hit, '>1 nota encontrada</p>', 'one found' );
+has( $find( 'graba' ), '>1 nota encontrada</p>', 'the start of a word finds it' );
+has( $find( 'cion' ), 'Ninguna nota coincide', 'the middle of a word does not: IA is not looked for inside historia' );
+ok( array( 'quien', 'firma', 'ia' ) === sn_notes_es_words( '&#8220;¿Quién firma?&#8221; <em>IA</em>' ), 'the code of a sign is not a word' );
+has( $find( '¿?' ), 'Ninguna nota coincide', 'signs alone find nothing' );
 has( $hit, 'Notas: búsqueda &middot; &ldquo;CANCION grabacion&rdquo;', 'the label names the words' );
 has( $hit, '<a class="sn-notes-section-clear" href="https://x.test/notas/">Borrar &times;</a>', 'the way back is this page' );
 lacks( $hit, 'sn-notes-month-band', 'the result is a flat list' );
@@ -101,7 +105,7 @@ foreach ( array( '>Notes.</h1>', '>Notes: Index</p>', 'Last updated 2026.12.28',
 foreach ( array( 'canción', 'Notas', 'Música con IA', 'buscar', 'hreflang' ) as $string ) { lacks( $en, $string, "/notes/ prints no \"$string\"" ); }
 
 echo "\nGroup: without the companion plugin\n";
-$code = 'define("ABSPATH","/"); function is_page(){return true;} require ' . var_export( "$root/inc/notes-es.php", true ) . '; echo json_encode( array( sn_notes_es_for(3), sn_notes_es_original(3), sn_notes_es_tag_label((object) array("name"=>"AI Music")), sn_notes_es_is_list() ) );';
+$code = 'define("ABSPATH","/"); function add_filter(){} function is_page(){return true;} require ' . var_export( "$root/inc/notes-es.php", true ) . '; echo json_encode( array( sn_notes_es_for(3), sn_notes_es_original(3), sn_notes_es_tag_label((object) array("name"=>"AI Music")), sn_notes_es_is_list() ) );';
 ok( '[0,0,"AI Music",false]' === trim( (string) shell_exec( 'php -r ' . escapeshellarg( $code ) ) ), 'no Spanish note, no original, the English tag name, no Spanish list' );
 
 echo "\nResult: $pass passed, $fail failed.\n";

@@ -24,7 +24,7 @@ $GLOBALS['__in_the_loop']      = false;
 $GLOBALS['__is_main_query']    = false;
 
 if ( ! function_exists( 'is_singular' ) ) {
-	function is_singular( $types = '' ) { return (bool) $GLOBALS['__is_singular_post']; }
+	function is_singular( $types = '' ) { return $GLOBALS['__is_singular_post'] && in_array( $GLOBALS['__type'], (array) $types, true ); }
 }
 if ( ! function_exists( 'in_the_loop' ) ) {
 	function in_the_loop() { return (bool) $GLOBALS['__in_the_loop']; }
@@ -70,6 +70,12 @@ if ( ! function_exists( 'esc_html__' ) ) {
 define( 'SN_ARTICLE_TOC_TEST', true );
 require_once __DIR__ . '/lib/wp-html-api.php';
 snt_require_wp_html_api();
+function add_filter() {}
+function sn_theme_t( $en, $es ) { return 'es' === $GLOBALS['__lang'] ? $es : $en; }
+$GLOBALS['__lang'] = 'en';
+$GLOBALS['__type'] = 'post';
+if ( ! defined( 'ABSPATH' ) ) { define( 'ABSPATH', '/' ); }
+require __DIR__ . '/../inc/notes-es.php'; // SN_THEME_NOTE_TYPES
 require __DIR__ . '/../inc/article-toc.php';
 
 $pass = 0; $fail = 0;
@@ -164,6 +170,13 @@ ok( sn_article_toc_the_content( $body ) === $body, 'guard: secondary query → u
 
 $GLOBALS['__is_singular_post'] = true; $GLOBALS['__in_the_loop'] = true; $GLOBALS['__is_main_query'] = true;
 ok( strpos( sn_article_toc_the_content( $body ), '<nav class="sn-article-toc"' ) === 0, 'guard: main single-post query → TOC applied' );
+$GLOBALS['__type'] = 'page';
+ok( sn_article_toc_the_content( $body ) === $body, 'guard: a page → unchanged' );
+$GLOBALS['__type'] = 'sn_note_es';
+$GLOBALS['__lang'] = 'es';
+ok( str_starts_with( sn_article_toc_the_content( $body ), '<nav class="sn-article-toc" aria-label="Contenido"><p class="sn-article-toc__label">Contenido</p>' ), 'a Spanish note gets its contents list, in Spanish' );
+$GLOBALS['__type'] = 'post';
+$GLOBALS['__lang'] = 'en';
 
 // ── #383: the port paints the same DOM as the regex it replaced ────────
 // Each expected string is the byte-for-byte output of origin/main's

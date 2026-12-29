@@ -3,7 +3,8 @@
  *
  * Open with ⌘/Ctrl-K, "/" (outside form fields), or the visible trigger button.
  * Three action types:
- *   1. Search notes → location.assign( origin + notes path + '?s=' + encodeURIComponent(q) )
+ *   1. Search notes → location.assign( origin + notes path + '?s=' + encodeURIComponent(q) ),
+ *      or '?buscar=' where the island names the Spanish list
  *   2. Jump to a note — empty query lists recent (data.recent);
  *      typing ranks the FULL corpus (data.notes) with plain token
  *      scoring (v11.2.0). No model in the browser, ever — site commitment.
@@ -118,7 +119,7 @@
 		for ( i = 0; i < data.notes.length; i++ ) {
 			var s = scoreNote( tokens, data.notes[ i ].t );
 			if ( s > 0 ) {
-				scored.push( { s: s, idx: i, t: data.notes[ i ].t, u: data.notes[ i ].u } );
+				scored.push( { s: s, idx: i, t: data.notes[ i ].t, u: data.notes[ i ].u, l: data.notes[ i ].l } );
 			}
 		}
 		scored.sort( function ( a, b ) {
@@ -136,7 +137,7 @@
 	 * With a query (v11.2.0): ranked notes from the full corpus lead (best
 	 * match is the active row, so Enter opens it), matching pillars follow,
 	 * and the "search /notes/?s=" action becomes the FINAL fallback row.
-	 * Each item: { type, label, sub, url, query }.
+	 * Each item: { type, label, sub, url, query, lang }.
 	 */
 	function buildItems( q ) {
 		var out = [];
@@ -153,10 +154,10 @@
 		if ( ! trimmed ) {
 			out.push( searchItem );
 			for ( i = 0; i < data.pillars.length; i++ ) {
-				out.push( { type: 'pillar', label: data.pillars[ i ].t, sub: t( 'Pillar', 'Pilar' ), url: data.pillars[ i ].u } );
+				out.push( { type: 'pillar', label: data.pillars[ i ].t, sub: t( 'Pillar', 'Pilar' ), url: data.pillars[ i ].u, lang: data.pillars[ i ].l } );
 			}
 			for ( i = 0; i < data.recent.length; i++ ) {
-				out.push( { type: 'note', label: data.recent[ i ].t, sub: t( 'Note', 'Nota' ), url: data.recent[ i ].u } );
+				out.push( { type: 'note', label: data.recent[ i ].t, sub: t( 'Note', 'Nota' ), url: data.recent[ i ].u, lang: data.recent[ i ].l } );
 			}
 			// WCAG 2.1.4: the switch for / and the note shortcuts j, k, ?.
 			out.push( {
@@ -169,13 +170,13 @@
 
 		var ranked = rankNotes( trimmed );
 		for ( i = 0; i < ranked.length; i++ ) {
-			out.push( { type: 'note', label: ranked[ i ].t, sub: t( 'Note', 'Nota' ), url: ranked[ i ].u } );
+			out.push( { type: 'note', label: ranked[ i ].t, sub: t( 'Note', 'Nota' ), url: ranked[ i ].u, lang: ranked[ i ].l } );
 		}
 
 		var needle = fold( trimmed );
 		for ( i = 0; i < data.pillars.length; i++ ) {
 			if ( fold( data.pillars[ i ].t ).indexOf( needle ) !== -1 ) {
-				out.push( { type: 'pillar', label: data.pillars[ i ].t, sub: t( 'Pillar', 'Pilar' ), url: data.pillars[ i ].u } );
+				out.push( { type: 'pillar', label: data.pillars[ i ].t, sub: t( 'Pillar', 'Pilar' ), url: data.pillars[ i ].u, lang: data.pillars[ i ].l } );
 			}
 		}
 
@@ -198,6 +199,8 @@
 			var label = document.createElement( 'span' );
 			label.className = 'sn-cmdk-option__label';
 			label.textContent = items[ i ].label;
+			// An English title on a Spanish page (WCAG 3.1.2).
+			if ( items[ i ].lang === 'en' ) { label.setAttribute( 'lang', 'en' ); }
 			li.appendChild( label );
 
 			if ( items[ i ].sub ) {
@@ -255,7 +258,7 @@
 		}
 		if ( item.type === 'search' ) {
 			var q = item.query || input.value.trim();
-			go( ( safeUrl( data.notesUrl ) || '/notes/' ) + ( q ? '?s=' + encodeURIComponent( q ) : '' ) );
+			go( ( safeUrl( data.notesUrl ) || '/notes/' ) + ( q ? ( data.search === 'buscar' ? '?buscar=' : '?s=' ) + encodeURIComponent( q ) : '' ) );
 			return;
 		}
 		var to = safeUrl( item.url );

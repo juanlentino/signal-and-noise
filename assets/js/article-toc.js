@@ -69,6 +69,9 @@
   // heading list does not also read "Copy link to section".
   var copy = window.snCopy; // sn-copy.js, this script's dependency.
   if (!copy || !toc.querySelectorAll) { return; }
+  // The words are in the page's language (<html lang>), like the palette's.
+  var isSpanish = /^es\b/i.test((document.documentElement && document.documentElement.lang) || '');
+  function t(en, es) { return isSpanish ? es : en; }
   // The canonical address drops tracking parameters; one on another host (a
   // republished note) is not this page, and its section ids are this page's.
   var canon = document.querySelector('link[rel="canonical"]');
@@ -86,14 +89,14 @@
     var timer = null;
     btn.type = 'button';
     btn.className = 'sn-section-link';
-    btn.setAttribute('aria-label', 'Copy link to section: ' + label);
+    btn.setAttribute('aria-label', t('Copy link to section: ', 'Copiar el enlace a la sección: ') + label);
     btn.textContent = '#';
     heading.setAttribute('aria-label', label);
     heading.appendChild(btn);
     btn.addEventListener('click', function () {
       copy.text(base + '#' + sid).then(
-        function () { show('copied', 'Link to section copied'); },
-        function () { show('failed', 'Copy failed'); }
+        function () { show('copied', t('Link to section copied', 'Enlace a la sección copiado')); },
+        function () { show('failed', t('Copy failed', 'No se pudo copiar')); }
       );
     });
     // The label stays "#": the state shows as a CSS label above it, out of

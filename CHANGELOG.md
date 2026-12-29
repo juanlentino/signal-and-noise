@@ -12,6 +12,15 @@ adds a bullet below. A release is a separate, deliberate act:
 
 ## [Unreleased]
 
+### Added
+- **The notes in Spanish have their list, at `/notas/`.** It is the `/notes/` page in Spanish, drawn by the same code: each note with its Spanish title, its summary always open, its months and tags in Spanish, and the reading time of the Spanish text. A note without a translation keeps its English title and summary, marked as English. The list appears when the companion plugin pairs a published `/notas/` page with `/notes/`.
+- **The Spanish list has its own search.** `?buscar=` looks for the words in the titles and summaries, with or without accents, and needs no JavaScript.
+- **A Spanish note has its own page.** It has the look of a note, with one line under the title that says AI translated it and links to the English original, the previous and next Spanish notes, and a way back to `/notas/`. The contents list and the copy-link buttons speak Spanish.
+
+### Changed
+- **Spanish pages lead to the Spanish note when there is one.** This covers the newest note on `/inicio/` and the search panel. In the panel, a title that is still English is marked as English for a screen reader.
+- **The Pillar Essays block speaks Spanish on a Spanish page.** The essays keep their English titles.
+
 ## [2026.12.16] - 2026-12-29 — The Spanish pages no longer show "(en inglés)"
 
 ### Changed

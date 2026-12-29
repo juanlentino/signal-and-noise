@@ -151,7 +151,7 @@ function number_format_i18n( $n ) { return (string) $n; }
 function wp_date( $f, $ts = null ) { return gmdate( $f, $ts ?? strtotime( '2026-12-29' ) ); }
 function date_i18n( $f, $ts ) { return gmdate( $f, $ts ); }
 function remove_accents( $s ) { return strtr( (string) $s, array( 'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ñ' => 'n', 'ü' => 'u', 'Á' => 'A', 'É' => 'E', 'Í' => 'I', 'Ó' => 'O', 'Ú' => 'U', 'Ñ' => 'N' ) ); }
-function add_filter() {}
+function add_filter( $hook, $callback ) { $GLOBALS['snp_filters'][ $hook ] = $callback; }
 function add_action() {}
 function apply_filters( $h, $v ) { return $v; }
 function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }

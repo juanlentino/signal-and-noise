@@ -21,7 +21,7 @@ function el(tag, attrs = {}) {
   return node;
 }
 
-function page({ copy = true, a11y = true, clipboard = 'ok', canonical = 'https://juanlentino.com/notes/a-note/', origin = 'https://juanlentino.com', pathname = '/' } = {}) {
+function page({ copy = true, a11y = true, clipboard = 'ok', canonical = 'https://juanlentino.com/notes/a-note/', origin = 'https://juanlentino.com', pathname = '/', lang } = {}) {
   const nav = el('NAV', { class: 'sn-article-toc' });
   const link = (href, text) => { const a = el('A', { href }); a.textContent = text; return a; };
   const links = [link('#intro', 'Intro'), link('#the-gap', 'The gap'), link('#gone', 'Gone'), link('#references', 'References')];
@@ -31,7 +31,7 @@ function page({ copy = true, a11y = true, clipboard = 'ok', canonical = 'https:/
   const ctl = { clipboard }; const writes = [];
   const navigator = { clipboard: { writeText: (t) => { writes.push(t); return ctl.clipboard === 'ok' ? Promise.resolve() : Promise.reject(new Error('denied')); } } };
   const document = {
-    body,
+    body, documentElement: lang === undefined ? undefined : { lang },
     querySelector: (sel) => (sel === '.sn-article-toc' ? nav : sel === 'link[rel="canonical"]' && canonical ? { href: canonical } : null),
     getElementById: (id) => h[id] || null,
     createElement: (t) => el(t.toUpperCase()),
@@ -132,4 +132,21 @@ test('a canonical on another host (a republished note) is not copied: its sectio
     p.btn('intro').listeners.click(); await flush();
     assert.deepEqual(p.writes, ['https://juanlentino.com/notes/a-note/#intro']);
   } finally { mock.timers.reset(); }
+});
+
+test('on a Spanish page (<html lang="es-AR">) the button and what it says are Spanish', async () => {
+  const p = page({ lang: 'es-AR' });
+  const b = p.btn('intro');
+  assert.equal(b.getAttribute('aria-label'), 'Copiar el enlace a la sección: Intro');
+  b.listeners.click();
+  await flush();
+  p.ctl.clipboard = 'denied';
+  b.listeners.click();
+  await flush(); await flush();
+  assert.deepEqual(p.spoken.map((x) => x[0]), ['Enlace a la sección copiado', 'No se pudo copiar']);
+  assert.equal(page({ lang: 'en-US' }).btn('intro').getAttribute('aria-label'), 'Copy link to section: Intro');
+  const css = read('../css/components-12-article-toc.css');
+  for (const [state, word] of [['copied', 'Copiado'], ['failed', 'No se pudo copiar']]) {
+    assert.match(css, new RegExp('\\.sn-section-link:lang\\(es\\)\\[data-sn-state="' + state + '"\\]::after \\{\\s*content: "' + word + '";'));
+  }
 });

@@ -30,9 +30,16 @@ const SN_CMDK_ISLAND_ID = 'sn-cmdk-data';
  * stable recency tiebreak for equal scores. `recent` is the start of that list:
  * 8 notes unless the sn_palette_recent_count filter says otherwise.
  *
- * @return array{notesUrl:string, recent:array<int,array{t:string,u:string}>, pillars:array<int,array{t:string,u:string}>, notes:array<int,array{t:string,u:string}>}
+ * On a Spanish page a note is its Spanish version when there is one. What stays
+ * English carries `l`, its language, and the search goes to the Spanish list
+ * (`notesUrl`) under the name that list reads (`search`).
+ *
+ * @return array{notesUrl:string, search?:string, recent:array<int,array{t:string,u:string,l?:string}>, pillars:array<int,array{t:string,u:string,l?:string}>, notes:array<int,array{t:string,u:string,l?:string}>}
  */
 function sn_cmdk_build_data() {
+	$es      = sn_theme_is_spanish();
+	$es_list = $es ? sn_lang_spanish_url_for( '/notes' ) : '';
+	$english = $es ? array( 'l' => 'en' ) : array();
 	$pillars = array();
 	foreach ( sn_theme_pillar_descriptors() as $d ) {
 		$pillars[] = array(
@@ -40,7 +47,7 @@ function sn_cmdk_build_data() {
 			// text, so an encoded character in a title would show as its code.
 			't' => html_entity_decode( (string) $d['title'], ENT_QUOTES ),
 			'u' => home_url( '/' . $d['slug'] . '/' ),
-		);
+		) + $english;
 	}
 
 	// Full corpus for the JS ranker: every published note as {t,u}, bounded.
@@ -57,20 +64,24 @@ function sn_cmdk_build_data() {
 		'update_post_term_cache' => false,
 		'has_password'           => false, // An entry with a password stays out of the list.
 	) );
+	if ( $es ) {
+		sn_notes_es_prime( $nq->posts );
+	}
 	foreach ( $nq->posts as $p ) {
+		$shown   = $es ? sn_notes_es_shown( $p ) : $p;
 		$notes[] = array(
-			't' => html_entity_decode( get_the_title( $p ), ENT_QUOTES ),
-			'u' => get_permalink( $p ),
-		);
+			't' => html_entity_decode( get_the_title( $shown ), ENT_QUOTES ),
+			'u' => get_permalink( $shown ),
+		) + ( $shown === $p ? $english : array() );
 	}
 	wp_reset_postdata();
 
 	return array(
-		'notesUrl' => home_url( '/notes/' ),
+		'notesUrl' => $es_list ? $es_list : home_url( '/notes/' ),
 		'recent'   => array_slice( $notes, 0, (int) apply_filters( 'sn_palette_recent_count', 8 ) ),
 		'pillars'  => $pillars,
 		'notes'    => $notes,
-	);
+	) + ( $es_list ? array( 'search' => 'buscar' ) : array() );
 }
 
 /**

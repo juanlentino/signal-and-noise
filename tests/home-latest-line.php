@@ -14,12 +14,13 @@ define( 'SN_HOME_LATEST_TEST', true );
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function esc_url( $u ) { return htmlspecialchars( (string) $u, ENT_QUOTES ); }
-function get_permalink( $p ) { return 'https://x.test/notes/' . $p->post_name . '/'; }
+function get_permalink( $p ) { return 'https://x.test/' . ( $p->base ?? 'notes' ) . '/' . $p->post_name . '/'; }
 function get_the_title( $p ) { return $p->post_title; }
 function get_post_time( $f, $gmt, $p ) { return gmdate( $f, strtotime( $p->post_date ) ); }
 function get_posts( $a ) { $GLOBALS['__q'] = $a; return $GLOBALS['__latest']; }
 function sn_notes_catalog_number( $id ) { return 55; }
 function sn_theme_is_spanish() { return ! empty( $GLOBALS['__es'] ); }
+function sn_notes_es_shown( $p ) { return $GLOBALS['__es_note'] ?? $p; }
 function sn_hero_pulse_is_home() { return ! empty( $GLOBALS['__home'] ); }
 function get_queried_object_id() { return 383; }
 require dirname( __DIR__ ) . '/inc/home-latest-line.php';
@@ -43,7 +44,11 @@ $GLOBALS['__es'] = true;
 ok( false !== strpos( sn_home_latest_line_html(), '>Lo último<' ), 'the Spanish home says Lo último' );
 $es_line = sn_home_latest_line_html();
 ok( 0 === strpos( $es_line, '<a class="sn-home-latest" href="https://x.test/notes/the-credit/" hreflang="en">' ) && false !== strpos( $es_line, '<span class="sn-home-latest__t" lang="en">' ), 'on the Spanish home the note link says hreflang="en" and its English title is marked lang="en"' );
+$GLOBALS['__es_note'] = (object) array( 'ID' => 12, 'base' => 'notas', 'post_name' => 'el-credito', 'post_title' => 'El crédito que <queda> privado', 'post_date' => '2026-10-16 09:00:00' );
+ok( '<a class="sn-home-latest" href="https://x.test/notas/el-credito/"><span class="sn-home-latest__k">Lo último</span><span>&#8470; 055</span><span class="sn-home-latest__t">El crédito que &lt;queda&gt; privado</span><span>2026.10.16 <span aria-hidden="true">&rarr;</span></span></a>' === sn_home_latest_line_html(), 'when the note has a Spanish version, the Spanish home shows its title and leads to it, with the same number and date and no mark of English' );
 $GLOBALS['__es'] = false;
+ok( $h === sn_home_latest_line_html(), 'the English home stays with the English note' );
+unset( $GLOBALS['__es_note'] );
 $GLOBALS['__latest'] = array();
 ok( '' === sn_home_latest_line_html(), 'no notes, no line' );
 $GLOBALS['__latest'] = array( $note );

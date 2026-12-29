@@ -26,9 +26,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * language. Every accessible name starts with the visible "EN"/"ES" (WCAG
  * 2.5.3, axe label-content-name-mismatch).
  *
- * An English page with no Spanish version (every note) does not send the
- * reader anywhere (owner, 2026-10-18: Spanish readers stay on the note, a
- * translator covers it). ES is then a disabled link: role="link",
+ * An English page with no Spanish version does not send the reader anywhere
+ * (owner, 2026-10-18: Spanish readers stay on the note, a translator covers
+ * it). ES is then a disabled link: role="link",
  * aria-disabled, focusable so its hint reaches a keyboard, and a data-hint
  * the CSS shows on hover and focus ("Solo en inglés."). Not a title: the
  * browser would draw its own tooltip over the box. The translator line sits

@@ -34,6 +34,9 @@ function esc_url( $s ) { return (string) $s; }
 function home_url( $path = '' ) { return 'https://x.test/blog' . $path; }
 function _n( $single, $plural, $n, $domain = '' ) { return 1 === (int) $n ? $single : $plural; }
 $GLOBALS['__descriptors'] = array();
+$GLOBALS['__es'] = false;
+function sn_theme_is_spanish() { return $GLOBALS['__es']; }
+function sn_theme_t( $en, $es ) { return $GLOBALS['__es'] ? $es : $en; }
 function sn_theme_pillar_descriptors() { return $GLOBALS['__descriptors']; }
 $GLOBALS['__rt'] = array();
 function sn_notes_reading_time_for_slug( $slug ) { return $GLOBALS['__rt'][ $slug ] ?? '5 min'; }
@@ -278,6 +281,25 @@ ok( false === strpos( $h_compact, 'sn-notes-pillar-title"' ) || 0 === preg_match
 // And while the harness can finally reach it: the compact branch itself.
 ok( 1 === substr_count( $h_compact, '<a class="sn-notes-pillar' ), 'compact renders the row as a link (first coverage of this branch in this suite)' );
 ok( false === strpos( $h_compact, 'Read essay' ), 'and drops the CTA' );
+
+// On a Spanish page the block speaks Spanish; the essays are English and say so.
+$GLOBALS['__descriptors'] = array(
+	array( 'slug' => 'provenance/over', 'title' => 'Over', 'dek' => 'A dek.', 'designation' => '1.00' ),
+	array( 'slug' => 'provenance/under', 'title' => 'Under', 'dek' => '', 'designation' => '1.01' ),
+);
+$GLOBALS['__rt'] = array( 'provenance/over' => '6 min read' );
+$en_compact = render_pillar_block( array( 'compact' => true ) );
+$en_full    = render_pillar_block();
+ok( false === strpos( $en_compact . $en_full, 'lang=' ), 'an English page has no language mark' );
+$GLOBALS['__es'] = true;
+$es_compact = render_pillar_block( array( 'compact' => true ) );
+$es_full    = render_pillar_block();
+ok( false !== strpos( $es_compact, '>Ensayos principales</p>' ) && false !== strpos( $es_compact, '>2 ensayos</span>' ) && false !== strpos( $es_compact, '>6 min de lectura</span>' ), 'Spanish: the label, the count and the reading time' );
+ok( 2 === substr_count( $es_compact, ' hreflang="en">' ) && 2 === substr_count( $es_compact, '<span class="sn-notes-pillar-title" lang="en">' ), 'Spanish, compact: each link leads to an English page, and each title is English' );
+ok( false !== strpos( $es_full, '>Ensayo principal &middot; 6 min de lectura</p>' ) && false !== strpos( $es_full, 'hreflang="en">Leer el ensayo</a>' ) && false !== strpos( $es_full, '<p class="sn-notes-pillar-dek" lang="en">A dek.</p>' ) && 2 === substr_count( $es_full, '<h2 class="sn-notes-pillar-title" lang="en">' ), 'Spanish, full cards: the same' );
+array_pop( $GLOBALS['__descriptors'] );
+ok( false !== strpos( render_pillar_block(), '>1 ensayo</span>' ), 'Spanish: one essay' );
+$GLOBALS['__es'] = false;
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

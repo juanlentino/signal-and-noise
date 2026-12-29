@@ -22,6 +22,8 @@ function add_filter( $h, $cb, $p = 10, $n = 1 ) { $GLOBALS['__f'][ $h ] = $cb; r
 require __DIR__ . '/lib/wp-html-api.php';
 snt_require_wp_html_api();
 require __DIR__ . '/../inc/post-time-to-read.php';
+$GLOBALS['__es'] = false;
+function sn_theme_t( $en, $es ) { return $GLOBALS['__es'] ? $es : $en; }
 $root = dirname( __DIR__ );
 
 $cb   = $GLOBALS['__f']['render_block_core/post-time-to-read'] ?? null;
@@ -43,6 +45,10 @@ ok( false !== strpos( $cb( $core, $blk, $inst ), '>1 min read<' ), 'floored at 1
 $GLOBALS['__rt'] = 5;
 ok( $core === $cb( $core, array( 'attrs' => array( 'displayMode' => 'words' ) ), $inst ), 'a word-count block is left alone' );
 ok( $core === $cb( $core, array( 'attrs' => array( 'displayAsRange' => true ) ), $inst ), 'a range block is left alone' );
+
+$GLOBALS['__es'] = true;
+ok( false !== strpos( $cb( $core, $blk, $inst ), '>5 min de lectura<' ), 'on a Spanish page the words are Spanish' );
+$GLOBALS['__es'] = false;
 
 $want = array( 'parts/post-frontmatter.html' => 'sn-post-frontmatter__rt', 'templates/home.html' => 'sn-note-card-reading-time', 'templates/page-notes.html' => 'sn-note-card-reading-time' );
 foreach ( $want as $rel => $class ) {

@@ -96,6 +96,7 @@ if ( ! function_exists( 'is_page' ) ) {
 	}
 }
 
+require __DIR__ . '/../inc/notes-es.php'; // SN_THEME_NOTE_TYPES
 require __DIR__ . '/../inc/assets-frontend.php';
 
 $pass = 0; $fail = 0;
@@ -213,6 +214,16 @@ ok( strpos( $disco_js, "createElement( 'iframe' )" ) !== false, 'discography.js 
 // the current one.
 ok( false === strpos( $disco_js, 'played.catch( function () { stop(); } )' ), '#325: play() rejection no longer stops unconditionally' );
 ok( (bool) preg_match( '/played\.catch\(\s*function\s*\(\s*\)\s*\{\s*if\s*\(\s*current === btn\s*\)\s*\{?\s*stop\(\);/', $disco_js ), '#325: play() rejection only stops if this button is still current' );
+
+// A Spanish note prints like a note, and nothing else changes.
+reset_enqueue();
+$GLOBALS['__singular'] = array( 'sn_note_es' => true );
+sn_enqueue_print_styles();
+ok( isset( $GLOBALS['__enqueued']['sn-print'] ), 'a Spanish note (sn_note_es) gets the print stylesheet' );
+reset_enqueue();
+$GLOBALS['__singular'] = array( 'attachment' => true );
+sn_enqueue_print_styles();
+ok( ! isset( $GLOBALS['__enqueued']['sn-print'] ), 'another post type does not' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

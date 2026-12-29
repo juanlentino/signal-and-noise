@@ -223,6 +223,12 @@
 .sn-section-link[data-sn-state="failed"]::after {
 	content: "Copy failed";
 }
+.sn-section-link:lang(es)[data-sn-state="copied"]::after {
+	content: "Copiado";
+}
+.sn-section-link:lang(es)[data-sn-state="failed"]::after {
+	content: "No se pudo copiar";
+}
 @media (hover: hover) {
 	.sn-section-link:hover {
 		color: var(--wp--preset--color--blood);

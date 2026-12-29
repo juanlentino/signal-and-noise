@@ -50,9 +50,10 @@ wp.i18n.setLocaleData( { 'text direction\u0004ltr': [ 'ltr' ] } );
 
 99 bytes between the tags, one newline on each side, on WordPress 7.1.4 and
 7.2.0 (the same bytes, so the same hash) in en_US. It prints only where `sn-copy` loads: the pages `templates/single.html`
-serves (notes, and attachment pages), not the home page, the index pages or
-the Spanish pages. The Spanish pages change only `lang`,
-never the locale, so the bytes would not differ there. Its hash is pinned as
+serves (notes, and attachment pages) and the Spanish notes
+(`templates/single-sn_note_es.html`), not the home page, the index pages or
+the other Spanish pages. The Spanish pages change only `lang`,
+never the locale, so the bytes do not differ there. Its hash is pinned as
 `SN_COPY_I18N_CSP_SHA256`, and `tests/sn-copy-csp-hash.php` prints the footer
 through core's real `WP_Scripts` and fails unless that is the only inline
 script on the chain and the constant, this table and the bytes agree. Add the

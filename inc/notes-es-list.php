@@ -28,18 +28,29 @@ function sn_notes_es_shown( $note ) {
 }
 
 /**
- * Text ready to compare: without accents, in lower case.
+ * Read the Spanish versions of these notes in one go, not one by one.
  *
- * @param string $text Any text.
- * @return string
+ * @param WP_Post[] $notes English notes.
  */
-function sn_notes_es_fold( $text ) {
-	return strtolower( remove_accents( wp_strip_all_tags( (string) $text ) ) );
+function sn_notes_es_prime( $notes ) {
+	_prime_post_caches( array_filter( array_map( 'sn_notes_es_for', array_column( $notes, 'ID' ) ) ), false );
 }
 
 /**
- * The notes of the Spanish list, newest first: all of them, or those whose
- * title and summary, as the row shows them, hold every word asked for.
+ * The words of a text, ready to compare: without accents, in lower case.
+ *
+ * @param string $text Any text.
+ * @return string[]
+ */
+function sn_notes_es_words( $text ) {
+	$plain = html_entity_decode( wp_strip_all_tags( (string) $text ), ENT_QUOTES, 'UTF-8' );
+	return preg_split( '/[^a-z0-9]+/', strtolower( remove_accents( $plain ) ), -1, PREG_SPLIT_NO_EMPTY );
+}
+
+/**
+ * The notes of the Spanish list, newest first: all of them, or those that hold
+ * every word asked for, or a longer word that starts with it, in the title and
+ * summary that the row shows.
  *
  * @param string $term The words, or ''.
  * @return WP_Query
@@ -56,20 +67,19 @@ function sn_notes_es_query( $term ) {
 			'has_password'        => false,
 		)
 	);
-	// One read for all the Spanish notes, not one for each row.
-	_prime_post_caches( array_filter( array_map( 'sn_notes_es_for', array_column( $query->posts, 'ID' ) ) ), false );
+	sn_notes_es_prime( $query->posts );
 	if ( '' === $term ) {
 		return $query;
 	}
-	$words        = preg_split( '/\s+/', sn_notes_es_fold( $term ), -1, PREG_SPLIT_NO_EMPTY );
-	$query->posts = array_values(
+	$words        = sn_notes_es_words( $term );
+	$query->posts = ! $words ? array() : array_values(
 		array_filter(
 			$query->posts,
 			static function ( $note ) use ( $words ) {
 				$shown = sn_notes_es_shown( $note );
-				$text  = sn_notes_es_fold( get_the_title( $shown ) . ' ' . get_the_excerpt( $shown ) );
+				$text  = ' ' . implode( ' ', sn_notes_es_words( get_the_title( $shown ) . ' ' . get_the_excerpt( $shown ) ) );
 				foreach ( $words as $word ) {
-					if ( ! str_contains( $text, $word ) ) {
+					if ( ! str_contains( $text, ' ' . $word ) ) {
 						return false;
 					}
 				}

@@ -169,6 +169,6 @@ function sn_edge_cache_tags( $kind, $note_id, $lists ) {
  */
 function sn_edge_cache_is_list_path( $uri ) {
 	$path = '/' . trim( (string) strtok( (string) $uri, '?' ), '/' );
-	return in_array( $path, array( '/', '/notes', '/notes/tags', '/index', '/provenance' ), true )
+	return in_array( $path, array( '/', '/notes', '/notas', '/notes/tags', '/index', '/provenance' ), true )
 		|| 1 === preg_match( '#^/(notes/page/\d+|tag/[^/]+(/page/\d+)?|category/[^/]+(/page/\d+)?)$#', $path );
 }
