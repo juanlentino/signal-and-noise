@@ -12,6 +12,8 @@ adds a bullet below. A release is a separate, deliberate act:
 
 ## [Unreleased]
 
+## [2026.12.17] - 2026-12-30 — The notes in Spanish have their list and their pages
+
 ### Added
 - **The notes in Spanish have their list, at `/notas/`.** It is the `/notes/` page in Spanish, drawn by the same code: each note with its Spanish title, its summary always open, its months and tags in Spanish, and the reading time of the Spanish text. A note without a translation keeps its English title, marked as English, over its Spanish summary when it has one. The list appears when the companion plugin pairs a published `/notas/` page with `/notes/`.
 - **The opening line of `/notas/` says what the one on `/notes/` says,** in the words a Spanish speaker would use.
@@ -23,9 +25,4 @@ adds a bullet below. A release is a separate, deliberate act:
 - **Spanish pages lead to the Spanish note when there is one.** This covers the newest note on `/inicio/`, the search panel and the newest notes on the "not found" page. In the panel, a title that is still English is marked as English for a screen reader.
 - **The Pillar Essays block speaks Spanish on a Spanish page.** The essays keep their English titles.
 - **A comparison table without a caption is named in the page's language.** On a Spanish page a screen reader hears "Tabla comparativa".
-
-## [2026.12.16] - 2026-12-29 — The Spanish pages no longer show "(en inglés)"
-
-### Changed
-- **The Spanish pages no longer show "(en inglés)".** It is gone from the menu, buttons, links, the newest note on `/inicio/`, the search panel and the footer, and so are the hints that said it on Notas and the footer icons. A link to a page only in English keeps `hreflang="en"`, and its name still says so to a screen reader.
 
