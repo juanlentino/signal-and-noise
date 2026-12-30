@@ -54,6 +54,10 @@ function signal_noise_after_setup_theme() {
 	// wp-includes/theme.php on trunk. Without this, deactivating TSF
 	// would leave the page with no <title> tag at all.
 	add_theme_support( 'title-tag' );
+
+	// The theme draws the notes in Spanish (inc/notes-es.php): their list and
+	// the page of one. The companion plugin asks before it publishes them.
+	add_theme_support( 'sn-notes-in-spanish' );
 }
 add_action( 'after_setup_theme', 'signal_noise_after_setup_theme' );
 

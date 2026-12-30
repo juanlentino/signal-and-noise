@@ -115,6 +115,7 @@ if ( ! function_exists( 'is_singular' ) ) {
 	}
 }
 
+require __DIR__ . '/../inc/notes-es.php'; // SN_THEME_NOTE_TYPES
 require $theme_root . '/inc/assets-frontend.php';
 
 $pass = 0; $fail = 0;

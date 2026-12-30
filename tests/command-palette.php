@@ -63,6 +63,12 @@ function reset_qargs() {
 }
 function wp_reset_postdata() {}
 
+$GLOBALS['__es'] = false;
+function sn_theme_is_spanish() { return $GLOBALS['__es']; }
+function sn_lang_spanish_url_for( $path ) { return $GLOBALS['__notas'] ?? ''; }
+function sn_notes_es_prime( $notes ) { $GLOBALS['__primed'] = count( $notes ); }
+function sn_notes_es_shown( $p ) { return 1 === $p->ID ? (object) array( 'ID' => 101 ) : $p; } // Note 1 has a Spanish version.
+
 require __DIR__ . '/../inc/command-palette.php';
 
 $data = sn_cmdk_build_data();
@@ -71,6 +77,22 @@ ok( $data['notesUrl'] === 'https://x.test/notes/', 'notesUrl is /notes/' );
 ok( count( $data['pillars'] ) === 2, 'pillars from descriptors' );
 ok( $data['pillars'][0]['u'] === 'https://x.test/provenance/over-detection/', 'pillar slug → home_url(/slug/)' );
 ok( $data['recent'][0]['t'] === 'A & B', 'recent titles HTML-decoded' );
+
+// On a Spanish page each note is its Spanish version when there is one, and
+// what stays English says so. The search goes to the Spanish list.
+ok( ! isset( $data['search'], $data['pillars'][0]['l'], $data['notes'][0]['l'] ) && ! isset( $GLOBALS['__primed'] ), 'an English page asks for no Spanish note and carries no language mark' );
+$GLOBALS['__es'] = true;
+$es = sn_cmdk_build_data();
+ok( array( 't' => 'A & B', 'u' => 'https://x.test/notes/n101/' ) === $es['notes'][0], 'Spanish page: a translated note leads to its Spanish version' );
+ok( array( 't' => 'A & B', 'u' => 'https://x.test/notes/n2/', 'l' => 'en' ) === $es['notes'][1], 'Spanish page: the others are the English notes, marked' );
+ok( 2 === $GLOBALS['__primed'], 'Spanish page: the Spanish notes are read in one go' );
+ok( 'en' === ( $es['pillars'][0]['l'] ?? '' ), 'Spanish page: the pillar essays are marked as English' );
+ok( 'https://x.test/notes/' === $es['notesUrl'] && ! isset( $es['search'] ), 'Spanish page without a Spanish list: the search goes to /notes/' );
+$GLOBALS['__notas'] = 'https://x.test/notas/';
+$es = sn_cmdk_build_data();
+ok( 'https://x.test/notas/' === $es['notesUrl'] && 'buscar' === ( $es['search'] ?? '' ), 'Spanish page with one: the search goes there, with its own name' );
+$GLOBALS['__es'] = false;
+ok( $data === sn_cmdk_build_data(), 'and the English page is as before' );
 
 // XSS contract: JSON_HEX_TAG neutralizes a </script> in a title.
 $enc = wp_json_encode( array( 't' => '</script>' ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES );

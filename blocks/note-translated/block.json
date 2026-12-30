@@ -1,0 +1,16 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "signal-noise/note-translated",
+	"title": "Translated note",
+	"category": "signal-noise",
+	"icon": "translation",
+	"description": "On a Spanish note: says that AI translated it, with a link to the English original.",
+	"textdomain": "signal-and-noise",
+	"supports": {
+		"autoRegister": true,
+		"html": false,
+		"multiple": false
+	},
+	"render": "file:./render.php"
+}

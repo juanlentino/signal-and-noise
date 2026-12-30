@@ -82,6 +82,15 @@ if ( $sn_n_subs > 0 ) {
 	// absence, and the owner's framing is that there may never be another.
 	$sn_count_text .= ' · ' . sprintf( _n( '%d sub-pillar', '%d sub-pillars', $sn_n_subs, 'signal-and-noise' ), $sn_n_subs );
 }
+// On a Spanish page the words are Spanish. The essays are English, so each
+// title, summary and link says so.
+$sn_es       = sn_theme_is_spanish();
+$sn_lang     = $sn_es ? ' lang="en"' : '';
+$sn_hreflang = $sn_es ? ' hreflang="en"' : '';
+if ( $sn_es ) {
+	$sn_n          = count( $sn_pillars );
+	$sn_count_text = sprintf( 1 === $sn_n ? '%d ensayo' : '%d ensayos', $sn_n );
+}
 $sn_wrapper = get_block_wrapper_attributes( array(
 	'class' => 'sn-notes-pillars-section' . ( $sn_compact ? ' is-compact' : '' ),
 ) );
@@ -91,7 +100,7 @@ $sn_heading_id = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'sn-pillars-h
 ?>
 <section <?php echo $sn_wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-escaped attribute markup from get_block_wrapper_attributes(). ?> aria-labelledby="<?php echo esc_attr( $sn_heading_id ); ?>">
 	<div class="sn-notes-section-wrap">
-		<p class="sn-notes-section-label" id="<?php echo esc_attr( $sn_heading_id ); ?>">Pillar Essays</p>
+		<p class="sn-notes-section-label" id="<?php echo esc_attr( $sn_heading_id ); ?>"><?php echo esc_html( sn_theme_t( 'Pillar Essays', 'Ensayos principales' ) ); ?></p>
 		<span class="sn-notes-section-count"><?php echo esc_html( $sn_count_text ); ?></span>
 	</div>
 
@@ -120,13 +129,17 @@ $sn_heading_id = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'sn-pillars-h
 		// resolves outside the install on a subdirectory setup.
 		$sn_href        = home_url( '/' . $sn_slug . '/' );
 		$sn_time        = sn_notes_reading_time_for_slug( $sn_slug );
+		if ( $sn_es ) {
+			$sn_time = str_replace( 'min read', 'min de lectura', $sn_time );
+		}
+		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- $sn_lang and $sn_hreflang are the literals above.
 		?>
 
 		<?php if ( $sn_compact ) : ?>
-		<a class="<?php echo esc_attr( $sn_row_class ); ?>" href="<?php echo esc_url( $sn_href ); ?>">
+		<a class="<?php echo esc_attr( $sn_row_class ); ?>" href="<?php echo esc_url( $sn_href ); ?>"<?php echo $sn_hreflang; ?>>
 			<span class="sn-notes-pillar-number" aria-hidden="true">&#8470; <?php echo esc_html( $sn_number ); ?></span>
 			<span class="sn-notes-pillar-body">
-				<span class="sn-notes-pillar-title"><?php echo esc_html( (string) ( $sn_pillar['title'] ?? '' ) ); ?></span>
+				<span class="sn-notes-pillar-title"<?php echo $sn_lang; ?>><?php echo esc_html( (string) ( $sn_pillar['title'] ?? '' ) ); ?></span>
 				<?php if ( '' !== $sn_time ) : ?>
 				<span class="sn-notes-pillar-eyebrow"><?php echo esc_html( $sn_time ); ?></span>
 				<?php endif; ?>
@@ -136,15 +149,15 @@ $sn_heading_id = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'sn-pillars-h
 		<article class="<?php echo esc_attr( $sn_row_class ); ?>">
 			<span class="sn-notes-pillar-number" aria-hidden="true">&#8470; <?php echo esc_html( $sn_number ); ?></span>
 			<div class="sn-notes-pillar-body">
-				<p class="sn-notes-pillar-eyebrow">Pillar Essay<?php if ( '' !== $sn_time ) : ?> &middot; <?php echo esc_html( $sn_time ); ?><?php endif; ?></p>
-				<<?php echo esc_html( $sn_h_tag ); ?> class="sn-notes-pillar-title"><?php echo esc_html( (string) ( $sn_pillar['title'] ?? '' ) ); ?></<?php echo esc_html( $sn_h_tag ); ?>>
+				<p class="sn-notes-pillar-eyebrow"><?php echo esc_html( sn_theme_t( 'Pillar Essay', 'Ensayo principal' ) ); ?><?php if ( '' !== $sn_time ) : ?> &middot; <?php echo esc_html( $sn_time ); ?><?php endif; ?></p>
+				<<?php echo esc_html( $sn_h_tag ); ?> class="sn-notes-pillar-title"<?php echo $sn_lang; ?>><?php echo esc_html( (string) ( $sn_pillar['title'] ?? '' ) ); ?></<?php echo esc_html( $sn_h_tag ); ?>>
 				<?php if ( '' !== (string) ( $sn_pillar['dek'] ?? '' ) ) : ?>
-				<p class="sn-notes-pillar-dek"><?php echo esc_html( (string) $sn_pillar['dek'] ); ?></p>
+				<p class="sn-notes-pillar-dek"<?php echo $sn_lang; ?>><?php echo esc_html( (string) $sn_pillar['dek'] ); ?></p>
 				<?php endif; ?>
-				<a class="sn-notes-pillar-cta" href="<?php echo esc_url( $sn_href ); ?>">Read essay</a>
+				<a class="sn-notes-pillar-cta" href="<?php echo esc_url( $sn_href ); ?>"<?php echo $sn_hreflang; ?>><?php echo esc_html( sn_theme_t( 'Read essay', 'Leer el ensayo' ) ); ?></a>
 			</div>
 		</article>
-		<?php endif; ?>
+		<?php endif; // phpcs:enable ?>
 
 		<?php endforeach; ?>
 	</div>

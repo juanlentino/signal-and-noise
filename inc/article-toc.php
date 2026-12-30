@@ -2,7 +2,7 @@
 /**
  * In-article table of contents + FM tuning-dial reading progress (front-end).
  *
- * On a single note (`post`) with at least SN_ARTICLE_TOC_MIN_HEADINGS H2s,
+ * On a single note (SN_THEME_NOTE_TYPES) with at least SN_ARTICLE_TOC_MIN_HEADINGS H2s,
  * a `the_content` filter (priority 20, after do_blocks) injects stable slug
  * ids into the H2s and prepends a <nav class="sn-article-toc"> card carrying
  * the tuning dial (sn_article_dial_markup), whose needle is CSS scroll-driven.
@@ -74,6 +74,12 @@ function sn_article_toc_apply( $html ) {
 			// raw markup used to (&lt;meta&gt;), and core's `&.+?;` kill keeps
 			// the id origin/main gave it, #the-meta-tag.
 			$base = sanitize_title( esc_html( $label ) );
+			// The heading right above the source list has one id in every
+			// language: the stylesheet numbers every heading but #references.
+			// The seek() below goes back from this look ahead.
+			if ( $tags->next_tag() && $tags->has_class( 'is-style-references' ) ) {
+				$base = 'references';
+			}
 			if ( '' === $base ) {
 				$base = 'section';
 			}
@@ -129,8 +135,8 @@ function sn_article_toc_markup( $items ) {
 	foreach ( $items as $it ) {
 		$lis .= '<li><a href="#' . esc_attr( $it['id'] ) . '">' . esc_html( $it['label'] ) . '</a></li>';
 	}
-	return '<nav class="sn-article-toc" aria-label="' . esc_attr__( 'Table of contents', 'signal-and-noise' ) . '">'
-		. '<p class="sn-article-toc__label">' . esc_html__( 'Contents', 'signal-and-noise' ) . '</p>'
+	return '<nav class="sn-article-toc" aria-label="' . esc_attr( sn_theme_t( __( 'Table of contents', 'signal-and-noise' ), 'Contenido' ) ) . '">'
+		. '<p class="sn-article-toc__label">' . esc_html( sn_theme_t( __( 'Contents', 'signal-and-noise' ), 'Contenido' ) ) . '</p>'
 		. '<ol class="sn-article-toc__list">' . $lis . '</ol>'
 		. '</nav>';
 }
@@ -180,7 +186,7 @@ function sn_article_dial_markup() {
  * @return string
  */
 function sn_article_toc_the_content( $content ) {
-	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) {
+	if ( ! is_singular( SN_THEME_NOTE_TYPES ) || ! in_the_loop() || ! is_main_query() ) {
 		return $content;
 	}
 	$out = sn_article_toc_apply( $content );

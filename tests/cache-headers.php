@@ -64,13 +64,15 @@ ok( 'sn-render,sn-lists' === sn_edge_cache_tags( 'html', 0, true ), 'a page that
 ok( 'sn-render,sn-lists' === sn_edge_cache_tags( 'machine', 0, false ), 'every feed and machine file carries the list tag: they carry note bodies' );
 ok( 'sn-render' === sn_edge_cache_tags( 'html', 0, false ), 'any other page keeps the site tag alone, which every save that changes a list still purges' );
 ok( 'sn-note-7' === sn_edge_cache_note_tag( '7' ) && 'sn-lists' === SN_EDGE_CACHE_LIST_TAG, 'the names the plugin builds and detects (sn_edge_cache_note_tag, SN_EDGE_CACHE_LIST_TAG)' );
-foreach ( array( '/', '/notes/', '/notes', '/notes/page/3/', '/notes/tags/', '/index/', '/provenance/', '/tag/cache/', '/tag/cache/page/2/', '/category/essays/', '/notes/?utm_source=share' ) as $u ) {
+foreach ( array( '/', '/notes/', '/notes', '/notas/', '/notas/?buscar=ia', '/notes/page/3/', '/notes/tags/', '/index/', '/provenance/', '/tag/cache/', '/tag/cache/page/2/', '/category/essays/', '/notes/?utm_source=share' ) as $u ) {
 	ok( sn_edge_cache_is_list_path( $u ), "$u lists notes" );
 }
-foreach ( array( '/notes/a-note/', '/about/', '/provenance/over-detection/', '/notes/tags/extra/', '/notesy/' ) as $u ) {
+foreach ( array( '/notes/a-note/', '/notas/una-nota/', '/about/', '/provenance/over-detection/', '/notes/tags/extra/', '/notesy/' ) as $u ) {
 	ok( ! sn_edge_cache_is_list_path( $u ), "$u is not a list by its path" );
 }
-ok( false !== strpos( $hooks_src, "is_singular( 'post' ) ? (int) get_queried_object_id()" ) && false !== strpos( $hooks_src, '|| is_front_page() || is_home() || is_archive()' ), 'only a single post gets a note tag; WordPress\'s home and archive reading widens the list rule' );
+ok( false !== strpos( $hooks_src, "is_singular( SN_THEME_NOTE_TYPES ) ? (int) get_queried_object_id()" ) && false !== strpos( $hooks_src, '|| is_front_page() || is_home() || is_archive()' ), 'only a single note, English or Spanish, gets a note tag; WordPress\'s home and archive reading widens the list rule' );
+
+ok( false !== strpos( $hooks_src, "is_search() || '' !== sn_notes_es_search_term()" ), 'a search of the Spanish list (?buscar=) is a search: the edge does not keep it' );
 
 echo "Group: taking the edge header back\n";
 ok( true === sn_edge_cache_still_ours( 'public, max-age=0', 200 ), 'untouched and 200: the edge header stays' );

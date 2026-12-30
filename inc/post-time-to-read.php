@@ -29,7 +29,7 @@ add_filter(
 		$tags = new WP_HTML_Tag_Processor( (string) $html );
 		while ( $tags->next_token() ) {
 			if ( '#text' === $tags->get_token_type() ) {
-				$tags->set_modifiable_text( sprintf( '%d min read', max( 1, (int) sn_get_reading_time( $post_id ) ) ) );
+				$tags->set_modifiable_text( sprintf( sn_theme_t( '%d min read', '%d min de lectura' ), max( 1, (int) sn_get_reading_time( $post_id ) ) ) );
 				break;
 			}
 		}

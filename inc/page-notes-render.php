@@ -3,8 +3,10 @@
  * Signal & Noise — /notes full PHP renderer.
  *
  * Included by the `template_redirect` hook in inc/page-notes-template.php for
- * /notes, its search and the tag archives. It prints the whole HTML document:
- * WordPress does not pick a block template for these views.
+ * /notes, its search, the tag archives and the Spanish list at /notas/. It
+ * prints the whole HTML document: WordPress does not pick a block template for
+ * these views. On the Spanish list ($sn_es) sn_theme_t() gives the words in
+ * Spanish, and inc/notes-es-list.php the notes; the markup is one.
  *
  * Layout direction: "Industrial Catalog". The page is a directory listing: note
  * rows in mono, with the date and meta column on the left like a magazine spec
@@ -25,8 +27,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 // prints the full document, so the tests require the helpers module instead.
 
 // ── BEGIN PAGE OUTPUT ──────────────────────────────────────────
-$query = sn_notes_query_posts();
-$sn_term      = sn_notes_search_term();
+$sn_es        = sn_notes_es_is_list();
+$sn_term      = $sn_es ? sn_notes_es_search_term() : sn_notes_search_term();
+$query        = $sn_es ? sn_notes_es_query( $sn_term ) : sn_notes_query_posts();
+$sn_index_url = $sn_es ? sn_notes_es_list_url() : home_url( '/notes/' );
 $sn_searching = ( '' !== $sn_term );
 // Hero meta (browse mode only): corpus-level stats via the testable helper —
 // found_posts, not the per-page post_count, so "N entries" is the whole corpus
@@ -46,6 +50,9 @@ if ( $sn_tag ) {
 }
 $sn_filtered      = $sn_searching || $sn_tag;
 $sn_start_here_id = $sn_filtered ? 0 : sn_notes_start_here_id();
+if ( $sn_es ) {
+	$sn_start_here_id = 0; // No card on the Spanish list: the note is a row, in its place by date.
+}
 
 // The stickied note is floated to the TOP of the index (page 1) and is
 // excluded from $query (post__not_in) so it never appears twice; page 2+ does
@@ -95,6 +102,9 @@ $sn_footer_html = ob_get_clean();
 // wp_head().
 $sn_slot_html = '';
 $sn_slot_page = get_page_by_path( 'notes' );
+if ( $sn_es ) {
+	$sn_slot_page = sn_notes_es_slot_page( $sn_slot_page );
+}
 // Printed while the page is published and has no password.
 if ( $sn_slot_page && 'publish' === $sn_slot_page->post_status && '' === $sn_slot_page->post_password ) {
 	$sn_slot_raw = (string) get_post_field( 'post_content', $sn_slot_page );
@@ -130,15 +140,15 @@ wp_head();
 echo $sn_header_html;
 ?>
 
-<main class="sn-notes-page" id="wp--skip-link--target">
+<main class="sn-notes-page<?php echo $sn_es ? ' sn-notes-page--summaries' : ''; ?>" id="wp--skip-link--target">
 
 	<header class="sn-notes-hero">
 		<?php // The eyebrow is a kicker across the grid and the dek reads under the
 		      // title. The side column holds the owner slot and the feed line; the
 		      // corpus figures are in the index header below. ?>
-		<p class="sn-notes-eyebrow"><?php if ( $sn_tag ) : ?>Topic &middot; <?php echo esc_html( $sn_tag_name ); ?><?php else : ?>Index &middot; <?php echo esc_html( wp_date( 'Y' ) ); ?><?php endif; ?></p>
+		<p class="sn-notes-eyebrow"><?php if ( $sn_tag ) : ?>Topic &middot; <?php echo esc_html( $sn_tag_name ); ?><?php else : ?><?php echo esc_html( sn_theme_t( 'Index', 'Índice' ) ); ?> &middot; <?php echo esc_html( wp_date( 'Y' ) ); ?><?php endif; ?></p>
 		<div class="sn-notes-hero-title">
-			<h1 class="sn-notes-headline">Notes.</h1>
+			<h1 class="sn-notes-headline"><?php echo esc_html( sn_theme_t( 'Notes.', 'Notas.' ) ); ?></h1>
 			<?php
 			// A tag archive that carries its own description says THAT; every
 			// other view keeps the corpus dek, and so does a tag with no
@@ -148,7 +158,7 @@ echo $sn_header_html;
 			<?php if ( '' !== $sn_tag_desc ) : ?>
 			<p class="sn-notes-dek"><?php echo esc_html( $sn_tag_desc ); ?></p>
 			<?php else : ?>
-			<p class="sn-notes-dek">Working notes on music, AI, and the infrastructure underneath. Written when there&rsquo;s something worth writing.</p>
+			<p class="sn-notes-dek"><?php if ( $sn_es ) : ?>Notas de trabajo sobre música, IA y la infraestructura que hay debajo. Escritas cuando hay algo que vale la pena escribir.<?php else : ?>Working notes on music, AI, and the infrastructure underneath. Written when there&rsquo;s something worth writing.<?php endif; ?></p>
 			<?php endif; ?>
 			<?php
 			// Start Here is a PAGE under /notes/, so it is absent from the post
@@ -164,7 +174,9 @@ echo $sn_header_html;
 			      // a reader who has just opened a tag is the one who wants the tag
 			      // index. (The corpus figures below are left out there, because they
 			      // would not describe that list.) Deliberately NOT in the header menu:
-			      // a secondary index does not rank beside Home and About. ?>
+			      // a secondary index does not rank beside Home and About. The Spanish
+			      // list has no such row: both links lead to English pages.
+			if ( ! $sn_es ) : ?>
 			<div class="sn-notes-wayfinding">
 				<?php if ( $sn_start_here_page ) : ?>
 				<p class="sn-notes-start-here">
@@ -177,7 +189,8 @@ echo $sn_header_html;
 				<p class="sn-notes-all-tags">
 					<a href="<?php echo esc_url( home_url( '/notes/tags/' ) ); ?>">All tags</a>
 				</p>
-			</div>
+			</div><?php endif; ?>
+
 		</div>
 		<div class="sn-notes-hero-side">
 			<?php
@@ -191,14 +204,18 @@ echo $sn_header_html;
 			      // old /notes/subscribe/ page redirects to this index.
 			      //
 			      // The reader names are plain text, not links: this page sends no one to
-			      // them. "among others" is deliberate: other people's software changes. ?>
+			      // them. "among others" is deliberate: other people's software changes.
+			if ( ! $sn_es ) : ?>
 			<p class="sn-notes-subscribe">
 				Every note lands in whatever reader you already use, the day it goes up:
 				<a href="<?php echo esc_url( sn_subscribe_feed_url() ); ?>">RSS</a> or <a href="<?php echo esc_url( sn_feed_json_pretty_url() ); ?>">JSON Feed</a>. No reader yet? NetNewsWire, Reeder and Feedbin read both, among others.<span class="sn-notes-cursor" aria-hidden="true"></span>
 			</p>
 			<p class="sn-notes-subscribe-privacy">Nothing is sent to me, and nothing about you is collected: a reader fetches the file the same way a browser fetches a page.</p>
 			<?php // The line above is its own paragraph on purpose: on a site about what
-			      // gets recorded about people, how the feed behaves is the point. ?>
+			      // gets recorded about people, how the feed behaves is the point.
+			else : // One sentence in Spanish. The feeds carry the English notes, so each link says so. ?>
+			<p class="sn-notes-subscribe">Cada nota llega a tu lector el día que sale: <a href="<?php echo esc_url( sn_subscribe_feed_url() ); ?>" hreflang="en">RSS</a> o <a href="<?php echo esc_url( sn_feed_json_pretty_url() ); ?>" hreflang="en">JSON Feed</a>.<span class="sn-notes-cursor" aria-hidden="true"></span></p>
+			<?php endif; ?>
 		</div>
 	</header>
 
@@ -209,22 +226,22 @@ echo $sn_header_html;
 	<section class="sn-notes-index-section" aria-labelledby="sn-index-heading">
 
 		<search>
-		<form class="sn-notes-search" method="get" action="<?php echo esc_url( home_url( '/notes/' ) ); ?>">
-			<label class="screen-reader-text" for="sn-notes-q">Search notes</label>
-			<input type="search" id="sn-notes-q" name="s" value="<?php echo esc_attr( $sn_term ); ?>" placeholder="Search notes" autocomplete="off" />
-			<button type="submit" aria-label="Search"><span aria-hidden="true">&rarr;</span></button>
+		<form class="sn-notes-search" method="get" action="<?php echo esc_url( $sn_index_url ); ?>">
+			<label class="screen-reader-text" for="sn-notes-q"><?php echo esc_html( sn_theme_t( 'Search notes', 'Buscar notas' ) ); ?></label>
+			<input type="search" id="sn-notes-q" name="<?php echo $sn_es ? 'buscar' : 's'; ?>" value="<?php echo esc_attr( $sn_term ); ?>" placeholder="<?php echo esc_attr( sn_theme_t( 'Search notes', 'Buscar notas' ) ); ?>" autocomplete="off" />
+			<button type="submit" aria-label="<?php echo esc_attr( sn_theme_t( 'Search', 'Buscar' ) ); ?>"><span aria-hidden="true">&rarr;</span></button>
 		</form>
 		</search>
 
 		<div class="sn-notes-section-wrap">
 			<?php if ( $sn_searching ) : ?>
-				<p class="sn-notes-section-label" id="sn-index-heading">Notes: Search &middot; &ldquo;<?php echo esc_html( $sn_term ); ?>&rdquo;</p>
-				<a class="sn-notes-section-clear" href="<?php echo esc_url( home_url( '/notes/' ) ); ?>">Clear &times;</a>
+				<p class="sn-notes-section-label" id="sn-index-heading"><?php echo esc_html( sn_theme_t( 'Notes: Search', 'Notas: búsqueda' ) ); ?> &middot; &ldquo;<?php echo esc_html( $sn_term ); ?>&rdquo;</p>
+				<a class="sn-notes-section-clear" href="<?php echo esc_url( $sn_index_url ); ?>"><?php echo esc_html( sn_theme_t( 'Clear', 'Borrar' ) ); ?> &times;</a>
 			<?php elseif ( $sn_tag ) : ?>
 				<p class="sn-notes-section-label" id="sn-index-heading">Notes: Tag &middot; &ldquo;<?php echo esc_html( $sn_tag_name ); ?>&rdquo;</p>
 				<a class="sn-notes-section-clear" href="<?php echo esc_url( home_url( '/notes/' ) ); ?>">All notes</a>
 			<?php else : ?>
-				<p class="sn-notes-section-label" id="sn-index-heading">Notes: Index</p>
+				<p class="sn-notes-section-label" id="sn-index-heading"><?php echo esc_html( sn_theme_t( 'Notes: Index', 'Notas: índice' ) ); ?></p>
 				<?php // The corpus figures: the number of notes and the newest note's date.
 				      // Only in this branch, the unfiltered index: on a tag or search view
 				      // they would not describe the list shown. ?>
@@ -233,14 +250,14 @@ echo $sn_header_html;
 					if ( $latest_date ) {
 						echo ' ';
 						echo '<span class="sn-notes-meta-bullet" aria-hidden="true">&middot;</span> ';
-						echo esc_html( sprintf( 'Last updated %s', $latest_date ) );
+						echo esc_html( sprintf( sn_theme_t( 'Last updated %s', 'Actualizado el %s' ), $latest_date ) );
 					}
 				?></span>
 			<?php endif; ?>
 		</div>
 
 		<?php if ( $sn_searching ) : ?>
-			<p class="sn-notes-search-summary"><?php echo esc_html( sprintf( _n( '%d note found', '%d notes found', (int) $query->found_posts, 'signal-and-noise' ), (int) $query->found_posts ) ); ?></p>
+			<p class="sn-notes-search-summary"><?php echo esc_html( sprintf( sn_theme_t( _n( '%d note found', '%d notes found', (int) $query->found_posts, 'signal-and-noise' ), 1 === (int) $query->found_posts ? '%d nota encontrada' : '%d notas encontradas' ), (int) $query->found_posts ) ); ?></p>
 		<?php elseif ( $sn_tag ) : ?>
 			<p class="sn-notes-search-summary"><?php echo esc_html( sprintf( _n( '%d note tagged', '%d notes tagged', (int) $query->found_posts, 'signal-and-noise' ), (int) $query->found_posts ) ); ?></p>
 		<?php endif; ?>
@@ -263,7 +280,7 @@ echo $sn_header_html;
 			}
 			wp_reset_postdata();
 
-			$sn_row_args = array( 'show_type' => (bool) $sn_searching );
+			$sn_row_args = array( 'show_type' => $sn_searching && ! $sn_es, 'es' => $sn_es );
 			// $sn_searching, NOT $sn_filtered: a tag archive is ordered by date, like
 			// the index, so it keeps the year spine.
 			if ( $sn_searching ) {
@@ -290,12 +307,14 @@ echo $sn_header_html;
 				sn_notes_render_year_spine( $sn_chrono, $sn_row_args );
 			}
 			?>
+		<?php elseif ( $sn_searching && $sn_es ) : ?>
+			<p class="sn-notes-empty">Ninguna nota coincide con &ldquo;<?php echo esc_html( $sn_term ); ?>&rdquo;. Se buscó en los títulos y en los resúmenes.</p>
 		<?php elseif ( $sn_searching ) : ?>
 			<p class="sn-notes-empty">Nothing matches &ldquo;<?php echo esc_html( $sn_term ); ?>&rdquo;. Notes, essays, and pages all searched.</p>
 		<?php elseif ( $sn_tag ) : ?>
 			<p class="sn-notes-empty">No notes tagged &ldquo;<?php echo esc_html( $sn_tag_name ); ?>&rdquo;.</p>
 		<?php else : ?>
-			<p class="sn-notes-empty">No notes published yet. Check back soon.</p>
+			<p class="sn-notes-empty"><?php echo esc_html( sn_theme_t( 'No notes published yet. Check back soon.', 'Todavía no hay notas publicadas. Volvé pronto.' ) ); ?></p>
 		<?php endif; ?>
 
 		<?php if ( $query->max_num_pages > 1 ) : ?>

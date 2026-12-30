@@ -56,12 +56,12 @@ function sn_edge_cache_emit( $kind ) {
 }
 
 /**
- * The note this response is, 0 when it is not a single note.
+ * The note this response is, English or Spanish, 0 when it is not a single note.
  *
  * @return int
  */
 function sn_edge_cache_note_id() {
-	return is_singular( 'post' ) ? (int) get_queried_object_id() : 0;
+	return is_singular( SN_THEME_NOTE_TYPES ) ? (int) get_queried_object_id() : 0;
 }
 
 /**
@@ -165,7 +165,7 @@ function sn_edge_cache_template_redirect() {
 			'listed_feed' => sn_edge_cache_is_listed_feed( isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '', sn_edge_cache_feed_paths() ),
 			'admin'     => is_admin(),
 			'preview'   => is_preview() || is_customize_preview(),
-			'search'    => is_search(),
+			'search'    => is_search() || '' !== sn_notes_es_search_term(),
 			'not_found' => is_404(),
 			'password'  => is_singular() && post_password_required(),
 			'non_html'  => is_robots() || is_favicon() || is_trackback(),

@@ -6,7 +6,8 @@
  * saved database copy or from a cache, and more than once this page showed old
  * content while the theme's own file was right. So a `template_redirect` hook
  * here prints a render file and exits, and WordPress picks no template:
- *   - /notes, its search and the tag archives: inc/page-notes-render.php
+ *   - /notes, its search, the tag archives and the Spanish list, /notas/
+ *     (inc/notes-es.php): inc/page-notes-render.php
  *   - /notes/tags/: inc/page-notes-tags-render.php
  *
  * If the render file is missing, the hook does not exit, and WordPress picks
@@ -117,7 +118,7 @@ function sn_notes_is_tag_request() {
  * @return bool
  */
 function sn_notes_owns_request() {
-	return sn_notes_is_index_request() || sn_notes_is_tag_request() || sn_notes_is_tags_request();
+	return sn_notes_is_index_request() || sn_notes_is_tag_request() || sn_notes_is_tags_request() || sn_notes_es_is_list();
 }
 
 /**
@@ -309,6 +310,9 @@ add_action( 'template_redirect', function() {
 	// This handler exits before priority 100, where the edge cache headers
 	// hook; run the same policy here or /notes never carries them.
 	sn_edge_cache_template_redirect();
+	if ( sn_notes_es_is_list() ) {
+		ob_start( 'sn_notes_es_links' );
+	}
 	include $render;
 	exit;
 }, 0 );
@@ -396,7 +400,8 @@ function sn_notes_search_redirect_target( $term ) {
 // plugin passes its list of robots directives through this filter and hands the
 // result to the robots tag that core prints.
 add_filter( 'sn_seo_robots_directives', function( $directives ) {
-	return sn_notes_search_robots( (array) $directives, sn_notes_search_term() );
+	$term = sn_notes_es_search_term();
+	return sn_notes_search_robots( (array) $directives, '' !== $term ? $term : sn_notes_search_term() );
 } );
 
 /**

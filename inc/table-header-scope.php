@@ -58,11 +58,11 @@ add_filter( 'render_block_core/table', 'sn_table_header_scope', 10, 2 );
  * container focusable on their own; Safari does not, so a keyboard reader
  * there could never scroll a wide table (WCAG 2.1.1; axe's
  * scrollable-region-focusable rule). The figure gets tabindex="0" and a
- * name: the caption's text, or "Comparison table". No role="region": ARIA in
- * HTML allows no such role on a figure that has a figcaption (axe's
- * aria-allowed-role, live sweep 2026-10-18); the figure's own role carries the
- * name, and tabindex alone makes the box reachable. A figure that already sets
- * tabindex is left as the author made it.
+ * name: the caption's text, or "Comparison table" in the page's language. No
+ * role="region": ARIA in HTML allows no such role on a figure that has a
+ * figcaption (axe's aria-allowed-role, live sweep 2026-10-18); the figure's own
+ * role carries the name, and tabindex alone makes the box reachable. A figure
+ * that already sets tabindex is left as the author made it.
  * The ring it shows when focused is in assets/css/article.css.
  *
  * @param string $html  Rendered block HTML.
@@ -74,7 +74,7 @@ function sn_table_scroll_region( $html, $block ) {
 	if ( ! in_array( 'is-style-sn-table', $classes, true ) ) {
 		return $html;
 	}
-	$name = 'Comparison table';
+	$name = sn_theme_t( 'Comparison table', 'Tabla comparativa' );
 	if ( preg_match( '#<figcaption\b[^>]*>(.*?)</figcaption>#is', (string) $html, $m ) ) {
 		$text = trim( preg_replace( '/\s+/', ' ', html_entity_decode( wp_strip_all_tags( $m[1] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
 		if ( '' !== $text ) {

@@ -24,7 +24,7 @@ $GLOBALS['__in_the_loop']      = false;
 $GLOBALS['__is_main_query']    = false;
 
 if ( ! function_exists( 'is_singular' ) ) {
-	function is_singular( $types = '' ) { return (bool) $GLOBALS['__is_singular_post']; }
+	function is_singular( $types = '' ) { return $GLOBALS['__is_singular_post'] && in_array( $GLOBALS['__type'], (array) $types, true ); }
 }
 if ( ! function_exists( 'in_the_loop' ) ) {
 	function in_the_loop() { return (bool) $GLOBALS['__in_the_loop']; }
@@ -70,6 +70,12 @@ if ( ! function_exists( 'esc_html__' ) ) {
 define( 'SN_ARTICLE_TOC_TEST', true );
 require_once __DIR__ . '/lib/wp-html-api.php';
 snt_require_wp_html_api();
+function add_filter() {}
+function sn_theme_t( $en, $es ) { return 'es' === $GLOBALS['__lang'] ? $es : $en; }
+$GLOBALS['__lang'] = 'en';
+$GLOBALS['__type'] = 'post';
+if ( ! defined( 'ABSPATH' ) ) { define( 'ABSPATH', '/' ); }
+require __DIR__ . '/../inc/notes-es.php'; // SN_THEME_NOTE_TYPES
 require __DIR__ . '/../inc/article-toc.php';
 
 $pass = 0; $fail = 0;
@@ -146,6 +152,20 @@ ok( strpos( $eout, 'id="bbold-b"' ) !== false, '#383: escaped <b> tags slug the 
 ok( strpos( $eout, 'id="tom-jerry"' ) !== false, '#383: an escaped ampersand still drops out of the slug' );
 ok( strpos( $eout, '<a href="#the-meta-tag">The &lt;meta&gt; tag</a>' ) !== false, '#383: the TOC label shows the literal <meta>, escaped once' );
 
+// ── The heading of the source list has the id "references" in every language ──
+// The stylesheet numbers every heading but that one (assets/css/article.css),
+// so a note's sources stay unnumbered whatever the word above them is.
+$sources = '<ul class="wp-block-list is-style-references is-style-references--2"><li>A source</li></ul>';
+foreach ( array( 'References', 'Referencias', 'Fuentes' ) as $word ) {
+	$sout = sn_article_toc_apply( h2( 'One' ) . $p . h2( 'Two' ) . $p . h2( $word ) . "\n\n" . $sources );
+	ok( str_contains( $sout, '<h2 id="references" class="wp-block-heading">' . $word . '</h2>' ) && str_contains( $sout, '<a href="#references">' . $word . '</a>' ), "\"$word\" above the source list: the heading and its entry in the contents list say references" );
+}
+$plain = sn_article_toc_apply( h2( 'Referencias' ) . $p . h2( 'Two' ) . h2( 'Three' ) );
+ok( str_contains( $plain, 'id="referencias"' ) && ! str_contains( $plain, 'id="references"' ), 'the same word above a paragraph is a section like any other' );
+ok( 3 === substr_count( $plain, '<li>' ) && str_contains( $plain, 'id="two"' ) && str_contains( $plain, 'id="three"' ), 'a heading right after another, and one that ends the note, keep their ids and entries' );
+$own = sn_article_toc_apply( h2( 'One' ) . $p . h2( 'Two' ) . $p . '<h2 id="my-sources">Fuentes</h2>' . $sources );
+ok( str_contains( $own, '<h2 id="my-sources">Fuentes</h2>' ), 'an id the author set stays there too' );
+
 // ── Empty heading is skipped; remaining count still gates ─────────────
 $empty = h2( 'One' ) . $p . h2( '' ) . $p . h2( 'Two' ) . $p;
 ok( sn_article_toc_apply( $empty ) === $empty, 'two non-empty + one empty H2 → below threshold, unchanged' );
@@ -164,6 +184,13 @@ ok( sn_article_toc_the_content( $body ) === $body, 'guard: secondary query → u
 
 $GLOBALS['__is_singular_post'] = true; $GLOBALS['__in_the_loop'] = true; $GLOBALS['__is_main_query'] = true;
 ok( strpos( sn_article_toc_the_content( $body ), '<nav class="sn-article-toc"' ) === 0, 'guard: main single-post query → TOC applied' );
+$GLOBALS['__type'] = 'page';
+ok( sn_article_toc_the_content( $body ) === $body, 'guard: a page → unchanged' );
+$GLOBALS['__type'] = 'sn_note_es';
+$GLOBALS['__lang'] = 'es';
+ok( str_starts_with( sn_article_toc_the_content( $body ), '<nav class="sn-article-toc" aria-label="Contenido"><p class="sn-article-toc__label">Contenido</p>' ), 'a Spanish note gets its contents list, in Spanish' );
+$GLOBALS['__type'] = 'post';
+$GLOBALS['__lang'] = 'en';
 
 // ── #383: the port paints the same DOM as the regex it replaced ────────
 // Each expected string is the byte-for-byte output of origin/main's

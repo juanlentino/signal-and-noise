@@ -20,8 +20,9 @@ const ISLAND = JSON.stringify({
 });
 
 // lang: the <html lang> value, or undefined for a document with no root element.
-function palette(lang) {
+function palette(lang, island = ISLAND) {
   const nodes = [];
+  const went = [];
   let document;
   function node(tagName) {
     const el = { tagName: tagName.toUpperCase(), children: [], attributes: {}, handlers: {}, value: '',
@@ -42,12 +43,12 @@ function palette(lang) {
   }
   const trigger = node('button');
   document = { readyState: 'complete', body: node('body'), createElement: node,
-    querySelector: (sel) => (sel === '.sn-cmdk-trigger' ? trigger : sel === 'script#sn-cmdk-data' ? { textContent: ISLAND } : null),
+    querySelector: (sel) => (sel === '.sn-cmdk-trigger' ? trigger : sel === 'script#sn-cmdk-data' ? { textContent: island } : null),
     addEventListener() {}, removeEventListener() {},
   };
   if (lang !== undefined) document.documentElement = { lang };
   document.activeElement = document.body;
-  const ctx = { document, window: { setTimeout(fn) { fn(); }, location: { assign() {}, origin: 'https://x.test' } } };
+  const ctx = { document, window: { setTimeout(fn) { fn(); }, location: { assign(u) { went.push(u); }, origin: 'https://x.test' } } };
   vm.runInNewContext(read('sn-keys.js'), ctx);
   vm.runInNewContext(read('command-palette.js'), ctx);
   trigger.handlers.click[0]();
@@ -59,6 +60,8 @@ function palette(lang) {
   return {
     chrome: [dialog.attributes['aria-label'], input.attributes['aria-label'], input.attributes.placeholder, list.attributes['aria-label']],
     empty: rows(), type,
+    langs: () => list.children.map((li) => li.children[0].attributes.lang),
+    search: (q) => { type(q); list.handlers.click[0]({ target: list.children[list.children.length - 1] }); return went.pop(); },
     toggle: () => { list.handlers.click[0]({ target: list.children[list.children.length - 1] }); return rows().pop(); },
   };
 }
@@ -94,4 +97,19 @@ test('the Spanish strings carry no em dash, and titles from the data island are 
   const p = read4(palette('es-AR'));
   assert.ok(!JSON.stringify(p).includes(String.fromCharCode(0x2014)));
   assert.ok(p.empty.some((r) => r.startsWith('A recent note')) && p.typed[0].startsWith('Provenance at scale'));
+});
+
+test('a title the island marks as English carries lang="en"; the others carry none', () => {
+  const p = palette('es-AR', JSON.stringify({ notesUrl: '/notas/', search: 'buscar', recent: [], pillars: [{ t: 'Provenance', u: '/provenance/', l: 'en' }],
+    notes: [{ t: 'La procedencia a escala', u: '/notas/escala/' }, { t: 'Provenance and prose', u: '/notes/prose/', l: 'en' }] }));
+  p.type('pro');
+  assert.deepEqual(p.langs(), [undefined, 'en', 'en', undefined]);
+  assert.deepEqual((palette('en-US').type('prov'), palette('en-US').langs()), [undefined, undefined, undefined, undefined]);
+});
+
+test('the search row asks the list of the page: ?s= on /notes/, ?buscar= on /notas/, and no other name', () => {
+  const at = (extra) => palette('es-AR', JSON.stringify({ notesUrl: 'https://x.test/notas/', recent: [], pillars: [], notes: [], ...extra })).search('canción y voz');
+  assert.equal(palette('en-US').search('voice'), 'https://x.test/notes/?s=voice');
+  assert.equal(at({ search: 'buscar' }), 'https://x.test/notas/?buscar=canci%C3%B3n%20y%20voz');
+  assert.equal(at({ search: 'x&y' }), 'https://x.test/notas/?s=canci%C3%B3n%20y%20voz');
 });

@@ -71,9 +71,14 @@ function sn_404_suggestions_shortcode() {
 
 	$es   = function_exists( 'sn_theme_is_spanish' ) && sn_theme_is_spanish();
 	$rows = '';
+	if ( $es ) {
+		sn_notes_es_prime( $notes );
+	}
 	foreach ( $notes as $p ) {
+		// Under a Spanish address: the Spanish note, or this one, marked as English.
+		$shown     = $es ? sn_notes_es_shown( $p ) : $p;
 		$rt        = function_exists( 'sn_related_notes_reading_time' )
-			? sn_related_notes_reading_time( $p->ID )
+			? sn_related_notes_reading_time( $shown->ID )
 			: '';
 		$rt_markup = '' !== $rt
 			? '<span class="sn-notes-row-rt">' . esc_html( $rt ) . '</span>'
@@ -83,9 +88,9 @@ function sn_404_suggestions_shortcode() {
 			esc_attr( get_the_date( 'c', $p ) ),
 			esc_html( get_the_date( 'Y.m.d', $p ) ),
 			$rt_markup,
-			esc_url( get_permalink( $p ) ),
-			esc_html( get_the_title( $p ) ),
-			$es ? ' hreflang="en" lang="en"' : ''
+			esc_url( get_permalink( $shown ) ),
+			esc_html( get_the_title( $shown ) ),
+			$es && $shown === $p ? ' hreflang="en" lang="en"' : ''
 		);
 	}
 

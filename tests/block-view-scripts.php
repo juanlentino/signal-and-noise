@@ -88,6 +88,7 @@ function esc_attr__( $s, $d = '' ) { return $s; }
 function __( $s, $d = '' ) { return $s; }
 function apply_filters( $h, $v ) { return $v; }
 
+require __DIR__ . '/../inc/notes-es.php'; // SN_THEME_NOTE_TYPES
 require $theme_root . '/inc/assets-frontend.php';
 require $theme_root . '/inc/contact-email.php';
 require $theme_root . '/inc/note-reply.php';

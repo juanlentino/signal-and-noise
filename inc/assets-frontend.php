@@ -180,7 +180,7 @@ add_filter( 'styles_inline_size_limit', static fn() => 65536 );
  * detects + skips early.
  */
 add_action( 'wp_enqueue_scripts', function() {
-	if ( is_singular( 'post' ) ) {
+	if ( is_singular( SN_THEME_NOTE_TYPES ) ) {
 		wp_enqueue_script(
 			'sn-footnotes-popover',
 			get_theme_file_uri( 'assets/js/footnotes-popover.js' ),
@@ -204,7 +204,7 @@ add_action( 'wp_enqueue_scripts', function() {
  * see tests/print-styles.php.
  */
 function sn_enqueue_print_styles() {
-	if ( is_singular( array( 'post', 'page' ) ) ) {
+	if ( is_singular( array( ...SN_THEME_NOTE_TYPES, 'page' ) ) ) {
 		wp_enqueue_style(
 			'sn-print',
 			get_theme_file_uri( 'assets/css/print.css' ),
@@ -293,7 +293,7 @@ add_action( 'wp_enqueue_scripts', 'sn_enqueue_discography', 30 );
  * sn_enqueue_discography above.
  */
 function sn_enqueue_article_toc() {
-	if ( is_singular( 'post' ) ) {
+	if ( is_singular( SN_THEME_NOTE_TYPES ) ) {
 		sn_copy_register(); // the section links copy (2026-10-31).
 		wp_enqueue_script(
 			'sn-article-toc',

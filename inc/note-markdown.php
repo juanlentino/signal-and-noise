@@ -1,15 +1,17 @@
 <?php
 /**
- * Signal & Noise: advertise a note's Markdown twin at /notes/<slug>.md.
+ * Signal & Noise: advertise a note's Markdown twin at /notes/<slug>.md, and a
+ * Spanish note's at /notas/<slug>.md once the owner has marked it as read.
  *
  * The Markdown itself is served at the edge by sn-rights-signals (the same
  * converter that answers `Accept: text/markdown`); WordPress never renders it.
  * This link is also that route's scope gate: the Worker converts a page only
  * when its <head> names the exact .md URL, so where this function prints
- * nothing (pages, the home page, drafts, protected notes) the .md URL is a 404.
+ * nothing (pages, the home page, drafts, protected notes, Spanish notes not
+ * read yet) the .md URL is a 404.
  *
  * No purge entry: the Worker stores no .md object at the edge. It reads
- * /notes/<slug>/, which the plugin's per-post purge already refreshes.
+ * the note's own page, which the plugin's per-post purge already refreshes.
  *
  * @package SignalNoise
  */
@@ -32,7 +34,8 @@ function sn_note_markdown_url( $permalink ) {
  * Print the text/markdown alternate on a published, unprotected note only.
  */
 function sn_note_markdown_head_link() {
-	if ( ! is_singular( 'post' ) || is_front_page() || post_password_required() || 'publish' !== get_post_status() ) {
+	$es = is_singular( 'sn_note_es' ) && sn_notes_es_is_read( get_queried_object_id() );
+	if ( ! ( $es || is_singular( 'post' ) ) || is_front_page() || post_password_required() || 'publish' !== get_post_status() ) {
 		return;
 	}
 	$permalink = get_permalink();
@@ -40,8 +43,9 @@ function sn_note_markdown_head_link() {
 		return;
 	}
 	printf(
-		'<link rel="alternate" type="text/markdown" href="%s" title="This note as Markdown">' . "\n",
-		esc_url( sn_note_markdown_url( $permalink ) )
+		'<link rel="alternate" type="text/markdown" href="%s" title="%s">' . "\n",
+		esc_url( sn_note_markdown_url( $permalink ) ),
+		$es ? 'Esta nota en Markdown' : 'This note as Markdown'
 	);
 }
 

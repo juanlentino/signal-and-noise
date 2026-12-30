@@ -22,6 +22,7 @@ function esc_attr__( $s, $d = null ) { return esc_attr( $s ); }
 function esc_html__( $s, $d = null ) { return esc_html( $s ); }
 require_once __DIR__ . '/lib/wp-html-api.php';
 snt_require_wp_html_api();
+function sn_theme_t( $en, $es ) { return $en; }
 require_once __DIR__ . '/../inc/article-toc.php';
 
 $pass = 0; $fail = 0;

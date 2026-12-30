@@ -65,6 +65,7 @@ function get_query_var( $var, $default = '' ) { return 'name' === $var ? $GLOBAL
 function get_page_by_path( $path ) { return 'notes' === $path ? (object) array( 'ID' => 6 ) : null; }
 
 require __DIR__ . '/../inc/page-notes-template.php';
+require __DIR__ . '/../inc/notes-es.php';
 require __DIR__ . '/../inc/notes-index-helpers-paging.php';
 require __DIR__ . '/../inc/notes-index-helpers-search.php';
 

@@ -5,11 +5,10 @@
  * On a page the companion plugin calls Spanish (inc/bilingual.php there), the
  * shared chrome speaks Spanish: the header nav labels, each pointing at the
  * Spanish page where one is published (Música → /musica/) and at the English
- * page otherwise (Notas → /notes/, which stays English); the logo link goes to
- * /inicio/; the menu, search, theme-toggle and footer meta-nav labels switch.
- * A link that stays English carries hreflang="en" (owner, 2026-10-18: Spanish
- * readers go to the notes anyway; a translator covers them).
- * The pages those footer links reach stay English, and their names say so.
+ * page otherwise; the logo link goes to /inicio/; the menu, search,
+ * theme-toggle and footer meta-nav labels switch. A link that stays English
+ * carries hreflang="en". The pages those footer links reach stay English, and
+ * their names say so.
  * English pages render byte for byte as before. Owner, 2026-10-15.
  *
  * @package SignalNoise
@@ -82,8 +81,8 @@ function sn_lang_nav_link_html( $html, $label, $path, $es_url, $request ) {
 	}
 	$html = str_replace( '>' . esc_html( $label ) . '</span>', '>' . esc_html( $labels[ $path ] ) . '</span>', $html );
 	if ( '' === $es_url ) {
-		// The English page under a Spanish label (Notas -> /notes/, there is no
-		// /notas/): hreflang says so to a machine, and the name of Notas says it
+		// The English page under a Spanish label (Notas -> /notes/, while there is
+		// no published /notas/): hreflang says so to a machine, and the name of Notas says it
 		// to a screen reader, starting with the visible text (WCAG 2.5.3).
 		// Nothing shows it (owner, 2026-12-29).
 		$tags = new WP_HTML_Tag_Processor( $html );
