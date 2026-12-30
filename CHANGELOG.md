@@ -14,6 +14,7 @@ adds a bullet below. A release is a separate, deliberate act:
 
 ### Added
 - **The notes in Spanish have their list, at `/notas/`.** It is the `/notes/` page in Spanish, drawn by the same code: each note with its Spanish title, its summary always open, its months and tags in Spanish, and the reading time of the Spanish text. A note without a translation keeps its English title, marked as English, over its Spanish summary when it has one. The list appears when the companion plugin pairs a published `/notas/` page with `/notes/`.
+- **The opening line of `/notas/` says what the one on `/notes/` says,** in the words a Spanish speaker would use.
 - **The Spanish list has its own search.** `?buscar=` looks for the words in the titles and summaries, with or without accents, and needs no JavaScript.
 - **A Spanish note has its own page.** It has the look of a note, with one line under the title that says AI translated it and links to the English original, the previous and next Spanish notes, and a way back to `/notas/`. The contents list and the copy-link buttons speak Spanish. The heading above the sources has no number, whatever its word, as in English.
 - **A Spanish note names its Markdown address once it is marked as read.** Its page then links to `/notas/<slug>.md`, as an English note links to `/notes/<slug>.md`.

@@ -50,7 +50,7 @@ snp_spanish_site();
 $es = snp_render( $root );
 has( $es, '<p class="sn-notes-eyebrow">Índice &middot; 2026</p>', 'the eyebrow' );
 has( $es, '<h1 class="sn-notes-headline">Notas.</h1>', 'the headline' );
-has( $es, 'Notas de trabajo sobre música, IA y la infraestructura que hay debajo. Escritas cuando hay algo que vale la pena escribir.', 'the dek' );
+has( $es, 'Notas de trabajo sobre música, IA y la infraestructura que hay detrás. Escribo cuando hay algo que vale la pena contar.', 'the dek' );
 has( $es, 'Cada nota llega a tu lector el día que sale:', 'the feed line' );
 ok( 1 === preg_match( '#<a href="https://x.test/notes/feed/" hreflang="en">RSS</a> o <a href="https://x.test/feed/json/" hreflang="en">JSON Feed</a>#', $es ), 'both feeds, each link marked as English' );
 has( $es, '>Notas: índice</p>', 'the section label' );

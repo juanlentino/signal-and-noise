@@ -158,7 +158,7 @@ echo $sn_header_html;
 			<?php if ( '' !== $sn_tag_desc ) : ?>
 			<p class="sn-notes-dek"><?php echo esc_html( $sn_tag_desc ); ?></p>
 			<?php else : ?>
-			<p class="sn-notes-dek"><?php if ( $sn_es ) : ?>Notas de trabajo sobre música, IA y la infraestructura que hay debajo. Escritas cuando hay algo que vale la pena escribir.<?php else : ?>Working notes on music, AI, and the infrastructure underneath. Written when there&rsquo;s something worth writing.<?php endif; ?></p>
+			<p class="sn-notes-dek"><?php if ( $sn_es ) : ?>Notas de trabajo sobre música, IA y la infraestructura que hay detrás. Escribo cuando hay algo que vale la pena contar.<?php else : ?>Working notes on music, AI, and the infrastructure underneath. Written when there&rsquo;s something worth writing.<?php endif; ?></p>
 			<?php endif; ?>
 			<?php
 			// Start Here is a PAGE under /notes/, so it is absent from the post
