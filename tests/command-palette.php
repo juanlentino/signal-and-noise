@@ -65,10 +65,12 @@ function wp_reset_postdata() {}
 
 $GLOBALS['__es'] = false;
 function sn_theme_is_spanish() { return $GLOBALS['__es']; }
+function sn_lang_spanish_page_id( $path ) { return 0; } // tests/pages-es-parts.php has a paper with one.
 function sn_lang_spanish_url_for( $path ) { return $GLOBALS['__notas'] ?? ''; }
 function sn_notes_es_prime( $notes ) { $GLOBALS['__primed'] = count( $notes ); }
 function sn_notes_es_shown( $p ) { return 1 === $p->ID ? (object) array( 'ID' => 101 ) : $p; } // Note 1 has a Spanish version.
 
+require __DIR__ . '/../inc/essay-es.php';
 require __DIR__ . '/../inc/command-palette.php';
 
 $data = sn_cmdk_build_data();

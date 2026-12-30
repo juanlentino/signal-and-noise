@@ -46,8 +46,9 @@ function sn_content_json_resolve( $uri ) {
 	}
 	// Exclude collection/listing paths: the JSON Feed already serves the Notes
 	// collection, and the /notes index renders its listing from a template (not
-	// post_content), so its twin would be misleading. Filterable for future ones.
-	$excluded = (array) apply_filters( 'sn_content_json_excluded_paths', array( '/notes' ) );
+	// post_content), so its twin would be misleading. /verificar is the address of
+	// a tool, as /verify is. Filterable for future ones.
+	$excluded = (array) apply_filters( 'sn_content_json_excluded_paths', array( '/notes', '/verificar' ) );
 	if ( in_array( $base, $excluded, true ) ) {
 		return 0;
 	}
@@ -79,6 +80,21 @@ function sn_content_json_resolve( $uri ) {
 }
 
 /**
+ * Its own headers. A Spanish translation the owner has not read yet says the
+ * same as its page (the plugin's sn_note_es_robots_header()).
+ *
+ * @param WP_Post|object $post
+ * @return string[]
+ */
+function sn_content_json_headers( $post ) {
+	$headers = array( 'Content-Type: application/json; charset=utf-8' );
+	if ( function_exists( 'sn_note_es_is_unread' ) && sn_note_es_is_unread( (int) $post->ID ) ) {
+		$headers[] = 'X-Robots-Tag: noindex, follow';
+	}
+	return $headers;
+}
+
+/**
  * Emit the 200 + application/json + the JSON document. status_header(200) is
  * REQUIRED (a postless .json path is a 404 by template_redirect).
  *
@@ -88,7 +104,9 @@ function sn_content_json_send( $post ) {
 	status_header( 200 );
 	// The same no-store answer whatever the query string is.
 	nocache_headers();
-	header( 'Content-Type: application/json; charset=utf-8' );
+	foreach ( sn_content_json_headers( $post ) as $header ) {
+		header( $header );
+	}
 	$GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- virtual route sets loop context for the_content.
 	setup_postdata( $post );
 	$doc = sn_content_json_document( $post );

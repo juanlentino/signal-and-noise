@@ -66,6 +66,12 @@ is here. `tests/templates-print-no-notes.php` keeps it that way.
 - Related (`inc/related-notes.php`) and Cited by (`inc/cited-by.php`) are blocks
   (`inc/blocks-php-only.php`) and print nothing when they are empty.
 
+## templates/page-estadisticas.html
+
+`page-stats.html` in Spanish: the same blocks, classes and styles, which
+`tests/pages-es-chrome.php` compares. Change one, change the other. The other
+Spanish Pages use the template of their English Page.
+
 ## templates/single-sn_note_es.html
 
 The page of a Spanish note (post type `sn_note_es`, from the plugin). It has the
@@ -73,6 +79,8 @@ header, title, text and closing of `single.html`, with its labels in Spanish.
 
 - `signal-noise/note-translated` (`inc/notes-es-note.php`) prints the line under
   the title that links to the English original.
+- `signal-noise/note-es-tags` (`inc/notes-es-tags.php`) prints the tags of the
+  English note, each linked to `/notas/etiqueta/<tag>/`.
 - It has no provenance, cite, share, reply, Related or Cited by blocks: they
   describe the English note, which is the signed one.
 - `/notas/` has no template: `inc/page-notes-render.php` prints it, like

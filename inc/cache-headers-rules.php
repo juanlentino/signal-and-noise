@@ -162,13 +162,13 @@ function sn_edge_cache_tags( $kind, $note_id, $lists ) {
 /**
  * Is this path a page that lists notes? PURE over the path (no query
  * string): home, /notes/ and its pages, /notes/tags/, /index/, /provenance/,
- * and the tag and category archives.
+ * the tag and category archives, and the Spanish pages of these.
  *
  * @param string $uri Request URI.
  * @return bool
  */
 function sn_edge_cache_is_list_path( $uri ) {
 	$path = '/' . trim( (string) strtok( (string) $uri, '?' ), '/' );
-	return in_array( $path, array( '/', '/notes', '/notas', '/notes/tags', '/index', '/provenance' ), true )
-		|| 1 === preg_match( '#^/(notes/page/\d+|tag/[^/]+(/page/\d+)?|category/[^/]+(/page/\d+)?)$#', $path );
+	return in_array( $path, array( '/', '/notes', '/notas', '/notes/tags', '/notas/etiquetas', '/index', '/provenance', '/procedencia' ), true )
+		|| 1 === preg_match( '#^/(notes/page/\d+|notas/etiqueta/[^/]+|tag/[^/]+(/page/\d+)?|category/[^/]+(/page/\d+)?)$#', $path );
 }

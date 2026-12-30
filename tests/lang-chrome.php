@@ -117,7 +117,7 @@ $other = '<li class="wp-social-link wp-social-link-github"><a href="https://gith
 ok( function_exists( 'sn_lang_feed_link' ) && $other === sn_lang_feed_link( $other ), 'only the whole label is translated: another link is untouched' );
 // English pages: the filter returns core's markup, the same bytes as before.
 $lc_src = (string) file_get_contents( __DIR__ . '/../inc/lang-chrome-footer.php' );
-ok( 1 === preg_match( "~'render_block_core/social-link',\s*static function \( \\\$html \) \{\s*return sn_theme_is_spanish\(\) \? sn_lang_feed_link\( \(string\) \\\$html \) : \\\$html;~", $lc_src ), 'the social-link filter passes an English page through untouched and translates only on a Spanish one' );
+ok( 1 === preg_match( "~'render_block_core/social-link',\s*static function \( \\\$html \) \{\s*return sn_theme_is_spanish\(\) \? sn_lang_feed_link\( \(string\) \\\$html, sn_notes_es_feed_url\(\) \) : \\\$html;~", $lc_src ), 'the social-link filter passes an English page through untouched and translates only on a Spanish one' );
 ok( false !== strpos( (string) file_get_contents( __DIR__ . '/../parts/footer.html' ), '"label":"Subscribe via RSS"' ), 'the template part keeps its English label' );
 
 $footer = (string) file_get_contents( __DIR__ . '/../parts/footer.html' );

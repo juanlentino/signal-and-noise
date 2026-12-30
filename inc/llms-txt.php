@@ -48,9 +48,12 @@ function sn_llms_txt_variant( $route ) {
  *                       (injected in send() from sn_theme_pillar_descriptors();
  *                       parameterized so this builder stays standalone-testable,
  *                       mirroring $notes). Empty set = section omitted entirely.
+ * @param array $topics  Rows of sn_llms_txt_topics().
+ * @param int|null $note_count Published notes, or null when unknown.
+ * @param array $spanish Rows of sn_llms_txt_spanish_pages(). Empty = no section.
  * @return string
  */
-function sn_llms_txt_body( $full = false, $notes = array(), $pillars = array(), $topics = array(), $note_count = null ) {
+function sn_llms_txt_body( $full = false, $notes = array(), $pillars = array(), $topics = array(), $note_count = null, $spanish = array() ) {
 	// Each entry is one line of the file, so a run of white space is one space.
 	$one_line = static fn( $row ) => array_map( static fn( $v ) => is_string( $v ) ? trim( preg_replace( '/\s+/u', ' ', $v ) ?? (string) preg_replace( '/\s+/', ' ', $v ) ) : $v, $row );
 	$notes    = array_map( $one_line, $notes );
@@ -131,6 +134,15 @@ function sn_llms_txt_body( $full = false, $notes = array(), $pillars = array(), 
 			$lines   = array_merge( $lines, $pillar_lines );
 			$lines[] = '';
 		}
+	}
+
+	if ( $spanish ) {
+		$lines[] = '## In Spanish';
+		$lines[] = '';
+		foreach ( $spanish as $page ) {
+			$lines[] = '- [' . $page['title'] . '](' . $page['url'] . '): ' . $page['summary'];
+		}
+		$lines[] = '';
 	}
 
 	$lines = array_merge( $lines, array(
@@ -345,6 +357,29 @@ function sn_llms_txt_topics() {
 }
 
 /**
+ * The ways into the Spanish site: its home, its notes and its research hub,
+ * each when it is published and, if AI translated it, read.
+ *
+ * @return array<int,array{title:string,url:string,summary:string}>
+ */
+function sn_llms_txt_spanish_pages() {
+	$doors = array(
+		'/'           => array( 'Inicio', 'the home page.' ),
+		'/notes'      => array( 'Notas', 'the notes, translated by AI, each with a link to the English original.' ),
+		'/provenance' => array( 'Procedencia', 'the research hub, translated by AI.' ),
+	);
+	$rows  = array();
+	foreach ( $doors as $path => list( $title, $summary ) ) {
+		$url = sn_lang_spanish_url_for( $path );
+		if ( '' === $url || ( function_exists( 'sn_note_es_is_unread' ) && sn_note_es_is_unread( (int) sn_lang_spanish_page_id( $path ) ) ) ) {
+			continue;
+		}
+		$rows[] = array( 'title' => $title, 'url' => $url, 'summary' => $summary );
+	}
+	return $rows;
+}
+
+/**
  * Emit the text/plain header + body. Split from the handler so it is testable
  * without exit(). No forced status: the sn_machine rewrite route
  * (inc/machine-routes.php) already resolves as 200, not a 404.
@@ -364,7 +399,7 @@ function sn_llms_txt_send( $full = false ) {
 	$pillars = function_exists( 'sn_theme_pillar_descriptors' ) ? (array) sn_theme_pillar_descriptors() : array();
 	$topics = $full ? sn_llms_txt_topics() : array();
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain-text markdown from home_url() + published post titles/permalinks + the curated pillar descriptors + the tag descriptions; esc_html would corrupt the "&" and markdown punctuation in a text/plain document.
-	echo sn_llms_txt_body( $full, $notes, $pillars, $topics, sn_llms_txt_note_count() );
+	echo sn_llms_txt_body( $full, $notes, $pillars, $topics, sn_llms_txt_note_count(), sn_llms_txt_spanish_pages() );
 }
 
 /**

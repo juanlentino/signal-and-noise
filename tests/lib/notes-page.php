@@ -104,12 +104,15 @@ function get_the_time( $f, $p ) { return get_the_date( $f, $p ); }
 function get_post_meta( $id, $k, $single = false ) { return $GLOBALS['snp']['meta'][ (int) $id ][ $k ] ?? ''; }
 function get_the_tags( $id ) { return $GLOBALS['snp']['tags'][ (int) $id ] ?? false; }
 function get_term_link( $t ) { return home_url( '/tag/' . ( $t->slug ?? $t ) . '/' ); }
-function get_option( $k, $d = false ) { return 'sticky_posts' === $k ? $GLOBALS['snp']['sticky'] : $d; }
-function get_query_var( $k, $d = '' ) { return $d; }
+function get_option( $k, $d = false ) { return 'sticky_posts' === $k ? $GLOBALS['snp']['sticky'] : ( $GLOBALS['snp']['options'][ $k ] ?? $d ); }
+function get_query_var( $k, $d = '' ) { return 'paged' === $k ? ( $GLOBALS['snp']['paged'] ?? $d ) : $d; }
 function get_queried_object_id() { return (int) $GLOBALS['snp']['queried']; }
 function get_queried_object() { return $GLOBALS['snp']['tag'] ?? get_post( $GLOBALS['snp']['queried'] ); }
 function is_tag() { return null !== $GLOBALS['snp']['tag']; }
-function is_page() { return 'page' === ( $GLOBALS['snp']['posts'][ $GLOBALS['snp']['queried'] ]->post_type ?? '' ); }
+function is_page( $path = '' ) {
+	$p = $GLOBALS['snp']['posts'][ $GLOBALS['snp']['queried'] ] ?? null;
+	return 'page' === ( $p->post_type ?? '' ) && ( '' === $path || ( $p->path ?? $p->post_name ) === $path );
+}
 function is_singular( $types = '' ) {
 	$type = $GLOBALS['snp']['posts'][ $GLOBALS['snp']['queried'] ]->post_type ?? '';
 	return '' !== $type && ( '' === $types || in_array( $type, (array) $types, true ) );
@@ -118,6 +121,7 @@ function is_singular( $types = '' ) {
 // The page around the list.
 function home_url( $p = '' ) { return 'https://x.test' . $p; }
 function language_attributes() { echo 'lang="' . ( function_exists( 'sn_lang_current' ) && 'es' === sn_lang_current() ? 'es-AR' : 'en-US' ) . '"'; }
+if ( ! function_exists( 'get_bloginfo' ) ) { function get_bloginfo( $k ) { return 'name' === $k ? 'Site' : 'UTF-8'; } }
 function bloginfo( $k ) { echo 'UTF-8'; }
 function wp_head() { echo "<!-- head -->\n"; }
 function wp_footer() { echo "<!-- foot -->\n"; }
@@ -134,7 +138,10 @@ function wp_list_pluck( $l, $k ) { return array_column( $l, $k ); }
 function _prime_post_caches( $ids ) { $GLOBALS['snp']['primed'][] = array_values( $ids ); }
 
 require __DIR__ . '/notes-page-text.php';
-function add_filter( $hook, $callback ) { $GLOBALS['snp_filters'][ $hook ] = $callback; }
+function add_filter( $hook, $callback, $priority = 10, $args = 1 ) {
+	$GLOBALS['snp_filters'][ $hook ]      = $callback;
+	$GLOBALS['snp_filter_calls'][ $hook ] = array( $priority, $args );
+}
 function add_action( $hook, $callback ) { $GLOBALS['snp_actions'][ $hook ][] = $callback; }
 function apply_filters( $h, $v ) { return $v; }
 function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }

@@ -55,7 +55,7 @@ function sn_index_notes_query() {
 }
 
 /**
- * All published standalone Pages, A–Z.
+ * All published standalone Pages, A–Z. sn_index_listed_pages() has the limit.
  *
  * @return WP_Query
  */
@@ -63,12 +63,29 @@ function sn_index_pages_query() {
 	return new WP_Query( array(
 		'post_type'      => 'page',
 		'post_status'    => 'publish',
-		'posts_per_page' => (int) apply_filters( 'sn_index_max_pages', 100 ),
+		'posts_per_page' => -1,
 		'orderby'        => 'title',
 		'order'          => 'ASC',
 		'no_found_rows'  => true,
 		'has_password'   => false, // v11.4.6 symmetry (#331) — see the notes query above.
 	) );
+}
+
+/**
+ * The Pages the index lists: the Spanish ones that AI translated or code prints
+ * are left out, because the index is English and has their English Pages. The
+ * limit (filterable) counts the ones that stay; 0 or less is no limit.
+ *
+ * @param WP_Post[] $pages Published Pages.
+ * @return WP_Post[]
+ */
+function sn_index_listed_pages( $pages ) {
+	$listed = array_filter(
+		$pages,
+		static fn( $page ) => ! sn_pages_es_original( $page->ID ) || ! in_array( sn_pages_es_kind( $page->ID ), array( 'translated', 'coded' ), true )
+	);
+	$max    = (int) apply_filters( 'sn_index_max_pages', 100 );
+	return array_slice( $listed, 0, $max > 0 ? $max : null );
 }
 
 /**
@@ -117,11 +134,11 @@ if ( defined( 'SN_INDEX_RENDER_TEST' ) && SN_INDEX_RENDER_TEST ) {
 
 // ── BEGIN PAGE OUTPUT ──────────────────────────────────────────────────
 $sn_notes = sn_index_notes_query();
-$sn_pages = sn_index_pages_query();
+$sn_pages = sn_index_listed_pages( sn_index_pages_query()->posts );
 $sn_music = sn_index_music_entries();
 
 $sn_notes_n = count( $sn_notes->posts );
-$sn_pages_n = count( $sn_pages->posts );
+$sn_pages_n = count( $sn_pages );
 $sn_music_n = count( $sn_music );
 $sn_total   = $sn_notes_n + $sn_pages_n + $sn_music_n;
 
@@ -184,7 +201,7 @@ echo $sn_header_html;
 			<span class="sn-index-section-count"><?php echo esc_html( sprintf( '%02d', $sn_pages_n ) ); ?></span>
 		</div>
 		<ol class="sn-index-list">
-			<?php foreach ( $sn_pages->posts as $sn_pg ) {
+			<?php foreach ( $sn_pages as $sn_pg ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sn_index_render_row() escapes every field internally.
 				echo sn_index_render_row( '', get_the_title( $sn_pg ), get_permalink( $sn_pg ) );
 			} ?>

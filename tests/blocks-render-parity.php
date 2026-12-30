@@ -82,8 +82,8 @@ ok( count( $block_jsons ) >= 3, 'found the blocks/ directory (' . count( $block_
 // without joining the contract.
 // print-colophon (2026-10) likewise: no attributes, rendered from the plugin's
 // provenance record, and it sits in the closing footer the verifier never reads.
-// note-translated: a line of the page of a Spanish note, which is not signed.
-$derived_render_blocks = array( 'signal-noise/pillar-essays', 'signal-noise/print-colophon', 'signal-noise/note-translated' );
+// note-translated and note-es-tags: lines of the page of a Spanish note, which is not signed.
+$derived_render_blocks = array( 'signal-noise/pillar-essays', 'signal-noise/print-colophon', 'signal-noise/note-translated', 'signal-noise/note-es-tags' );
 
 foreach ( $block_jsons as $bj_path ) {
 	$bj   = json_decode( (string) file_get_contents( $bj_path ), true );

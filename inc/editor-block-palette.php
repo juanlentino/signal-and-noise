@@ -198,6 +198,7 @@ function sn_theme_allowed_blocks( $allowed, $context ) {
 		'signal-noise/print-colophon',
 		'signal-noise/note-cite',
 		'signal-noise/note-translated',
+		'signal-noise/note-es-tags',
 	);
 
 	return array_values( array_unique( array_merge( $used, $authoring, $contact, $companion, $theme_blocks ) ) );

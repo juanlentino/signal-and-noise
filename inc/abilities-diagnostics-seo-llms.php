@@ -66,7 +66,8 @@ function sn_theme_ability_llms_txt( $input = array() ) {
 	// the served /llms.txt byte for byte and the full output carries Topics.
 	$topics  = $full && function_exists( 'sn_llms_txt_topics' ) ? sn_llms_txt_topics() : array();
 	$count   = function_exists( 'sn_llms_txt_note_count' ) ? sn_llms_txt_note_count() : null;
-	$body    = (string) sn_llms_txt_body( $full, $notes, $pillars, $topics, $count );
+	$spanish = function_exists( 'sn_llms_txt_spanish_pages' ) ? sn_llms_txt_spanish_pages() : array();
+	$body    = (string) sn_llms_txt_body( $full, $notes, $pillars, $topics, $count, $spanish );
 	return array(
 		'variant' => $full ? 'full' : 'index',
 		'content' => $body,

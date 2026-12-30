@@ -12,6 +12,21 @@ adds a bullet below. A release is a separate, deliberate act:
 
 ## [Unreleased]
 
+### Added
+- **The tags of the notes have their Spanish pages.** `/notas/etiquetas/` lists them by group, and `/notas/etiqueta/<tag>/` lists the notes of one tag. The tags on a Spanish note and on the rows of `/notas/` lead there, and `/notas/` links to all the tags and, when it is published, to the page for a first visit.
+- **A page that AI translated says so under its title.** The line links to the English original. Until the page is marked as read its JSON copy says `noindex`, as the page does. The privacy page adds that the English text is the one that counts.
+- **A paper in Spanish keeps its place in the series.** It has its number, the series, its sections and the next essay, in Spanish, and each link leads to the Spanish paper when that is published.
+- **The stats page has a Spanish template,** for `/estadisticas/`.
+- **`llms.txt` names the Spanish home, notes and research hub** when they are published. The file stays in English.
+
+### Changed
+- **The footer leads to the Spanish pages.** Now, Accessibility, Colophon, Stats and Privacy open their Spanish page when it is published, and the feed link opens the feed of the Spanish notes.
+- **The RSS link on `/notas/` leads to the feed of the Spanish notes.**
+- **Spanish pages have the stylesheet of their English page.** This covers Now, Uses, Accessibility and Workflow.
+- **`/index/` lists the English pages** and leaves out the Spanish ones that AI translated or code prints.
+- **The Pillar Essays block and the search panel open the Spanish page of an essay** when that is published.
+- **The words you search for, and a tag's name, stand between « and » on a Spanish page.**
+
 ## [2026.12.17] - 2026-12-30 — The notes in Spanish have their list and their pages
 
 ### Added

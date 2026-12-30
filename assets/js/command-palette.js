@@ -146,7 +146,7 @@
 
 		var searchItem = {
 			type: 'search',
-			label: trimmed ? t( 'Search notes for “', 'Buscar en las notas “' ) + trimmed + '”' : t( 'Search all notes', 'Buscar en todas las notas' ),
+			label: trimmed ? t( 'Search notes for “', 'Buscar en las notas «' ) + trimmed + t( '”', '»' ) : t( 'Search all notes', 'Buscar en todas las notas' ),
 			sub: 'Enter',
 			query: trimmed
 		};
@@ -154,7 +154,7 @@
 		if ( ! trimmed ) {
 			out.push( searchItem );
 			for ( i = 0; i < data.pillars.length; i++ ) {
-				out.push( { type: 'pillar', label: data.pillars[ i ].t, sub: t( 'Pillar', 'Pilar' ), url: data.pillars[ i ].u, lang: data.pillars[ i ].l } );
+				out.push( { type: 'pillar', label: data.pillars[ i ].t, sub: t( 'Pillar', 'Ensayo' ), url: data.pillars[ i ].u, lang: data.pillars[ i ].l } );
 			}
 			for ( i = 0; i < data.recent.length; i++ ) {
 				out.push( { type: 'note', label: data.recent[ i ].t, sub: t( 'Note', 'Nota' ), url: data.recent[ i ].u, lang: data.recent[ i ].l } );
@@ -176,7 +176,7 @@
 		var needle = fold( trimmed );
 		for ( i = 0; i < data.pillars.length; i++ ) {
 			if ( fold( data.pillars[ i ].t ).indexOf( needle ) !== -1 ) {
-				out.push( { type: 'pillar', label: data.pillars[ i ].t, sub: t( 'Pillar', 'Pilar' ), url: data.pillars[ i ].u, lang: data.pillars[ i ].l } );
+				out.push( { type: 'pillar', label: data.pillars[ i ].t, sub: t( 'Pillar', 'Ensayo' ), url: data.pillars[ i ].u, lang: data.pillars[ i ].l } );
 			}
 		}
 
@@ -321,7 +321,7 @@
 		input.setAttribute( 'aria-autocomplete', 'list' );
 		input.setAttribute( 'aria-activedescendant', '' );
 		input.setAttribute( 'aria-label', t( 'Search notes', 'Buscar notas' ) );
-		input.setAttribute( 'placeholder', t( 'Search notes, jump to a page…', 'Buscá notas, saltá a una página…' ) );
+		input.setAttribute( 'placeholder', t( 'Search notes, jump to a page…', 'Buscá notas o andá a una página…' ) );
 		input.setAttribute( 'autocomplete', 'off' );
 		input.setAttribute( 'autocapitalize', 'off' );
 		input.setAttribute( 'spellcheck', 'false' );

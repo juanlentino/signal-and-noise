@@ -51,6 +51,8 @@ require_once __DIR__ . '/inc/blocks-view-transitions.php';
 require_once __DIR__ . '/inc/abilities-registration.php';
 require_once __DIR__ . '/inc/post-frontmatter.php';
 require_once __DIR__ . '/inc/pillar-title-eyebrow.php'; // v10.48.0: designation eyebrow ("№ 1.01 · Pillar Essay" → /provenance/) on the flagged essay Page's own title
+require_once __DIR__ . '/inc/pages-es.php'; // The Spanish Pages: the line under a translated one's title.
+require_once __DIR__ . '/inc/essay-es.php'; // A paper on a Spanish page: its place in the series, and where a link to it leads.
 require_once __DIR__ . '/inc/essay-signal-path.php'; // 2026.10: the pillar series as a signal path under the brow
 require_once __DIR__ . '/inc/essay-tracklist.php'; // 2026.10: the essay's sections as a tracklist under the signal path
 require_once __DIR__ . '/inc/essay-runout.php'; // 2026.10: the signed record's matrix line after the essay

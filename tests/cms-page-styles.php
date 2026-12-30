@@ -53,10 +53,10 @@ if ( ! function_exists( 'add_action' ) ) {
 	}
 }
 
-if ( ! function_exists( 'sn_lang_is_page' ) ) {
-	// /cv/ is the Spanish twin of /resume (the language layer's pairing).
-	function sn_lang_is_page( $slug ) { return 'resume' === $slug && 'cv' === $GLOBALS['__page']; }
-}
+// /cv/ is the Spanish page of /resume; tests/pages-es-parts.php has the others.
+function get_queried_object_id() { return 1; }
+function sn_pages_es_original( $id ) { return 'cv' === $GLOBALS['__page'] ? 2 : 0; }
+function get_page_uri( $id ) { return 2 === $id ? 'resume' : ''; }
 require __DIR__ . '/../inc/cms-page-styles.php';
 
 $pass = 0; $fail = 0;
@@ -124,7 +124,7 @@ ok( 1 === count( array_filter( array_keys( $GLOBALS['__enqueued'] ), static fn( 
 reset_enqueue();
 $GLOBALS['__page'] = 'cv';
 sn_enqueue_cms_page_styles();
-ok( isset( $GLOBALS['__enqueued']['sn-resume'] ), 'the stub reaches the résumé branch on /cv' );
+ok( array( 'sn-resume' ) === array_keys( $GLOBALS['__enqueued'] ), 'resume.css also loads on /cv/, the Spanish résumé (paired to /resume)' );
 ok( ! file_exists( dirname( __DIR__ ) . '/assets/css/resume-switch.css' ) && ! file_exists( dirname( __DIR__ ) . '/assets/css/resume-marks.css' ), 'the lane stylesheets are gone; their surviving rules live in resume.css' );
 
 // ── /workflow → sn-workflow only ──
@@ -207,6 +207,5 @@ ok( 1 === preg_match( '/pre\s*\{[^}]*border:[^;]*CanvasText/', $wf_fc ), 'under 
 $fn = (string) @file_get_contents( __DIR__ . '/../functions.php' );
 ok( strpos( $fn, 'inc/cms-page-styles.php' ) !== false, 'functions.php requires inc/cms-page-styles.php' );
 
-ok( false !== strpos( (string) file_get_contents( __DIR__ . '/../inc/cms-page-styles.php' ), "sn_lang_is_page( 'resume' )" ), 'resume.css also loads on /cv/, the Spanish résumé (paired to /resume)' );
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

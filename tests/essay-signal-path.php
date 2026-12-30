@@ -23,6 +23,7 @@ $GLOBALS['__pillars'] = array(
 function sn_theme_pillar_descriptors() { return $GLOBALS['__pillars']; }
 function sn_theme_pillar_sort( $d ) { usort( $d, static fn( $a, $b ) => strcmp( $a['designation'], $b['designation'] ) ); return $d; }
 $GLOBALS['__posts'] = array( 7 => (object) array( 'ID' => 7, 'uri' => 'provenance/as-substrate' ), 8 => (object) array( 'ID' => 8, 'uri' => 'about' ) );
+require __DIR__ . '/lib/on-an-english-page.php';
 require dirname( __DIR__ ) . '/inc/essay-signal-path.php';
 
 $pass = 0; $fail = 0;

@@ -74,6 +74,13 @@ ob_start(); sn_content_json_send( get_post( 7 ) ); ob_end_clean();
 $_GET = array();
 ok( 2 === $GLOBALS['__nocache'], 'also when the address has a query string' );
 
+// --- the headers of its own ---
+$of = static fn( $id ) => function_exists( 'sn_content_json_headers' ) ? sn_content_json_headers( get_post( $id ) ) : array();
+ok( array( 'Content-Type: application/json; charset=utf-8' ) === $of( 7 ), 'the type alone, without the plugin' );
+if ( ! function_exists( 'sn_note_es_is_unread' ) ) { function sn_note_es_is_unread( int $id ): bool { return 3 === $id; } }
+ok( array( 'Content-Type: application/json; charset=utf-8' ) === $of( 7 ), 'and for a page that does not wait to be read' );
+ok( in_array( 'X-Robots-Tag: noindex, follow', $of( 3 ), true ), 'a translation that waits to be read says noindex, as its page does' );
+
 // --- head link (singular gate handled by caller; test the markup) ---
 $GLOBALS['__type'] = 'post';
 if ( ! function_exists( 'is_singular' ) ) { function is_singular( $t = '' ) { return in_array( $GLOBALS['__type'], (array) $t, true ); } }

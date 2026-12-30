@@ -17,11 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The series path for a pillar page, or ''.
  *
- * @param int $page_id The pillar page being viewed.
+ * @param int $page_id The pillar page being viewed, in either language.
  * @return string
  */
 function sn_essay_signal_path_html( $page_id ) {
-	$page = get_post( (int) $page_id );
+	$page = get_post( sn_essay_series_page_id( $page_id ) );
 	if ( ! $page ) {
 		return '';
 	}
@@ -32,11 +32,12 @@ function sn_essay_signal_path_html( $page_id ) {
 	}
 	$items = '';
 	foreach ( $pillars as $d ) {
+		$shown = sn_essay_shown( $d );
 		$no    = '<span class="sn-signal-path__no">' . esc_html( $d['designation'] ) . '</span>';
-		$title = '<span class="sn-signal-path__title">' . esc_html( $d['title'] ) . '</span>';
+		$title = '<span class="sn-signal-path__title"' . $shown['title_lang'] . '>' . esc_html( $shown['title'] ) . '</span>';
 		$items .= ( $d['slug'] === $current )
 			? '<li aria-current="page">' . $no . $title . '</li>'
-			: '<li><a href="' . esc_url( home_url( '/' . $d['slug'] . '/' ) ) . '">' . $no . $title . '</a></li>';
+			: '<li><a href="' . esc_url( $shown['url'] ) . '"' . $shown['hreflang'] . '>' . $no . $title . '</a></li>';
 	}
-	return '<nav class="sn-signal-path" aria-label="' . esc_attr__( 'Essay series', 'signal-and-noise' ) . '"><ol>' . $items . '</ol></nav>';
+	return '<nav class="sn-signal-path" aria-label="' . esc_attr( sn_theme_t( __( 'Essay series', 'signal-and-noise' ), 'Serie de ensayos' ) ) . '"><ol>' . $items . '</ol></nav>';
 }

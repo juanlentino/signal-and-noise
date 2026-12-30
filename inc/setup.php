@@ -58,6 +58,9 @@ function signal_noise_after_setup_theme() {
 	// The theme draws the notes in Spanish (inc/notes-es.php): their list and
 	// the page of one. The companion plugin asks before it publishes them.
 	add_theme_support( 'sn-notes-in-spanish' );
+	// And the Pages, the tags of the notes and their feed (inc/pages-es.php,
+	// inc/essay-es.php, inc/notes-es-tags.php).
+	add_theme_support( 'sn-pages-in-spanish' );
 }
 add_action( 'after_setup_theme', 'signal_noise_after_setup_theme' );
 

@@ -30,8 +30,8 @@ const SN_CMDK_ISLAND_ID = 'sn-cmdk-data';
  * stable recency tiebreak for equal scores. `recent` is the start of that list:
  * 8 notes unless the sn_palette_recent_count filter says otherwise.
  *
- * On a Spanish page a note is its Spanish version when there is one. What stays
- * English carries `l`, its language, and the search goes to the Spanish list
+ * On a Spanish page a note or a paper is its Spanish version when there is one.
+ * A title in English carries `l`, its language, and the search goes to the Spanish list
  * (`notesUrl`) under the name that list reads (`search`).
  *
  * @return array{notesUrl:string, search?:string, recent:array<int,array{t:string,u:string,l?:string}>, pillars:array<int,array{t:string,u:string,l?:string}>, notes:array<int,array{t:string,u:string,l?:string}>}
@@ -42,12 +42,13 @@ function sn_cmdk_build_data() {
 	$english = $es ? array( 'l' => 'en' ) : array();
 	$pillars = array();
 	foreach ( sn_theme_pillar_descriptors() as $d ) {
+		$shown     = sn_essay_shown( $d );
 		$pillars[] = array(
 			// v11.4.6: decode like recent/notes. The script writes labels as plain
 			// text, so an encoded character in a title would show as its code.
-			't' => html_entity_decode( (string) $d['title'], ENT_QUOTES ),
-			'u' => home_url( '/' . $d['slug'] . '/' ),
-		) + $english;
+			't' => html_entity_decode( $shown['title'], ENT_QUOTES ),
+			'u' => $shown['url'],
+		) + ( '' !== $shown['title_lang'] ? $english : array() );
 	}
 
 	// Full corpus for the JS ranker: every published note as {t,u}, bounded.

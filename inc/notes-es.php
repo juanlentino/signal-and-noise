@@ -5,10 +5,12 @@
  * The companion plugin keeps the Spanish notes: a post type of their own,
  * `sn_note_es`, one per English note. The theme draws them: the list at
  * /notas/ (inc/notes-es-list.php, printed by the /notes renderer) and the page
- * of one note (templates/single-sn_note_es.html, inc/notes-es-note.php).
+ * of one note (templates/single-sn_note_es.html, inc/notes-es-note.php). Their
+ * tags are in inc/notes-es-tags.php, and the addresses around the list in
+ * inc/notes-es-addresses.php.
  *
- * This file is the one place that asks the plugin. Without it every answer is
- * "none", and the theme shows the English notes as always.
+ * This file and that one are where the plugin is asked. Without it every answer
+ * is "none", and the theme shows the English notes as always.
  *
  * @package SignalNoise
  */
@@ -110,5 +112,7 @@ function sn_notes_es_links( $html ) {
 	return function_exists( 'sn_lang_links_in_spanish' ) ? sn_lang_links_in_spanish( $html ) : $html;
 }
 
+require_once __DIR__ . '/notes-es-tags.php';
 require_once __DIR__ . '/notes-es-list.php';
+require_once __DIR__ . '/notes-es-addresses.php';
 require_once __DIR__ . '/notes-es-note.php';

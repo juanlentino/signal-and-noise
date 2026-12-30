@@ -43,6 +43,7 @@ function get_queried_object_id() { return $GLOBALS['__queried'] ?? 0; }
 function get_the_ID() { return $GLOBALS['__the_id'] ?? 0; }
 function get_post_meta( $id, $key, $single = false ) { return $GLOBALS['__meta'][ (int) $id ][ $key ] ?? ''; }
 
+require __DIR__ . '/lib/on-an-english-page.php';
 require __DIR__ . '/../inc/pillar-title-eyebrow.php';
 
 function reset_ctx() {
