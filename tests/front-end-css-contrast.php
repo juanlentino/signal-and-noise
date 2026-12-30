@@ -171,7 +171,7 @@ $on_surface = array(
 		=> array( array( 'from' => '.sn-disco-track__play:focus-visible, .sn-disco-track__play.is-playing' ) ),
 );
 
-$skip_ink = array( 'currentcolor', 'inherit', 'transparent', 'unset', 'initial', 'revert', 'canvas' ); // Canvas is a color of the system: tests/forced-colors.php reads it.
+$skip_ink = array( 'currentcolor', 'inherit', 'transparent', 'unset', 'initial', 'revert', 'canvas', 'graytext' ); // The last two are colors of the system: tests/forced-colors.php and lang-toggle.php read them.
 
 /**
  * Theme-owned `--sn-*` tokens, per scheme, collected across EVERY stylesheet.

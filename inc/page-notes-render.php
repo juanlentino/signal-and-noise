@@ -143,7 +143,7 @@ wp_head();
 echo $sn_header_html;
 ?>
 
-<main class="sn-notes-page<?php echo $sn_es ? ' sn-notes-page--summaries' : ''; ?>" id="wp--skip-link--target">
+<main class="sn-notes-page" id="wp--skip-link--target">
 
 	<header class="sn-notes-hero">
 		<?php // The eyebrow is a kicker across the grid and the dek reads under the

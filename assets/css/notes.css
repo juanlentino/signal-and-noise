@@ -446,8 +446,6 @@
 	transition: grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* On the Spanish list (/notas/) the summaries are always open. */
-.sn-notes-page--summaries .sn-notes-row-excerpt-wrap,
 .sn-notes-row:focus-within .sn-notes-row-excerpt-wrap {
 	grid-template-rows: 1fr;
 }
@@ -489,7 +487,6 @@
 	   "stop being..." reads as broken). The 0fr to 1fr reveal above takes the
 	   excerpt's natural height. */
 }
-.sn-notes-page--summaries .sn-notes-row-excerpt,
 .sn-notes-row:focus-within .sn-notes-row-excerpt {
 	padding-top: 0.4rem;
 }
@@ -890,8 +887,8 @@ details.sn-notes-year > summary:focus-visible .sn-notes-year-band {
    stays: if print removed it, it would start again on the screen after the print. */
 @media print {
 	.sn-notes-page > * { opacity: 1 !important; transform: none !important; }
-	/* On paper the excerpts are as in the list at rest on the screen: out on /notes/, in on /notas/. */
-	.sn-notes-page:not(.sn-notes-page--summaries) .sn-notes-row-excerpt-wrap { display: none; }
+	/* On paper the excerpts are as in the list at rest on the screen: out. */
+	.sn-notes-page .sn-notes-row-excerpt-wrap { display: none; }
 	/* A fixed bar prints on every sheet, over the rows. The header prints once, the footer not at all. */
 	body { padding-top: 0 !important; }
 	.sn-header { position: static !important; }

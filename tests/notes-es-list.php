@@ -62,7 +62,7 @@ ok( false !== strpos( $own, 'CAJA EN ESPAÑOL' ) && false === strpos( $own, 'ENG
 foreach ( array( 'Start here', 'First time?', 'All tags', '/notes/tags/', 'sn-notes-wayfinding', 'Search notes', 'Last updated', 'Every note lands', 'Nothing is sent' ) as $english ) {
 	lacks( $es, $english, "no \"$english\"" );
 }
-has( $es, 'sn-notes-page--summaries', 'the page is marked, so the stylesheet keeps the summaries open' );
+ok( ! str_contains( $es . file_get_contents( __DIR__ . '/../assets/css/notes.css' ), 'summaries' ), 'a summary opens on hover and focus, as on /notes/' );
 
 echo "\nGroup: the rows\n";
 ok( 3 === substr_count( $es, '<li class="sn-notes-row">' ), 'every note once, the pinned one among them in date order' );

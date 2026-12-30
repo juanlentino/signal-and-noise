@@ -29,6 +29,7 @@ function sn_site_title_logo_html( $html, $name, $es_home ) {
 		return $html;
 	}
 	$tags->add_class( 'sn-wordmark' );
+	$name = wp_specialchars_decode( $name, ENT_QUOTES ); // Core stores it escaped, and set_attribute() escapes.
 	// The label the hand-written anchor carried, kept byte for byte.
 	$tags->set_attribute( 'aria-label', '' === $es_home ? $name . " \u{2014} home" : $name . ', inicio' );
 	if ( '' !== $es_home ) {

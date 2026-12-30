@@ -50,13 +50,12 @@ $solo = sn_lang_toggle_html( array(), 'en' );
 $half = sn_lang_toggle_html( array( 'en' => 'https://x.test/notes/x/' ), 'en' );
 ok( $solo === $half, 'half a pair reads the same as none' );
 ok( false === strpos( $solo, 'href' ) && false === strpos( $solo, '<a ' ), 'no link anywhere in the switch: nothing sends the reader away' );
-ok( 1 === preg_match( '#<span class="sn-lang-switch__seg is-unavailable" role="link" aria-disabled="true" tabindex="0" lang="es-AR" aria-label="([^"]*)" data-hint="([^"]*)">ES</span>#', $solo, $u ), 'ES is a disabled link: role="link", aria-disabled, focusable, Spanish, visible text ES, hint in data-hint (' . $solo . ')' );
+ok( 1 === preg_match( '#<span class="sn-lang-switch__seg is-unavailable" role="link" aria-disabled="true" lang="es-AR" aria-label="([^"]*)">ES</span>#', $solo, $u ), 'ES is a disabled link: role="link", aria-disabled, Spanish, visible text ES (' . $solo . ')' );
 ok( 'ES, no disponible: solo en inglés.' === ( $u[1] ?? '' ), 'its name starts with the visible text and says it is unavailable, nothing more' );
-// Owner, 2026-10-18 (live v2026.10.21): the translator line belongs under Notas,
-// not on ES. ES keeps its state and a short hint.
-ok( 'Solo en inglés.' === ( $u[2] ?? '' ), 'the hint is just "Solo en inglés."' );
+// Owner, 2026-12-30: no box says it is only in English. Its name does, for a screen reader.
+ok( false === strpos( $solo, 'data-hint' ) && false === strpos( $solo, 'tabindex' ), 'no hint, and no stop for the keyboard where there is nothing to open' );
 ok( false === strpos( $solo, 'traductor' ), 'no translator sentence on ES' );
-ok( false === strpos( $solo, 'title=' ), 'no title attribute: the browser would draw its own tooltip over the CSS hint' );
+ok( false === strpos( $solo, 'title=' ), 'no title attribute: the browser would draw a tooltip' );
 ok( false !== strpos( $solo, '<span class="sn-lang-switch__seg is-current" aria-current="true">EN</span>' ), 'EN stays the filled current segment' );
 
 echo "\nGroup: WCAG 2.5.3, the name starts with the visible text in every state\n";
@@ -71,10 +70,10 @@ foreach ( array( $en, $es, $solo ) as $html ) {
 ok( 3 === $states, 'the scan saw a named segment in all three states (a silent zero is not a pass)' );
 $css = (string) preg_replace( '#/\*.*?\*/#s', '', snt_components_source() );
 ok( 1 === preg_match( '/\.sn-lang-switch__seg\.is-unavailable\s*\{[^}]*color:\s*var\(--wp--preset--color--rust\)/', $css ), 'the unavailable segment is muted (rust, the muted text token, in both palettes), not filled' );
-ok( 1 === preg_match( '/\.sn-lang-switch__seg\.is-unavailable:focus-visible::after\s*\{[^}]*content:\s*attr\(data-hint\)/', $css ), 'the hint shows on keyboard focus (a title tooltip never reaches a keyboard)' );
+ok( 1 === preg_match( '/@media \(forced-colors: active\)\s*\{\s*\.sn-lang-switch__seg\.is-unavailable\s*\{\s*color:\s*GrayText;/', $css ), 'with forced colors it has the color of a disabled control' );
+ok( false === strpos( $css, 'is-unavailable::after' ) && false === strpos( $css, 'is-unavailable:' ), 'nothing is drawn on hover or focus' );
 ok( false === strpos( $css, 'attr(title)' ), 'no CSS hint reads title: a title draws a second, native tooltip on hover' );
-ok( 1 === preg_match( '/@media \(hover: hover\)\s*\{[^@]*\.sn-lang-switch__seg\.is-unavailable:hover::after/', $css ), '...and on hover where the pointer hovers' );
-ok( 0 === preg_match( '/\.sn-lang-switch__seg\.is-unavailable(?::focus-visible)?\s*\{[^}]*(padding|min-height|border|margin)\s*:/', $css ), 'no box change: same padding and height as the other segment, so no layout shift' );
+ok( 0 === preg_match( '/\.sn-lang-switch__seg\.is-unavailable\s*\{[^}]*(padding|min-height|border|margin)\s*:/', $css ), 'no box change: same padding and height as the other segment, so no layout shift' );
 ok( false === strpos( $en . $es . $solo, 'cookie' ) && false === strpos( $en . $es . $solo, 'localStorage' ), 'plain links: no storage' );
 ok( '' === sn_lang_toggle_markup(), 'without the companion plugin, the block renders nothing' );
 ok( false === sn_theme_is_spanish(), 'without the plugin, no page is Spanish' );
