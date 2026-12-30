@@ -13,6 +13,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * A line under a title whose last words lead to the English original.
+ *
+ * @param string $start       The words before the link.
+ * @param string $words       The words of the link, which say that it is English.
+ * @param int    $original_id The English note or Page.
+ * @return string
+ */
+function sn_translated_line( $start, $words, $original_id ) {
+	return '<p class="sn-note-translated has-rust-color has-text-color has-body-font-family has-small-font-size">' . esc_html( $start ) . ' <a href="'
+		. esc_url( get_permalink( $original_id ) ) . '" hreflang="en">' . esc_html( $words ) . '</a>.</p>';
+}
+
+/**
  * The line under a Spanish note's title: AI translated it, and here is the
  * original. The block signal-noise/note-translated prints it.
  *
@@ -21,11 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function sn_note_translated_html( $es_id ) {
 	$original = sn_notes_es_original( $es_id );
-	if ( ! $original ) {
-		return '';
-	}
-	return '<p class="sn-note-translated has-rust-color has-text-color has-body-font-family has-small-font-size">Traducida con IA del <a href="'
-		. esc_url( get_permalink( $original ) ) . '" hreflang="en">original en inglés</a>.</p>';
+	return $original ? sn_translated_line( 'Traducida con IA del', 'original en inglés', $original ) : '';
 }
 
 /**

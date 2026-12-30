@@ -125,7 +125,7 @@ foreach ( $sn_label_bodies as $i => $body ) {
 }
 ok( false !== strpos( $sn_render_src, "sn_theme_t( 'Notes: Index', 'Notas: índice' )" ), 'index label reads "Notes: Index"' );
 ok( false !== strpos( $sn_render_src, "sn_theme_t( 'Notes: Search', 'Notas: búsqueda' ) ); ?> &middot;" ), 'search label reads "Notes: Search &middot; …" (middot kept as the secondary separator)' );
-ok( false !== strpos( $sn_render_src, '>Notes: Tag &middot;' ), 'tag label reads "Notes: Tag &middot; …"' );
+ok( false !== strpos( $sn_render_src, "sn_theme_t( 'Notes: Tag', 'Notas: etiqueta' ) ); ?> &middot;" ), 'tag label reads "Notes: Tag &middot; …"' );
 
 // The empty-search state is the other string this template renders to a reader. A crawl
 // of /notes never reaches it (it needs a search that matches nothing), which is why it

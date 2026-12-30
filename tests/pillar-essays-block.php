@@ -38,6 +38,8 @@ $GLOBALS['__es'] = false;
 function sn_theme_is_spanish() { return $GLOBALS['__es']; }
 function sn_theme_t( $en, $es ) { return $GLOBALS['__es'] ? $es : $en; }
 function sn_theme_pillar_descriptors() { return $GLOBALS['__descriptors']; }
+function sn_lang_spanish_page_id( $path ) { return 0; } // tests/pages-es-parts.php has a paper with one.
+require __DIR__ . '/../inc/essay-es.php';
 $GLOBALS['__rt'] = array();
 function sn_notes_reading_time_for_slug( $slug ) { return $GLOBALS['__rt'][ $slug ] ?? '5 min'; }
 // Mirrors inc/abilities-helpers.php. render.php calls it to decide which rows

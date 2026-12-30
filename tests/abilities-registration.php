@@ -412,10 +412,12 @@ if ( ! function_exists( 'sn_llms_txt_recent_notes' ) ) {
 	}
 }
 if ( ! function_exists( 'sn_llms_txt_body' ) ) {
-	function sn_llms_txt_body( $full = false, $notes = array(), $pillars = array() ) {
+	function sn_llms_txt_spanish_pages() { return array( array( 'title' => 'Inicio', 'url' => '/inicio/', 'summary' => 's' ) ); }
+	function sn_llms_txt_body( $full = false, $notes = array(), $pillars = array(), $topics = array(), $count = null, $spanish = array() ) {
 		// #311: the route passes the pillar descriptors as the third argument;
 		// the ability must too, or its body lacks the "Pillar essays" section.
 		$GLOBALS['__test_llms_body_pillars'] = $pillars;
+		$GLOBALS['__test_llms_body_spanish'] = $spanish;
 		return $full ? ( "# llms-full\n" . count( (array) $notes ) . ' notes' ) : '# llms index';
 	}
 }
@@ -615,6 +617,7 @@ ha_true( is_array( $idx ) && isset( $idx['variant'], $idx['content'], $idx['byte
 ha_eq( 'index', $idx['variant'], 'default variant is index' );
 ha_true( strpos( $idx['content'], 'llms index' ) !== false, 'index content comes from the body builder' );
 ha_eq( strlen( $idx['content'] ), $idx['bytes'], 'bytes equals content length' );
+ha_eq( array( 'Inicio' ), array_column( $GLOBALS['__test_llms_body_spanish'], 'title' ), 'the Spanish pages are passed to the body builder, as the /llms.txt route does' );
 $full = call_user_func( $ability['execute_callback'], array( 'full' => true ) );
 ha_eq( 'full', $full['variant'], 'full=true → full variant' );
 ha_true( strpos( $full['content'], 'llms-full' ) !== false, 'full variant renders the full body' );

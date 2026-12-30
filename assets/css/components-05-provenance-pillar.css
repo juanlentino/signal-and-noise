@@ -13,6 +13,11 @@
 	letter-spacing: var(--wp--custom--letter-spacing--tight);
 }
 
+/* The line under the title of a paper that AI translated (inc/pages-es.php).
+   The summary after it has no space of its own above. */
+.sn-provenance .sn-note-translated {
+	margin-block-end: var(--wp--preset--spacing--30);
+}
 .sn-provenance-section h2 {
 	letter-spacing: var(--wp--custom--letter-spacing--snug);
 }

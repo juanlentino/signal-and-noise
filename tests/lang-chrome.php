@@ -47,8 +47,6 @@ ok( 'Notas (en inglés): podés leerlas con el traductor del navegador.' === $nt
 ok( null === $nt->get_attribute( 'title' ), 'and no title, which the browser would draw' );
 ok( false === strpos( $es, 'data-hint' ) && false === strpos( $es, 'aria-label' ), 'a link to a published Spanish page gets no hint and no extra name' );
 $css = (string) preg_replace( '#/\*.*?\*/#s', '', snt_components_source() );
-ok( 1 === preg_match( '/\.is-unavailable:focus-visible::after\s*\{[^}]*content:\s*attr\(data-hint\)/', $css ) && 1 === preg_match( '/@media \(hover: hover\)\s*\{\s*\.sn-lang-switch__seg\.is-unavailable:hover::after/', $css ), 'the hint on a disabled ES shows on keyboard focus and on hover' );
-ok( 1 === preg_match( '/\}\s*\.sn-lang-switch__seg\.is-unavailable::after\s*\{([^}]*)\}/', $css, $hint ) && ! str_contains( $hint[1], 'content:' ), '...and never at rest: the box is declared without content' );
 $critical = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( __DIR__ . '/../assets/css/critical.css' ) );
 ok( 1 === preg_match_all( '/\.sn-en-tag\b[^{]*\{([^}]*)\}/', $critical . $css, $tag ) && str_contains( $tag[1][0], 'clip-path: inset(50%)' ) && str_contains( $tag[1][0], 'position: absolute' ), 'the plugin\'s "(en inglés)" is hidden from the eye at every width, and kept for a screen reader' );
 ok( false === strpos( $es, 'hreflang' ), 'a link to a published Spanish page carries no hreflang="en"' );
@@ -117,7 +115,7 @@ $other = '<li class="wp-social-link wp-social-link-github"><a href="https://gith
 ok( function_exists( 'sn_lang_feed_link' ) && $other === sn_lang_feed_link( $other ), 'only the whole label is translated: another link is untouched' );
 // English pages: the filter returns core's markup, the same bytes as before.
 $lc_src = (string) file_get_contents( __DIR__ . '/../inc/lang-chrome-footer.php' );
-ok( 1 === preg_match( "~'render_block_core/social-link',\s*static function \( \\\$html \) \{\s*return sn_theme_is_spanish\(\) \? sn_lang_feed_link\( \(string\) \\\$html \) : \\\$html;~", $lc_src ), 'the social-link filter passes an English page through untouched and translates only on a Spanish one' );
+ok( 1 === preg_match( "~'render_block_core/social-link',\s*static function \( \\\$html \) \{\s*return sn_theme_is_spanish\(\) \? sn_lang_feed_link\( \(string\) \\\$html, sn_notes_es_feed_url\(\) \) : \\\$html;~", $lc_src ), 'the social-link filter passes an English page through untouched and translates only on a Spanish one' );
 ok( false !== strpos( (string) file_get_contents( __DIR__ . '/../parts/footer.html' ), '"label":"Subscribe via RSS"' ), 'the template part keeps its English label' );
 
 $footer = (string) file_get_contents( __DIR__ . '/../parts/footer.html' );

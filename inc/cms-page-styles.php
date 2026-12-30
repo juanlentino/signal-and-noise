@@ -22,7 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Enqueue now.css on /now, uses.css on /about/uses, accessibility.css on
  * /accessibility, workflow.css on /workflow, and resume.css on /resume. All depend on the shared
- * sn-components stylesheet, as the old route enqueues did.
+ * sn-components stylesheet, as the old route enqueues did. The Spanish page of
+ * each has the same sheet: /cv/ is the one of /resume.
  */
 function sn_enqueue_cms_page_styles() {
 	$sheets = array(
@@ -32,9 +33,10 @@ function sn_enqueue_cms_page_styles() {
 		'workflow'      => array( 'sn-workflow', 'assets/css/workflow.css' ),
 		'resume'        => array( 'sn-resume', 'assets/css/resume.css' ),
 	);
+	$english = is_page() ? sn_pages_es_original( get_queried_object_id() ) : 0;
+	$english = $english ? get_page_uri( $english ) : '';
 	foreach ( $sheets as $page => list( $handle, $css ) ) {
-		// /cv/ is the Spanish page of /resume.
-		if ( is_page( $page ) || ( 'resume' === $page && function_exists( 'sn_lang_is_page' ) && sn_lang_is_page( 'resume' ) ) ) {
+		if ( is_page( $page ) || $page === $english ) {
 			wp_enqueue_style( $handle, get_theme_file_uri( $css ), array( 'sn-components' ), sn_asset_ver( $css ) );
 			return;
 		}

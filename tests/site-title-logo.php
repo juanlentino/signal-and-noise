@@ -20,6 +20,7 @@ function ok( $c, $m ) { global $pass, $fail; if ( $c ) { $pass++; echo "PASS: $m
 $GLOBALS['__f'] = array();
 function add_filter( $h, $cb, $p = 10, $n = 1 ) { $GLOBALS['__f'][ $h ] = $cb; return true; }
 function get_bloginfo( $k ) { return 'Juan Lentino'; }
+function wp_specialchars_decode( $s, $q = ENT_NOQUOTES ) { return htmlspecialchars_decode( $s, $q ); }
 function sn_theme_is_spanish() { return ! empty( $GLOBALS['__es'] ); }
 function sn_lang_spanish_url_for( $p ) { return 'https://x.test/inicio/'; }
 require __DIR__ . '/lib/wp-html-api.php';
@@ -47,6 +48,9 @@ $tags->next_tag( 'A' );
 ok( 'https://x.test/inicio/' === $tags->get_attribute( 'href' ) && 'Juan Lentino, inicio' === $tags->get_attribute( 'aria-label' ), 'Spanish: the Spanish home and label, whatever the attribute order' );
 ok( 'page' === $tags->get_attribute( 'aria-current' ), "core's aria-current is kept" );
 unset( $GLOBALS['__es'] );
+$tags = new WP_HTML_Tag_Processor( sn_site_title_logo_html( $core, 'Signal &amp; Noise', '' ) );
+$tags->next_tag( 'A' );
+ok( "Signal & Noise \u{2014} home" === $tags->get_attribute( 'aria-label' ), 'a name that core stores escaped is said as it is written' );
 
 $other = '<h1 class="wp-block-site-title"><a href="https://x.test">Juan Lentino</a></h1>';
 ok( $other === $cb( $other, array( 'attrs' => array() ) ), 'a site-title without sn-logo-link is left alone' );

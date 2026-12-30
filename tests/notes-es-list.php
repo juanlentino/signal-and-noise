@@ -51,7 +51,7 @@ $es = snp_render( $root );
 has( $es, '<p class="sn-notes-eyebrow">Índice &middot; 2026</p>', 'the eyebrow' );
 has( $es, '<h1 class="sn-notes-headline">Notas.</h1>', 'the headline' );
 has( $es, 'Notas de trabajo sobre música, IA y la infraestructura que hay detrás. Escribo cuando hay algo que vale la pena contar.', 'the dek' );
-has( $es, 'Cada nota llega a tu lector el día que sale:', 'the feed line' );
+ok( str_contains( wp_strip_all_tags( $es ), 'Las notas llegan a tu lector de feeds el día que salen: RSS o JSON Feed.' ), 'the feed line: the notes, not every one, since the feed has those with a Spanish version' );
 ok( 1 === preg_match( '#<a href="https://x.test/notes/feed/" hreflang="en">RSS</a> o <a href="https://x.test/feed/json/" hreflang="en">JSON Feed</a>#', $es ), 'both feeds, each link marked as English' );
 has( $es, '>Notas: índice</p>', 'the section label' );
 has( $es, '03 <span class="sn-notes-meta-bullet" aria-hidden="true">&middot;</span> Actualizado el 2026.12.28', 'the number of notes and the newest date' );
@@ -62,7 +62,7 @@ ok( false !== strpos( $own, 'CAJA EN ESPAÑOL' ) && false === strpos( $own, 'ENG
 foreach ( array( 'Start here', 'First time?', 'All tags', '/notes/tags/', 'sn-notes-wayfinding', 'Search notes', 'Last updated', 'Every note lands', 'Nothing is sent' ) as $english ) {
 	lacks( $es, $english, "no \"$english\"" );
 }
-has( $es, 'sn-notes-page--summaries', 'the page is marked, so the stylesheet keeps the summaries open' );
+ok( ! str_contains( $es . file_get_contents( __DIR__ . '/../assets/css/notes.css' ), 'summaries' ), 'a summary opens on hover and focus, as on /notes/' );
 
 echo "\nGroup: the rows\n";
 ok( 3 === substr_count( $es, '<li class="sn-notes-row">' ), 'every note once, the pinned one among them in date order' );
@@ -102,7 +102,7 @@ has( $find( 'graba' ), '>1 nota encontrada</p>', 'the start of a word finds it' 
 has( $find( 'cion' ), 'Ninguna nota coincide', 'the middle of a word does not: IA is not looked for inside historia' );
 ok( array( 'quien', 'firma', 'ia' ) === sn_notes_es_words( '&#8220;¿Quién firma?&#8221; <em>IA</em>' ), 'the code of a sign is not a word' );
 has( $find( '¿?' ), 'Ninguna nota coincide', 'signs alone find nothing' );
-has( $hit, 'Notas: búsqueda &middot; &ldquo;CANCION grabacion&rdquo;', 'the label names the words' );
+has( $hit, 'Notas: búsqueda &middot; &laquo;CANCION grabacion&raquo;', 'the label names the words' );
 has( $hit, '<a class="sn-notes-section-clear" href="https://x.test/notas/">Borrar &times;</a>', 'the way back is this page' );
 lacks( $hit, 'sn-notes-month-band', 'the result is a flat list' );
 has( $find( 'note' ), '>2 notas encontradas</p>', 'the words a row shows are searched, so an untranslated note is found by its English title' );
@@ -110,7 +110,7 @@ $hit = $find( 'quien firma' );
 ok( 1 === substr_count( $hit, '<li class="sn-notes-row">' ) && str_contains( $hit, 'First note' ), 'and by its Spanish summary' );
 has( $find( 'summary' ), '>1 nota encontrada</p>', 'an English summary is looked through only where the row shows it' );
 $none = $find( '<b>zzz</b>' );
-has( $none, 'Ninguna nota coincide con &ldquo;zzz&rdquo;.', 'nothing found, in Spanish, with the words cleaned' );
+has( $none, 'Ninguna nota coincide con &laquo;zzz&raquo;.', 'nothing found, in Spanish, with the words cleaned' );
 lacks( $none, 'Nothing matches', 'and not in English' );
 has( $find( '   ' ), '>Notas: índice</p>', 'an empty search is the list' );
 snp_spanish_site();
@@ -127,7 +127,7 @@ ok( ! in_array( 'noindex', $robots( array() ), true ), 'search engines may keep 
 $_GET['buscar'] = 'cancion';
 ok( in_array( 'noindex', $robots( array() ), true ), 'but not a search of it' );
 $_GET['buscar'] = '0';
-ok( in_array( 'noindex', $robots( array() ), true ) && str_contains( snp_render( $root ), 'Ninguna nota coincide con &ldquo;0&rdquo;' ), 'a search for 0 is a search, for them too' );
+ok( in_array( 'noindex', $robots( array() ), true ) && str_contains( snp_render( $root ), 'Ninguna nota coincide con &laquo;0&raquo;' ), 'a search for 0 is a search, for them too' );
 
 echo "\nGroup: the links\n";
 function sn_lang_links_in_spanish( $html ) { return str_replace( '</a>', ' (en inglés)</a>', $html ); }

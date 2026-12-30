@@ -6,7 +6,7 @@
 function sn_lang_en_counterpart( $id ) { return (int) ( $GLOBALS['snp']['pairs'][ (int) $id ] ?? 0 ); }
 function sn_lang_es_counterpart( $id ) { return (int) array_search( (int) $id, $GLOBALS['snp']['pairs'], true ); }
 function sn_lang_page_url( $id ) { return get_permalink( $id ); }
-function sn_lang_current() { $q = get_queried_object_id(); return sn_lang_en_counterpart( $q ) || 'sn_note_es' === get_post_type( $q ) ? 'es' : 'en'; }
+function sn_lang_current() { $q = get_queried_object_id(); return sn_lang_en_counterpart( $q ) || 'sn_note_es' === get_post_type( $q ) || ( function_exists( 'sn_lang_route' ) && '' !== sn_lang_route() ) ? 'es' : 'en'; }
 function sn_note_es_for( int $id ): int { return (int) ( $GLOBALS['snp']['es_notes'][ $id ] ?? 0 ); }
 function sn_note_es_original( int $id ): int { return (int) array_search( $id, $GLOBALS['snp']['es_notes'], true ); }
 function sn_note_es_tag_label( $tag ): string { return array( 'ai-music' => 'Música con IA' )[ $tag->slug ] ?? $tag->name; }

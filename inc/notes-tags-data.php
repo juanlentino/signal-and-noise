@@ -114,7 +114,7 @@ function sn_notes_tag_groups() {
  * zero because its notes are still scheduled is not advertised as a dead end.
  *
  * @since 12.15.0
- * @return array<int, array{title:string, dek:string, terms:array<int,WP_Term>}>
+ * @return array<int, array{id:string, title:string, dek:string, terms:array<int,WP_Term>}> The id is '' for the trailing group.
  */
 function sn_notes_tag_groups_resolved() {
 	$all = get_terms(
@@ -160,6 +160,7 @@ function sn_notes_tag_groups_resolved() {
 		}
 		if ( array() !== $terms ) {
 			$out[] = array(
+				'id'    => $group['id'],
 				'title' => $group['title'],
 				'dek'   => $group['dek'],
 				'terms' => $terms,
@@ -175,6 +176,7 @@ function sn_notes_tag_groups_resolved() {
 	}
 	if ( array() !== $rest ) {
 		$out[] = array(
+			'id'    => '',
 			'title' => 'Not yet filed',
 			'dek'   => 'Newer tags that have not been placed in a group yet.',
 			'terms' => $rest,

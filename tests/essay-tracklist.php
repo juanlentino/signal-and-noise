@@ -17,6 +17,7 @@ function apply_filters( $h, $v ) { return 'sn_reading_time_wpm' === $h && isset(
 function get_post( $id ) { return $GLOBALS['__posts'][ (int) $id ] ?? null; }
 function sn_get_reading_time( $p ) { return 5; }
 require_once __DIR__ . '/../inc/notes-index-helpers-display.php'; // sn_visible_content()
+require __DIR__ . '/lib/on-an-english-page.php';
 require dirname( __DIR__ ) . '/inc/essay-tracklist.php';
 require __DIR__ . '/lib/wp-html-api.php';
 snt_require_wp_html_api();

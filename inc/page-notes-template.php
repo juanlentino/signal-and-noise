@@ -6,9 +6,9 @@
  * saved database copy or from a cache, and more than once this page showed old
  * content while the theme's own file was right. So a `template_redirect` hook
  * here prints a render file and exits, and WordPress picks no template:
- *   - /notes, its search, the tag archives and the Spanish list, /notas/
- *     (inc/notes-es.php): inc/page-notes-render.php
- *   - /notes/tags/: inc/page-notes-tags-render.php
+ *   - /notes, its search, the tag archives, the Spanish list, /notas/, and its
+ *     tags (inc/notes-es.php): inc/page-notes-render.php
+ *   - /notes/tags/ and /notas/etiquetas/: inc/page-notes-tags-render.php
  *
  * If the render file is missing, the hook does not exit, and WordPress picks
  * the template itself (templates/home.html while Notes is the Posts page).
@@ -118,7 +118,7 @@ function sn_notes_is_tag_request() {
  * @return bool
  */
 function sn_notes_owns_request() {
-	return sn_notes_is_index_request() || sn_notes_is_tag_request() || sn_notes_is_tags_request() || sn_notes_es_is_list();
+	return sn_notes_is_index_request() || sn_notes_is_tag_request() || sn_notes_is_tags_request() || sn_notes_es_is_view() || sn_notes_es_is_tags_request();
 }
 
 /**
@@ -151,7 +151,7 @@ function sn_notes_is_tags_request() {
  * @return string Absolute path, or '' when no file exists.
  */
 function sn_notes_render_file() {
-	$file   = sn_notes_is_tags_request() ? 'inc/page-notes-tags-render.php' : 'inc/page-notes-render.php';
+	$file   = sn_notes_is_tags_request() || sn_notes_es_is_tags_request() ? 'inc/page-notes-tags-render.php' : 'inc/page-notes-render.php';
 	$render = get_theme_file_path( $file );
 	return file_exists( $render ) ? $render : '';
 }
@@ -247,13 +247,15 @@ add_action( 'template_redirect', function() {
 	if ( is_admin() || is_feed() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 		return;
 	}
+	// The address first: a tag's Spanish page has no page number in its query.
+	$sn_paged = isset( $_GET['paged'] ) ? (int) $_GET['paged'] : (int) get_query_var( 'paged' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only.
 	if ( isset( $_SERVER['REQUEST_URI'] ) ) {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- path-compared against a fixed pattern, never echoed.
 		$sn_path = (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH );
 		$sn_idx  = sn_notes_paged_index_target(
 			$sn_path,
 			function_exists( 'sn_notes_search_term' ) ? sn_notes_search_term() : '',
-			isset( $_GET['paged'] ) ? (int) $_GET['paged'] : (int) get_query_var( 'paged' ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only.
+			$sn_paged
 		);
 		if ( '' !== $sn_idx && sn_notes_holds_own_query() ) {
 			wp_safe_redirect( home_url( $sn_idx ), 301 );
@@ -264,10 +266,11 @@ add_action( 'template_redirect', function() {
 	// (signal-and-noise-tools inc/tag-retired-map.php, priority 9).
 	$term_obj  = sn_notes_is_tag_request() ? get_queried_object() : null;
 	$term_link = ( $term_obj && isset( $term_obj->term_id ) ) ? get_term_link( (int) $term_obj->term_id, 'post_tag' ) : '';
+	$term_link = sn_notes_es_is_tag_request() ? sn_notes_es_tag_url( $term_obj ) : $term_link;
 	$target    = sn_notes_paged_tag_target(
 		null !== $term_obj,
 		function_exists( 'sn_notes_search_term' ) ? sn_notes_search_term() : '',
-		(int) get_query_var( 'paged' ),
+		$sn_paged,
 		is_string( $term_link ) ? $term_link : ''
 	);
 	if ( '' === $target ) {
@@ -295,12 +298,12 @@ add_action( 'template_redirect', function() {
 	if ( '' === $render ) {
 		return;
 	}
-	// /notes/tags/ resolves to nothing in WP, so the main query has already
+	// /notes/tags/, and its Spanish one, resolve to nothing in WP, so the main query has already
 	// set 404 by the time we get here. Clearing is_404 is not enough on its
 	// own — status_header() is what actually changes the response line, and
 	// without it the page renders correctly and still answers 404 to every
 	// crawler. Both, or neither is worth doing.
-	if ( sn_notes_is_tags_request() ) {
+	if ( sn_notes_is_tags_request() || sn_notes_es_is_tags_request() ) {
 		global $wp_query;
 		if ( $wp_query instanceof WP_Query ) {
 			$wp_query->is_404 = false;
@@ -310,7 +313,7 @@ add_action( 'template_redirect', function() {
 	// This handler exits before priority 100, where the edge cache headers
 	// hook; run the same policy here or /notes never carries them.
 	sn_edge_cache_template_redirect();
-	if ( sn_notes_es_is_list() ) {
+	if ( sn_notes_es_is_view() || sn_notes_es_is_tags_request() ) {
 		ob_start( 'sn_notes_es_links' );
 	}
 	include $render;
@@ -363,6 +366,11 @@ function sn_notes_tag_title() {
 add_filter( 'pre_get_document_title', function( $title ) {
 	if ( sn_notes_is_index_request() ) {
 		return sn_notes_index_title();
+	}
+	// Before the tag branch: a Spanish tag address is a tag archive too.
+	$spanish = sn_notes_es_tags_title();
+	if ( '' !== $spanish ) {
+		return $spanish;
 	}
 	if ( sn_notes_is_tag_request() ) {
 		return sn_notes_tag_title();

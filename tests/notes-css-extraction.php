@@ -75,7 +75,7 @@ ok( 1 === preg_match( '/\.sn-notes-page\s*\{[^}]*160px/s', $css ), 'the containe
 $tpl = file_get_contents( __DIR__ . '/../inc/page-notes-template.php' );
 
 ok( false !== strpos( $tpl, 'function sn_notes_owns_request()' ), 'the shared route predicate exists' );
-ok( 1 === preg_match( '/function sn_notes_owns_request\(\)\s*\{\s*return\s+sn_notes_is_index_request\(\)\s*\|\|\s*sn_notes_is_tag_request\(\)\s*\|\|\s*sn_notes_is_tags_request\(\)\s*\|\|\s*sn_notes_es_is_list\(\);/s', $tpl ), 'the shared predicate is the OR of all four route checks' );
+ok( 1 === preg_match( '/function sn_notes_owns_request\(\)\s*\{\s*return\s+sn_notes_is_index_request\(\)\s*\|\|\s*sn_notes_is_tag_request\(\)\s*\|\|\s*sn_notes_is_tags_request\(\)\s*\|\|\s*sn_notes_es_is_view\(\)\s*\|\|\s*sn_notes_es_is_tags_request\(\);/s', $tpl ), 'the shared predicate is the OR of all the route checks' );
 // Pinned as an exact OR chain rather than a loose "contains" match: the value
 // of this gate is that the predicate carries NO logic of its own. A route that
 // is true for the renderer and false for the enqueue is the /notes/subscribe/

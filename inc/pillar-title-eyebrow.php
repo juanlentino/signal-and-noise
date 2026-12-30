@@ -120,15 +120,18 @@ function sn_pillar_eyebrow_filter( $block_content, $block, $instance = null ) {
 	if ( ! $page_id ) {
 		return $block_content;
 	}
-	$designation = sn_pillar_eyebrow_designation( $page_id );
+	$designation = sn_pillar_eyebrow_designation( sn_essay_series_page_id( $page_id ) );
 	if ( '' === $designation ) {
 		return $block_content;
 	}
 	// Same designation vocabulary as the pillar block cards (&#8470; = №).
+	$hub     = sn_essay_shown( array( 'slug' => 'provenance' ) );
 	$eyebrow = sprintf(
-		'<p class="sn-catalog-eyebrow sn-pillar-designation"><a href="%s">&#8470; %s &middot; Pillar Essay</a></p>',
-		esc_url( home_url( '/provenance/' ) ),
-		esc_html( $designation )
+		'<p class="sn-catalog-eyebrow sn-pillar-designation"><a href="%s"%s>&#8470; %s &middot; %s</a></p>',
+		esc_url( $hub['url'] ),
+		$hub['hreflang'],
+		esc_html( $designation ),
+		esc_html( sn_theme_t( 'Pillar Essay', 'Ensayo principal' ) )
 	);
 	$GLOBALS['sn_pillar_eyebrow_emitted'] = true;
 	// The series path rides directly under the brow (inc/essay-signal-path.php).

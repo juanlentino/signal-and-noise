@@ -79,6 +79,7 @@ function home_url( $path = '' ) {
 	return 'https://example.test' . $path;
 }
 
+require __DIR__ . '/../inc/notes-es.php';
 require __DIR__ . '/../inc/page-notes-template.php';
 
 $pass = 0;

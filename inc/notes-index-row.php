@@ -110,10 +110,11 @@ function sn_notes_render_row( $p, $args = array() ) {
 	}
 	foreach ( $tags as $tag ) {
 		echo '<span class="sn-notes-row-sep" aria-hidden="true">&middot;</span>';
+		$tag_lang = 'en' === $tag['lang'] ? ' lang="en"' : '';
 		if ( '' !== $tag['url'] ) {
-			echo '<a class="sn-notes-row-tags" href="' . esc_url( $tag['url'] ) . '">' . esc_html( $tag['name'] ) . '</a>';
+			echo '<a class="sn-notes-row-tags" href="' . esc_url( $tag['url'] ) . '"' . $tag_lang . '>' . esc_html( $tag['name'] ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $tag_lang is one of two literals.
 		} else {
-			echo '<span class="sn-notes-row-tags"' . ( 'en' === $tag['lang'] ? ' lang="en"' : '' ) . '>' . esc_html( $tag['name'] ) . '</span>';
+			echo '<span class="sn-notes-row-tags"' . $tag_lang . '>' . esc_html( $tag['name'] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $tag_lang is one of two literals.
 		}
 	}
 	// v2+ only. "Signed once" is true of nearly every Note, so rendering v1

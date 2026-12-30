@@ -62,16 +62,18 @@ function sn_notes_es_words( $text ) {
 }
 
 /**
- * The notes of the Spanish list, newest first: all of them, or those that hold
- * every word asked for, or a longer word that starts with it, in the title and
- * summary that the row shows.
+ * The notes of the Spanish list, newest first: all of them, those of one tag,
+ * or those that hold every word asked for, or a longer word that starts with
+ * it, in the title and summary that the row shows.
  *
  * @param string $term The words, or ''.
+ * @param int    $tag  The tag's id, or 0.
  * @return WP_Query
  */
-function sn_notes_es_query( $term ) {
+function sn_notes_es_query( $term, $tag = 0 ) {
+	$in    = $tag > 0 ? array( 'tax_query' => array( array( 'taxonomy' => 'post_tag', 'field' => 'term_id', 'terms' => (int) $tag ) ) ) : array(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- one indexed term.
 	$query = new WP_Query(
-		array(
+		$in + array(
 			'post_type'           => 'post',
 			'post_status'         => 'publish',
 			'posts_per_page'      => -1,
@@ -113,25 +115,4 @@ function sn_notes_es_query( $term ) {
  */
 function sn_notes_es_month( $month ) {
 	return array( 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre' )[ (int) $month - 1 ] ?? '';
-}
-
-/**
- * The page whose body fills the side column of the Spanish list: its own, or
- * the Notes Page's while its own is empty, as on every Spanish page.
- *
- * @param WP_Post|null $notes The Notes Page.
- * @return WP_Post|null
- */
-function sn_notes_es_slot_page( $notes ) {
-	$own = get_post( get_queried_object_id() );
-	return $own && '' !== trim( (string) $own->post_content ) ? $own : $notes;
-}
-
-/**
- * The address of the Spanish list being shown.
- *
- * @return string
- */
-function sn_notes_es_list_url() {
-	return (string) get_permalink( get_queried_object_id() );
 }

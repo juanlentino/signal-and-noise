@@ -17,7 +17,7 @@ function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function esc_url( $u ) { return $u; }
 function home_url( $p ) { return 'https://x' . $p; }
 function get_queried_object() { return $GLOBALS['__q']; }
-function get_page_uri( $p ) { return $p->uri; }
+function get_page_uri( $id ) { return $GLOBALS['__q']->uri; }
 // Deliberately out of order: the sort, not the input, decides.
 function sn_theme_pillar_descriptors() {
 	return array(
@@ -28,9 +28,10 @@ function sn_theme_pillar_descriptors() {
 }
 function sn_theme_pillar_designation_parts( $d ) { return preg_match( '/^(\d+)\.(\d+)$/', (string) $d, $m ) ? array( (int) $m[1], (int) $m[2] ) : null; }
 eval( '?>' . preg_replace( '/^.*?(function sn_theme_pillar_sort.*?\n}\n).*$/s', '<?php $1', (string) file_get_contents( __DIR__ . '/../inc/abilities-helpers.php' ) ) );
+require __DIR__ . '/lib/on-an-english-page.php';
 require __DIR__ . '/../inc/next-essay.php';
 
-$page = static fn( $name, $type = 'page', $parent = 'provenance' ) => (object) array( 'post_name' => $name, 'post_type' => $type, 'uri' => '' === $parent ? $name : $parent . '/' . $name );
+$page = static fn( $name, $type = 'page', $parent = 'provenance' ) => (object) array( 'ID' => 1, 'post_name' => $name, 'post_type' => $type, 'uri' => '' === $parent ? $name : $parent . '/' . $name );
 
 $GLOBALS['__q'] = $page( 'over-detection' );
 $h = sn_next_essay_html();

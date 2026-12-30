@@ -46,12 +46,13 @@ function sn_next_essay_html() {
 	if ( ! $page || 'page' !== ( $page->post_type ?? '' ) ) {
 		return '';
 	}
-	$next = sn_next_essay_target( (string) get_page_uri( $page ) );
+	$next = sn_next_essay_target( (string) get_page_uri( sn_essay_series_page_id( $page->ID ) ) );
 	if ( null === $next || '' === $next['title'] ) {
 		return '';
 	}
-	return '<nav class="sn-next-essay" aria-label="' . esc_attr__( 'Next essay', 'signal-and-noise' ) . '">'
-		. '<a class="sn-next-essay__link" href="' . esc_url( home_url( '/' . $next['slug'] . '/' ) ) . '" data-sn-goal="next_essay">'
-		. '<span class="sn-next-essay__dir">' . esc_html__( 'Next essay →', 'signal-and-noise' ) . '</span> '
-		. '<span class="sn-next-essay__title">' . esc_html( $next['title'] ) . '</span></a></nav>';
+	$shown = sn_essay_shown( $next );
+	return '<nav class="sn-next-essay" aria-label="' . esc_attr( sn_theme_t( __( 'Next essay', 'signal-and-noise' ), 'Siguiente ensayo' ) ) . '">'
+		. '<a class="sn-next-essay__link" href="' . esc_url( $shown['url'] ) . '"' . $shown['hreflang'] . ' data-sn-goal="next_essay">'
+		. '<span class="sn-next-essay__dir">' . esc_html( sn_theme_t( __( 'Next essay →', 'signal-and-noise' ), 'Siguiente ensayo →' ) ) . '</span> '
+		. '<span class="sn-next-essay__title"' . $shown['title_lang'] . '>' . esc_html( $shown['title'] ) . '</span></a></nav>';
 }

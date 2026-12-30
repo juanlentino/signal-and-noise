@@ -7,7 +7,7 @@
  * content and emitted by the eyebrow filter (inc/pillar-title-eyebrow.php),
  * before the post-content element, so nothing inside the signed region changes.
  *
- * A section is a "Section N" paragraph followed by its h2, wrapped in a section
+ * A section is a "Section N" ("Sección N") paragraph followed by its h2, wrapped in a section
  * group or loose in the content. It runs until the next label, or the end.
  *
  * @package SignalNoise
@@ -58,7 +58,7 @@ function sn_essay_tracks( $content, $wpm ) {
 				$label .= $text;
 				continue;
 			}
-			$is_label = 'P' === $tag && $closer && preg_match( '/^\s*Section\s+\d+\s*$/i', $label );
+			$is_label = 'P' === $tag && $closer && preg_match( '/^\s*(?:Section|Sección)\s+\d+\s*$/iu', $label );
 			$state    = $is_label ? 'wait' : '';
 			$words   .= $is_label ? '' : $label;
 			if ( $is_label ) {
@@ -147,6 +147,6 @@ function sn_essay_tracklist_html( $page_id ) {
 		$rows .= '<li>' . ( '' !== $t['id'] ? '<a href="#' . esc_attr( $t['id'] ) . '">' . $cells . '</a>' : '<span class="sn-essay-tracklist__row">' . $cells . '</span>' ) . '</li>';
 	}
 	$total = function_exists( 'sn_get_reading_time' ) ? '<span>' . (int) sn_get_reading_time( $page ) . ' min</span>' : '';
-	return '<nav class="sn-essay-tracklist" aria-label="' . esc_attr__( 'Sections', 'signal-and-noise' ) . '">'
-		. '<p class="sn-essay-tracklist__head"><span>Side A &middot; ' . count( $tracks ) . ' sections</span>' . $total . '</p><ol>' . $rows . '</ol></nav>';
+	return '<nav class="sn-essay-tracklist" aria-label="' . esc_attr( sn_theme_t( __( 'Sections', 'signal-and-noise' ), 'Secciones' ) ) . '">'
+		. '<p class="sn-essay-tracklist__head"><span>' . esc_html( sn_theme_t( 'Side A', 'Lado A' ) ) . ' &middot; ' . count( $tracks ) . ' ' . esc_html( sn_theme_t( 'sections', 'secciones' ) ) . '</span>' . $total . '</p><ol>' . $rows . '</ol></nav>';
 }

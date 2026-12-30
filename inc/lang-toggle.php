@@ -28,13 +28,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * An English page with no Spanish version does not send the reader anywhere
  * (owner, 2026-10-18: Spanish readers stay on the note, a translator covers
- * it). ES is then a disabled link: role="link",
- * aria-disabled, focusable so its hint reaches a keyboard, and a data-hint
- * the CSS shows on hover and focus ("Solo en inglés."). Not a title: the
- * browser would draw its own tooltip over the box. The translator line sits
- * on the Spanish header's Notas link (inc/lang-chrome.php), the link that
- * actually leads to English notes (owner, 2026-10-18). A Spanish page with no English version
- * renders nothing, as before. No cookie, no storage, no redirect.
+ * it). ES is then a disabled link: role="link", aria-disabled, and a name that
+ * says it is not available. Nothing on the screen says so (owner, 2026-12-30).
+ * A Spanish page with no English version renders nothing. No cookie, no
+ * storage, no redirect.
  *
  * @param array{en?:string,es?:string} $pair    This page's pair, or [].
  * @param string                       $current 'en' or 'es'.
@@ -55,7 +52,7 @@ function sn_lang_toggle_html( $pair, $current ) {
 		if ( $code === $current ) {
 			$items[] = '<span class="sn-lang-switch__seg is-current" aria-current="true">' . esc_html( $text[0] ) . '</span>';
 		} elseif ( ! $paired ) {
-			$items[] = '<span class="sn-lang-switch__seg is-unavailable" role="link" aria-disabled="true" tabindex="0" lang="es-AR" aria-label="' . esc_attr( 'ES, no disponible: solo en inglés.' ) . '" data-hint="' . esc_attr( 'Solo en inglés.' ) . '">ES</span>';
+			$items[] = '<span class="sn-lang-switch__seg is-unavailable" role="link" aria-disabled="true" lang="es-AR" aria-label="' . esc_attr( 'ES, no disponible: solo en inglés.' ) . '">ES</span>';
 		} else {
 			// A form page is not loaded ahead of a click: core's own classes for that.
 			$form    = function_exists( 'sn_lang_link_is_form' ) && sn_lang_link_is_form( $pair[ $code ] ) ? ' no-prerender no-prefetch' : '';

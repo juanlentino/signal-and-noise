@@ -47,18 +47,28 @@ function sn_lang_nav_labels() {
 }
 
 /**
- * The published Spanish page for an English path, or '' when there is none.
+ * The published Spanish page for an English path, or 0 when there is none.
+ *
+ * @param string $path English path, e.g. "/music" or "/".
+ * @return int Spanish Page id, or 0.
+ */
+function sn_lang_spanish_page_id( $path ) {
+	if ( ! function_exists( 'sn_lang_es_counterpart' ) ) {
+		return 0;
+	}
+	$page = '/' === $path ? null : get_page_by_path( ltrim( (string) $path, '/' ) );
+	$id   = '/' === $path ? (int) get_option( 'page_on_front' ) : (int) ( $page->ID ?? 0 );
+	return $id ? (int) sn_lang_es_counterpart( $id ) : 0;
+}
+
+/**
+ * The address of that page, or ''.
  *
  * @param string $path English path, e.g. "/music" or "/".
  * @return string Spanish URL, or ''.
  */
 function sn_lang_spanish_url_for( $path ) {
-	if ( ! function_exists( 'sn_lang_es_counterpart' ) || ! function_exists( 'sn_lang_page_url' ) ) {
-		return '';
-	}
-	$page = '/' === $path ? null : get_page_by_path( ltrim( (string) $path, '/' ) );
-	$id   = '/' === $path ? (int) get_option( 'page_on_front' ) : (int) ( $page->ID ?? 0 );
-	$es   = $id ? sn_lang_es_counterpart( $id ) : 0;
+	$es = function_exists( 'sn_lang_page_url' ) ? sn_lang_spanish_page_id( $path ) : 0;
 	return $es ? (string) sn_lang_page_url( $es ) : '';
 }
 

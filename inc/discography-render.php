@@ -297,7 +297,7 @@ function sn_discography_render_liner( $entry ) {
 	$out   = '<details class="sn-disco-liner">';
 	$out  .= '<summary class="sn-disco-liner__summary"><span class="sn-disco-liner__label">'
 		. esc_html( sn_theme_t( __( 'Liner notes', 'signal-and-noise' ), 'Notas del disco' ) ) . '</span> <span class="sn-disco-liner__count">'
-		. esc_html( sprintf( sn_theme_is_spanish() ? ( 1 === $count ? '%d pista' : '%d pistas' ) : _n( '%d track', '%d tracks', $count, 'signal-and-noise' ), $count ) ) . '</span></summary>';
+		. esc_html( sprintf( sn_theme_is_spanish() ? ( 1 === $count ? '%d tema' : '%d temas' ) : _n( '%d track', '%d tracks', $count, 'signal-and-noise' ), $count ) ) . '</span></summary>';
 	$out  .= '<ol class="sn-disco-tracklist">';
 	foreach ( $tracks as $track ) {
 		$t_title = (string) ( $track['title'] ?? '' );

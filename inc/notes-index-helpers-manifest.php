@@ -71,7 +71,7 @@ function sn_notes_prov_version_is_notable( $version ) {
  *
  * @param int  $post_id
  * @param int  $limit
- * @param bool $es      Spanish names without an address: a tag's archive is English.
+ * @param bool $es      Spanish names, and the address of the tag's Spanish page, if any.
  * @return array<int,array{name:string,url:string,lang:string}>
  */
 function sn_notes_row_tags( $post_id, $limit = 2, $es = false ) {
@@ -84,7 +84,7 @@ function sn_notes_row_tags( $post_id, $limit = 2, $es = false ) {
 		if ( count( $out ) >= (int) $limit ) {
 			break;
 		}
-		$link  = $es ? '' : get_term_link( $tag );
+		$link  = $es ? sn_notes_es_tag_url( $tag ) : get_term_link( $tag );
 		$name  = $es ? sn_notes_es_tag_label( $tag ) : (string) $tag->name;
 		$out[] = array(
 			'name' => $name,

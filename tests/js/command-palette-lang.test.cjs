@@ -73,9 +73,9 @@ const EN = {
   off: 'Turn on single-key shortcuts (/, J, K, ?) | Setting',
 };
 const ES = {
-  chrome: ['Buscar y navegar', 'Buscar notas', 'Buscá notas, saltá a una página…', 'Resultados'],
-  empty: ['Buscar en todas las notas | Enter', 'Provenance | Pilar', 'A recent note | Nota', 'Desactivar los atajos de una tecla (/, J, K, ?) | Ajuste'],
-  typed: ['Provenance at scale | Nota', 'Provenance | Pilar', 'Buscar en las notas “prov” | Enter'],
+  chrome: ['Buscar y navegar', 'Buscar notas', 'Buscá notas o andá a una página…', 'Resultados'],
+  empty: ['Buscar en todas las notas | Enter', 'Provenance | Ensayo', 'A recent note | Nota', 'Desactivar los atajos de una tecla (/, J, K, ?) | Ajuste'],
+  typed: ['Provenance at scale | Nota', 'Provenance | Ensayo', 'Buscar en las notas «prov» | Enter'],
   off: 'Activar los atajos de una tecla (/, J, K, ?) | Ajuste',
 };
 
