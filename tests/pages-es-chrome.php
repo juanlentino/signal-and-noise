@@ -72,10 +72,10 @@ $rows = array_column( json_decode( (string) file_get_contents( "$root/theme.json
 ok( array( 'page' ) === ( $rows['page-estadisticas']['postTypes'] ?? null ) && '' !== ( $rows['page-estadisticas']['title'] ?? '' ), 'theme.json names it, for Pages only' );
 
 echo "\nGroup: the cache and the .json copies\n";
-foreach ( array( '/notas/etiquetas/', '/notas/etiqueta/audio/', '/procedencia/' ) as $path ) {
+foreach ( array( '/notas/etiquetas/', '/notas/etiqueta/audio/', '/firma-de-origen/' ) as $path ) {
 	ok( sn_edge_cache_is_list_path( $path ), "$path lists notes" );
 }
-foreach ( array( '/notas/etiqueta/', '/notas/etiqueta/a/b/', '/procedencia/as-substrate/', '/notas/una-nota/' ) as $path ) {
+foreach ( array( '/notas/etiqueta/', '/notas/etiqueta/a/b/', '/firma-de-origen/as-substrate/', '/notas/una-nota/' ) as $path ) {
 	ok( ! sn_edge_cache_is_list_path( $path ), "$path does not" );
 }
 $GLOBALS['snp']['asked'] = array();
@@ -85,17 +85,17 @@ sn_content_json_resolve( '/ahora.json' );
 ok( array() !== $GLOBALS['snp']['asked'], '/ahora.json is' );
 
 echo "\nGroup: llms.txt\n";
-pages( array( 'home' => 'inicio', 'provenance' => 'procedencia' ) );
+pages( array( 'home' => 'inicio', 'provenance' => 'firma-de-origen' ) );
 $GLOBALS['snp']['options']['page_on_front'] = 1001;
 $rows = sn_llms_txt_spanish_pages();
-ok( array( 'Inicio', 'Notas', 'Procedencia' ) === array_column( $rows, 'title' ), 'the three doors to the Spanish site' );
+ok( array( 'Inicio', 'Notas', 'Firma de Origen' ) === array_column( $rows, 'title' ), 'the three doors to the Spanish site' );
 $plain = sn_llms_txt_body( false );
 $body  = sn_llms_txt_body( false, array(), array(), array(), null, $rows );
-$added = "## In Spanish\n\n- [Inicio](https://x.test/inicio/): the home page.\n- [Notas](https://x.test/notas/): the notes, translated by AI, each with a link to the English original.\n- [Procedencia](https://x.test/procedencia/): the research hub, translated by AI.\n\n";
+$added = "## In Spanish\n\n- [Inicio](https://x.test/inicio/): the home page.\n- [Notas](https://x.test/notas/): the notes, translated by AI, each with a link to the English original.\n- [Firma de Origen](https://x.test/firma-de-origen/): the research hub, translated by AI.\n\n";
 ok( str_replace( '## Feeds', $added . '## Feeds', $plain ) === $body, 'one short section, and nothing else moves' );
 ok( $plain === sn_llms_txt_body( false, array(), array(), array(), null, array() ), 'none, no section' );
 $GLOBALS['snp']['unread'] = array( 1102 );
-ok( array( 'Inicio', 'Notas' ) === array_column( sn_llms_txt_spanish_pages(), 'title' ), 'a page that nobody has read yet is not named' );
+ok( array( 'Inicio', 'Notas' ) === array_column( sn_llms_txt_spanish_pages(), 'title' ), 'a page that waits to be read is not named' );
 
 echo "\nResult: $pass passed, $fail failed.\n";
 exit( $fail > 0 ? 1 : 0 );

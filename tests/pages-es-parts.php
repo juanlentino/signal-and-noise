@@ -25,7 +25,7 @@ function is_feed() { return false; }
 function get_the_ID() { return get_queried_object_id(); }
 function wp_unique_id( $p ) { return $p . '1'; }
 function get_block_wrapper_attributes( $a ) { return 'class="' . $a['class'] . '"'; }
-function sn_notes_reading_time_for_slug( $slug ) { return 0 === strpos( $slug, 'procedencia/' ) ? '7 min read' : '6 min read'; }
+function sn_notes_reading_time_for_slug( $slug ) { return 0 === strpos( $slug, 'firma-de-origen/' ) ? '7 min read' : '6 min read'; }
 function sn_prov_view_data( $id ) { return array( 'note_uid' => 'abcdef0123', 'version' => 2, 'versions' => array() ); }
 function get_theme_file_uri( $f ) { return $f; }
 function sn_asset_ver( $f ) { return '1'; }
@@ -54,9 +54,9 @@ function site( $queried ) {
 		$page( 801, 'Over <Detection>', 'provenance/over-detection', array( 'post_content' => $body( 'Section' ) ) ),
 		$page( 802, 'As Substrate', 'provenance/as-substrate' ),
 		$page( 803, 'Without Institutions', 'provenance/without-institutions' ),
-		$page( 810, 'Procedencia', 'procedencia' ),
-		$page( 811, 'Over <Detection>', 'procedencia/over-detection', array( 'post_content' => $body( 'Sección' ) ) ),
-		$page( 812, 'As Substrate', 'procedencia/as-substrate', array( 'post_excerpt' => 'Dos en español.' ) )
+		$page( 810, 'Firma de Origen', 'firma-de-origen' ),
+		$page( 811, 'Over <Detection>', 'firma-de-origen/over-detection', array( 'post_content' => $body( 'Sección' ) ) ),
+		$page( 812, 'As Substrate', 'firma-de-origen/as-substrate', array( 'post_excerpt' => 'Dos en español.' ) )
 	);
 	$GLOBALS['snp']['pairs']  += array( 810 => 800, 811 => 801, 812 => 802 );
 	$GLOBALS['snp']['queried'] = $queried;
@@ -69,15 +69,15 @@ function rail( $root, $attributes = array() ) { ob_start(); include "$root/block
 echo "Group: a paper in Spanish\n";
 site( 811 );
 $brow = brow();
-has( $brow, '<p class="sn-catalog-eyebrow sn-pillar-designation"><a href="https://x.test/procedencia/">&#8470; 1.00 &middot; Ensayo principal</a></p>', 'the brow has the number of the English paper and leads to /procedencia/' );
+has( $brow, '<p class="sn-catalog-eyebrow sn-pillar-designation"><a href="https://x.test/firma-de-origen/">&#8470; 1.00 &middot; Ensayo principal</a></p>', 'the brow has the number of the English paper and leads to /firma-de-origen/' );
 has( $brow, '<nav class="sn-signal-path" aria-label="Serie de ensayos">', 'the series' );
 has( $brow, '<li aria-current="page"><span class="sn-signal-path__no">1.00</span><span class="sn-signal-path__title" lang="en">Over &lt;Detection&gt;</span></li>', 'its own place in it, its English title marked' );
-has( $brow, '<a href="https://x.test/procedencia/as-substrate/"><span class="sn-signal-path__no">2.00</span><span class="sn-signal-path__title" lang="en">As Substrate', 'a paper that is in Spanish leads to its Spanish page' );
+has( $brow, '<a href="https://x.test/firma-de-origen/as-substrate/"><span class="sn-signal-path__no">2.00</span><span class="sn-signal-path__title" lang="en">As Substrate', 'a paper that is in Spanish leads to its Spanish page' );
 has( $brow, '<a href="https://x.test/provenance/without-institutions/" hreflang="en"><span', 'one that is not leads to the English one, and says so' );
 has( $brow, 'aria-label="Secciones"><p class="sn-essay-tracklist__head"><span>Lado A &middot; 2 secciones</span>', 'its sections, read from its Spanish text' );
 ok( str_ends_with( $brow, '<h1>T</h1>' ), 'all of it over the text' );
 ok( '<div>x</div>' === sn_essay_runout_filter( '<div>x</div>', array( 'blockName' => 'core/post-content' ) ), 'no line of the signed record: the signed text is the English one' );
-has( sn_next_essay_html(), '<nav class="sn-next-essay" aria-label="Siguiente ensayo"><a class="sn-next-essay__link" href="https://x.test/procedencia/as-substrate/" data-sn-goal="next_essay"><span class="sn-next-essay__dir">Siguiente ensayo →</span> <span class="sn-next-essay__title" lang="en">As Substrate</span>', 'the next essay, in Spanish' );
+has( sn_next_essay_html(), '<nav class="sn-next-essay" aria-label="Siguiente ensayo"><a class="sn-next-essay__link" href="https://x.test/firma-de-origen/as-substrate/" data-sn-goal="next_essay"><span class="sn-next-essay__dir">Siguiente ensayo →</span> <span class="sn-next-essay__title" lang="en">As Substrate</span>', 'the next essay, in Spanish' );
 site( 812 );
 has( sn_next_essay_html(), 'href="https://x.test/provenance/without-institutions/" hreflang="en" data-sn-goal', 'the next one is the English page while it has no other' );
 site( 810 );
@@ -85,23 +85,23 @@ ok( '<h1>T</h1>' === brow() && '' === sn_next_essay_html(), 'the hub is not a pa
 
 echo "\nGroup: the rail and the search panel\n";
 $rail = rail( $root );
-has( $rail, '<a class="sn-notes-pillar-cta" href="https://x.test/procedencia/over-detection/">Leer el ensayo</a>', 'the rail leads to the Spanish page' );
+has( $rail, '<a class="sn-notes-pillar-cta" href="https://x.test/firma-de-origen/over-detection/">Leer el ensayo</a>', 'the rail leads to the Spanish page' );
 has( $rail, 'Ensayo principal &middot; 7 min de lectura', 'with the reading time of its text' );
 has( $rail, '<p class="sn-notes-pillar-dek">Dos en español.</p>', 'and its summary' );
 has( $rail, '<p class="sn-notes-pillar-dek" lang="en">English one.</p>', 'a summary that is only in English says so' );
 has( $rail, 'href="https://x.test/provenance/without-institutions/" hreflang="en">', 'and so does an address' );
 $panel = sn_cmdk_build_data()['pillars'];
-ok( 'https://x.test/procedencia/over-detection/' === $panel[0]['u'] && 'https://x.test/provenance/without-institutions/' === $panel[2]['u'], 'the panel leads where the rail does' );
+ok( 'https://x.test/firma-de-origen/over-detection/' === $panel[0]['u'] && 'https://x.test/provenance/without-institutions/' === $panel[2]['u'], 'the panel leads where the rail does' );
 ok( 'en' === $panel[0]['l'], 'and marks an English title' );
 $GLOBALS['snp']['posts'][811]->post_title = 'Más que detectar';
 $panel = sn_cmdk_build_data()['pillars'];
-ok( array( 't' => 'Más que detectar', 'u' => 'https://x.test/procedencia/over-detection/' ) === $panel[0], 'a paper with a Spanish title carries no mark' );
+ok( array( 't' => 'Más que detectar', 'u' => 'https://x.test/firma-de-origen/over-detection/' ) === $panel[0], 'a paper with a Spanish title carries no mark' );
 
 echo "\nGroup: the English paper\n";
 site( 801 );
 $brow = brow();
 has( $brow, '<a href="https://x.test/provenance/">&#8470; 1.00 &middot; Pillar Essay</a>', 'the brow' );
-ok( ! str_contains( $brow . sn_next_essay_html() . rail( $root ), 'procedencia' ) && ! str_contains( $brow . sn_next_essay_html(), 'lang=' ), 'its links and titles are as they were' );
+ok( ! str_contains( $brow . sn_next_essay_html() . rail( $root ), 'firma-de-origen' ) && ! str_contains( $brow . sn_next_essay_html(), 'lang=' ), 'its links and titles are as they were' );
 has( $brow, '<span>Side A &middot; 2 sections</span>', 'its sections' );
 
 echo "\nGroup: stylesheets\n";

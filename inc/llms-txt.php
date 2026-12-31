@@ -358,7 +358,8 @@ function sn_llms_txt_topics() {
 
 /**
  * The ways into the Spanish site: its home, its notes and its research hub,
- * each when it is published and, if AI translated it, read.
+ * each when it is published and does not wait to be read (the plugin says which
+ * pages wait).
  *
  * @return array<int,array{title:string,url:string,summary:string}>
  */
@@ -366,7 +367,7 @@ function sn_llms_txt_spanish_pages() {
 	$doors = array(
 		'/'           => array( 'Inicio', 'the home page.' ),
 		'/notes'      => array( 'Notas', 'the notes, translated by AI, each with a link to the English original.' ),
-		'/provenance' => array( 'Procedencia', 'the research hub, translated by AI.' ),
+		'/provenance' => array( 'Firma de Origen', 'the research hub, translated by AI.' ),
 	);
 	$rows  = array();
 	foreach ( $doors as $path => list( $title, $summary ) ) {
