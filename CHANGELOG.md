@@ -12,6 +12,9 @@ adds a bullet below. A release is a separate, deliberate act:
 
 ## [Unreleased]
 
+### Changed
+- **The Spanish research hub is `/firma-de-origen/`, "Firma de Origen",** and `llms.txt` names it with that title once it is published.
+
 ## [2026.12.18] - 2026-12-30 — The other pages in Spanish have their look and their links, and the Spanish list opens a summary on hover
 
 ### Added
